@@ -55,74 +55,26 @@ const OUTPUT_TYPES = [
 
 interface Template {
   id: string;
-  label: string;
-  description: string;
-  detail: string;
   icon: React.ElementType;
   selectedOutputs: Record<string, number>;
   ctaPreset: GenerateContentBodyCtaPreset | null;
 }
 
 const TEMPLATES: Template[] = [
-  {
-    id: "linkedin_post",
-    label: "LinkedIn Post",
-    description: "1 polished post",
-    detail: "Hook → insight → punchline",
-    icon: Linkedin,
-    selectedOutputs: { linkedin_post: 1 },
-    ctaPreset: null,
-  },
-  {
-    id: "linkedin_angles",
-    label: "3 Angles",
-    description: "One idea, 3 takes",
-    detail: "Insight · Contrarian · Practical",
-    icon: Layers,
-    selectedOutputs: { linkedin_angles: 1 },
-    ctaPreset: null,
-  },
-  {
-    id: "content_pack",
-    label: "Content Pack",
-    description: "All formats",
-    detail: "LinkedIn + short posts + slides + visual brief",
-    icon: Package2,
-    selectedOutputs: { content_pack: 1 },
-    ctaPreset: null,
-  },
-  {
-    id: "quick_post",
-    label: "Quick Post",
-    description: "Short & fast",
-    detail: "1 X post, minimal structure",
-    icon: Zap,
-    selectedOutputs: { x_post: 1 },
-    ctaPreset: null,
-  },
+  { id: "linkedin_post", icon: Linkedin, selectedOutputs: { linkedin_post: 1 }, ctaPreset: null },
+  { id: "linkedin_angles", icon: Layers, selectedOutputs: { linkedin_angles: 1 }, ctaPreset: null },
+  { id: "content_pack", icon: Package2, selectedOutputs: { content_pack: 1 }, ctaPreset: null },
+  { id: "quick_post", icon: Zap, selectedOutputs: { x_post: 1 }, ctaPreset: null },
 ];
 
-const CTA_PRESETS: Array<{
-  id: GenerateContentBodyCtaPreset;
-  label: string;
-  description: string;
-}> = [
-  {
-    id: "reflective",
-    label: "Reflective",
-    description: "Makes the reader sit with something. No CTA — just weight.",
-  },
-  {
-    id: "challenging",
-    label: "Challenging",
-    description: "Pushes an assumption they haven't examined. Ends with tension.",
-  },
-  {
-    id: "subtle_authority",
-    label: "Subtle authority",
-    description: "Quiet invitation. The obvious next step for someone who gets it.",
-  },
-];
+const TEMPLATE_LABELS: Record<string, string> = {
+  linkedin_post: "LinkedIn Post",
+  linkedin_angles: "",
+  content_pack: "Content Pack",
+  quick_post: "",
+};
+
+const CTA_PRESET_IDS: GenerateContentBodyCtaPreset[] = ["reflective", "challenging", "subtle_authority"];
 
 interface FormState {
   inputText: string;
@@ -289,8 +241,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const totalOutputs = Object.values(selectedOutputs).reduce((a, b) => a + b, 0);
 
   const missingReasons: string[] = [];
-  if (!hasText) missingReasons.push("Add source text (min 10 characters)");
-  if (!hasOutputs) missingReasons.push("Select at least one output type");
+  if (!hasText) missingReasons.push(t.form.addSourceText);
+  if (!hasOutputs) missingReasons.push(t.form.selectOutputHint);
 
   const handleSubmit = () => {
     if (!isReady) return;
@@ -317,19 +269,19 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
         <div className="flex items-center gap-2 mb-1">
           <span className="font-bold text-sm">{project.name}</span>
           <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold uppercase tracking-wide border border-primary/15">
-            Active
+            {t.form.activeBadge}
           </span>
         </div>
         <div className="flex flex-wrap gap-x-3 gap-y-0.5">
           {project.toneOfVoice && (
             <span className="text-[11px] text-muted-foreground leading-snug">
-              <span className="text-foreground/40 font-medium mr-1">Voice</span>
+              <span className="text-foreground/40 font-medium mr-1">{t.form.voiceLabel}</span>
               {project.toneOfVoice.split(/[.,\n]/)[0].trim().slice(0, 60)}
             </span>
           )}
           {project.audience && (
             <span className="text-[11px] text-muted-foreground leading-snug">
-              <span className="text-foreground/40 font-medium mr-1">Audience</span>
+              <span className="text-foreground/40 font-medium mr-1">{t.form.audienceLabel}</span>
               {project.audience.split(/[.,\n]/)[0].trim().slice(0, 55)}
             </span>
           )}
@@ -344,11 +296,11 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             <div className="flex items-center gap-2 mb-3">
               <LayoutTemplate className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
               <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-                Templates
+                {t.form.templates}
               </span>
               {templateId === null && (
                 <span className="text-[10px] text-muted-foreground/50 bg-muted rounded px-1.5 py-0.5 font-medium">
-                  Custom
+                  {t.form.customBadge}
                 </span>
               )}
             </div>
@@ -356,6 +308,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               {TEMPLATES.map((tpl) => {
                 const Icon = tpl.icon;
                 const active = templateId === tpl.id;
+                const tplData = t.form.templates_data[tpl.id as keyof typeof t.form.templates_data];
+                const tplLabel = TEMPLATE_LABELS[tpl.id] || ("label" in tplData ? (tplData as { label: string }).label : tpl.id);
                 return (
                   <button
                     key={tpl.id}
@@ -381,10 +335,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     </div>
                     <div className="min-w-0 pr-4">
                       <p className={cn("text-xs font-semibold leading-tight", active ? "text-foreground" : "text-foreground/80")}>
-                        {tpl.label}
+                        {tplLabel}
                       </p>
                       <p className="text-[10px] text-muted-foreground leading-snug mt-0.5">
-                        {tpl.detail}
+                        {tplData.detail}
                       </p>
                     </div>
                   </button>
@@ -427,7 +381,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 <button
                   type="button"
                   onClick={toggleSpeech}
-                  title={isListening ? "Stop recording" : "Record voice"}
+                  title={isListening ? t.form.stopRecording : t.form.recordVoice}
                   className={cn(
                     "absolute top-3 right-3 w-8 h-8 rounded-lg flex items-center justify-center transition-all",
                     isListening
@@ -444,11 +398,11 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               {inputText.length > 0 && !hasText ? (
                 <p className="text-xs text-amber-600 flex items-center gap-1.5">
                   <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  {inputText.trim().length}/10 characters minimum
+                  {t.form.charsMinimum.replace("{n}", String(inputText.trim().length))}
                 </p>
               ) : (
                 <span className="text-xs text-muted-foreground">
-                  {inputText.length > 0 ? `${inputText.length} characters` : ""}
+                  {inputText.length > 0 ? t.form.charCount.replace("{n}", String(inputText.length)) : ""}
                 </span>
               )}
               {isListening && (
@@ -499,51 +453,54 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             <div className="flex items-center gap-2 mb-1">
               <StepBadge n={3} done={ctaPreset !== null} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
-                Closing style
+                {t.form.steps.closingStyle}
               </span>
               <span className="text-xs text-muted-foreground normal-case font-normal tracking-normal ml-1">
-                optional · overrides brand default
+                {t.form.steps.closingStyleBadge} · {t.form.steps.closingStyleSub}
               </span>
             </div>
             <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
-              How should this content end? Leave blank to use the brand's default CTA style.
+              {t.form.steps.closingStyleHint}
             </p>
             <div className="space-y-2 ml-0">
-              {CTA_PRESETS.map((preset) => (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => setCtaPreset(preset.id)}
-                  className={cn(
-                    "w-full text-left px-4 py-3 rounded-xl border transition-all",
-                    ctaPreset === preset.id
-                      ? "border-brand/40 bg-brand-muted shadow-sm"
-                      : "border-border/60 bg-card hover:border-brand/20 hover:bg-muted/30"
-                  )}
-                >
-                  <div className="flex items-center gap-2">
-                    <div className={cn(
-                      "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
-                      ctaPreset === preset.id
-                        ? "border-brand bg-brand"
-                        : "border-muted-foreground/30"
-                    )}>
-                      {ctaPreset === preset.id && (
-                        <div className="w-1.5 h-1.5 rounded-full bg-white" />
-                      )}
+              {CTA_PRESET_IDS.map((presetId) => {
+                const presetData = t.form.ctaPresets[presetId];
+                return (
+                  <button
+                    key={presetId}
+                    type="button"
+                    onClick={() => setCtaPreset(presetId)}
+                    className={cn(
+                      "w-full text-left px-4 py-3 rounded-xl border transition-all",
+                      ctaPreset === presetId
+                        ? "border-brand/40 bg-brand-muted shadow-sm"
+                        : "border-border/60 bg-card hover:border-brand/20 hover:bg-muted/30"
+                    )}
+                  >
+                    <div className="flex items-center gap-2">
+                      <div className={cn(
+                        "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
+                        ctaPreset === presetId
+                          ? "border-brand bg-brand"
+                          : "border-muted-foreground/30"
+                      )}>
+                        {ctaPreset === presetId && (
+                          <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                        )}
+                      </div>
+                      <span className={cn(
+                        "text-sm font-semibold",
+                        ctaPreset === presetId ? "text-foreground" : "text-muted-foreground"
+                      )}>
+                        {presetData.label}
+                      </span>
                     </div>
-                    <span className={cn(
-                      "text-sm font-semibold",
-                      ctaPreset === preset.id ? "text-foreground" : "text-muted-foreground"
-                    )}>
-                      {preset.label}
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-1 ml-6 leading-relaxed">
-                    {preset.description}
-                  </p>
-                </button>
-              ))}
+                    <p className="text-xs text-muted-foreground mt-1 ml-6 leading-relaxed">
+                      {presetData.description}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
           </section>
 
@@ -635,7 +592,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             {!hasOutputs && (
               <p className="mt-2 text-xs text-muted-foreground flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                Select at least one output type
+                {t.form.selectOutputHint}
               </p>
             )}
           </section>
@@ -645,15 +602,15 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             <div className="flex items-center gap-2 mb-3">
               <StepBadge n={5} done={files.length > 0} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
-                Reference files
+                {t.form.steps.referenceFiles}
               </span>
               <span className="text-xs text-muted-foreground normal-case font-normal tracking-normal ml-1">
-                optional
+                {t.form.steps.closingStyleBadge}
               </span>
             </div>
 
             <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
-              Upload PDFs, text files, or images to give the AI additional brand context — case studies, tone guides, past content examples.
+              {t.form.steps.referenceFilesHint}
             </p>
 
             {/* Existing files */}
@@ -672,7 +629,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     </span>
                     {file.hasText && (
                       <span className="text-[10px] text-green-600 bg-green-50 rounded px-1.5 py-0.5 font-medium shrink-0">
-                        indexed
+                        {t.form.fileIndexed}
                       </span>
                     )}
                     <button
@@ -703,12 +660,12 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               {isUploading ? (
                 <>
                   <Upload className="w-4 h-4 animate-bounce" />
-                  Uploading…
+                  {t.form.uploading}
                 </>
               ) : (
                 <>
                   <Paperclip className="w-4 h-4" />
-                  Upload PDF, image, or text file
+                  {t.form.uploadPrompt}
                 </>
               )}
             </button>
@@ -724,9 +681,11 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-1.5 h-1.5 rounded-full bg-upgrade shrink-0" />
             <p className="text-xs text-foreground font-medium">
-              Limited mode — {limitedLeft} {limitedLeft === 1 ? "use" : "uses"} left
+              {t.form.limitedModeBanner
+                .replace("{left}", String(limitedLeft))
+                .replace("{unit}", limitedLeft === 1 ? t.form.limitedUse : t.form.limitedUses)}
               <span className="text-muted-foreground font-normal ml-1">
-                · export &amp; copy disabled
+                · {t.form.limitedExportDisabled}
               </span>
             </p>
           </div>
@@ -735,7 +694,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             onClick={() => window.open("mailto:upgrade@contentengine.app?subject=Upgrade%20Content%20Engine", "_blank")}
             className="text-xs font-semibold text-upgrade hover:text-upgrade/80 flex items-center gap-1 shrink-0 transition-colors"
           >
-            Upgrade <ArrowRight className="w-3 h-3" />
+            {t.sidebar.upgrade} <ArrowRight className="w-3 h-3" />
           </button>
         </div>
       )}
@@ -748,9 +707,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               <Lock className="w-4.5 h-4.5 text-upgrade" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-foreground">Trial complete</p>
+              <p className="text-sm font-semibold text-foreground">{t.form.trialComplete}</p>
               <p className="text-xs text-muted-foreground mt-0.5">
-                You've used all 10 trial generations. Upgrade to continue.
+                {t.form.trialCompleteBody}
               </p>
             </div>
             <Button
@@ -758,7 +717,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               className="shrink-0 gap-1.5 bg-upgrade text-upgrade-foreground border-upgrade hover:bg-upgrade/90"
               onClick={() => window.open("mailto:upgrade@contentengine.app?subject=Upgrade%20Content%20Engine", "_blank")}
             >
-              Upgrade <ArrowRight className="w-3.5 h-3.5" />
+              {t.sidebar.upgrade} <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </div>
         </div>
@@ -777,22 +736,25 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             ) : (
               <div className="space-y-0.5">
                 <p className="text-xs text-muted-foreground">
-                  Ready to generate{" "}
+                  {t.form.readyToGenerate}{" "}
                   <span className="font-semibold text-foreground">
-                    {totalOutputs} {totalOutputs === 1 ? "piece" : "pieces"}
+                    {totalOutputs} {totalOutputs === 1 ? t.form.piece : t.form.pieces}
                   </span>{" "}
-                  for <span className="font-semibold text-foreground">{project.name}</span>
+                  {t.form.forBrand} <span className="font-semibold text-foreground">{project.name}</span>
                   {files.length > 0 && (
                     <span className="ml-1 text-muted-foreground">
-                      · {files.length} reference {files.length === 1 ? "file" : "files"}
+                      · {files.length} {files.length === 1 ? t.form.referenceFile : t.form.referenceFiles}
                     </span>
                   )}
                 </p>
                 {tier === "trial" && (
                   <p className="text-[11px] text-muted-foreground/70">
                     {trialLeft > 0
-                      ? `${generationsUsed} of 5 full ${generationsUsed === 1 ? "generation" : "generations"} used · ${trialLeft} remaining`
-                      : "Last full generation — limited mode starts after this"}
+                      ? t.form.generationsUsedOf
+                          .replace("{used}", String(generationsUsed))
+                          .replace("{unit}", generationsUsed === 1 ? t.form.generation : t.form.generations)
+                          .replace("{left}", String(trialLeft))
+                      : t.form.lastFullGen}
                   </p>
                 )}
               </div>

@@ -1,0 +1,58 @@
+MODE	Polish Danish product copy
+PRIORITY	High
+GOAL	Improve all Danish UI copy so it feels native, premium, clear, and consistent across the product.
+CONTEXT	The current Danish UI is partly translated but still feels mixed, literal, or too close to English source wording. We need the product to sound like it was written in Danish from the start.
+CORE_REQUIREMENT	All visible Danish product copy must feel natural, confident, minimal, and premium.
+
+TASK_1	Review all Danish UI copy across the app.
+TASK_2	Replace literal or awkward translations with natural Danish product language.
+TASK_3	Keep the tone short, calm, and clear.
+TASK_4	Remove wording that feels machine-translated or too English in structure.
+TASK_5	Ensure consistent terminology across the app for:
+- brand
+- audience
+- tone of voice
+- source text
+- output types
+- generate
+- trial
+- limited mode
+- locked state
+- upgrade
+- promo code
+- account
+- onboarding
+- help
+TASK_6	Polish all helper text, descriptions, placeholders, state messages, CTA labels, and option labels.
+TASK_7	Keep wording compact. Avoid long explanations unless necessary.
+TASK_8	Make labels feel product-grade and professional, not academic or bureaucratic.
+TASK_9	Ensure Danish remains the default language experience.
+TASK_10	Do not change product logic. Only improve copy quality and consistency.
+
+COPY_DIRECTION
+STYLE_1	Short
+STYLE_2	Clear
+STYLE_3	Natural Danish
+STYLE_4	Premium and calm
+STYLE_5	Confident but not salesy
+STYLE_6	Helpful without overexplaining
+
+EXAMPLES_OF_DIRECTION
+EXAMPLE_1	Prefer "Generer indhold" over literal or clunky wording.
+EXAMPLE_2	Prefer "Afslutning" or "Afslutningstype" over "Closing style".
+EXAMPLE_3	Prefer "Målgruppe" over mixed English/Danish audience labels.
+EXAMPLE_4	Prefer "Kildetekst" or "Inputtekst" consistently instead of mixed naming.
+EXAMPLE_5	Use one consistent term for locked state and limited mode.
+
+IMPORTANT_1	Do not hardcode text outside i18n.
+IMPORTANT_2	Update Danish translation files properly.
+IMPORTANT_3	Keep English support intact, but polish Danish first.
+IMPORTANT_4	Do not over-write with too much text. Keep the UI concise.
+
+DELIVERABLE_1	Update the Danish translation set directly in code.
+DELIVERABLE_2	List key terms standardized across the app.
+DELIVERABLE_3	Show examples of improved Danish copy.
+DELIVERABLE_4	Confirm the UI now feels fully Danish and consistent.
+
+SUCCESS_CRITERIA	The Danish UI feels native, polished, premium, and consistent with no awkward or half-English phrasing.
+OUTPUT_STYLE	Concrete, minimal, implementation-focused.
