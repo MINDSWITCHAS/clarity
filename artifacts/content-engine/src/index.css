@@ -79,16 +79,16 @@
 
 :root {
   /* ── Backgrounds ─────────────────────────────── */
-  --background: 215 35% 95%;        /* cool blue-slate wash */
+  --background: 222 47% 90%;        /* vivid indigo-blue — clearly colored */
   --foreground: 222 47% 11%;        /* #111827 — TEXT_PRIMARY */
 
   --card: 0 0% 100%;                /* #FFFFFF — SURFACE */
   --card-foreground: 222 47% 11%;
-  --card-border: 220 13% 89%;       /* slightly crisper border */
+  --card-border: 221 30% 88%;
 
   --popover: 0 0% 100%;
   --popover-foreground: 222 47% 11%;
-  --popover-border: 220 13% 89%;
+  --popover-border: 221 30% 88%;
 
   /* ── Primary — blue CTAs, active states, links ── */
   --primary: 221 83% 53%;           /* #2563EB */
@@ -96,21 +96,21 @@
   --primary-border: 221 83% 44%;    /* #1D4ED8 — PRIMARY_HOVER */
 
   /* ── Secondary — neutral gray, secondary buttons ── */
-  --secondary: 215 25% 93%;
+  --secondary: 222 35% 93%;
   --secondary-foreground: 222 47% 11%;
-  --secondary-border: 215 20% 87%;
+  --secondary-border: 222 30% 86%;
 
-  --muted: 215 25% 93%;
-  --muted-foreground: 220 9% 46%;   /* #6B7280 — TEXT_SECONDARY */
-  --muted-border: 215 20% 87%;
+  --muted: 222 35% 93%;
+  --muted-foreground: 222 15% 45%;
+  --muted-border: 222 30% 86%;
 
   /* ── Accent — neutral for hover states (NOT amber) ── */
-  --accent: 215 25% 91%;
+  --accent: 222 35% 91%;
   --accent-foreground: 222 47% 11%;
-  --accent-border: 215 20% 87%;
+  --accent-border: 222 30% 86%;
 
-  /* ── Sidebar — deeper panel ── */
-  --sidebar: 217 30% 91%;
+  /* ── Sidebar — deeper panel than background ── */
+  --sidebar: 222 50% 84%;
 
   /* ── Brand = Primary blue (unified) ── */
   --brand: 221 83% 53%;             /* #2563EB */
@@ -166,9 +166,9 @@
     @apply font-sans antialiased text-foreground;
     background-color: hsl(var(--background));
     background-image:
-      radial-gradient(ellipse 80% 50% at 20% -10%, hsl(221 83% 60% / 0.07) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 40% at 80% 110%, hsl(239 84% 67% / 0.05) 0%, transparent 60%);
-    background-attachment: fixed;
+      radial-gradient(ellipse 100% 70% at 10% -5%, hsl(221 83% 58% / 0.40) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 60% at 90% 105%, hsl(239 84% 55% / 0.35) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 50%, hsl(214 100% 65% / 0.08) 0%, transparent 70%);
   }
 
   h1, h2, h3, h4, h5, h6 {
