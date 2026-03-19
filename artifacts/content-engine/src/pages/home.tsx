@@ -22,6 +22,7 @@ const TYPE_LABELS: Record<string, string> = {
   instagram_caption: "Instagram",
   facebook_post: "Facebook",
   presentation_outline: "Presentation",
+  content_pack: "Content Pack",
 };
 
 type GroupedResults = {
@@ -214,7 +215,7 @@ export default function Home() {
 
                 {/* Results */}
                 <div className="flex-1 overflow-y-auto">
-                  <div className="p-6 space-y-8 max-w-4xl mx-auto">
+                  <div className="p-6 space-y-8 max-w-5xl mx-auto">
                     {grouped.map(({ language, byType }) => (
                       <div key={language}>
                         {isBoth && (
@@ -249,12 +250,16 @@ export default function Home() {
                               )}
                               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                 {items.map((item, i) => (
-                                  <ResultCard
+                                  <div
                                     key={`${language}-${item.type}-${item.index}`}
-                                    item={item}
-                                    delay={i}
-                                    showLanguage={false}
-                                  />
+                                    className={item.type === "content_pack" ? "col-span-full" : undefined}
+                                  >
+                                    <ResultCard
+                                      item={item}
+                                      delay={i}
+                                      showLanguage={false}
+                                    />
+                                  </div>
                                 ))}
                               </div>
                             </div>

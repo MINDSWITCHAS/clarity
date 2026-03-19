@@ -24,6 +24,7 @@ import {
   FileText,
   ImageIcon,
   Upload,
+  Package2,
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -36,11 +37,12 @@ function cn(...inputs: ClassValue[]) {
 }
 
 const OUTPUT_TYPES = [
-  { id: "linkedin_post", label: "LinkedIn", icon: Linkedin },
-  { id: "x_post", label: "X Post", icon: Twitter },
-  { id: "instagram_caption", label: "Instagram", icon: Instagram },
-  { id: "facebook_post", label: "Facebook", icon: Facebook },
-  { id: "presentation_outline", label: "Presentation", icon: Presentation },
+  { id: "content_pack", label: "Content Pack", icon: Package2, noVariations: true, description: "All formats in one output" },
+  { id: "linkedin_post", label: "LinkedIn", icon: Linkedin, noVariations: false, description: null },
+  { id: "x_post", label: "X Post", icon: Twitter, noVariations: false, description: null },
+  { id: "instagram_caption", label: "Instagram", icon: Instagram, noVariations: false, description: null },
+  { id: "facebook_post", label: "Facebook", icon: Facebook, noVariations: false, description: null },
+  { id: "presentation_outline", label: "Presentation", icon: Presentation, noVariations: false, description: null },
 ] as const;
 
 const CTA_PRESETS: Array<{
@@ -403,13 +405,20 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
                         {isSelected && <Check className="w-3 h-3" />}
                       </div>
                       <Icon className={cn("w-4 h-4 shrink-0", isSelected ? "text-primary" : "text-muted-foreground")} />
-                      <span className={cn("text-sm font-medium", isSelected ? "text-foreground" : "text-muted-foreground")}>
-                        {type.label}
-                      </span>
+                      <div className="min-w-0">
+                        <span className={cn("text-sm font-medium block", isSelected ? "text-foreground" : "text-muted-foreground")}>
+                          {type.label}
+                        </span>
+                        {type.description && (
+                          <span className={cn("text-[10px] leading-none", isSelected ? "text-primary/70" : "text-muted-foreground/60")}>
+                            {type.description}
+                          </span>
+                        )}
+                      </div>
                     </div>
 
                     <AnimatePresence>
-                      {isSelected && (
+                      {isSelected && !type.noVariations && (
                         <motion.div
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}

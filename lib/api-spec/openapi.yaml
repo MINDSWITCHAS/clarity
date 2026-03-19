@@ -267,6 +267,7 @@ components:
         - instagram_caption
         - presentation_outline
         - facebook_post
+        - content_pack
 
     ContentOutputRequest:
       type: object

@@ -51,6 +51,66 @@ Eksempel på register: "Det er typisk her forskellen opstår." / "Dem der handle
 };
 
 const OUTPUT_TYPE_INSTRUCTIONS: Record<string, string> = {
+  content_pack: `Generate a complete Content Pack. Use EXACTLY this structure with these EXACT section headers and separators — no deviations:
+
+HOOKS:
+• [hook 1 — one sharp line, max 12 words, designed to stop the scroll]
+• [hook 2]
+• [hook 3]
+• [hook 4]
+• [hook 5]
+
+---
+
+MAIN POST (LinkedIn):
+[Full LinkedIn post — single hook line opener, 4–8 short paragraphs of 1–3 sentences, punchline ending. No bullet points. No emojis. Use deliberate line breaks for rhythm.]
+
+---
+
+SHORT POSTS:
+X: [Single tweet, max 280 characters. Sharp standalone claim. No hashtags, no emojis.]
+Instagram: [Caption with scroll-stopping first line, 3–4 short paragraphs, punchline ending, then a blank line, then 4–5 specific hashtags.]
+
+---
+
+PRESENTATION:
+Title: [Provocative session title — sounds like a talk people rearrange their schedule for]
+Slide 1: [Argument title]
+- [specific bullet]
+- [specific bullet]
+Slide 2: [Argument title]
+- [specific bullet]
+- [specific bullet]
+Slide 3: [Argument title]
+- [specific bullet]
+- [specific bullet]
+Slide 4: [Argument title]
+- [specific bullet]
+- [specific bullet]
+Slide 5: [Argument title]
+- [specific bullet]
+- [specific bullet]
+Slide 6: [Argument title]
+- [specific bullet]
+- [specific bullet]
+Final slide: [Single point of tension or decision — not a summary]
+
+---
+
+VISUAL BRIEF:
+• Style: [one short phrase]
+• Colors: [one short phrase]
+• Typography: [one short phrase]
+• Layout: [one short phrase]
+• Visual elements: [one short phrase]
+• Mood: [one short phrase]
+
+Rules:
+- Every section must fully reflect this brand's voice and identity
+- All writing laws apply to every section
+- The visual brief must be concrete and Canva-ready — not generic advice
+- Output only this structure. Nothing before HOOKS, nothing after MOOD.`,
+
   linkedin_post: `Write a LinkedIn post.
 
 Structure:
@@ -262,11 +322,14 @@ VISUAL BRIEF:
 
 The visual brief must reflect this brand's specific identity and the tone of the content above. Be concrete and Canva-ready — not generic design advice. Each line is one phrase only.`;
 
+  // content_pack already includes a visual brief in its own template
+  const briefSection = outputType === "content_pack" ? "" : visualBriefInstructions;
+
   const userPrompt = `${typeInstructions}${variationNote}
 
 Source material:
 ${inputText}
-${bothNote}${langNote}${visualBriefInstructions}`;
+${bothNote}${langNote}${briefSection}`;
 
   const response = await openai.chat.completions.create({
     model: "gpt-5.2",
