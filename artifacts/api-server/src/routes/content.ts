@@ -221,19 +221,52 @@ async function generateItem(
 
   const langNote =
     lang === "danish"
-      ? "\n\nOutput udelukkende det færdige indhold på dansk. Ingen etiketter. Ingen 'Her er dit opslag:'. Ingen meta-kommentarer."
-      : "\n\nOutput only the finished content. No labels. No \"Here's your post:\". No meta-commentary. Just the content.";
+      ? "\n\nSkriv udelukkende det færdige indhold på dansk. Ingen etiketter. Ingen 'Her er dit opslag:'. Ingen meta-kommentarer."
+      : "\n\nOutput only the finished content. No labels. No \"Here's your post:\". No meta-commentary.";
 
   const bothNote =
     lang === "danish"
       ? "\n\nVigtigt: Dette er den danske version. Skriv den som om kildematerialet aldrig eksisterede på engelsk — udtræk kernebudskabet og skriv det som en dansk ekspert naturligt ville formulere det. Oversæt IKKE."
       : "";
 
+  const visualBriefInstructions =
+    lang === "danish"
+      ? `
+
+Tilføj derefter præcis denne blok — ingen afvigelser i format:
+
+---
+
+VISUAL BRIEF:
+• Style: [ét kort udtryk]
+• Colors: [ét kort udtryk]
+• Typography: [ét kort udtryk]
+• Layout: [ét kort udtryk]
+• Visual elements: [ét kort udtryk]
+• Mood: [ét kort udtryk]
+
+The visual brief must reflect this brand's specific identity and the tone of the content above. Write it in English regardless of content language. Be concrete and Canva-ready — no vague advice.`
+      : `
+
+Then append exactly this block — no deviations in format:
+
+---
+
+VISUAL BRIEF:
+• Style: [one short phrase]
+• Colors: [one short phrase]
+• Typography: [one short phrase]
+• Layout: [one short phrase]
+• Visual elements: [one short phrase]
+• Mood: [one short phrase]
+
+The visual brief must reflect this brand's specific identity and the tone of the content above. Be concrete and Canva-ready — not generic design advice. Each line is one phrase only.`;
+
   const userPrompt = `${typeInstructions}${variationNote}
 
 Source material:
 ${inputText}
-${bothNote}${langNote}`;
+${bothNote}${langNote}${visualBriefInstructions}`;
 
   const response = await openai.chat.completions.create({
     model: "gpt-5.2",
