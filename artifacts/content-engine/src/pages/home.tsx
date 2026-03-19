@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   useGenerateContent,
   GeneratedContentItem,
@@ -13,6 +12,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, RefreshCw, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
+import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useState } from "react";
 
 const TYPE_LABELS: Record<string, string> = {
   linkedin_post: "LinkedIn",
@@ -32,31 +33,38 @@ function groupResults(
   language: GenerateContentBodyLanguage
 ): GroupedResults {
   const langs: Array<"danish" | "english"> =
-    language === "both" ? ["danish", "english"] : [language as "danish" | "english"];
+    language === "both"
+      ? ["danish", "english"]
+      : [language as "danish" | "english"];
 
   return langs.map((lang) => {
     const langItems = items.filter((item) => item.language === lang);
-    const typeOrder = [
-      ...new Set(langItems.map((i) => i.type)),
-    ];
-    const byType = typeOrder.map((type) => ({
-      type,
-      label: TYPE_LABELS[type] || type,
-      items: langItems.filter((i) => i.type === type),
-    }));
-    return { language: lang, byType };
+    const typeOrder = [...new Set(langItems.map((i) => i.type))];
+    return {
+      language: lang,
+      byType: typeOrder.map((type) => ({
+        type,
+        label: TYPE_LABELS[type] || type,
+        items: langItems.filter((i) => i.type === type),
+      })),
+    };
   });
 }
 
 export default function Home() {
-  const [activeProjectId, setActiveProjectId] = useState<number | null>(null);
+  const [activeProjectId, setActiveProjectId] = useLocalStorage<number | null>(
+    "ce-active-project",
+    null
+  );
   const [results, setResults] = useState<GeneratedContentItem[]>([]);
-  const [lastLanguage, setLastLanguage] = useState<GenerateContentBodyLanguage>("english");
+  const [lastLanguage, setLastLanguage] =
+    useState<GenerateContentBodyLanguage>("english");
   const [showResults, setShowResults] = useState(false);
   const { toast } = useToast();
 
   const { data: projects } = useListProjects();
-  const activeProject = projects?.find((p) => p.id === activeProjectId) ?? null;
+  const activeProject =
+    projects?.find((p) => p.id === activeProjectId) ?? null;
   const generateMutation = useGenerateContent();
 
   const handleSelectProject = (id: number) => {
@@ -104,7 +112,6 @@ export default function Home() {
 
       <main className="flex-1 overflow-hidden flex flex-col">
         {!activeProject ? (
-          /* No project selected */
           <div className="flex-1 flex items-center justify-center p-12">
             <div className="max-w-sm text-center space-y-5">
               <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center mx-auto">
@@ -141,7 +148,6 @@ export default function Home() {
         ) : (
           <AnimatePresence mode="wait">
             {!showResults ? (
-              /* Generator form */
               <motion.div
                 key="form"
                 initial={{ opacity: 0 }}
@@ -157,7 +163,6 @@ export default function Home() {
                 />
               </motion.div>
             ) : (
-              /* Results view */
               <motion.div
                 key="results"
                 initial={{ opacity: 0, x: 12 }}
@@ -178,10 +183,9 @@ export default function Home() {
                     </button>
                     <div className="w-px h-4 bg-border shrink-0" />
                     <div>
-                      <p className="text-sm font-semibold">
-                        {results.length} outputs generated
-                      </p>
+                      <p className="text-sm font-semibold">Generated Content</p>
                       <p className="text-xs text-muted-foreground">
+                        {results.length} outputs ·{" "}
                         {activeProject.name} ·{" "}
                         {isBoth
                           ? "Danish & English"
@@ -205,19 +209,18 @@ export default function Home() {
                   </Button>
                 </div>
 
-                {/* Results body */}
+                {/* Results */}
                 <div className="flex-1 overflow-y-auto">
                   <div className="p-6 space-y-8 max-w-4xl mx-auto">
                     {grouped.map(({ language, byType }) => (
                       <div key={language}>
-                        {/* Language section header (only shown for "both") */}
                         {isBoth && (
                           <div className="flex items-center gap-3 mb-5">
                             <div className="flex items-center gap-2">
                               <span className="text-base">
                                 {language === "danish" ? "🇩🇰" : "🇬🇧"}
                               </span>
-                              <h2 className="text-base font-bold text-foreground">
+                              <h2 className="text-base font-bold">
                                 {language === "danish" ? "Danish" : "English"}
                               </h2>
                             </div>
@@ -225,12 +228,10 @@ export default function Home() {
                           </div>
                         )}
 
-                        {/* Output type groups */}
                         <div className="space-y-6">
                           {byType.map(({ type, label, items }) => (
                             <div key={type}>
-                              {/* Type header (only if more than one type OR single-language) */}
-                              {(byType.length > 1 || !isBoth) && (
+                              {byType.length > 1 && (
                                 <div className="flex items-center gap-2 mb-3">
                                   <h3 className="text-sm font-semibold text-muted-foreground">
                                     {label}
@@ -243,7 +244,6 @@ export default function Home() {
                                   <div className="flex-1 h-px bg-border/40" />
                                 </div>
                               )}
-
                               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                                 {items.map((item, i) => (
                                   <ResultCard

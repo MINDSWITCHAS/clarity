@@ -5,14 +5,7 @@ import { ProjectDialog } from "./project-dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, MoreVertical, Pencil, Trash2, Zap } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Plus, Pencil, Trash2, Zap } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -120,43 +113,38 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
                     {project.name}
                   </span>
 
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className={cn(
-                          "w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity shrink-0 ml-1",
-                          isActive
-                            ? "text-primary-foreground hover:bg-primary-foreground/20"
-                            : "text-muted-foreground"
-                        )}
-                        onClick={(e) => e.stopPropagation()}
-                      >
-                        <MoreVertical className="w-3.5 h-3.5" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-36 rounded-xl">
-                      <DropdownMenuItem
-                        onClick={(e) => handleEdit(project, e as any)}
-                        className="cursor-pointer gap-2 text-xs"
-                      >
-                        <Pencil className="w-3.5 h-3.5" />
-                        Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem
-                        className="cursor-pointer text-destructive focus:text-destructive focus:bg-destructive/10 gap-2 text-xs"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setProjectToDelete(project.id);
-                        }}
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        Delete
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
+                  <div
+                    className="hidden group-hover:flex items-center gap-0.5 shrink-0 ml-1"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      onClick={(e) => handleEdit(project, e)}
+                      className={cn(
+                        "w-6 h-6 flex items-center justify-center rounded transition-colors",
+                        isActive
+                          ? "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/20"
+                          : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                      )}
+                      title="Edit brand"
+                    >
+                      <Pencil className="w-3 h-3" />
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setProjectToDelete(project.id);
+                      }}
+                      className={cn(
+                        "w-6 h-6 flex items-center justify-center rounded transition-colors",
+                        isActive
+                          ? "text-primary-foreground/70 hover:text-red-300 hover:bg-primary-foreground/20"
+                          : "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                      )}
+                      title="Delete brand"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
                 </div>
               );
             })}
