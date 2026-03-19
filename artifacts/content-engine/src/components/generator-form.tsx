@@ -27,6 +27,7 @@ import {
   Package2,
   Zap,
   LayoutTemplate,
+  Layers,
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -40,6 +41,7 @@ function cn(...inputs: ClassValue[]) {
 
 const OUTPUT_TYPES = [
   { id: "content_pack", label: "Content Pack", icon: Package2, noVariations: true, description: "All formats in one output" },
+  { id: "linkedin_angles", label: "3 Angles", icon: Layers, noVariations: true, description: "Insight · Contrarian · Practical" },
   { id: "linkedin_post", label: "LinkedIn", icon: Linkedin, noVariations: false, description: null },
   { id: "x_post", label: "X Post", icon: Twitter, noVariations: false, description: null },
   { id: "instagram_caption", label: "Instagram", icon: Instagram, noVariations: false, description: null },
@@ -65,6 +67,15 @@ const TEMPLATES: Template[] = [
     detail: "Hook → insight → punchline",
     icon: Linkedin,
     selectedOutputs: { linkedin_post: 1 },
+    ctaPreset: null,
+  },
+  {
+    id: "linkedin_angles",
+    label: "3 Angles",
+    description: "One idea, 3 takes",
+    detail: "Insight · Contrarian · Practical",
+    icon: Layers,
+    selectedOutputs: { linkedin_angles: 1 },
     ctaPreset: null,
   },
   {

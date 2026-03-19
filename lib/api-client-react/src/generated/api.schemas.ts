@@ -53,6 +53,7 @@ export const ContentOutputType = {
   presentation_outline: "presentation_outline",
   facebook_post: "facebook_post",
   content_pack: "content_pack",
+  linkedin_angles: "linkedin_angles",
 } as const;
 
 export interface ContentOutputRequest {

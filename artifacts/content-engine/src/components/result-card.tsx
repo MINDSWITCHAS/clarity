@@ -14,6 +14,7 @@ import {
   ChevronUp,
   Package2,
   Zap,
+  Layers,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx, type ClassValue } from "clsx";
@@ -30,6 +31,7 @@ const TYPE_CONFIG = {
   facebook_post: { label: "Facebook", icon: Facebook, color: "text-[#1877F2]", bg: "bg-[#1877F2]/10" },
   presentation_outline: { label: "Presentation", icon: Presentation, color: "text-violet-600", bg: "bg-violet-50" },
   content_pack: { label: "Content Pack", icon: Package2, color: "text-primary", bg: "bg-primary/10" },
+  linkedin_angles: { label: "3 Angles", icon: Layers, color: "text-[#0A66C2]", bg: "bg-[#0A66C2]/10" },
 };
 
 const BRIEF_LABELS: Record<string, string> = {
@@ -201,6 +203,232 @@ function VisualBriefPanel({ raw }: { raw: string }) {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+// ─── Multi-Angle (LinkedIn Angles) ────────────────────────────────────────────
+
+interface AngleSection {
+  label: string;
+  hooks: string[];
+  text: string;
+}
+
+interface AnglesData {
+  angles: AngleSection[];
+  brief: Array<{ key: string; value: string }> | null;
+}
+
+function parseAngles(raw: string): AnglesData {
+  const briefSplit = raw.split(BRIEF_SEPARATOR_RE);
+  const mainContent = briefSplit[0].trim();
+  const briefRaw = briefSplit.length > 1 ? briefSplit.slice(1).join("").trim() : "";
+  const brief = parseVisualBriefLines(briefRaw);
+
+  const chunks = mainContent.split(/\n---\n/);
+  const angles: AngleSection[] = chunks
+    .map((c) => c.trim())
+    .filter(Boolean)
+    .map((chunk) => {
+      const firstNewline = chunk.indexOf("\n");
+      const headerLine = firstNewline === -1 ? chunk : chunk.slice(0, firstNewline).trim();
+      const body = firstNewline === -1 ? "" : chunk.slice(firstNewline + 1).trim();
+
+      const labelMatch = headerLine.match(/^ANGLE\s*\d+[:.]\s*(.+)$/i);
+      const label = labelMatch?.[1]?.trim() ?? headerLine;
+
+      let hooks: string[] = [];
+      let text = body;
+
+      const hooksIdx = body.indexOf("HOOKS:\n");
+      if (hooksIdx !== -1) {
+        const afterHooks = body.slice(hooksIdx + 7);
+        const blankLine = afterHooks.indexOf("\n\n");
+        if (blankLine !== -1) {
+          const hooksBlock = afterHooks.slice(0, blankLine);
+          hooks = hooksBlock
+            .split("\n")
+            .map((l) => l.replace(/^[•\-*]\s*/, "").trim())
+            .filter(Boolean);
+          const prior = body.slice(0, hooksIdx).trim();
+          text = (prior ? prior + "\n\n" : "") + afterHooks.slice(blankLine + 2).trim();
+        }
+      }
+
+      return { label, hooks, text };
+    })
+    .filter((a) => a.text || a.label);
+
+  return { angles, brief: brief.length > 0 ? brief : null };
+}
+
+const ANGLE_COLORS: Array<{ badge: string; accent: string; hookBg: string; hookText: string }> = [
+  { badge: "bg-[#0A66C2]/10 text-[#0A66C2]", accent: "border-[#0A66C2]/20", hookBg: "bg-amber-50/60", hookText: "text-amber-700/80" },
+  { badge: "bg-orange-100 text-orange-700", accent: "border-orange-200/60", hookBg: "bg-amber-50/60", hookText: "text-amber-700/80" },
+  { badge: "bg-emerald-100 text-emerald-700", accent: "border-emerald-200/60", hookBg: "bg-amber-50/60", hookText: "text-amber-700/80" },
+];
+
+function AngleTab({
+  angle,
+  colorIdx,
+}: {
+  angle: AngleSection;
+  colorIdx: number;
+}) {
+  const [hooksOpen, setHooksOpen] = useState(true);
+  const colors = ANGLE_COLORS[colorIdx] ?? ANGLE_COLORS[0];
+
+  return (
+    <div className="flex flex-col">
+      {/* Hooks */}
+      {angle.hooks.length > 0 && (
+        <div className={cn("border-b border-border/40", colors.hookBg)}>
+          <button
+            type="button"
+            onClick={() => setHooksOpen((v) => !v)}
+            className="w-full flex items-center justify-between px-4 py-2.5 hover:brightness-95 transition-all text-left"
+          >
+            <div className="flex items-center gap-2">
+              <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span className={cn("text-[11px] font-semibold uppercase tracking-widest", colors.hookText)}>
+                Hook options
+              </span>
+              <span className="text-[10px] text-amber-600/60 font-medium">{angle.hooks.length}</span>
+            </div>
+            {hooksOpen
+              ? <ChevronUp className="w-3.5 h-3.5 text-amber-400/60" />
+              : <ChevronDown className="w-3.5 h-3.5 text-amber-400/60" />}
+          </button>
+          <AnimatePresence initial={false}>
+            {hooksOpen && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="overflow-hidden"
+              >
+                <div className="px-4 py-3 space-y-2 bg-amber-50/30">
+                  {angle.hooks.map((hook, i) => (
+                    <div key={i} className="flex items-start gap-2 group/hook">
+                      <span className="text-[10px] font-bold text-amber-400 mt-0.5 shrink-0 w-4">{i + 1}</span>
+                      <p className="flex-1 text-sm text-foreground/80 leading-snug">{hook}</p>
+                      <CopyButton text={hook} size="xs" className="opacity-0 group-hover/hook:opacity-100 shrink-0" />
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
+
+      {/* Post text */}
+      <div className="p-4 flex-1 relative group/angle">
+        <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/80">{angle.text}</p>
+        <div className="absolute top-3 right-3 opacity-0 group-hover/angle:opacity-100 transition-opacity">
+          <CopyButton text={angle.text} size="sm" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MultiAngleCard({ item, delay = 0, showLanguage = false }: ResultCardProps) {
+  const { angles, brief } = parseAngles(item.content);
+  const [activeTab, setActiveTab] = useState(0);
+  const { copied: copiedAll, copy: copyAll } = useCopy(item.content);
+
+  const copyAngle = () => {
+    if (angles[activeTab]) {
+      navigator.clipboard.writeText(angles[activeTab].text);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: delay * 0.07, ease: [0.23, 1, 0.32, 1] }}
+      className="bg-card rounded-xl border border-[#0A66C2]/20 shadow-sm overflow-hidden flex flex-col"
+    >
+      {/* Card header */}
+      <div className="px-4 py-3 border-b border-border/40 bg-[#0A66C2]/[0.03] flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <div className="w-7 h-7 rounded-lg bg-[#0A66C2]/10 flex items-center justify-center shrink-0">
+            <Layers className="w-3.5 h-3.5 text-[#0A66C2]" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-semibold">3 LinkedIn Angles</span>
+              {showLanguage && (
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground bg-muted rounded px-1.5 py-0.5">
+                  {item.language === "danish" ? "🇩🇰 DK" : "🇬🇧 EN"}
+                </span>
+              )}
+            </div>
+            <p className="text-[10px] text-muted-foreground">Insight · Contrarian · Practical</p>
+          </div>
+        </div>
+        <Button
+          variant={copiedAll ? "default" : "outline"}
+          size="sm"
+          onClick={copyAll}
+          className={cn(
+            "h-7 gap-1.5 shrink-0 text-xs transition-all",
+            copiedAll ? "bg-green-600 text-white hover:bg-green-700 border-transparent" : ""
+          )}
+        >
+          {copiedAll ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+          {copiedAll ? "Copied!" : "Copy all"}
+        </Button>
+      </div>
+
+      {/* Tabs */}
+      {angles.length > 0 && (
+        <div className="border-b border-border/40 bg-muted/20 px-4 pt-2.5 pb-0 flex gap-1">
+          {angles.map((angle, i) => {
+            const colors = ANGLE_COLORS[i] ?? ANGLE_COLORS[0];
+            return (
+              <button
+                key={i}
+                type="button"
+                onClick={() => setActiveTab(i)}
+                className={cn(
+                  "px-3 py-1.5 text-xs font-medium rounded-t-md border-b-2 transition-all",
+                  activeTab === i
+                    ? cn("border-[#0A66C2] text-[#0A66C2] bg-background", colors.badge.split(" ")[0])
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <span className={cn("px-1.5 py-0.5 rounded text-[10px] font-semibold mr-1.5", colors.badge)}>
+                  {i + 1}
+                </span>
+                {angle.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Active angle */}
+      <AnimatePresence mode="wait">
+        {angles[activeTab] && (
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18 }}
+          >
+            <AngleTab angle={angles[activeTab]} colorIdx={activeTab} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Visual brief */}
+      {brief && <VisualBriefPanel raw={brief.map((b) => `• ${b.key}: ${b.value}`).join("\n")} />}
+    </motion.div>
   );
 }
 
@@ -591,6 +819,9 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
 export function ResultCard({ item, delay = 0, showLanguage = false }: ResultCardProps) {
   if (item.type === "content_pack") {
     return <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} />;
+  }
+  if (item.type === "linkedin_angles") {
+    return <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} />;
   }
   return <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} />;
 }

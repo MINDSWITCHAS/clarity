@@ -111,6 +111,60 @@ Rules:
 - The visual brief must be concrete and Canva-ready — not generic advice
 - Output only this structure. Nothing before HOOKS, nothing after MOOD.`,
 
+  linkedin_angles: `Generate 3 genuinely different LinkedIn posts from the same source material.
+
+Same core idea. Completely different framing, emphasis, and emotional register.
+
+Use EXACTLY this output structure — no deviations, no added commentary:
+
+ANGLE 1: Insight-driven
+
+HOOKS:
+• [hook 1 — a thought leadership claim that reframes the obvious, max 14 words]
+• [hook 2 — names an insight people sense but have never articulated]
+• [hook 3 — a counterintuitive truth buried in the source material]
+
+[Full long-form post — 200–350 words. Opens with the strongest hook. Builds with depth: tension, specific details, contradictions held together. The reader leaves thinking about something differently. Final line: reframes everything above it — a gut punch, not a summary. No bullet points. No emojis.]
+
+---
+
+ANGLE 2: Contrarian
+
+HOOKS:
+• [hook 1 — directly challenges a widely held belief, max 14 words]
+• [hook 2 — states the uncomfortable version of the common wisdom]
+• [hook 3 — the thing nobody in this space wants to publicly admit]
+
+[Shorter post — 100–180 words. Opens with the most uncomfortable truth from the source. One position, held with conviction. No fairness, no balance, no hedging. Pushes on the assumption the reader has been too polite to question. Ends with tension — leaves the reader unsettled, not reassured. No bullet points. No emojis.]
+
+---
+
+ANGLE 3: Practical
+
+HOOKS:
+• [hook 1 — specific and immediately useful, max 14 words]
+• [hook 2 — starts with the outcome, not the process]
+
+[Short punchy post — 60–120 words. The single most immediately actionable insight from the source. Every sentence is a move — no setup, no throat-clearing, no context that doesn't earn its place. Short sentences. Ends decisively: the concrete takeaway or next step. Not a question. Not an invitation to reflect.]
+
+---
+
+VISUAL BRIEF:
+• Style: [one phrase]
+• Colors: [one phrase]
+• Typography: [one phrase]
+• Layout: [one phrase]
+• Visual elements: [one phrase]
+• Mood: [one phrase]
+
+Angle quality rules:
+- ANGLE 1 reads like someone who has wrestled with this idea for years and finally found the words
+- ANGLE 2 makes the reader push back hard or lean forward — it never lets them shrug
+- ANGLE 3 is something the reader can act on in the next 24 hours — concrete, not conceptual
+- Same brand voice across all three — different emphasis, different register, same identity
+- Each hook set is genuinely distinct — different angle, different emotional trigger
+- Nothing between or after the angles. No meta-commentary. Output only what is specified.`,
+
   linkedin_post: `Write a LinkedIn post.
 
 FIRST — generate 3–5 distinct hook options. Output them in this exact format before the post:

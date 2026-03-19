@@ -23,6 +23,7 @@ const TYPE_LABELS: Record<string, string> = {
   facebook_post: "Facebook",
   presentation_outline: "Presentation",
   content_pack: "Content Pack",
+  linkedin_angles: "LinkedIn Angles",
 };
 
 type GroupedResults = {
@@ -252,7 +253,7 @@ export default function Home() {
                                 {items.map((item, i) => (
                                   <div
                                     key={`${language}-${item.type}-${item.index}`}
-                                    className={item.type === "content_pack" ? "col-span-full" : undefined}
+                                    className={item.type === "content_pack" || item.type === "linkedin_angles" ? "col-span-full" : undefined}
                                   >
                                     <ResultCard
                                       item={item}
