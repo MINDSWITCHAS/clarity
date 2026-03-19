@@ -368,48 +368,45 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               </div>
             )}
 
-            <div className="relative">
-              <Textarea
-                placeholder={getRolePlaceholder(t.form.steps.sourceTextPlaceholder)}
-                className="min-h-[260px] text-sm leading-relaxed p-4 pr-12 bg-card border-border/60 focus-visible:ring-brand/20 focus-visible:border-brand/40 rounded-xl resize-y"
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-              />
+            <Textarea
+              placeholder={getRolePlaceholder(t.form.steps.sourceTextPlaceholder)}
+              className="min-h-[260px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-brand/20 focus-visible:border-brand/40 rounded-xl resize-y"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+            />
 
-              {/* Voice input button */}
+            <div className="flex items-center justify-between mt-2 gap-3">
+              <div className="flex-1 min-w-0">
+                {inputText.length > 0 && !hasText ? (
+                  <p className="text-xs text-amber-600 flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    {t.form.charsMinimum.replace("{n}", String(inputText.trim().length))}
+                  </p>
+                ) : (
+                  <span className="text-xs text-muted-foreground">
+                    {inputText.length > 0 ? t.form.charCount.replace("{n}", String(inputText.length)) : ""}
+                  </span>
+                )}
+              </div>
+
+              {/* Voice input button — always visible */}
               {speechSupported && (
                 <button
                   type="button"
                   onClick={toggleSpeech}
                   title={isListening ? t.form.stopRecording : t.form.recordVoice}
                   className={cn(
-                    "absolute top-3 right-3 w-8 h-8 rounded-lg flex items-center justify-center transition-all",
+                    "flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border transition-all shrink-0",
                     isListening
-                      ? "bg-red-500 text-white animate-pulse shadow-md"
-                      : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                      ? "bg-red-500 text-white border-red-500 shadow-md animate-pulse"
+                      : "bg-card text-foreground/70 border-border hover:border-brand/50 hover:text-brand hover:bg-brand/5"
                   )}
                 >
-                  {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                  {isListening
+                    ? <><MicOff className="w-4 h-4" />{t.form.stopRecording}</>
+                    : <><Mic className="w-4 h-4" />{t.form.recordVoice}</>
+                  }
                 </button>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between mt-2">
-              {inputText.length > 0 && !hasText ? (
-                <p className="text-xs text-amber-600 flex items-center gap-1.5">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  {t.form.charsMinimum.replace("{n}", String(inputText.trim().length))}
-                </p>
-              ) : (
-                <span className="text-xs text-muted-foreground">
-                  {inputText.length > 0 ? t.form.charCount.replace("{n}", String(inputText.length)) : ""}
-                </span>
-              )}
-              {isListening && (
-                <span className="text-xs text-red-500 font-medium flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                  {t.form.recording}
-                </span>
               )}
             </div>
           </section>
