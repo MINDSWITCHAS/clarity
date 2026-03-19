@@ -204,14 +204,27 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Project header */}
-      <div className="px-6 py-3 border-b border-border/50 bg-card/60 flex items-center gap-2 shrink-0">
-        <span className="font-semibold text-sm">{project.name}</span>
-        <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold uppercase tracking-wide border border-primary/15">
-          Active
-        </span>
-        <span className="text-xs text-muted-foreground ml-1">
-          {project.toneOfVoice} · {project.audience}
-        </span>
+      <div className="px-6 py-3 border-b border-border/50 bg-card/60 shrink-0">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="font-bold text-sm">{project.name}</span>
+          <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold uppercase tracking-wide border border-primary/15">
+            Active
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-x-3 gap-y-0.5">
+          {project.toneOfVoice && (
+            <span className="text-[11px] text-muted-foreground leading-snug">
+              <span className="text-foreground/40 font-medium mr-1">Voice</span>
+              {project.toneOfVoice.split(/[.,\n]/)[0].trim().slice(0, 60)}
+            </span>
+          )}
+          {project.audience && (
+            <span className="text-[11px] text-muted-foreground leading-snug">
+              <span className="text-foreground/40 font-medium mr-1">Audience</span>
+              {project.audience.split(/[.,\n]/)[0].trim().slice(0, 55)}
+            </span>
+          )}
+        </div>
       </div>
 
       <div className="flex-1 overflow-y-auto">

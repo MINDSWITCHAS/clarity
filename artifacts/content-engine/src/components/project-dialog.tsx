@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
+import { Brain } from "lucide-react";
 
 const projectSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -33,6 +34,49 @@ interface ProjectDialogProps {
   onOpenChange: (open: boolean) => void;
   project?: Project | null;
 }
+
+const FIELD_META = [
+  {
+    key: "purpose" as const,
+    label: "What this brand does",
+    hint: "Purpose & positioning",
+    placeholder:
+      "What problem does this brand solve, and for whom? What's the core value proposition?\n\nE.g. We help B2B companies turn complex expertise into clear positioning. We're not a comms agency — we're a strategic partner embedded in the business.",
+    minH: "min-h-[140px]",
+  },
+  {
+    key: "toneOfVoice" as const,
+    label: "How this brand sounds",
+    hint: "Voice & tone",
+    placeholder:
+      "Describe the voice in concrete terms — not just adjectives, but how it actually behaves.\n\nE.g. Direct, slightly confrontational, always earned. No hedging. Short sentences that land hard. Writes like a sharp advisor, not a brand. Never uses exclamation marks.",
+    minH: "min-h-[130px]",
+  },
+  {
+    key: "audience" as const,
+    label: "Who reads this",
+    hint: "Target audience",
+    placeholder:
+      "Who is the exact person reading this? Their role, their daily frustrations, what makes them stop and pay attention.\n\nE.g. Senior leaders at mid-size B2B companies. Skeptical of consultants. They've heard all the buzzwords. They respect people who say something real.",
+    minH: "min-h-[130px]",
+  },
+  {
+    key: "brandGuidelines" as const,
+    label: "What's in and out of bounds",
+    hint: "Brand rules",
+    placeholder:
+      "Words, topics, formats or styles that are specifically on- or off-brand.\n\nE.g. Never use: 'synergy', 'leverage', 'game-changer'. Always: specific examples over abstract claims. Never position as the underdog. Price is never the argument.",
+    minH: "min-h-[130px]",
+  },
+  {
+    key: "ctaStyle" as const,
+    label: "How content closes",
+    hint: "Default CTA style",
+    placeholder:
+      "What's the default way this brand ends a piece of content? This is the fallback when no closing style is selected at generation time.\n\nE.g. Never a hard sell. End with a specific, low-friction invitation — like 'If this sounds familiar, let's talk.' or leave with a tension-building observation that makes the reader feel they already know what to do next.",
+    minH: "min-h-[120px]",
+  },
+];
 
 export function ProjectDialog({
   open,
@@ -88,7 +132,7 @@ export function ProjectDialog({
       );
       if (duplicate) {
         form.setError("name", {
-          message: "A project with this name already exists",
+          message: "A brand with this name already exists",
         });
         return;
       }
@@ -110,31 +154,37 @@ export function ProjectDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[640px] bg-card border-none shadow-2xl p-0 overflow-hidden">
+      <DialogContent className="sm:max-w-[660px] bg-card border-none shadow-2xl p-0 overflow-hidden">
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col max-h-[92vh]"
         >
           <DialogHeader className="px-6 py-4 border-b bg-muted/30 shrink-0">
-            <DialogTitle className="text-base font-semibold">
-              {isEditing ? "Edit Brand" : "New Brand"}
-            </DialogTitle>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Describe your brand in as much detail as you like — this shapes
-              every piece of generated content.
+            <div className="flex items-center gap-2.5">
+              <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
+                <Brain className="w-3.5 h-3.5 text-primary" />
+              </div>
+              <DialogTitle className="text-base font-semibold">
+                {isEditing ? "Edit brand profile" : "New brand profile"}
+              </DialogTitle>
+            </div>
+            <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
+              This profile is the AI's complete writing identity for this brand.
+              The more specific you are, the more distinct and on-brand every piece of output will be.
+              The same source text will produce completely different content for each brand.
             </p>
           </DialogHeader>
 
-          <div className="px-6 py-5 overflow-y-auto space-y-5">
-            {/* Name */}
+          <div className="px-6 py-5 overflow-y-auto space-y-6">
+            {/* Brand name */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Brand name
               </Label>
               <Input
-                placeholder="e.g. Acme Corp"
+                placeholder="e.g. ESP, Porto, Acme Corp"
                 {...form.register("name")}
-                className="bg-background"
+                className="bg-background font-medium"
               />
               {form.formState.errors.name && (
                 <p className="text-xs text-destructive">
@@ -143,90 +193,40 @@ export function ProjectDialog({
               )}
             </div>
 
-            {/* Purpose */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Purpose & goals
-              </Label>
-              <Textarea
-                placeholder="What does this brand do, and what are you trying to achieve with this content? Be specific — the more detail you give, the sharper the output."
-                className="min-h-[140px] resize-y bg-background leading-relaxed"
-                {...form.register("purpose")}
-              />
-              {form.formState.errors.purpose && (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.purpose.message}
-                </p>
-              )}
+            {/* Divider */}
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-border/40" />
+              </div>
+              <div className="relative flex justify-center">
+                <span className="bg-card px-2 text-[10px] uppercase tracking-widest font-semibold text-muted-foreground/60">
+                  Voice identity
+                </span>
+              </div>
             </div>
 
-            {/* Tone of voice */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Tone of voice
-              </Label>
-              <Textarea
-                placeholder="How should this brand sound? e.g. Direct and confident, like a peer — not a vendor. Avoids corporate jargon. Uses short sentences."
-                className="min-h-[120px] resize-y bg-background leading-relaxed"
-                {...form.register("toneOfVoice")}
-              />
-              {form.formState.errors.toneOfVoice && (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.toneOfVoice.message}
-                </p>
-              )}
-            </div>
-
-            {/* Target audience */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Target audience
-              </Label>
-              <Textarea
-                placeholder="Who is reading this? Their role, their problems, what they care about. e.g. B2B founders who are tired of agency fluff and want direct answers."
-                className="min-h-[120px] resize-y bg-background leading-relaxed"
-                {...form.register("audience")}
-              />
-              {form.formState.errors.audience && (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.audience.message}
-                </p>
-              )}
-            </div>
-
-            {/* Brand guidelines */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Brand guidelines
-              </Label>
-              <Textarea
-                placeholder="Any rules the content must follow: words to avoid, topics to stay on, specific terms to use, formatting preferences, things that are off-brand."
-                className="min-h-[140px] resize-y bg-background leading-relaxed"
-                {...form.register("brandGuidelines")}
-              />
-              {form.formState.errors.brandGuidelines && (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.brandGuidelines.message}
-                </p>
-              )}
-            </div>
-
-            {/* CTA style */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Call to action style
-              </Label>
-              <Textarea
-                placeholder="How should the content close? e.g. End with a specific invitation, not a generic push. Something like 'Book a 20-min call if this resonates.'"
-                className="min-h-[120px] resize-y bg-background leading-relaxed"
-                {...form.register("ctaStyle")}
-              />
-              {form.formState.errors.ctaStyle && (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.ctaStyle.message}
-                </p>
-              )}
-            </div>
+            {FIELD_META.map((f) => (
+              <div key={f.key} className="space-y-1.5">
+                <div className="flex items-baseline gap-2">
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    {f.label}
+                  </Label>
+                  <span className="text-[10px] text-muted-foreground/50 normal-case tracking-normal font-normal">
+                    {f.hint}
+                  </span>
+                </div>
+                <Textarea
+                  placeholder={f.placeholder}
+                  className={`${f.minH} resize-y bg-background leading-relaxed text-sm`}
+                  {...form.register(f.key)}
+                />
+                {form.formState.errors[f.key] && (
+                  <p className="text-xs text-destructive">
+                    {form.formState.errors[f.key]?.message}
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
 
           <DialogFooter className="px-6 py-4 border-t bg-muted/30 shrink-0 flex gap-2">
@@ -246,8 +246,8 @@ export function ProjectDialog({
               {isPending
                 ? "Saving…"
                 : isEditing
-                ? "Save Changes"
-                : "Create Brand"}
+                ? "Save changes"
+                : "Create brand"}
             </Button>
           </DialogFooter>
         </form>

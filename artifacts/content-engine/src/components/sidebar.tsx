@@ -5,7 +5,7 @@ import { ProjectDialog } from "./project-dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Zap } from "lucide-react";
+import { Plus, Pencil, Trash2, Zap, Copy } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -28,18 +28,51 @@ interface SidebarProps {
   onSelectProject: (id: number) => void;
 }
 
+function voiceChip(project: Project): string {
+  const tone = project.toneOfVoice.trim();
+  if (!tone) return "";
+  const first = tone.split(/[.,\n]/)[0].trim();
+  return first.length > 42 ? first.slice(0, 42) + "…" : first;
+}
+
 export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
   const { data: projects, isLoading } = useListProjects();
-  const { deleteProject, isDeleting } = useProjectMutations();
+  const { deleteProject, isDeleting, createProject } = useProjectMutations();
 
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
+  const [duplicateSource, setDuplicateSource] = useState<Project | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
 
   const handleEdit = (project: Project, e: React.MouseEvent) => {
     e.stopPropagation();
     setEditingProject(project);
+    setDuplicateSource(null);
     setIsProjectDialogOpen(true);
+  };
+
+  const handleDuplicate = async (project: Project, e: React.MouseEvent) => {
+    e.stopPropagation();
+    const existingNames = projects?.map((p) => p.name) ?? [];
+    let newName = `${project.name} (copy)`;
+    let counter = 2;
+    while (existingNames.includes(newName)) {
+      newName = `${project.name} (copy ${counter++})`;
+    }
+    try {
+      await createProject({
+        data: {
+          name: newName,
+          purpose: project.purpose,
+          toneOfVoice: project.toneOfVoice,
+          audience: project.audience,
+          brandGuidelines: project.brandGuidelines,
+          ctaStyle: project.ctaStyle,
+        },
+      });
+    } catch {
+      // handled by mutation toasts
+    }
   };
 
   const handleDelete = async () => {
@@ -65,6 +98,7 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
         <Button
           onClick={() => {
             setEditingProject(null);
+            setDuplicateSource(null);
             setIsProjectDialogOpen(true);
           }}
           variant="outline"
@@ -72,7 +106,7 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
           size="sm"
         >
           <Plus className="w-3.5 h-3.5" />
-          New Project
+          New Brand
         </Button>
       </div>
 
@@ -87,64 +121,93 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
         {isLoading ? (
           <div className="space-y-1.5 px-1">
             {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-9 w-full rounded-md" />
+              <Skeleton key={i} className="h-12 w-full rounded-md" />
             ))}
           </div>
         ) : projects?.length === 0 ? (
           <p className="text-xs text-muted-foreground px-3 py-2">
-            No projects yet.
+            No brands yet.
           </p>
         ) : (
           <div className="space-y-0.5">
             {projects?.map((project) => {
               const isActive = project.id === activeProjectId;
+              const chip = voiceChip(project);
               return (
                 <div
                   key={project.id}
                   onClick={() => onSelectProject(project.id)}
                   className={cn(
-                    "group flex items-center justify-between px-2.5 py-2 rounded-lg cursor-pointer transition-all text-sm",
+                    "group flex flex-col px-2.5 py-2 rounded-lg cursor-pointer transition-all",
                     isActive
                       ? "bg-primary text-primary-foreground"
                       : "hover:bg-muted text-foreground/80"
                   )}
                 >
-                  <span className="truncate flex-1 font-medium text-sm">
-                    {project.name}
-                  </span>
-
-                  <div
-                    className="hidden group-hover:flex items-center gap-0.5 shrink-0 ml-1"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <button
-                      onClick={(e) => handleEdit(project, e)}
-                      className={cn(
-                        "w-6 h-6 flex items-center justify-center rounded transition-colors",
-                        isActive
-                          ? "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/20"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                      )}
-                      title="Edit brand"
+                  {/* Top row: name + actions */}
+                  <div className="flex items-center justify-between gap-1 min-w-0">
+                    <span className="truncate font-semibold text-sm leading-tight">
+                      {project.name}
+                    </span>
+                    <div
+                      className="hidden group-hover:flex items-center gap-0.5 shrink-0"
+                      onClick={(e) => e.stopPropagation()}
                     >
-                      <Pencil className="w-3 h-3" />
-                    </button>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setProjectToDelete(project.id);
-                      }}
-                      className={cn(
-                        "w-6 h-6 flex items-center justify-center rounded transition-colors",
-                        isActive
-                          ? "text-primary-foreground/70 hover:text-red-300 hover:bg-primary-foreground/20"
-                          : "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                      )}
-                      title="Delete brand"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
+                      <button
+                        onClick={(e) => handleEdit(project, e)}
+                        className={cn(
+                          "w-5 h-5 flex items-center justify-center rounded transition-colors",
+                          isActive
+                            ? "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/20"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                        )}
+                        title="Edit brand"
+                      >
+                        <Pencil className="w-2.5 h-2.5" />
+                      </button>
+                      <button
+                        onClick={(e) => handleDuplicate(project, e)}
+                        className={cn(
+                          "w-5 h-5 flex items-center justify-center rounded transition-colors",
+                          isActive
+                            ? "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/20"
+                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                        )}
+                        title="Duplicate brand"
+                      >
+                        <Copy className="w-2.5 h-2.5" />
+                      </button>
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setProjectToDelete(project.id);
+                        }}
+                        className={cn(
+                          "w-5 h-5 flex items-center justify-center rounded transition-colors",
+                          isActive
+                            ? "text-primary-foreground/70 hover:text-red-300 hover:bg-primary-foreground/20"
+                            : "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
+                        )}
+                        title="Delete brand"
+                      >
+                        <Trash2 className="w-2.5 h-2.5" />
+                      </button>
+                    </div>
                   </div>
+
+                  {/* Voice chip */}
+                  {chip && (
+                    <span
+                      className={cn(
+                        "text-[10px] leading-snug mt-0.5 truncate block",
+                        isActive
+                          ? "text-primary-foreground/60"
+                          : "text-muted-foreground"
+                      )}
+                    >
+                      {chip}
+                    </span>
+                  )}
                 </div>
               );
             })}
@@ -154,7 +217,13 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
 
       <ProjectDialog
         open={isProjectDialogOpen}
-        onOpenChange={setIsProjectDialogOpen}
+        onOpenChange={(open) => {
+          setIsProjectDialogOpen(open);
+          if (!open) {
+            setEditingProject(null);
+            setDuplicateSource(null);
+          }
+        }}
         project={editingProject}
       />
 
@@ -164,9 +233,9 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
       >
         <AlertDialogContent className="rounded-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete project?</AlertDialogTitle>
+            <AlertDialogTitle>Delete brand?</AlertDialogTitle>
             <AlertDialogDescription>
-              This brand and its settings will be permanently deleted.
+              This brand profile and its settings will be permanently deleted.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
