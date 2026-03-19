@@ -84,6 +84,21 @@ A brand content generation tool. Lives at `/` (root preview path).
 
 **Promo codes** (seeded): `TEST100` (100%), `TEST50` (50%), `BETA` (100%), `EARLY50` (50%), `TEST95` (95%)
 
+**Design Token System** (`src/index.css`):
+| Token | Value | Usage |
+|-------|-------|-------|
+| `--primary` / `--brand` | `#2563EB` (blue) | CTAs, active states, links, focus rings |
+| `--upgrade` | `#F59E0B` (amber) | Paywall/conversion moments ONLY (upgrade buttons, plan selection, trial banners) |
+| `--highlight` | `#6366F1` (indigo) | Badges, secondary chips |
+| `--success` | `#10B981` (green) | Pro/promo tier badges, success states |
+| `--destructive` | `#EF4444` (red) | Locked tier, errors |
+| `--background` | `#FAFAFA` | Page background |
+| `--card` | `#FFFFFF` | Card/surface background |
+| `--border` | `#E5E7EB` | All borders |
+| `--muted-foreground` | `#6B7280` | Secondary text |
+
+CSS classes: `bg-brand`, `bg-primary`, `bg-upgrade`, `bg-upgrade-muted`, `bg-highlight`, `bg-success`, `text-upgrade`, `text-brand`, `border-upgrade-border`, `border-brand-border`, etc.
+
 **Key UI components:**
 - `src/components/billing-panel.tsx` — slide-in plan panel (promo input + upgrade CTA)
 - `src/components/upgrade-dialog.tsx` — modal (monthly/annual toggle, promo input, discount math)

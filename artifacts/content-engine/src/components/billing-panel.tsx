@@ -159,7 +159,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                   <button
                     type="button"
                     onClick={() => handleCheckout("monthly")}
-                    className="w-full flex items-center justify-between px-4 py-3 bg-primary text-primary-foreground rounded-xl hover:bg-primary/90 transition-colors"
+                    className="w-full flex items-center justify-between px-4 py-3 bg-upgrade text-upgrade-foreground rounded-xl hover:bg-upgrade/90 transition-colors"
                   >
                     <div className="text-left">
                       <p className="text-sm font-semibold">{tb.monthly}</p>

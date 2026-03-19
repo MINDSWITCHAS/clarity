@@ -117,10 +117,10 @@ export function UpgradeDialog({
           <div className="p-6 pb-5 space-y-5">
             {/* Status header */}
             <div className="flex items-start gap-4">
-              <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center shrink-0", isLocked ? "bg-red-100" : "bg-amber-100")}>
+              <div className={cn("w-11 h-11 rounded-xl flex items-center justify-center shrink-0", isLocked ? "bg-destructive/10" : "bg-upgrade-muted")}>
                 {isLocked
-                  ? <Lock className="w-5 h-5 text-red-600" />
-                  : <Sparkles className="w-5 h-5 text-amber-600" />
+                  ? <Lock className="w-5 h-5 text-destructive" />
+                  : <Sparkles className="w-5 h-5 text-upgrade" />
                 }
               </div>
               <div>
@@ -161,13 +161,13 @@ export function UpgradeDialog({
 
             {/* If promo unlocked — show success */}
             {promoUnlocked && (
-              <div className="flex items-center gap-2.5 px-3 py-2.5 bg-green-50 border border-green-200/70 rounded-xl">
-                <div className="w-7 h-7 rounded-lg bg-green-100 flex items-center justify-center shrink-0">
-                  <Zap className="w-4 h-4 text-green-600" />
+              <div className="flex items-center gap-2.5 px-3 py-2.5 bg-success-muted border border-success-border rounded-xl">
+                <div className="w-7 h-7 rounded-lg bg-success/15 flex items-center justify-center shrink-0">
+                  <Zap className="w-4 h-4 text-success" />
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-green-800">{t.promo.valid100}</p>
-                  <p className="text-[11px] text-green-700">Full access is active on your account</p>
+                  <p className="text-sm font-semibold text-foreground">{t.promo.valid100}</p>
+                  <p className="text-[11px] text-muted-foreground">Full access is active on your account</p>
                 </div>
               </div>
             )}
@@ -196,7 +196,7 @@ export function UpgradeDialog({
                         className={cn(
                           "relative rounded-xl border p-3 text-left transition-all",
                           isSelected
-                            ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+                            ? "border-upgrade bg-upgrade-muted ring-1 ring-upgrade/30"
                             : "border-border/60 hover:border-border hover:bg-muted/30"
                         )}
                       >
@@ -230,7 +230,7 @@ export function UpgradeDialog({
                 </div>
 
                 <Button
-                  className="w-full gap-2 h-10 font-semibold"
+                  className="w-full gap-2 h-10 font-semibold bg-upgrade text-upgrade-foreground border-upgrade hover:bg-upgrade/90"
                   onClick={handleCheckout}
                   disabled={isCheckingOut}
                 >

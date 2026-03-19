@@ -66,14 +66,14 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const isLocked = tier === "locked";
 
   const planBadge = isPro
-    ? { label: t.billing.pro, color: "bg-green-100 text-green-700 border-green-200" }
+    ? { label: t.billing.pro, color: "bg-success-muted text-success border-success-border" }
     : isPromo
-    ? { label: t.billing.promo, color: "bg-green-100 text-green-700 border-green-200" }
+    ? { label: t.billing.promo, color: "bg-success-muted text-success border-success-border" }
     : isLimited
-    ? { label: t.billing.trialLimited, color: "bg-amber-100 text-amber-700 border-amber-200" }
+    ? { label: t.billing.trialLimited, color: "bg-upgrade-muted text-upgrade border-upgrade-border" }
     : isLocked
-    ? { label: t.billing.locked, color: "bg-red-100 text-red-700 border-red-200" }
-    : { label: t.billing.trialActive, color: "bg-blue-100 text-blue-700 border-blue-200" };
+    ? { label: t.billing.locked, color: "bg-destructive/10 text-destructive border-destructive/20" }
+    : { label: t.billing.trialActive, color: "bg-brand-muted text-brand border-brand-border" };
 
   const handleEdit = (project: Project, e: React.MouseEvent) => {
     e.stopPropagation();
