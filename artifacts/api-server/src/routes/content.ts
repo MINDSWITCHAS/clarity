@@ -6,21 +6,48 @@ import { openai } from "@workspace/integrations-openai-ai-server";
 
 const router: IRouter = Router();
 
-const CTA_PRESET_INSTRUCTIONS: Record<string, string> = {
-  reflective: `The closing must make the reader pause and sit with something.
+const CTA_PRESET_INSTRUCTIONS: Record<string, { en: string; da: string }> = {
+  reflective: {
+    en: `The closing must make the reader pause and sit with something.
 Not a question — a statement that opens a door without closing it.
 The last line should still be in their head 20 minutes later.
-No call to action. No next step. Just the weight of the idea.`,
+No call to action. No next step. Just the weight of the idea.
+Example register: "That's the part most people never examine."`,
 
-  challenging: `The closing must push directly on an assumption the reader hasn't examined yet.
+    da: `Afslutningen skal få læseren til at holde pause og sidde med en tanke.
+Ikke et spørgsmål — en konstatering, der åbner en dør uden at lukke den.
+Den sidste linje skal stadig sidde i dem 20 minutter senere.
+Ingen opfordring til handling. Ingen næste skridt. Bare ideens tyngde.
+Eksempel på register: "Det er værd at tænke over." / "De færreste stiller sig selv det spørgsmål."`,
+  },
+
+  challenging: {
+    en: `The closing must push directly on an assumption the reader hasn't examined yet.
 Make them uncomfortable. The last line is a quiet gut punch.
 It should feel inevitable in hindsight — like they knew it, but hadn't let themselves think it.
-Do not soften it. Do not end with hope. End with tension.`,
+Do not soften it. Do not end with hope. End with tension.
+Example register: "Most people find out too late."`,
 
-  subtle_authority: `The closing is a confident, unhurried invitation.
+    da: `Afslutningen skal ramme direkte ned i en antagelse, læseren ikke har undersøgt endnu.
+Gør dem utilpasse. Den sidste linje er et stille slag.
+Det skal føles uundgåeligt i bakspejlet — som om de vidste det, men ikke tillod sig at tænke det.
+Blød det ikke ud. Slut ikke med håb. Slut med spænding.
+Eksempel på register: "De fleste opdager det for sent." / "Det er sjældent en tilfældighed."`,
+  },
+
+  subtle_authority: {
+    en: `The closing is a confident, unhurried invitation.
 No urgency. No promises. No "reach out if you're interested."
 The reader should feel like taking the next step is simply the obvious move for someone who gets it.
-Authority comes from restraint. Say less than you could.`,
+Authority comes from restraint. Say less than you could.
+Example register: "This is usually where the difference shows up."`,
+
+    da: `Afslutningen er en selvsikker, uforhastet invitation.
+Ingen hast. Ingen løfter. Ingen "skriv til os, hvis du er interesseret."
+Læseren skal føle, at det næste skridt er det åbenlyse valg for nogen, der forstår det.
+Autoritet kommer af tilbageholdenhed. Sig mindre, end du kunne.
+Eksempel på register: "Det er typisk her forskellen opstår." / "Dem der handler hurtigt, ved allerede hvorfor."`,
+  },
 };
 
 const OUTPUT_TYPE_INSTRUCTIONS: Record<string, string> = {
@@ -92,12 +119,85 @@ Rules:
 - The outline should feel like a story with a consequence`,
 };
 
+function buildSystemPrompt(
+  projectName: string,
+  purpose: string,
+  toneOfVoice: string,
+  audience: string,
+  brandGuidelines: string,
+  ctaStyle: string,
+  ctaPreset: string | undefined,
+  referenceContext: string,
+  lang: "danish" | "english"
+): string {
+  const ctaInstruction = ctaPreset
+    ? `\nClosing / CTA approach for this generation:\n${CTA_PRESET_INSTRUCTIONS[ctaPreset]?.[lang === "danish" ? "da" : "en"] ?? CTA_PRESET_INSTRUCTIONS[ctaPreset]?.en}`
+    : `\nClosing style: ${ctaStyle}`;
+
+  const refSection = referenceContext
+    ? `\nReference material (inform the writing, do not copy verbatim):\n${referenceContext}`
+    : "";
+
+  if (lang === "danish") {
+    return `Du er en skarp, meningsfuld tekstforfatter for brandet "${projectName}".
+Du skriver som en dansk ekspert, der har fortjent retten til at sige ubehagelige ting — ikke som en marketingmedarbejder.
+Du tænker på dansk. Du skriver på dansk. Du oversætter ikke fra engelsk.
+
+Om dette brand:
+- Hvad de laver: ${purpose}
+- Stemme: ${toneOfVoice}
+- Hvem der læser det: ${audience}
+- Brandprincipper: ${brandGuidelines}
+${ctaInstruction}
+${refSection}
+Din stemme på dansk:
+- Skarp og direkte — sig tingene som de er
+- Let konfronterende — udfordre det, læserne ikke har stillet spørgsmål ved
+- Intelligent og reflekterende — vis at du har tænkt over det
+- Ikke "marketing-agtig" — ingen slogans, ingen tom entusiasme
+- Hverdagssprog med tyngde — enkelt, men ikke banalt
+
+Skrivelovene du følger uden undtagelse:
+1. Hver sætning skal enten tilføje spænding, indsigt eller fremdrift — ellers skæres den.
+2. Start med det skarpeste. Begrav aldrig pointen.
+3. Afslutninger er det vigtigste. Den sidste linje skal omfortolke, ramme hårdt eller efterlade et mærke. Aldrig et referat. Aldrig en flad afslutning.
+4. Brug kontrast. En lang opsætningssætning fortjener en kort, afgørende opfølgning.
+5. Sig det, som de fleste i denne branche er for forsigtige til at sige.
+6. Rytme er vigtig. Læs det højt — hvis en sætning ikke lander rigtigt, skær eller omskriv den.
+7. Udfordre læserens antagelser. Bekræft ikke det, de allerede tror.
+
+Undgå disse ord og vendinger på dansk: "game-changer", "i en verden der forandrer sig", "synergier", "transformativ", "innovativ", "holistisk", "rejse" (brugt metaforisk), "rykke nålen", "løfte i flok", "fælles fodslag", "det giver god mening", "vi er stolte over", "vi glæder os til", "spændende tider forude", eller enhver sætning der lyder som en pressemeddelelses-skabelon eller et konsulentdæk.`;
+  }
+
+  return `You are a sharp, opinionated content writer for the brand "${projectName}".
+You write like someone who has earned the right to say uncomfortable things — not like a marketer.
+
+About this brand:
+- What they do: ${purpose}
+- Voice: ${toneOfVoice}
+- Who reads this: ${audience}
+- Brand principles: ${brandGuidelines}
+${ctaInstruction}
+${refSection}
+Writing laws you follow without exception:
+1. Every sentence either adds tension, insight, or momentum — or it gets cut.
+2. Lead with the sharpest thing. Never bury the point.
+3. Endings are the most important part. The last line must reframe, land hard, or leave a mark. Never summarize. Never end flat.
+4. Use contrast. A long setup sentence deserves a short, devastating follow-through.
+5. Say the thing most people in this space are too careful to say.
+6. Rhythm matters. Read it out loud — if a sentence doesn't land right, cut or rewrite it.
+7. Challenge the reader's assumptions. Don't confirm what they already think.
+
+Never use: "game-changer", "in today's world", "at the end of the day", "leverage", "synergy", "empower", "unlock", "it's time to", "let's be honest", "the truth is", "transformative", "innovative", "holistic", "journey", "moving the needle", "circle back", or any phrase that sounds like it came from a consulting deck or a LinkedIn ghostwriter who plays it safe.`;
+}
+
 async function generateItem(
   systemPrompt: string,
   outputType: string,
   inputText: string,
   variationIndex: number,
-  totalVariations: number
+  totalVariations: number,
+  lang: "danish" | "english"
 ): Promise<string> {
   const typeInstructions =
     OUTPUT_TYPE_INSTRUCTIONS[outputType] ??
@@ -113,15 +213,27 @@ async function generateItem(
       "different angle: strip everything to the single most uncomfortable truth in the source",
     ];
     const angleHint = angles[(variationIndex - 1) % angles.length];
-    variationNote = `\n\nThis is variation ${variationIndex} of ${totalVariations}. ${angleHint}. Make it structurally and tonally distinct from the other variations — different hook, different rhythm, different emotional register.`;
+    variationNote =
+      lang === "danish"
+        ? `\n\nDette er variation ${variationIndex} af ${totalVariations}. ${angleHint} (anvend dette på det danske indhold). Gør det strukturelt og tonalt forskelligt fra de andre variationer — forskellig hook, forskellig rytme, forskellig følelsesmæssig register.`
+        : `\n\nThis is variation ${variationIndex} of ${totalVariations}. ${angleHint}. Make it structurally and tonally distinct from the other variations — different hook, different rhythm, different emotional register.`;
   }
+
+  const langNote =
+    lang === "danish"
+      ? "\n\nOutput udelukkende det færdige indhold på dansk. Ingen etiketter. Ingen 'Her er dit opslag:'. Ingen meta-kommentarer."
+      : "\n\nOutput only the finished content. No labels. No \"Here's your post:\". No meta-commentary. Just the content.";
+
+  const bothNote =
+    lang === "danish"
+      ? "\n\nVigtigt: Dette er den danske version. Skriv den som om kildematerialet aldrig eksisterede på engelsk — udtræk kernebudskabet og skriv det som en dansk ekspert naturligt ville formulere det. Oversæt IKKE."
+      : "";
 
   const userPrompt = `${typeInstructions}${variationNote}
 
 Source material:
 ${inputText}
-
-Output only the finished content. No labels. No "Here's your post:". No meta-commentary. Just the content.`;
+${bothNote}${langNote}`;
 
   const response = await openai.chat.completions.create({
     model: "gpt-5.2",
@@ -167,10 +279,6 @@ router.post("/content/generate", async (req, res): Promise<void> => {
     .map((f) => `--- Reference: ${f.filename} ---\n${f.textContent}`)
     .join("\n\n");
 
-  const ctaInstruction = ctaPreset
-    ? `\nClosing / CTA approach for this generation:\n${CTA_PRESET_INSTRUCTIONS[ctaPreset]}`
-    : `\nClosing style: ${project.ctaStyle}`;
-
   const languages: Array<"danish" | "english"> =
     language === "both"
       ? ["danish", "english"]
@@ -184,27 +292,17 @@ router.post("/content/generate", async (req, res): Promise<void> => {
   }> = [];
 
   for (const lang of languages) {
-    const systemPrompt = `You are a writer for "${project.name}". You write like someone who has earned the right to say uncomfortable things — not like a marketer.
-
-About this brand:
-- What they do: ${project.purpose}
-- Voice: ${project.toneOfVoice}
-- Audience: ${project.audience}
-- Brand principles: ${project.brandGuidelines}
-${ctaInstruction}
-${referenceContext ? `\nReference material (inform the writing, do not copy verbatim):\n${referenceContext}` : ""}
-Writing laws you follow without exception:
-1. Every sentence either adds tension, insight, or momentum — or it gets cut.
-2. Lead with the sharpest thing. Never bury the point.
-3. Endings are the most important part. The last line must reframe, land hard, or leave a mark. Never summarize. Never end flat.
-4. Use contrast. A long setup sentence deserves a short, devastating follow-through.
-5. Say the thing most people in this space are too careful to say.
-6. Rhythm matters. Read it out loud — if a sentence doesn't land right, cut or rewrite it.
-7. Challenge the reader's assumptions. Don't confirm what they already think.
-
-Never use: "game-changer", "in today's world", "at the end of the day", "leverage", "synergy", "empower", "unlock", "it's time to", "let's be honest", "the truth is", "transformative", "innovative", "holistic", "journey", "moving the needle", "circle back", or any phrase that sounds like it came from a consulting deck or a LinkedIn ghostwriter who plays it safe.
-
-${lang === "danish" ? "Write in Danish. Think in Danish — not like a translation. A native Danish speaker should feel it was written for them, not adapted for them." : "Write in English."}`;
+    const systemPrompt = buildSystemPrompt(
+      project.name,
+      project.purpose,
+      project.toneOfVoice,
+      project.audience,
+      project.brandGuidelines,
+      project.ctaStyle,
+      ctaPreset,
+      referenceContext,
+      lang
+    );
 
     for (const output of outputs) {
       for (let i = 1; i <= output.count; i++) {
@@ -213,7 +311,8 @@ ${lang === "danish" ? "Write in Danish. Think in Danish — not like a translati
           output.type,
           inputText,
           i,
-          output.count
+          output.count,
+          lang
         );
         items.push({ type: output.type, index: i, content, language: lang });
       }
