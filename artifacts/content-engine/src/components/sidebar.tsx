@@ -33,6 +33,8 @@ interface SidebarProps {
   onSelectProject: (id: number) => void;
   onShowHistory: () => void;
   historyActive?: boolean;
+  rolePrefills?: import("./role-chooser").RolePrefills | null;
+  onRoleChange?: () => void;
 }
 
 function voiceChip(project: Project): string {
@@ -44,7 +46,7 @@ function voiceChip(project: Project): string {
 
 const LOCALE_LABELS: Record<Locale, string> = { en: "EN", da: "DA" };
 
-export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive }: SidebarProps) {
+export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills, onRoleChange }: SidebarProps) {
   const { data: projects, isLoading } = useListProjects();
   const { deleteProject, isDeleting, createProject } = useProjectMutations();
   const { locale, setLocale, t } = useI18n();
@@ -116,8 +118,8 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
     <aside className="w-56 bg-card border-r flex flex-col h-screen shrink-0">
       {/* Logo */}
       <div className="px-4 py-4 border-b border-border/50 flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shrink-0">
-          <Zap className="w-3.5 h-3.5 text-primary-foreground" />
+        <div className="w-7 h-7 rounded-lg bg-brand flex items-center justify-center shrink-0">
+          <Zap className="w-3.5 h-3.5 text-brand-foreground" />
         </div>
         <span className="font-bold text-sm tracking-tight">{t.app.name}</span>
       </div>
@@ -167,7 +169,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                   className={cn(
                     "group relative flex flex-col gap-0.5 px-2.5 py-2.5 rounded-lg cursor-pointer transition-colors",
                     isActive
-                      ? "bg-primary/10 text-primary"
+                      ? "bg-brand-muted text-brand"
                       : "text-foreground/80 hover:bg-muted hover:text-foreground"
                   )}
                 >
@@ -229,7 +231,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
               className={cn(
                 "flex-1 py-1 rounded text-[10px] font-semibold transition-colors",
                 locale === l
-                  ? "bg-primary/10 text-primary"
+                  ? "bg-brand-muted text-brand"
                   : "text-muted-foreground hover:bg-muted"
               )}
             >
@@ -268,7 +270,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           className={cn(
             "w-full flex items-center gap-2 px-2.5 py-2 rounded-lg transition-colors text-xs font-medium",
             historyActive
-              ? "bg-primary/10 text-primary"
+              ? "bg-brand-muted text-brand"
               : "text-muted-foreground hover:text-foreground hover:bg-muted"
           )}
         >
@@ -286,11 +288,23 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           {t.sidebar.howToUse}
         </button>
 
+        {/* Change role (discreet) */}
+        {onRoleChange && (
+          <button
+            type="button"
+            onClick={onRoleChange}
+            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-muted-foreground/60 hover:text-muted-foreground hover:bg-muted transition-colors text-[11px] font-medium"
+          >
+            <span className="text-[10px]">✦</span>
+            {t.setup.changeRole}
+          </button>
+        )}
+
         {/* User info */}
         {user && (
           <div className="flex items-center gap-2 px-2 py-1.5 mt-1 rounded-lg bg-muted/40">
-            <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
-              <span className="text-[9px] font-bold text-primary uppercase">
+            <div className="w-5 h-5 rounded-full bg-brand-muted flex items-center justify-center shrink-0">
+              <span className="text-[9px] font-bold text-brand uppercase">
                 {user.email[0]}
               </span>
             </div>
@@ -327,6 +341,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           }
         }}
         project={editingProject}
+        initialValues={!editingProject ? rolePrefills : undefined}
       />
 
       <AlertDialog

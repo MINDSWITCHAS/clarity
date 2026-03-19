@@ -29,10 +29,19 @@ const projectSchema = z.object({
 
 type ProjectFormValues = z.infer<typeof projectSchema>;
 
+export interface ProjectInitialValues {
+  purpose?: string;
+  toneOfVoice?: string;
+  audience?: string;
+  brandGuidelines?: string;
+  ctaStyle?: string;
+}
+
 interface ProjectDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   project?: Project | null;
+  initialValues?: ProjectInitialValues | null;
 }
 
 const FIELD_META = [
@@ -82,6 +91,7 @@ export function ProjectDialog({
   open,
   onOpenChange,
   project,
+  initialValues,
 }: ProjectDialogProps) {
   const isEditing = !!project;
   const { createProject, isCreating, updateProject, isUpdating } =
@@ -115,15 +125,15 @@ export function ProjectDialog({
             }
           : {
               name: "",
-              purpose: "",
-              toneOfVoice: "",
-              audience: "",
-              brandGuidelines: "",
-              ctaStyle: "",
+              purpose: initialValues?.purpose ?? "",
+              toneOfVoice: initialValues?.toneOfVoice ?? "",
+              audience: initialValues?.audience ?? "",
+              brandGuidelines: initialValues?.brandGuidelines ?? "",
+              ctaStyle: initialValues?.ctaStyle ?? "",
             }
       );
     }
-  }, [open, project, form]);
+  }, [open, project, initialValues, form]);
 
   const onSubmit = async (values: ProjectFormValues) => {
     if (!isEditing) {
@@ -161,8 +171,8 @@ export function ProjectDialog({
         >
           <DialogHeader className="px-6 py-4 border-b bg-muted/30 shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center shrink-0">
-                <Brain className="w-3.5 h-3.5 text-primary" />
+              <div className="w-6 h-6 rounded-md bg-brand-muted flex items-center justify-center shrink-0">
+                <Brain className="w-3.5 h-3.5 text-brand" />
               </div>
               <DialogTitle className="text-base font-semibold">
                 {isEditing ? "Edit brand profile" : "New brand profile"}
@@ -173,6 +183,12 @@ export function ProjectDialog({
               The more specific you are, the more distinct and on-brand every piece of output will be.
               The same source text will produce completely different content for each brand.
             </p>
+            {!isEditing && initialValues?.purpose && (
+              <div className="mt-2.5 px-3 py-2 rounded-lg bg-brand-muted border border-brand-border text-[11px] text-brand font-medium flex items-center gap-1.5">
+                <span>✦</span>
+                Fields pre-filled based on your role — edit anything you like.
+              </div>
+            )}
           </DialogHeader>
 
           <div className="px-6 py-5 overflow-y-auto space-y-6">

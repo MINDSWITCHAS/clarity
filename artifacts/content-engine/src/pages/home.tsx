@@ -13,6 +13,7 @@ import { HistoryPanel } from "@/components/history-panel";
 import { ExportButton } from "@/components/export-button";
 import { UpgradeDialog } from "@/components/upgrade-dialog";
 import { OnboardingModal, useOnboarding } from "@/components/onboarding-modal";
+import { RoleChooser, useRoleSetup, ROLE_PREFILLS, type RolePrefills } from "@/components/role-chooser";
 import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
@@ -83,6 +84,26 @@ export default function Home() {
 
   // Onboarding
   const onboarding = useOnboarding();
+
+  // Role chooser
+  const { isChosen, getStoredRole } = useRoleSetup();
+  const [showRoleChooser, setShowRoleChooser] = useState(false);
+  const [rolePrefills, setRolePrefills] = useState<RolePrefills | null>(null);
+
+  // After onboarding is dismissed, show role chooser if not yet chosen
+  const handleOnboardingClose = () => {
+    onboarding.dismiss();
+    if (!isChosen()) setShowRoleChooser(true);
+  };
+
+  // Load role prefills from stored role on mount (if already set)
+  useEffect(() => {
+    const stored = getStoredRole();
+    if (stored && stored !== "other" && ROLE_PREFILLS[stored]) {
+      setRolePrefills(ROLE_PREFILLS[stored]);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Upgrade dialog state
   const [upgradeOpen, setUpgradeOpen] = useState(false);
@@ -202,6 +223,8 @@ export default function Home() {
         onSelectProject={handleSelectProject}
         onShowHistory={handleShowHistory}
         historyActive={showHistory}
+        rolePrefills={rolePrefills}
+        onRoleChange={() => setShowRoleChooser(true)}
       />
 
       <main className="flex-1 overflow-hidden flex flex-col">
@@ -213,8 +236,8 @@ export default function Home() {
         ) : !activeProject ? (
           <div className="flex-1 flex items-center justify-center p-12">
             <div className="max-w-sm text-center space-y-5">
-              <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center mx-auto">
-                <Sparkles className="w-6 h-6 text-muted-foreground" />
+              <div className="w-14 h-14 rounded-2xl bg-brand-muted flex items-center justify-center mx-auto">
+                <Sparkles className="w-6 h-6 text-brand" />
               </div>
               <div className="space-y-1.5">
                 <h2 className="text-lg font-bold">{t.home.empty.title}</h2>
@@ -426,7 +449,17 @@ export default function Home() {
       )}
 
       {/* Onboarding */}
-      <OnboardingModal open={onboarding.show} onClose={onboarding.dismiss} />
+      <OnboardingModal open={onboarding.show} onClose={handleOnboardingClose} />
+
+      {/* Role chooser */}
+      <RoleChooser
+        open={showRoleChooser}
+        onClose={() => setShowRoleChooser(false)}
+        onRolePicked={(_role, prefills) => {
+          setRolePrefills(prefills.purpose ? prefills : null);
+          setShowRoleChooser(false);
+        }}
+      />
     </div>
   );
 }

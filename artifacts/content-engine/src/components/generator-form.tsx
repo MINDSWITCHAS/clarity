@@ -171,13 +171,29 @@ function StepBadge({ n, done }: { n: number; done: boolean }) {
       className={cn(
         "w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 transition-colors",
         done
-          ? "bg-primary text-primary-foreground"
+          ? "bg-brand text-brand-foreground"
           : "bg-muted text-muted-foreground border border-border"
       )}
     >
       {done ? <Check className="w-3 h-3" /> : n}
     </span>
   );
+}
+
+const ROLE_PLACEHOLDERS: Record<string, string> = {
+  recruiter: "Paste a job description, candidate brief, or hiring update…",
+  consultant: "Paste case study notes, project insights, or client feedback…",
+  coach: "Paste session notes, key frameworks, client wins, or content ideas…",
+  founder: "Paste your announcement, company update, pitch notes, or founder reflection…",
+  webshop: "Paste a product description, launch notes, or campaign brief…",
+};
+
+function getRolePlaceholder(fallback: string): string {
+  try {
+    const role = localStorage.getItem("ce-user-role");
+    if (role && ROLE_PLACEHOLDERS[role]) return ROLE_PLACEHOLDERS[role];
+  } catch {}
+  return fallback;
 }
 
 export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFormProps) {
@@ -375,8 +391,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
 
             <div className="relative">
               <Textarea
-                placeholder={t.form.steps.sourceTextPlaceholder}
-                className="min-h-[260px] text-sm leading-relaxed p-4 pr-12 bg-card border-border/60 focus-visible:ring-primary/20 focus-visible:border-primary/40 rounded-xl resize-y"
+                placeholder={getRolePlaceholder(t.form.steps.sourceTextPlaceholder)}
+                className="min-h-[260px] text-sm leading-relaxed p-4 pr-12 bg-card border-border/60 focus-visible:ring-brand/20 focus-visible:border-brand/40 rounded-xl resize-y"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
               />
@@ -438,7 +454,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
                   className={cn(
                     "px-5 py-2 rounded-lg text-sm font-medium transition-all border",
                     language === lang
-                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      ? "bg-brand text-brand-foreground border-brand shadow-sm"
                       : "bg-card text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
                   )}
                 >
@@ -476,15 +492,15 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
                   className={cn(
                     "w-full text-left px-4 py-3 rounded-xl border transition-all",
                     ctaPreset === preset.id
-                      ? "border-primary/50 bg-primary/[0.04] shadow-sm"
-                      : "border-border/60 bg-card hover:border-border hover:bg-muted/30"
+                      ? "border-brand/40 bg-brand-muted shadow-sm"
+                      : "border-border/60 bg-card hover:border-brand/20 hover:bg-muted/30"
                   )}
                 >
                   <div className="flex items-center gap-2">
                     <div className={cn(
                       "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
                       ctaPreset === preset.id
-                        ? "border-primary bg-primary"
+                        ? "border-brand bg-brand"
                         : "border-muted-foreground/30"
                     )}>
                       {ctaPreset === preset.id && (
@@ -531,24 +547,24 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
                     className={cn(
                       "rounded-xl border cursor-pointer transition-all select-none",
                       isSelected
-                        ? "border-primary/50 bg-primary/[0.03] shadow-sm"
-                        : "border-border/60 bg-card hover:border-border hover:bg-muted/30"
+                        ? "border-brand/40 bg-brand-muted shadow-sm"
+                        : "border-border/60 bg-card hover:border-brand/30 hover:bg-brand-muted/40"
                     )}
                   >
                     <div className="flex items-center gap-3 p-3">
                       <div className={cn(
                         "w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors",
-                        isSelected ? "bg-primary border-primary text-primary-foreground" : "border-muted-foreground/30"
+                        isSelected ? "bg-brand border-brand text-brand-foreground" : "border-muted-foreground/30"
                       )}>
                         {isSelected && <Check className="w-3 h-3" />}
                       </div>
-                      <Icon className={cn("w-4 h-4 shrink-0", isSelected ? "text-primary" : "text-muted-foreground")} />
+                      <Icon className={cn("w-4 h-4 shrink-0", isSelected ? "text-brand" : "text-muted-foreground")} />
                       <div className="min-w-0">
                         <span className={cn("text-sm font-medium block", isSelected ? "text-foreground" : "text-muted-foreground")}>
                           {type.label}
                         </span>
                         {type.description && (
-                          <span className={cn("text-[10px] leading-none", isSelected ? "text-primary/70" : "text-muted-foreground/60")}>
+                          <span className={cn("text-[10px] leading-none", isSelected ? "text-brand/70" : "text-muted-foreground/60")}>
                             {type.description}
                           </span>
                         )}
@@ -765,7 +781,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
             className={cn(
               "shrink-0 rounded-xl px-7 h-12 font-semibold text-sm transition-all duration-200",
               isReady && !isGenerating
-                ? "bg-primary text-primary-foreground shadow-md hover:shadow-lg hover:-translate-y-0.5"
+                ? "bg-brand text-brand-foreground shadow-md hover:bg-brand/90 hover:shadow-lg hover:-translate-y-0.5 border-0"
                 : "opacity-50 cursor-not-allowed"
             )}
           >

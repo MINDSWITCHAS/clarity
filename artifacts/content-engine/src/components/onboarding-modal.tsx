@@ -87,8 +87,8 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
         {/* Header */}
         <div className="px-6 pt-6 pb-0 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-primary flex items-center justify-center shrink-0">
-              <Zap className="w-3.5 h-3.5 text-primary-foreground" />
+            <div className="w-6 h-6 rounded-md bg-brand flex items-center justify-center shrink-0">
+              <Zap className="w-3.5 h-3.5 text-brand-foreground" />
             </div>
             <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               {to.stepOf.replace("{current}", String(step + 1)).replace("{total}", String(total))}
@@ -110,7 +110,7 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
               key={i}
               className={cn(
                 "h-1 rounded-full flex-1 transition-all duration-300",
-                i <= step ? "bg-primary" : "bg-muted"
+                i <= step ? "bg-brand" : "bg-muted"
               )}
             />
           ))}
@@ -126,8 +126,8 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
             transition={{ duration: 0.15 }}
             className="px-6 pt-6 pb-2"
           >
-            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center mb-4">
-              <span className="text-lg text-primary">{STEP_ICONS[step]}</span>
+            <div className="w-10 h-10 rounded-xl bg-brand-muted flex items-center justify-center mb-4">
+              <span className="text-lg text-brand">{STEP_ICONS[step]}</span>
             </div>
             <h2 className="text-base font-bold text-foreground mb-2">{current?.title}</h2>
             <p className="text-sm text-muted-foreground leading-relaxed">{current?.body}</p>

@@ -1,0 +1,87 @@
+MODE	Build next phase
+PRIORITY	High
+GOAL	Improve conversion and first-time usability by adding a stronger visual layer and a lightweight guided setup that helps users start without friction.
+CONTEXT	The app is a premium multi-language Content Engine SaaS in Replit. Core product exists. We now want the product to feel more alive, more persuasive, and easier to start using, without making it heavy or complicated.
+CORE_PRINCIPLE	Do not overbuild. Keep it elegant, premium, light, and multi-language.
+
+SECTION_1_VISUAL_CONVERSION_POLISH
+TASK_1	Improve the visual design so the app feels more premium and conversion-ready, not only black and white.
+TASK_2	Add a restrained accent-color system for key moments: primary CTA, selected states, highlights, upgrade moments, onboarding moments.
+TASK_3	Keep the design calm and minimal. No loud gradients, no flashy startup aesthetic, no clutter.
+TASK_4	Improve hierarchy, spacing, section contrast, card depth, and CTA clarity across the most important screens.
+TASK_5	Focus visual polish on these screens first: landing/start area, main input/generation area, onboarding/help, trial/paywall, pricing/upgrade.
+TASK_6	Make the primary action more visually obvious everywhere it matters.
+TASK_7	Ensure buttons, badges, banners, and plan states feel consistent.
+TASK_8	Do not redesign the whole product. Polish the existing UI system.
+
+SECTION_2_GUIDED_SETUP_LIGHT
+TASK_9	Add a lightweight first-step setup that helps users start faster.
+TASK_10	Add a short “Who are you?” chooser early in the flow.
+TASK_11	Keep it simple and skippable.
+TASK_12	Offer a small set of starter roles, for example:
+- recruiter
+- consultant
+- coach
+- founder
+- webshop or retail
+- other
+TASK_13	When a role is selected, prefill helpful starter defaults instead of forcing the user to begin from empty fields.
+TASK_14	Prefill only light, editable guidance such as:
+- suggested use case
+- suggested tone
+- suggested audience
+- suggested input placeholder
+- suggested output type
+TASK_15	All suggested defaults must remain editable by the user.
+TASK_16	Do not create deep branch-specific workflows or a heavy template engine.
+TASK_17	Do not make this required. Users must be able to skip and work normally.
+
+SECTION_3_PRODUCT_LOGIC
+TASK_18	Make sure guided setup works with the current generation flow and does not break projects, brands, history, export, onboarding, trial, promo, or account state.
+TASK_19	If a user already has saved data, show guided setup only when relevant, not every time.
+TASK_20	Store guided-setup state per user if login/database is already present. Otherwise use the current persistence approach safely.
+TASK_21	Add a way to reopen or change starter role later if useful, but keep it discreet.
+
+SECTION_4_MULTI_LANGUAGE
+TASK_22	All new UI and helper text must use the existing i18n system.
+TASK_23	Do not hardcode visible strings in components.
+TASK_24	Add all new translation keys for Danish and English.
+TASK_25	Include translation keys for:
+- role chooser
+- starter guidance
+- prefills
+- buttons
+- skip actions
+- helper text
+- updated CTA text
+- upgraded visual labels or banners
+TASK_26	Use safe fallbacks so missing keys do not break rendering.
+
+SECTION_5_CONVERSION_AND_UX
+TASK_27	Use the visual polish to improve trust and conversion, especially around:
+- first impression
+- first input
+- first generation
+- trial/paywall
+- upgrade CTA
+TASK_28	Make the product feel like a guided professional tool, not just a blank AI box.
+TASK_29	Keep the core value visible: raw input to structured content output system.
+TASK_30	Reduce blank-page feeling for first-time users.
+TASK_31	Avoid adding friction. This must make starting easier, not slower.
+
+SECTION_6_SCOPE_CONTROL
+IMPORTANT_1	Do not build a complex persona engine.
+IMPORTANT_2	Do not build many industry-specific flows.
+IMPORTANT_3	Do not add video features.
+IMPORTANT_4	Do not redesign unrelated parts of the product.
+IMPORTANT_5	Do not make the UI flashy. Keep it premium, clear, and restrained.
+IMPORTANT_6	Keep implementation maintainable and aligned with the existing component system.
+
+DELIVERABLE_1	Implement the feature directly in code.
+DELIVERABLE_2	List changed files.
+DELIVERABLE_3	Show the new visual design decisions briefly.
+DELIVERABLE_4	Show the role options and what each one prefills.
+DELIVERABLE_5	Show all new translation keys for Danish and English.
+DELIVERABLE_6	Explain how this improves conversion and first-time usability briefly.
+SUCCESS_CRITERIA	The UI feels more premium and conversion-ready. New users get help starting fast. The guided setup is light and editable. The feature works cleanly in Danish and English.
+OUTPUT_STYLE	Be concrete, minimal, and implementation-focused.
