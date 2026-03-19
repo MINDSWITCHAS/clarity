@@ -2,10 +2,11 @@ import { useState } from "react";
 import { useListProjects, Project } from "@workspace/api-client-react";
 import { useProjectMutations } from "@/hooks/use-project-mutations";
 import { ProjectDialog } from "./project-dialog";
+import { HelpDialog } from "./help-dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Zap, Copy } from "lucide-react";
+import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,6 +44,7 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [duplicateSource, setDuplicateSource] = useState<Project | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const handleEdit = (project: Project, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -214,6 +216,20 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
           </div>
         )}
       </ScrollArea>
+
+      {/* Help footer */}
+      <div className="px-3 pb-3 pt-2 border-t border-border/40 shrink-0">
+        <button
+          type="button"
+          onClick={() => setHelpOpen(true)}
+          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-xs font-medium"
+        >
+          <HelpCircle className="w-3.5 h-3.5 shrink-0" />
+          How to use
+        </button>
+      </div>
+
+      <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
 
       <ProjectDialog
         open={isProjectDialogOpen}
