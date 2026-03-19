@@ -1,9 +1,22 @@
 import { useState } from "react";
-import { Project, ContentOutputType, GenerateContentBodyLanguage, ContentOutputRequest } from "@workspace/api-client-react";
+import {
+  Project,
+  ContentOutputType,
+  GenerateContentBodyLanguage,
+  ContentOutputRequest,
+} from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Label } from "@/components/ui/label";
-import { Sparkles, Linkedin, Twitter, Instagram, Presentation, Facebook, Check } from "lucide-react";
+import {
+  Sparkles,
+  Linkedin,
+  Twitter,
+  Instagram,
+  Presentation,
+  Facebook,
+  Check,
+  AlertCircle,
+} from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { motion, AnimatePresence } from "framer-motion";
@@ -14,29 +27,61 @@ function cn(...inputs: ClassValue[]) {
 
 const OUTPUT_TYPES = [
   { id: "linkedin_post", label: "LinkedIn Post", icon: Linkedin },
-  { id: "x_post", label: "X (Twitter) Post", icon: Twitter },
+  { id: "x_post", label: "X Post", icon: Twitter },
   { id: "instagram_caption", label: "Instagram Caption", icon: Instagram },
   { id: "facebook_post", label: "Facebook Post", icon: Facebook },
-  { id: "presentation_outline", label: "Presentation", icon: Presentation },
+  { id: "presentation_outline", label: "Presentation Outline", icon: Presentation },
 ] as const;
 
 interface GeneratorFormProps {
   project: Project;
-  onGenerate: (data: { inputText: string, language: GenerateContentBodyLanguage, outputs: ContentOutputRequest[] }) => void;
+  onGenerate: (data: {
+    inputText: string;
+    language: GenerateContentBodyLanguage;
+    outputs: ContentOutputRequest[];
+  }) => void;
   isGenerating: boolean;
 }
 
-export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFormProps) {
+function StepLabel({
+  number,
+  label,
+  done,
+}: {
+  number: number;
+  label: string;
+  done: boolean;
+}) {
+  return (
+    <div className="flex items-center gap-3 mb-3">
+      <div
+        className={cn(
+          "w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-colors",
+          done
+            ? "bg-primary text-primary-foreground"
+            : "bg-muted text-muted-foreground border border-border"
+        )}
+      >
+        {done ? <Check className="w-3.5 h-3.5" /> : number}
+      </div>
+      <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+        {label}
+      </span>
+    </div>
+  );
+}
+
+export function GeneratorForm({
+  project,
+  onGenerate,
+  isGenerating,
+}: GeneratorFormProps) {
   const [inputText, setInputText] = useState("");
   const [language, setLanguage] = useState<GenerateContentBodyLanguage>("english");
-  
-  // State for which outputs are selected and their counts
-  const [selectedOutputs, setSelectedOutputs] = useState<Record<string, number>>({
-    linkedin_post: 1
-  });
+  const [selectedOutputs, setSelectedOutputs] = useState<Record<string, number>>({});
 
   const handleToggleOutput = (typeId: string) => {
-    setSelectedOutputs(prev => {
+    setSelectedOutputs((prev) => {
       const next = { ...prev };
       if (next[typeId]) {
         delete next[typeId];
@@ -47,186 +92,249 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
     });
   };
 
-  const handleUpdateCount = (typeId: string, count: number) => {
-    if (count < 1 || count > 10) return;
-    setSelectedOutputs(prev => ({
-      ...prev,
-      [typeId]: count
-    }));
-  };
-
-  const handleSubmit = () => {
-    if (!inputText.trim()) return;
-    
-    const outputsPayload: ContentOutputRequest[] = Object.entries(selectedOutputs).map(([type, count]) => ({
-      type: type as ContentOutputType,
-      count
-    }));
-
-    if (outputsPayload.length === 0) return;
-
-    onGenerate({
-      inputText,
-      language,
-      outputs: outputsPayload
+  const handleUpdateCount = (typeId: string, delta: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setSelectedOutputs((prev) => {
+      const current = prev[typeId] ?? 1;
+      const next = current + delta;
+      if (next < 1 || next > 10) return prev;
+      return { ...prev, [typeId]: next };
     });
   };
 
-  const isReady = inputText.trim().length > 10 && Object.keys(selectedOutputs).length > 0;
+  const hasText = inputText.trim().length > 10;
+  const hasOutputs = Object.keys(selectedOutputs).length > 0;
+  const isReady = hasText && hasOutputs;
+
+  const missingReasons: string[] = [];
+  if (!hasText) missingReasons.push("Paste source text (minimum 10 characters)");
+  if (!hasOutputs) missingReasons.push("Select at least one output type");
+
+  const handleSubmit = () => {
+    if (!isReady) return;
+    const outputs: ContentOutputRequest[] = Object.entries(selectedOutputs).map(
+      ([type, count]) => ({ type: type as ContentOutputType, count })
+    );
+    onGenerate({ inputText, language, outputs });
+  };
+
+  const totalOutputs = Object.values(selectedOutputs).reduce((a, b) => a + b, 0);
 
   return (
     <div className="flex flex-col h-full bg-background">
-      <div className="px-8 py-6 border-b border-border/40 bg-card/50 backdrop-blur-sm sticky top-0 z-10 flex flex-col gap-1">
-        <h2 className="text-2xl font-display font-bold text-foreground flex items-center gap-2">
-          {project.name}
-          <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] uppercase font-bold tracking-widest border border-primary/20">Active</span>
-        </h2>
-        <p className="text-sm text-muted-foreground flex items-center gap-2">
-          <span className="font-medium text-foreground/70">Tone:</span> {project.toneOfVoice} 
-          <span className="text-border">•</span> 
-          <span className="font-medium text-foreground/70">Audience:</span> {project.audience}
-        </p>
+      {/* Project header */}
+      <div className="px-8 py-5 border-b border-border/50 bg-card/60 flex items-center justify-between">
+        <div>
+          <div className="flex items-center gap-2">
+            <h2 className="text-lg font-bold text-foreground">{project.name}</h2>
+            <span className="px-2 py-0.5 rounded-full bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-widest border border-primary/20">
+              Active
+            </span>
+          </div>
+          <p className="text-xs text-muted-foreground mt-0.5">
+            {project.toneOfVoice} · {project.audience}
+          </p>
+        </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-8 space-y-8">
-        
-        {/* Input Text Section */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <Label className="text-sm font-bold uppercase tracking-widest text-foreground/80">Source Material</Label>
-            <span className="text-xs text-muted-foreground">{inputText.length} chars</span>
-          </div>
-          <Textarea 
-            placeholder="Paste your raw thoughts, transcript, or article here to use as the base for content generation..."
-            className="min-h-[240px] text-base leading-relaxed p-5 bg-card border-border/60 shadow-sm focus-visible:ring-primary/20 focus-visible:border-primary/30 rounded-xl resize-y"
-            value={inputText}
-            onChange={(e) => setInputText(e.target.value)}
-          />
-        </section>
+      {/* Form body */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="p-8 space-y-10 max-w-2xl">
 
-        {/* Language Selection */}
-        <section className="space-y-3">
-          <Label className="text-sm font-bold uppercase tracking-widest text-foreground/80">Language</Label>
-          <div className="flex gap-3">
-            {[
-              { id: "english", label: "English" },
-              { id: "danish", label: "Danish" },
-              { id: "both", label: "Both" }
-            ].map(lang => (
-              <button
-                key={lang.id}
-                onClick={() => setLanguage(lang.id as GenerateContentBodyLanguage)}
-                className={cn(
-                  "px-5 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 border",
-                  language === lang.id 
-                    ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20" 
-                    : "bg-card text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
-                )}
-              >
-                {lang.label}
-              </button>
-            ))}
-          </div>
-        </section>
+          {/* Step 1 — Source text */}
+          <section>
+            <StepLabel number={1} label="Paste source text or transcript" done={hasText} />
+            <Textarea
+              placeholder="Paste your raw text, notes, interview transcript, article, or any other source material here…"
+              className="min-h-[180px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-primary/20 focus-visible:border-primary/40 rounded-xl resize-y"
+              value={inputText}
+              onChange={(e) => setInputText(e.target.value)}
+            />
+            {inputText.length > 0 && !hasText && (
+              <p className="mt-2 text-xs text-amber-600 flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                Add a bit more text to continue ({inputText.trim().length}/10 characters)
+              </p>
+            )}
+          </section>
 
-        {/* Outputs Configuration */}
-        <section className="space-y-4 pb-12">
-          <Label className="text-sm font-bold uppercase tracking-widest text-foreground/80 flex items-center justify-between">
-            <span>Outputs to Generate</span>
-            <span className="text-xs font-normal normal-case text-muted-foreground bg-muted px-2 py-1 rounded-md">
-              {Object.keys(selectedOutputs).length} selected
-            </span>
-          </Label>
-          
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {OUTPUT_TYPES.map((type) => {
-              const isSelected = !!selectedOutputs[type.id];
-              const Icon = type.icon;
-              
-              return (
-                <div 
-                  key={type.id}
+          {/* Step 2 — Language */}
+          <section>
+            <StepLabel number={2} label="Choose language" done={true} />
+            <div className="flex gap-2">
+              {(
+                [
+                  { id: "english", label: "English" },
+                  { id: "danish", label: "Danish" },
+                  { id: "both", label: "Both" },
+                ] as const
+              ).map((lang) => (
+                <button
+                  key={lang.id}
+                  onClick={() => setLanguage(lang.id)}
                   className={cn(
-                    "relative overflow-hidden rounded-xl border transition-all duration-300",
-                    isSelected 
-                      ? "border-primary/40 bg-primary/[0.02] shadow-sm" 
-                      : "border-border/60 bg-card hover:border-border hover:bg-muted/50"
+                    "px-5 py-2 rounded-lg text-sm font-medium transition-all border",
+                    language === lang.id
+                      ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                      : "bg-card text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
                   )}
                 >
-                  <button
-                    className="w-full flex items-center gap-3 p-4 text-left"
+                  {lang.label}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 text-xs text-muted-foreground">
+              {language === "both"
+                ? "Both Danish and English versions will be generated."
+                : `Content will be generated in ${language === "english" ? "English" : "Danish"}.`}
+            </p>
+          </section>
+
+          {/* Step 3 — Output types */}
+          <section>
+            <StepLabel number={3} label="Choose output types" done={hasOutputs} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {OUTPUT_TYPES.map((type) => {
+                const isSelected = !!selectedOutputs[type.id];
+                const Icon = type.icon;
+                const count = selectedOutputs[type.id] ?? 1;
+
+                return (
+                  <div
+                    key={type.id}
                     onClick={() => handleToggleOutput(type.id)}
-                  >
-                    <div className={cn(
-                      "w-5 h-5 rounded flex items-center justify-center border transition-colors",
-                      isSelected ? "bg-primary border-primary text-primary-foreground" : "border-muted-foreground/30"
-                    )}>
-                      {isSelected && <Check className="w-3.5 h-3.5" />}
-                    </div>
-                    <Icon className={cn("w-5 h-5", isSelected ? "text-primary" : "text-muted-foreground")} />
-                    <span className={cn("font-medium", isSelected ? "text-foreground" : "text-muted-foreground")}>
-                      {type.label}
-                    </span>
-                  </button>
-
-                  <AnimatePresence>
-                    {isSelected && (
-                      <motion.div 
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        className="px-4 pb-4 pt-1 flex items-center justify-between border-t border-primary/10 mx-4 mt-1"
-                      >
-                        <span className="text-xs text-muted-foreground font-medium uppercase tracking-wider">Variations</span>
-                        <div className="flex items-center gap-2 bg-background border rounded-lg p-1 shadow-sm">
-                          <button 
-                            className="w-7 h-7 flex items-center justify-center rounded hover:bg-muted text-muted-foreground disabled:opacity-30 transition-colors"
-                            onClick={() => handleUpdateCount(type.id, selectedOutputs[type.id] - 1)}
-                            disabled={selectedOutputs[type.id] <= 1}
-                          >
-                            -
-                          </button>
-                          <span className="w-6 text-center font-semibold text-sm">{selectedOutputs[type.id]}</span>
-                          <button 
-                            className="w-7 h-7 flex items-center justify-center rounded hover:bg-muted text-muted-foreground disabled:opacity-30 transition-colors"
-                            onClick={() => handleUpdateCount(type.id, selectedOutputs[type.id] + 1)}
-                            disabled={selectedOutputs[type.id] >= 10}
-                          >
-                            +
-                          </button>
-                        </div>
-                      </motion.div>
+                    className={cn(
+                      "rounded-xl border cursor-pointer transition-all select-none",
+                      isSelected
+                        ? "border-primary/50 bg-primary/[0.03] shadow-sm"
+                        : "border-border/60 bg-card hover:border-border hover:bg-muted/30"
                     )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                  >
+                    <div className="flex items-center gap-3 p-3.5">
+                      <div
+                        className={cn(
+                          "w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors",
+                          isSelected
+                            ? "bg-primary border-primary text-primary-foreground"
+                            : "border-muted-foreground/30"
+                        )}
+                      >
+                        {isSelected && <Check className="w-3 h-3" />}
+                      </div>
+                      <Icon
+                        className={cn(
+                          "w-4 h-4 shrink-0",
+                          isSelected ? "text-primary" : "text-muted-foreground"
+                        )}
+                      />
+                      <span
+                        className={cn(
+                          "text-sm font-medium",
+                          isSelected ? "text-foreground" : "text-muted-foreground"
+                        )}
+                      >
+                        {type.label}
+                      </span>
+                    </div>
 
+                    <AnimatePresence>
+                      {isSelected && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.2 }}
+                          className="overflow-hidden"
+                        >
+                          <div
+                            className="mx-3.5 mb-3 pt-2.5 border-t border-primary/10 flex items-center justify-between"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <span className="text-xs text-muted-foreground font-medium">
+                              Variations
+                            </span>
+                            <div className="flex items-center gap-1 bg-background border border-border/60 rounded-lg overflow-hidden">
+                              <button
+                                className="w-7 h-7 flex items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-30 transition-colors text-base"
+                                onClick={(e) => handleUpdateCount(type.id, -1, e)}
+                                disabled={count <= 1}
+                              >
+                                −
+                              </button>
+                              <span className="w-6 text-center text-sm font-semibold">
+                                {count}
+                              </span>
+                              <button
+                                className="w-7 h-7 flex items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-30 transition-colors text-base"
+                                onClick={(e) => handleUpdateCount(type.id, +1, e)}
+                                disabled={count >= 10}
+                              >
+                                +
+                              </button>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+            {!hasOutputs && (
+              <p className="mt-3 text-xs text-muted-foreground flex items-center gap-1.5">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                Select at least one output type above
+              </p>
+            )}
+          </section>
+
+          {/* Spacer for sticky bar */}
+          <div className="h-4" />
+        </div>
       </div>
 
-      {/* Floating Action Bar */}
-      <div className="p-6 border-t border-border/40 bg-card/80 backdrop-blur-md sticky bottom-0 z-20 flex justify-end">
-        <Button 
-          size="lg" 
+      {/* Sticky generate bar */}
+      <div className="border-t border-border/50 bg-card/90 backdrop-blur-md px-8 py-4 flex items-center justify-between gap-6 sticky bottom-0 z-20">
+        <div className="flex-1 min-w-0">
+          {!isReady ? (
+            <div className="flex flex-col gap-0.5">
+              {missingReasons.map((reason) => (
+                <p key={reason} className="text-xs text-muted-foreground flex items-center gap-1.5">
+                  <span className="w-1 h-1 rounded-full bg-muted-foreground/50 shrink-0" />
+                  {reason}
+                </p>
+              ))}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Ready to generate{" "}
+              <span className="font-semibold text-foreground">
+                {totalOutputs} {totalOutputs === 1 ? "piece" : "pieces"} of content
+              </span>{" "}
+              for <span className="font-semibold text-foreground">{project.name}</span>
+            </p>
+          )}
+        </div>
+
+        <Button
+          size="lg"
           disabled={!isReady || isGenerating}
           onClick={handleSubmit}
           className={cn(
-            "rounded-xl px-8 h-14 font-semibold text-base transition-all duration-300 relative overflow-hidden group",
-            isReady && !isGenerating 
-              ? "bg-primary text-primary-foreground shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/30 hover:-translate-y-0.5" 
-              : "opacity-50"
+            "shrink-0 rounded-xl px-7 h-12 font-semibold text-sm transition-all duration-200",
+            isReady && !isGenerating
+              ? "bg-primary text-primary-foreground shadow-md hover:shadow-lg hover:-translate-y-0.5"
+              : "opacity-50 cursor-not-allowed"
           )}
         >
           {isGenerating ? (
             <span className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 animate-pulse" />
-              Generating Magic...
+              <Sparkles className="w-4 h-4 animate-pulse" />
+              Generating…
             </span>
           ) : (
             <span className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+              <Sparkles className="w-4 h-4" />
               Generate Content
             </span>
           )}
