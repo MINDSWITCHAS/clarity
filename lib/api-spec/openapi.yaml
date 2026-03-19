@@ -314,6 +314,12 @@ components:
             - danish
             - english
             - both
+        ctaPreset:
+          type: string
+          enum:
+            - reflective
+            - challenging
+            - subtle_authority
         outputs:
           type: array
           items:

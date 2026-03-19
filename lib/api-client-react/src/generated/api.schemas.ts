@@ -87,10 +87,20 @@ export const GenerateContentBodyLanguage = {
   both: "both",
 } as const;
 
+export type GenerateContentBodyCtaPreset =
+  (typeof GenerateContentBodyCtaPreset)[keyof typeof GenerateContentBodyCtaPreset];
+
+export const GenerateContentBodyCtaPreset = {
+  reflective: "reflective",
+  challenging: "challenging",
+  subtle_authority: "subtle_authority",
+} as const;
+
 export interface GenerateContentBody {
   projectId: number;
   inputText: string;
   language: GenerateContentBodyLanguage;
+  ctaPreset?: GenerateContentBodyCtaPreset;
   outputs: ContentOutputRequest[];
 }
 

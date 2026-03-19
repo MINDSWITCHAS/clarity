@@ -1,5 +1,6 @@
 import {
   useGenerateContent,
+  GenerateContentBodyCtaPreset,
   GeneratedContentItem,
   ContentOutputRequest,
   GenerateContentBodyLanguage,
@@ -76,6 +77,7 @@ export default function Home() {
   const handleGenerate = async (data: {
     inputText: string;
     language: GenerateContentBodyLanguage;
+    ctaPreset: GenerateContentBodyCtaPreset | null;
     outputs: ContentOutputRequest[];
   }) => {
     if (!activeProjectId) return;
@@ -86,6 +88,7 @@ export default function Home() {
           projectId: activeProjectId,
           inputText: data.inputText,
           language: data.language,
+          ...(data.ctaPreset ? { ctaPreset: data.ctaPreset } : {}),
           outputs: data.outputs,
         },
       });

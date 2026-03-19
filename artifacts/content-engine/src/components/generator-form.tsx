@@ -3,6 +3,7 @@ import {
   Project,
   ContentOutputType,
   GenerateContentBodyLanguage,
+  GenerateContentBodyCtaPreset,
   ContentOutputRequest,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
@@ -42,15 +43,39 @@ const OUTPUT_TYPES = [
   { id: "presentation_outline", label: "Presentation", icon: Presentation },
 ] as const;
 
+const CTA_PRESETS: Array<{
+  id: GenerateContentBodyCtaPreset;
+  label: string;
+  description: string;
+}> = [
+  {
+    id: "reflective",
+    label: "Reflective",
+    description: "Makes the reader sit with something. No CTA — just weight.",
+  },
+  {
+    id: "challenging",
+    label: "Challenging",
+    description: "Pushes an assumption they haven't examined. Ends with tension.",
+  },
+  {
+    id: "subtle_authority",
+    label: "Subtle authority",
+    description: "Quiet invitation. The obvious next step for someone who gets it.",
+  },
+];
+
 interface FormState {
   inputText: string;
   language: GenerateContentBodyLanguage;
+  ctaPreset: GenerateContentBodyCtaPreset | null;
   selectedOutputs: Record<string, number>;
 }
 
 const DEFAULT_STATE: FormState = {
   inputText: "",
   language: "english",
+  ctaPreset: null,
   selectedOutputs: { linkedin_post: 1 },
 };
 
@@ -59,6 +84,7 @@ interface GeneratorFormProps {
   onGenerate: (data: {
     inputText: string;
     language: GenerateContentBodyLanguage;
+    ctaPreset: GenerateContentBodyCtaPreset | null;
     outputs: ContentOutputRequest[];
   }) => void;
   isGenerating: boolean;
@@ -95,7 +121,7 @@ function StepBadge({ n, done }: { n: number; done: boolean }) {
 
 export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFormProps) {
   const [state, setState] = useState<FormState>(() => loadFormState(project.id));
-  const { inputText, language, selectedOutputs } = state;
+  const { inputText, language, ctaPreset, selectedOutputs } = state;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { files, isUploading, upload, remove } = useProjectFiles(project.id);
@@ -118,6 +144,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
 
   const setLanguage = useCallback((lang: GenerateContentBodyLanguage) =>
     setState((s) => ({ ...s, language: lang })), []);
+
+  const setCtaPreset = useCallback((preset: GenerateContentBodyCtaPreset | null) =>
+    setState((s) => ({ ...s, ctaPreset: s.ctaPreset === preset ? null : preset })), []);
 
   const handleToggleOutput = useCallback((typeId: string) => {
     setState((s) => {
@@ -159,6 +188,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
     onGenerate({
       inputText,
       language,
+      ctaPreset,
       outputs: Object.entries(selectedOutputs).map(([type, count]) => ({
         type: type as ContentOutputType,
         count,
@@ -273,10 +303,63 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
             )}
           </section>
 
-          {/* ── Step 3: Output types ── */}
+          {/* ── Step 3: CTA Style ── */}
+          <section>
+            <div className="flex items-center gap-2 mb-1">
+              <StepBadge n={3} done={ctaPreset !== null} />
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+                Closing style
+              </span>
+              <span className="text-xs text-muted-foreground normal-case font-normal tracking-normal ml-1">
+                optional · overrides brand default
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
+              How should this content end? Leave blank to use the brand's default CTA style.
+            </p>
+            <div className="space-y-2 ml-0">
+              {CTA_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setCtaPreset(preset.id)}
+                  className={cn(
+                    "w-full text-left px-4 py-3 rounded-xl border transition-all",
+                    ctaPreset === preset.id
+                      ? "border-primary/50 bg-primary/[0.04] shadow-sm"
+                      : "border-border/60 bg-card hover:border-border hover:bg-muted/30"
+                  )}
+                >
+                  <div className="flex items-center gap-2">
+                    <div className={cn(
+                      "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
+                      ctaPreset === preset.id
+                        ? "border-primary bg-primary"
+                        : "border-muted-foreground/30"
+                    )}>
+                      {ctaPreset === preset.id && (
+                        <div className="w-1.5 h-1.5 rounded-full bg-white" />
+                      )}
+                    </div>
+                    <span className={cn(
+                      "text-sm font-semibold",
+                      ctaPreset === preset.id ? "text-foreground" : "text-muted-foreground"
+                    )}>
+                      {preset.label}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1 ml-6 leading-relaxed">
+                    {preset.description}
+                  </p>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {/* ── Step 4: Output types ── */}
           <section>
             <div className="flex items-center gap-2 mb-3">
-              <StepBadge n={3} done={hasOutputs} />
+              <StepBadge n={4} done={hasOutputs} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 Output types
               </span>
@@ -356,10 +439,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
             )}
           </section>
 
-          {/* ── Step 4: Reference files ── */}
+          {/* ── Step 5: Reference files ── */}
           <section>
             <div className="flex items-center gap-2 mb-3">
-              <StepBadge n={4} done={files.length > 0} />
+              <StepBadge n={5} done={files.length > 0} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 Reference files
               </span>

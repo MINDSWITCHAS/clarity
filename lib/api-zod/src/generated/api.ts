@@ -106,6 +106,7 @@ export const GenerateContentBody = zod.object({
   projectId: zod.number(),
   inputText: zod.string(),
   language: zod.enum(["danish", "english", "both"]),
+  ctaPreset: zod.enum(["reflective", "challenging", "subtle_authority"]).optional(),
   outputs: zod.array(
     zod.object({
       type: zod.enum([
