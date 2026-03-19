@@ -82,15 +82,15 @@
 :root {
   /* ── Backgrounds — Clean light (Notion / Linear light style) ── */
   --background: 220 20% 96%;        /* very light blue-tinted white */
-  --foreground: 222 47% 8%;         /* near-black navy — maximum readability */
+  --foreground: 222 47% 5%;         /* near-black */
 
-  --card: 0 0% 100%;                /* pure white cards */
-  --card-foreground: 222 47% 8%;
-  --card-border: 220 13% 86%;
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 5%;
+  --card-border: 220 13% 84%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 8%;
-  --popover-border: 220 13% 86%;
+  --popover-foreground: 222 47% 5%;
+  --popover-border: 220 13% 84%;
 
   /* ── Primary — blue CTAs, active states, links ── */
   --primary: 221 83% 55%;
@@ -99,16 +99,16 @@
 
   /* ── Secondary ── */
   --secondary: 220 14% 92%;
-  --secondary-foreground: 222 47% 8%;
+  --secondary-foreground: 222 47% 5%;
   --secondary-border: 220 13% 82%;
 
   --muted: 220 14% 93%;
-  --muted-foreground: 220 18% 32%;   /* darkened — was 46%, now 32% for clear contrast */
+  --muted-foreground: 220 20% 22%;   /* very dark gray — high contrast secondary text */
   --muted-border: 220 13% 84%;
 
   /* ── Accent ── */
   --accent: 220 14% 91%;
-  --accent-foreground: 222 47% 8%;
+  --accent-foreground: 222 47% 5%;
   --accent-border: 220 13% 80%;
 
   /* ── Sidebar — slightly darker than background ── */
