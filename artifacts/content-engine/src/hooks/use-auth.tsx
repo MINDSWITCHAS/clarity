@@ -7,9 +7,13 @@ import {
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
+export type UserTier = "trial" | "limited" | "locked";
+
 export interface AuthUser {
   id: number;
   email: string;
+  generationsUsed: number;
+  tier: UserTier;
 }
 
 interface AuthContextValue {
@@ -18,9 +22,21 @@ interface AuthContextValue {
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  refreshUsage: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+async function fetchMe(): Promise<AuthUser | null> {
+  try {
+    const r = await fetch("/api/auth/me", { credentials: "include" });
+    if (!r.ok) return null;
+    const data = await r.json();
+    return data?.user ?? null;
+  } catch {
+    return null;
+  }
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
@@ -28,14 +44,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    fetch("/api/auth/me", { credentials: "include" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (data?.user) setUser(data.user);
-      })
-      .catch(() => {})
+    fetchMe()
+      .then((u) => { if (u) setUser(u); })
       .finally(() => setIsLoading(false));
   }, []);
+
+  const refreshUsage = async () => {
+    const u = await fetchMe();
+    if (u) setUser(u);
+  };
 
   const login = async (email: string, password: string) => {
     const r = await fetch("/api/auth/login", {
@@ -46,8 +63,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const data = await r.json();
     if (!r.ok) throw new Error(data.error ?? "Login failed");
-    setUser(data.user);
+    setUser(data.user ?? null);
     queryClient.invalidateQueries();
+    await refreshUsage();
   };
 
   const signup = async (email: string, password: string) => {
@@ -59,8 +77,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const data = await r.json();
     if (!r.ok) throw new Error(data.error ?? "Signup failed");
-    setUser(data.user);
+    setUser(data.user ?? null);
     queryClient.invalidateQueries();
+    await refreshUsage();
   };
 
   const logout = async () => {
@@ -74,7 +93,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, signup, logout }}>
+    <AuthContext.Provider value={{ user, isLoading, login, signup, logout, refreshUsage }}>
       {children}
     </AuthContext.Provider>
   );

@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
-import { db, usersTable } from "@workspace/db";
+import { eq, count } from "drizzle-orm";
+import { db, usersTable, generationsTable } from "@workspace/db";
 import { requireAuth, makeToken } from "../middleware/auth";
 
 const router: IRouter = Router();
@@ -81,8 +81,17 @@ router.post("/auth/logout", (_req, res): void => {
   res.json({ ok: true });
 });
 
-router.get("/auth/me", requireAuth, (req, res): void => {
-  res.json({ user: req.user });
+router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
+  const [row] = await db
+    .select({ value: count() })
+    .from(generationsTable)
+    .where(eq(generationsTable.userId, req.user.id));
+
+  const generationsUsed = Number(row?.value ?? 0);
+  const tier =
+    generationsUsed >= 10 ? "locked" : generationsUsed >= 5 ? "limited" : "trial";
+
+  res.json({ user: { ...req.user, generationsUsed, tier } });
 });
 
 export default router;
