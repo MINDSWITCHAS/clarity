@@ -1,0 +1,48 @@
+MODE	Build next feature
+PRIORITY	High
+GOAL	Implement a Stripe-ready payment and subscription flow for the Pro plan in a simple, clean, maintainable way without overbuilding.
+CONTEXT	The app is a premium multi-language Content Engine SaaS in Replit. MVP exists. Core flows are already built. Proof of concept still matters more than revenue, but the product should now be structurally ready for paid upgrades. Promo codes and trial logic must continue to work cleanly.
+CORE_REQUIREMENT	Build the payment architecture so it is ready for real Stripe subscriptions and works cleanly with multi-language UI.
+PLAN	One Pro plan only for now.
+PRICE_MONTHLY	29 EUR per month
+PRICE_ANNUAL	290 EUR per year optional
+TASK_1	Create a clean subscription model with plan status, billing interval, subscription state, and access state.
+TASK_2	Prepare Stripe integration points for checkout session creation, subscription status sync, and webhook handling.
+TASK_3	Add upgrade UI that lets the user choose monthly or annual Pro.
+TASK_4	Keep the pricing UX simple. No extra plans, bundles, or complex upsells.
+TASK_5	Make sure promo code logic can be applied before checkout and passed into the payment flow later in a clean way.
+TASK_6	Define clear access states: trial_active, trial_limited, locked, promo_active, pro_active, pro_past_due, pro_canceled.
+TASK_7	Ensure the app can decide access correctly based on trial state, promo state, and subscription state.
+TASK_8	Add clear upgrade and manage-plan entry points in the UI.
+TASK_9	Add a success state after upgrade and a fallback cancel state after checkout cancellation.
+TASK_10	Add a billing/account section with current plan, status, billing interval, and access summary.
+TASK_11	If full live Stripe hookup is not possible yet, build the full structure with mock-safe implementation points and clear placeholders for environment variables and webhook wiring.
+TASK_12	Keep implementation compact and future-safe. No invoice history, seat logic, tax complexity, or enterprise billing.
+MULTI_LANGUAGE_1	All payment, pricing, billing, upgrade, checkout, success, cancel, and account text must use the i18n system.
+MULTI_LANGUAGE_2	Do not hardcode visible strings inside components.
+MULTI_LANGUAGE_3	Add translation keys for all new payment-related UI.
+MULTI_LANGUAGE_4	Support at least Danish and English using the app’s existing language structure.
+MULTI_LANGUAGE_5	Use safe fallbacks so missing keys do not crash rendering.
+STRIPE_STRUCTURE_1	Prepare environment variable placeholders for Stripe secret key, publishable key, webhook secret, monthly price ID, and annual price ID.
+STRIPE_STRUCTURE_2	Create a clean server-side place for checkout session creation.
+STRIPE_STRUCTURE_3	Create a clean server-side place for webhook event handling.
+STRIPE_STRUCTURE_4	Structure code so real Stripe can be activated with minimal extra work.
+PROMO_INTERACTION_1	If a valid promo code gives 100 percent access, the user should not be forced into paid checkout.
+PROMO_INTERACTION_2	If a promo code gives a partial discount, prepare logic so Stripe can later consume that discount path cleanly.
+PROMO_INTERACTION_3	Do not break existing trial logic.
+TRIAL_RULE	Keep existing trial model unchanged: 5 full generations, then 5 limited without export or copy, then locked unless promo or Pro access is active.
+UX_1	Keep billing UI premium, calm, and minimal.
+UX_2	Show only the most important information.
+UX_3	Make the recommended plan action obvious.
+UX_4	Show concise status messages only.
+IMPORTANT_1	Do not build public campaign logic.
+IMPORTANT_2	Do not build team billing or multi-seat subscriptions.
+IMPORTANT_3	Do not redesign the whole pricing page.
+IMPORTANT_4	Focus on Stripe-ready architecture and usable upgrade flow.
+DELIVERABLE_1	Implement the feature directly in code.
+DELIVERABLE_2	List changed files.
+DELIVERABLE_3	Show the subscription and access-state model.
+DELIVERABLE_4	Show all new translation keys added for Danish and English.
+DELIVERABLE_5	Explain what is fully working now versus what still needs real Stripe credentials or webhook setup.
+SUCCESS_CRITERIA	The app has a clear Pro upgrade path, a billing/account area, clean access-state logic, and a Stripe-ready structure that supports monthly and annual billing in multiple languages.
+OUTPUT_STYLE	Be concrete, minimal, and implementation-focused.

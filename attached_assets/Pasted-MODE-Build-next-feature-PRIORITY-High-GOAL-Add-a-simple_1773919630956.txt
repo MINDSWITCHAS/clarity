@@ -1,0 +1,36 @@
+MODE	Build next feature
+PRIORITY	High
+GOAL	Add a simple, elegant onboarding and help layer that works in multiple languages and improves first-time usability without making the product feel heavy.
+CONTEXT	The app is a premium multi-language Content Engine SaaS in Replit. MVP already exists with generation, structured output, history, export, UI polish, language features, pricing direction, and promo-code/private-testing work in progress. We want faster activation and less confusion for first-time users.
+CORE_REQUIREMENT	The onboarding/help layer must support multiple languages from the beginning and follow the existing i18n setup.
+TASK_1	Add a lightweight onboarding flow for first-time users.
+TASK_2	Design it as minimal step-based guidance, not a long tutorial.
+TASK_3	Focus onboarding on the real product flow: choose project or brand, add input, generate, review structured output, copy to Canva or export.
+TASK_4	Add a persistent but discreet help entry point in the UI so users can reopen guidance later.
+TASK_5	Add contextual help for the most important areas only: input area, output types, export, trial limits, and promo or upgrade area if relevant.
+TASK_6	Make sure the help layer feels premium, calm, and simple. No clutter, no gamification, no noisy coach marks everywhere.
+TASK_7	Store onboarding state so users can dismiss it and not see it every time.
+TASK_8	Add a reset option so onboarding can be reopened manually from settings or help.
+MULTI_LANGUAGE_1	All onboarding and help text must use the existing i18n system.
+MULTI_LANGUAGE_2	Do not hardcode visible text directly in components.
+MULTI_LANGUAGE_3	Add translation keys for all new labels, titles, descriptions, buttons, tooltips, empty states, and help messages.
+MULTI_LANGUAGE_4	Use safe fallbacks so missing translation keys do not break rendering.
+MULTI_LANGUAGE_5	Ensure onboarding state and help UI work regardless of selected language.
+LANGUAGES	Support at least the current app languages already present in the product, including Danish and English.
+UX_1	Keep copy short and clear.
+UX_2	Use larger spacing, strong hierarchy, and premium calm visuals.
+UX_3	Prefer modals, drawers, or a compact guided overlay instead of intrusive walkthrough behavior.
+UX_4	Let users skip onboarding immediately.
+UX_5	Make the first action obvious.
+CONTENT_STRUCTURE	Create onboarding/help content for these areas: what this tool does, what to paste as input, what output types mean, how to use the result in Canva, what happens in the trial, and where to get back to help.
+IMPORTANT_1	Do not redesign the full app.
+IMPORTANT_2	Do not add video generation or unrelated features.
+IMPORTANT_3	Do not make the onboarding too long.
+IMPORTANT_4	Keep implementation maintainable and aligned with existing component patterns.
+DELIVERABLE_1	Implement the onboarding/help layer directly in code.
+DELIVERABLE_2	List changed files.
+DELIVERABLE_3	Show all new translation keys added.
+DELIVERABLE_4	Explain how onboarding state is stored.
+DELIVERABLE_5	Confirm how the feature behaves in Danish and English.
+SUCCESS_CRITERIA	New users understand the flow quickly. Help can be reopened. The feature works cleanly in multiple languages. No visible hardcoded strings. UI remains premium and simple.
+OUTPUT_STYLE	Be concrete, minimal, and implementation-focused.
