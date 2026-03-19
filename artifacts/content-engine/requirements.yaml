@@ -1,0 +1,14 @@
+packages:
+  "framer-motion": "For smooth layout transitions and revealing generated content cards elegantly"
+  "react-hook-form": "For robust form state management"
+  "@hookform/resolvers": "For Zod validation integration with react-hook-form"
+  "clsx": "For conditional tailwind classes"
+  "tailwind-merge": "For merging tailwind classes safely"
+  "date-fns": "For formatting project creation dates"
+
+images: []
+
+notes:
+  - "The app uses a split-pane layout for content generation: configuration on the left, results on the right."
+  - "API hooks are imported directly from @workspace/api-client-react as per implementation notes."
+  - "No auth is required. Global state (active project) is managed at the top page level."

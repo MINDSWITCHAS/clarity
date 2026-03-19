@@ -1,15 +1,18 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Content Engine API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: projects
+    description: Project (brand) management
+  - name: content
+    description: Content generation
 paths:
   /healthz:
     get:
@@ -24,6 +27,149 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /projects:
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List all projects
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a new project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProjectBody"
+      responses:
+        "201":
+          description: Created project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /projects/{id}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get a project by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    patch:
+      operationId: updateProject
+      tags: [projects]
+      summary: Update a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProjectBody"
+      responses:
+        "200":
+          description: Updated project
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteProject
+      tags: [projects]
+      summary: Delete a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /content/generate:
+    post:
+      operationId: generateContent
+      tags: [content]
+      summary: Generate content based on a project and input text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateContentBody"
+      responses:
+        "200":
+          description: Generated content
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GenerateContentResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Project not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +180,150 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        purpose:
+          type: string
+        toneOfVoice:
+          type: string
+        audience:
+          type: string
+        brandGuidelines:
+          type: string
+        ctaStyle:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - purpose
+        - toneOfVoice
+        - audience
+        - brandGuidelines
+        - ctaStyle
+        - createdAt
+        - updatedAt
+
+    CreateProjectBody:
+      type: object
+      properties:
+        name:
+          type: string
+        purpose:
+          type: string
+        toneOfVoice:
+          type: string
+        audience:
+          type: string
+        brandGuidelines:
+          type: string
+        ctaStyle:
+          type: string
+      required:
+        - name
+        - purpose
+        - toneOfVoice
+        - audience
+        - brandGuidelines
+        - ctaStyle
+
+    UpdateProjectBody:
+      type: object
+      properties:
+        name:
+          type: string
+        purpose:
+          type: string
+        toneOfVoice:
+          type: string
+        audience:
+          type: string
+        brandGuidelines:
+          type: string
+        ctaStyle:
+          type: string
+
+    ContentOutputType:
+      type: string
+      enum:
+        - linkedin_post
+        - x_post
+        - instagram_caption
+        - presentation_outline
+        - facebook_post
+
+    ContentOutputRequest:
+      type: object
+      properties:
+        type:
+          $ref: "#/components/schemas/ContentOutputType"
+        count:
+          type: integer
+          minimum: 1
+          maximum: 10
+      required:
+        - type
+        - count
+
+    GeneratedContentItem:
+      type: object
+      properties:
+        type:
+          $ref: "#/components/schemas/ContentOutputType"
+        index:
+          type: integer
+        content:
+          type: string
+      required:
+        - type
+        - index
+        - content
+
+    GenerateContentBody:
+      type: object
+      properties:
+        projectId:
+          type: integer
+        inputText:
+          type: string
+        language:
+          type: string
+          enum:
+            - danish
+            - english
+            - both
+        outputs:
+          type: array
+          items:
+            $ref: "#/components/schemas/ContentOutputRequest"
+      required:
+        - projectId
+        - inputText
+        - language
+        - outputs
+
+    GenerateContentResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/GeneratedContentItem"
+      required:
+        - items
