@@ -1,0 +1,87 @@
+MODE	Add role-based demo prefills
+PRIORITY	High
+GOAL	Add prefilled demo input content for each starter role so new users can click through the product and generate output immediately.
+
+CONTEXT	The product has a lightweight role-based guided setup with 6 roles:
+- Recruiter
+- Consultant
+- Coach
+- Founder
+- B2B Business
+- E-commerce
+
+CORE_REQUIREMENT	Each role must include ready-to-use prefilled demo content so a first-time user can test the full generation flow without writing from scratch.
+
+TASK_1	For each of the 6 roles, add one high-quality demo preset.
+TASK_2	Each preset must prefill these fields where relevant:
+- source text
+- target audience
+- tone of voice
+- output type
+- optional objective or angle
+TASK_3	Make the demo content realistic, useful, and strong enough to generate a good first result.
+TASK_4	Keep all prefills editable by the user.
+TASK_5	Auto-apply the preset when a user selects a role in the guided setup.
+TASK_6	Make it possible to clear or overwrite the preset easily.
+TASK_7	If the user skips role selection, do not force any preset.
+
+ROLE_1	Recruiter
+ROLE_1_SOURCE_TEXT	We are hiring a Senior Project Manager to lead complex client projects across digital transformation and operations. The role requires strong stakeholder management, structured execution, and the ability to translate strategy into action. We are looking for someone experienced, proactive, and comfortable working across teams.
+ROLE_1_TARGET_AUDIENCE	Experienced project managers and operations profiles
+ROLE_1_TONE_OF_VOICE	Professional, clear, trustworthy
+ROLE_1_OUTPUT_TYPE	LinkedIn post
+ROLE_1_OBJECTIVE	Attract qualified candidates
+
+ROLE_2	Consultant
+ROLE_2_SOURCE_TEXT	Many companies invest in growth before fixing the structural issues that limit scalability. In our recent client work, we saw that unclear ownership, fragmented reporting, and weak commercial prioritization slowed growth more than market conditions did. The biggest gains came from simplification and sharper decision structures.
+ROLE_2_TARGET_AUDIENCE	CEOs, founders, decision-makers
+ROLE_2_TONE_OF_VOICE	Analytical, expert, calm
+ROLE_2_OUTPUT_TYPE	LinkedIn post
+ROLE_2_OBJECTIVE	Build authority through insight
+
+ROLE_3	Coach
+ROLE_3_SOURCE_TEXT	A lot of professionals are not actually stuck because they lack ability. They are stuck because they are carrying too many thoughts without structure. When everything feels equally important, action becomes harder. Progress often starts when we reduce noise, define the real question, and choose one clear direction.
+ROLE_3_TARGET_AUDIENCE	Professionals seeking clarity and development
+ROLE_3_TONE_OF_VOICE	Calm, reflective, supportive
+ROLE_3_OUTPUT_TYPE	LinkedIn post
+ROLE_3_OBJECTIVE	Create recognition and trust
+
+ROLE_4	Founder
+ROLE_4_SOURCE_TEXT	Building a company is often presented as speed, growth, and momentum. But in reality, many of the most important founder decisions are about focus, trade-offs, and saying no. We have become much better at execution after reducing complexity and forcing clearer priorities across product, sales, and delivery.
+ROLE_4_TARGET_AUDIENCE	Founders, operators, startup leaders
+ROLE_4_TONE_OF_VOICE	Strategic, clear, credible
+ROLE_4_OUTPUT_TYPE	LinkedIn post
+ROLE_4_OBJECTIVE	Share founder perspective and strengthen positioning
+
+ROLE_5	B2B Business
+ROLE_5_SOURCE_TEXT	We help industrial companies improve operational performance through structured process optimization, better reporting, and stronger execution discipline. Our work typically reduces waste, improves delivery precision, and creates a clearer basis for management decisions.
+ROLE_5_TARGET_AUDIENCE	Operations leaders and B2B decision-makers
+ROLE_5_TONE_OF_VOICE	Professional, clear, value-driven
+ROLE_5_OUTPUT_TYPE	Service positioning post
+ROLE_5_OBJECTIVE	Explain value clearly and generate interest
+
+ROLE_6	E-commerce
+ROLE_6_SOURCE_TEXT	Our new everyday tote bag is designed for people who want something practical, durable, and minimal. It is made from heavyweight organic cotton, has reinforced straps, and works for work, shopping, and travel. The design is simple, functional, and made to last.
+ROLE_6_TARGET_AUDIENCE	Style-conscious online shoppers
+ROLE_6_TONE_OF_VOICE	Clear, persuasive, energetic but controlled
+ROLE_6_OUTPUT_TYPE	Product marketing post
+ROLE_6_OBJECTIVE	Improve product conversion
+
+MULTI_LANGUAGE_1	All preset labels and UI text must use i18n.
+MULTI_LANGUAGE_2	The actual demo source texts can exist in the default app language first, but structure the system so localized demo presets can be added later.
+MULTI_LANGUAGE_3	Support at least Danish and English UI labels for demo/prefill behavior.
+
+UX_1	Add a subtle label such as “Starter example” or equivalent in the UI.
+UX_2	Make it clear that users can edit everything.
+UX_3	Keep the experience fast: choose role, see prefilled fields, generate.
+
+IMPORTANT_1	Do not overbuild a template engine.
+IMPORTANT_2	Do not add many presets per role yet.
+IMPORTANT_3	Keep this maintainable and tied to the existing guided setup.
+
+DELIVERABLE_1	Implement the role-based demo prefills directly in code.
+DELIVERABLE_2	List changed files.
+DELIVERABLE_3	Show how presets are mapped to roles.
+DELIVERABLE_4	Confirm how users can edit or clear them.
+SUCCESS_CRITERIA	New users can choose a role and immediately test the product with strong prefilled example input.
+OUTPUT_STYLE	Be concrete, minimal, and implementation-focused.

@@ -1,0 +1,47 @@
+MODE	Create structured brand templates
+PRIORITY	High
+GOAL	Create 6 ready-to-use structured brand layers for role-based content generation.
+
+TEMPLATE_1_ROLE	Recruiter
+WHAT_THIS_BRAND_DOES	Helps attract, engage, and convert candidates through clear, professional job communication and employer branding content.
+HOW_THIS_BRAND_SOUNDS	Professional, clear, structured, trustworthy. Avoid hype. Focus on clarity and role fit.
+TARGET_AUDIENCE	Job candidates, professionals, hiring managers.
+CORE_VALUE_PROPOSITION	Transforms hiring communication into structured, compelling content that attracts the right candidates.
+KEY_PROBLEMS_WE_SOLVE	Unclear job posts, low candidate quality, weak employer branding.
+
+TEMPLATE_2_ROLE	Konsulent
+WHAT_THIS_BRAND_DOES	Transforms expertise, insights, and cases into structured, high-value content that builds authority and trust.
+HOW_THIS_BRAND_SOUNDS	Analytical, precise, calm, expert-level. No fluff.
+TARGET_AUDIENCE	Decision-makers, business leaders.
+CORE_VALUE_PROPOSITION	Turns experience into clear, credible thought leadership content.
+KEY_PROBLEMS_WE_SOLVE	Vague messaging, low differentiation, unclear value.
+
+TEMPLATE_3_ROLE	Coach
+WHAT_THIS_BRAND_DOES	Helps individuals gain clarity and progress through structured reflection and actionable insights.
+HOW_THIS_BRAND_SOUNDS	Calm, clear, reflective, supportive but not soft.
+TARGET_AUDIENCE	Professionals seeking growth and direction.
+CORE_VALUE_PROPOSITION	Turns thoughts into structured clarity and actionable direction.
+KEY_PROBLEMS_WE_SOLVE	Confusion, lack of direction, scattered thinking.
+
+TEMPLATE_4_ROLE	Founder
+WHAT_THIS_BRAND_DOES	Communicates vision, strategy, and business thinking in a structured and credible way.
+HOW_THIS_BRAND_SOUNDS	Confident, structured, strategic, not hype-driven.
+TARGET_AUDIENCE	Investors, team members, business network.
+CORE_VALUE_PROPOSITION	Turns business thinking into clear, structured communication.
+KEY_PROBLEMS_WE_SOLVE	Unclear messaging, weak positioning, lack of authority.
+
+TEMPLATE_5_ROLE	B2B Business
+WHAT_THIS_BRAND_DOES	Communicates services, value propositions, and expertise in a clear and structured way.
+HOW_THIS_BRAND_SOUNDS	Professional, clear, benefit-driven, structured.
+TARGET_AUDIENCE	Business customers and decision-makers.
+CORE_VALUE_PROPOSITION	Turns complex services into understandable and compelling communication.
+KEY_PROBLEMS_WE_SOLVE	Unclear offers, weak messaging, low conversion.
+
+TEMPLATE_6_ROLE	E-commerce
+WHAT_THIS_BRAND_DOES	Converts products and offers into engaging, conversion-focused content.
+HOW_THIS_BRAND_SOUNDS	Clear, persuasive, energetic but controlled.
+TARGET_AUDIENCE	Consumers and online shoppers.
+CORE_VALUE_PROPOSITION	Turns product value into clear and attractive content.
+KEY_PROBLEMS_WE_SOLVE	Low conversion, weak product messaging, unclear differentiation.
+
+IMPORTANT	All templates must be editable in UI and used as prefills when role is selected.
