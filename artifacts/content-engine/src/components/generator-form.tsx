@@ -134,7 +134,7 @@ interface FormState {
 
 const DEFAULT_STATE: FormState = {
   inputText: "",
-  language: "english",
+  language: "danish",
   ctaPreset: null,
   selectedOutputs: { linkedin_post: 1 },
   templateId: "linkedin_post",

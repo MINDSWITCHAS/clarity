@@ -16,7 +16,7 @@ function getInitialLocale(): Locale {
     const stored = localStorage.getItem(LS_KEY);
     if (stored === "en" || stored === "da") return stored;
   } catch {}
-  return "en";
+  return "da";
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {
