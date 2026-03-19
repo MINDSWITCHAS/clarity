@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
-import { db, projectsTable } from "@workspace/db";
+import { db, projectsTable, projectFilesTable } from "@workspace/db";
 import { GenerateContentBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 
@@ -93,6 +93,17 @@ router.post("/content/generate", async (req, res): Promise<void> => {
     return;
   }
 
+  // Fetch reference documents for this project
+  const projectFiles = await db
+    .select()
+    .from(projectFilesTable)
+    .where(eq(projectFilesTable.projectId, projectId));
+
+  const referenceContext = projectFiles
+    .filter((f) => f.textContent)
+    .map((f) => `--- Reference document: ${f.filename} ---\n${f.textContent}`)
+    .join("\n\n");
+
   const languages: Array<"danish" | "english"> =
     language === "both" ? ["danish", "english"] : [language as "danish" | "english"];
 
@@ -107,7 +118,7 @@ Brand context:
 - Who reads this: ${project.audience}
 - Brand principles: ${project.brandGuidelines}
 - How to close: ${project.ctaStyle}
-
+${referenceContext ? `\nBrand reference material (use this to inform the content but do not copy it verbatim):\n${referenceContext}` : ""}
 Writing rules you follow without exception:
 - Every piece of content must earn its place. If a sentence doesn't add tension, insight, or momentum — cut it.
 - Lead with the sharpest thing you have. Never bury the point.

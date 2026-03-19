@@ -150,7 +150,7 @@ export function ProjectDialog({
               </Label>
               <Textarea
                 placeholder="What does this brand do, and what are you trying to achieve with this content? Be specific — the more detail you give, the sharper the output."
-                className="min-h-[90px] resize-y bg-background leading-relaxed"
+                className="min-h-[140px] resize-y bg-background leading-relaxed"
                 {...form.register("purpose")}
               />
               {form.formState.errors.purpose && (
@@ -167,7 +167,7 @@ export function ProjectDialog({
               </Label>
               <Textarea
                 placeholder="How should this brand sound? e.g. Direct and confident, like a peer — not a vendor. Avoids corporate jargon. Uses short sentences."
-                className="min-h-[80px] resize-y bg-background leading-relaxed"
+                className="min-h-[120px] resize-y bg-background leading-relaxed"
                 {...form.register("toneOfVoice")}
               />
               {form.formState.errors.toneOfVoice && (
@@ -184,7 +184,7 @@ export function ProjectDialog({
               </Label>
               <Textarea
                 placeholder="Who is reading this? Their role, their problems, what they care about. e.g. B2B founders who are tired of agency fluff and want direct answers."
-                className="min-h-[80px] resize-y bg-background leading-relaxed"
+                className="min-h-[120px] resize-y bg-background leading-relaxed"
                 {...form.register("audience")}
               />
               {form.formState.errors.audience && (
@@ -201,7 +201,7 @@ export function ProjectDialog({
               </Label>
               <Textarea
                 placeholder="Any rules the content must follow: words to avoid, topics to stay on, specific terms to use, formatting preferences, things that are off-brand."
-                className="min-h-[90px] resize-y bg-background leading-relaxed"
+                className="min-h-[140px] resize-y bg-background leading-relaxed"
                 {...form.register("brandGuidelines")}
               />
               {form.formState.errors.brandGuidelines && (
@@ -218,7 +218,7 @@ export function ProjectDialog({
               </Label>
               <Textarea
                 placeholder="How should the content close? e.g. End with a specific invitation, not a generic push. Something like 'Book a 20-min call if this resonates.'"
-                className="min-h-[80px] resize-y bg-background leading-relaxed"
+                className="min-h-[120px] resize-y bg-background leading-relaxed"
                 {...form.register("ctaStyle")}
               />
               {form.formState.errors.ctaStyle && (

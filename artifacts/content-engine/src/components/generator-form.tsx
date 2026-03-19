@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Project,
   ContentOutputType,
@@ -16,10 +16,19 @@ import {
   Facebook,
   Check,
   AlertCircle,
+  Mic,
+  MicOff,
+  Paperclip,
+  X,
+  FileText,
+  ImageIcon,
+  Upload,
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { motion, AnimatePresence } from "framer-motion";
+import { useProjectFiles } from "@/hooks/use-project-files";
+import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -39,6 +48,12 @@ interface FormState {
   selectedOutputs: Record<string, number>;
 }
 
+const DEFAULT_STATE: FormState = {
+  inputText: "",
+  language: "english",
+  selectedOutputs: { linkedin_post: 1 },
+};
+
 interface GeneratorFormProps {
   project: Project;
   onGenerate: (data: {
@@ -49,44 +64,12 @@ interface GeneratorFormProps {
   isGenerating: boolean;
 }
 
-function StepLabel({
-  number,
-  label,
-  done,
-}: {
-  number: number;
-  label: string;
-  done: boolean;
-}) {
-  return (
-    <div className="flex items-center gap-3 mb-3">
-      <div
-        className={cn(
-          "w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 transition-colors",
-          done
-            ? "bg-primary text-primary-foreground"
-            : "bg-muted text-muted-foreground border border-border"
-        )}
-      >
-        {done ? <Check className="w-3.5 h-3.5" /> : number}
-      </div>
-      <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
-        {label}
-      </span>
-    </div>
-  );
-}
-
 function loadFormState(projectId: number): FormState {
   try {
     const saved = localStorage.getItem(`ce-form-${projectId}`);
-    if (saved) return JSON.parse(saved) as FormState;
+    if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
   } catch {}
-  return {
-    inputText: "",
-    language: "english",
-    selectedOutputs: {},
-  };
+  return { ...DEFAULT_STATE };
 }
 
 function saveFormState(projectId: number, state: FormState) {
@@ -95,156 +78,211 @@ function saveFormState(projectId: number, state: FormState) {
   } catch {}
 }
 
-export function GeneratorForm({
-  project,
-  onGenerate,
-  isGenerating,
-}: GeneratorFormProps) {
-  const [state, setState] = useState<FormState>(() =>
-    loadFormState(project.id)
+function StepBadge({ n, done }: { n: number; done: boolean }) {
+  return (
+    <span
+      className={cn(
+        "w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 transition-colors",
+        done
+          ? "bg-primary text-primary-foreground"
+          : "bg-muted text-muted-foreground border border-border"
+      )}
+    >
+      {done ? <Check className="w-3 h-3" /> : n}
+    </span>
   );
+}
 
+export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFormProps) {
+  const [state, setState] = useState<FormState>(() => loadFormState(project.id));
   const { inputText, language, selectedOutputs } = state;
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Reload state when project changes
-  useEffect(() => {
-    setState(loadFormState(project.id));
-  }, [project.id]);
+  const { files, isUploading, upload, remove } = useProjectFiles(project.id);
 
-  // Auto-save to localStorage on every state change
-  useEffect(() => {
-    saveFormState(project.id, state);
-  }, [project.id, state]);
+  useEffect(() => { setState(loadFormState(project.id)); }, [project.id]);
+  useEffect(() => { saveFormState(project.id, state); }, [project.id, state]);
 
-  const setInputText = useCallback(
-    (text: string) =>
-      setState((s) => ({ ...s, inputText: text })),
-    []
-  );
+  const appendTranscript = useCallback((text: string) => {
+    setState((s) => ({
+      ...s,
+      inputText: s.inputText ? s.inputText + " " + text : text,
+    }));
+  }, []);
 
-  const setLanguage = useCallback(
-    (lang: GenerateContentBodyLanguage) =>
-      setState((s) => ({ ...s, language: lang })),
-    []
-  );
+  const { isListening, isSupported: speechSupported, toggle: toggleSpeech } =
+    useSpeechRecognition(appendTranscript);
+
+  const setInputText = useCallback((text: string) =>
+    setState((s) => ({ ...s, inputText: text })), []);
+
+  const setLanguage = useCallback((lang: GenerateContentBodyLanguage) =>
+    setState((s) => ({ ...s, language: lang })), []);
 
   const handleToggleOutput = useCallback((typeId: string) => {
     setState((s) => {
       const next = { ...s.selectedOutputs };
-      if (next[typeId]) {
-        delete next[typeId];
-      } else {
-        next[typeId] = 1;
-      }
+      if (next[typeId]) delete next[typeId];
+      else next[typeId] = 1;
       return { ...s, selectedOutputs: next };
     });
   }, []);
 
-  const handleUpdateCount = useCallback(
-    (typeId: string, delta: number, e: React.MouseEvent) => {
-      e.stopPropagation();
-      setState((s) => {
-        const current = s.selectedOutputs[typeId] ?? 1;
-        const next = current + delta;
-        if (next < 1 || next > 10) return s;
-        return { ...s, selectedOutputs: { ...s.selectedOutputs, [typeId]: next } };
-      });
-    },
-    []
-  );
+  const handleUpdateCount = useCallback((typeId: string, delta: number, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setState((s) => {
+      const cur = s.selectedOutputs[typeId] ?? 1;
+      const next = cur + delta;
+      if (next < 1 || next > 10) return s;
+      return { ...s, selectedOutputs: { ...s.selectedOutputs, [typeId]: next } };
+    });
+  }, []);
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await upload(file);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
 
   const hasText = inputText.trim().length > 10;
   const hasOutputs = Object.keys(selectedOutputs).length > 0;
   const isReady = hasText && hasOutputs;
+  const totalOutputs = Object.values(selectedOutputs).reduce((a, b) => a + b, 0);
 
   const missingReasons: string[] = [];
-  if (!hasText) missingReasons.push("Paste source text (minimum 10 characters)");
+  if (!hasText) missingReasons.push("Add source text (min 10 characters)");
   if (!hasOutputs) missingReasons.push("Select at least one output type");
-
-  const totalOutputs = Object.values(selectedOutputs).reduce((a, b) => a + b, 0);
 
   const handleSubmit = () => {
     if (!isReady) return;
-    const outputs: ContentOutputRequest[] = Object.entries(selectedOutputs).map(
-      ([type, count]) => ({ type: type as ContentOutputType, count })
-    );
-    onGenerate({ inputText, language, outputs });
+    onGenerate({
+      inputText,
+      language,
+      outputs: Object.entries(selectedOutputs).map(([type, count]) => ({
+        type: type as ContentOutputType,
+        count,
+      })),
+    });
   };
+
+  function fileIcon(mime: string) {
+    if (mime.startsWith("image/")) return <ImageIcon className="w-3.5 h-3.5" />;
+    return <FileText className="w-3.5 h-3.5" />;
+  }
 
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Project header */}
-      <div className="px-6 py-3.5 border-b border-border/50 bg-card/60 flex items-center gap-3 shrink-0">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-semibold text-sm text-foreground">{project.name}</span>
-            <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold uppercase tracking-wide border border-primary/15">
-              Active
-            </span>
-          </div>
-          <p className="text-xs text-muted-foreground truncate mt-0.5">
-            {project.toneOfVoice} · {project.audience}
-          </p>
-        </div>
+      <div className="px-6 py-3 border-b border-border/50 bg-card/60 flex items-center gap-2 shrink-0">
+        <span className="font-semibold text-sm">{project.name}</span>
+        <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold uppercase tracking-wide border border-primary/15">
+          Active
+        </span>
+        <span className="text-xs text-muted-foreground ml-1">
+          {project.toneOfVoice} · {project.audience}
+        </span>
       </div>
 
-      {/* Scrollable form body */}
       <div className="flex-1 overflow-y-auto">
-        <div className="p-6 space-y-8 max-w-2xl">
+        <div className="p-6 space-y-7 max-w-2xl">
 
-          {/* Step 1 — Source text */}
+          {/* ── Step 1: Source text ── */}
           <section>
-            <StepLabel number={1} label="Source text or transcript" done={hasText} />
-            <Textarea
-              placeholder="Paste raw notes, an interview transcript, an article, a voice memo — anything you want to turn into content. The more context you give, the better the output."
-              className="min-h-[200px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-primary/20 focus-visible:border-primary/40 rounded-xl resize-y"
-              value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
-            />
-            {inputText.length > 0 && !hasText && (
-              <p className="mt-2 text-xs text-amber-600 flex items-center gap-1.5">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                Add a bit more ({inputText.trim().length}/10 characters)
-              </p>
-            )}
+            <div className="flex items-center gap-2 mb-3">
+              <StepBadge n={1} done={hasText} />
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+                Source text or transcript
+              </span>
+            </div>
+
+            <div className="relative">
+              <Textarea
+                placeholder="Paste raw notes, an interview transcript, an article, a voice memo — anything you want to turn into content. The more context you give, the better the output."
+                className="min-h-[260px] text-sm leading-relaxed p-4 pr-12 bg-card border-border/60 focus-visible:ring-primary/20 focus-visible:border-primary/40 rounded-xl resize-y"
+                value={inputText}
+                onChange={(e) => setInputText(e.target.value)}
+              />
+
+              {/* Voice input button */}
+              {speechSupported && (
+                <button
+                  type="button"
+                  onClick={toggleSpeech}
+                  title={isListening ? "Stop recording" : "Record voice"}
+                  className={cn(
+                    "absolute top-3 right-3 w-8 h-8 rounded-lg flex items-center justify-center transition-all",
+                    isListening
+                      ? "bg-red-500 text-white animate-pulse shadow-md"
+                      : "bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+                  )}
+                >
+                  {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between mt-2">
+              {inputText.length > 0 && !hasText ? (
+                <p className="text-xs text-amber-600 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  {inputText.trim().length}/10 characters minimum
+                </p>
+              ) : (
+                <span className="text-xs text-muted-foreground">
+                  {inputText.length > 0 ? `${inputText.length} characters` : ""}
+                </span>
+              )}
+              {isListening && (
+                <span className="text-xs text-red-500 font-medium flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
+                  Recording…
+                </span>
+              )}
+            </div>
           </section>
 
-          {/* Step 2 — Language */}
+          {/* ── Step 2: Language ── */}
           <section>
-            <StepLabel number={2} label="Language" done={true} />
+            <div className="flex items-center gap-2 mb-3">
+              <StepBadge n={2} done={true} />
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+                Language
+              </span>
+            </div>
             <div className="flex gap-2">
-              {(
-                [
-                  { id: "english", label: "English" },
-                  { id: "danish", label: "Danish" },
-                  { id: "both", label: "Both" },
-                ] as const
-              ).map((lang) => (
+              {(["english", "danish", "both"] as const).map((lang) => (
                 <button
-                  key={lang.id}
-                  onClick={() => setLanguage(lang.id)}
+                  key={lang}
+                  onClick={() => setLanguage(lang)}
                   className={cn(
-                    "px-5 py-2 rounded-lg text-sm font-medium transition-all border",
-                    language === lang.id
+                    "px-5 py-2 rounded-lg text-sm font-medium transition-all border capitalize",
+                    language === lang
                       ? "bg-primary text-primary-foreground border-primary shadow-sm"
                       : "bg-card text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
                   )}
                 >
-                  {lang.label}
+                  {lang === "both" ? "Both" : lang.charAt(0).toUpperCase() + lang.slice(1)}
                 </button>
               ))}
             </div>
             {language === "both" && (
               <p className="mt-2 text-xs text-muted-foreground">
-                Generates separate Danish and English versions of each output.
+                Generates separate Danish and English versions.
               </p>
             )}
           </section>
 
-          {/* Step 3 — Output types */}
+          {/* ── Step 3: Output types ── */}
           <section>
-            <StepLabel number={3} label="Output types" done={hasOutputs} />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex items-center gap-2 mb-3">
+              <StepBadge n={3} done={hasOutputs} />
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+                Output types
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {OUTPUT_TYPES.map((type) => {
                 const isSelected = !!selectedOutputs[type.id];
                 const count = selectedOutputs[type.id] ?? 1;
@@ -261,29 +299,15 @@ export function GeneratorForm({
                         : "border-border/60 bg-card hover:border-border hover:bg-muted/30"
                     )}
                   >
-                    <div className="flex items-center gap-3 p-3.5">
-                      <div
-                        className={cn(
-                          "w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors",
-                          isSelected
-                            ? "bg-primary border-primary text-primary-foreground"
-                            : "border-muted-foreground/30"
-                        )}
-                      >
+                    <div className="flex items-center gap-3 p-3">
+                      <div className={cn(
+                        "w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors",
+                        isSelected ? "bg-primary border-primary text-primary-foreground" : "border-muted-foreground/30"
+                      )}>
                         {isSelected && <Check className="w-3 h-3" />}
                       </div>
-                      <Icon
-                        className={cn(
-                          "w-4 h-4 shrink-0",
-                          isSelected ? "text-primary" : "text-muted-foreground"
-                        )}
-                      />
-                      <span
-                        className={cn(
-                          "text-sm font-medium",
-                          isSelected ? "text-foreground" : "text-muted-foreground"
-                        )}
-                      >
+                      <Icon className={cn("w-4 h-4 shrink-0", isSelected ? "text-primary" : "text-muted-foreground")} />
+                      <span className={cn("text-sm font-medium", isSelected ? "text-foreground" : "text-muted-foreground")}>
                         {type.label}
                       </span>
                     </div>
@@ -294,34 +318,26 @@ export function GeneratorForm({
                           initial={{ height: 0, opacity: 0 }}
                           animate={{ height: "auto", opacity: 1 }}
                           exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.18 }}
+                          transition={{ duration: 0.15 }}
                           className="overflow-hidden"
                         >
                           <div
-                            className="mx-3.5 mb-3 pt-2.5 border-t border-primary/10 flex items-center justify-between"
+                            className="mx-3 mb-3 pt-2 border-t border-primary/10 flex items-center justify-between"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <span className="text-xs text-muted-foreground font-medium">
-                              Variations
-                            </span>
+                            <span className="text-xs text-muted-foreground">Variations</span>
                             <div className="flex items-center gap-1 bg-background border border-border/60 rounded-lg overflow-hidden">
                               <button
                                 className="w-7 h-7 flex items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-30 transition-colors"
                                 onClick={(e) => handleUpdateCount(type.id, -1, e)}
                                 disabled={count <= 1}
-                              >
-                                −
-                              </button>
-                              <span className="w-6 text-center text-sm font-semibold">
-                                {count}
-                              </span>
+                              >−</button>
+                              <span className="w-6 text-center text-sm font-semibold">{count}</span>
                               <button
                                 className="w-7 h-7 flex items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-30 transition-colors"
                                 onClick={(e) => handleUpdateCount(type.id, +1, e)}
                                 disabled={count >= 10}
-                              >
-                                +
-                              </button>
+                              >+</button>
                             </div>
                           </div>
                         </motion.div>
@@ -331,12 +347,87 @@ export function GeneratorForm({
                 );
               })}
             </div>
+
             {!hasOutputs && (
-              <p className="mt-3 text-xs text-muted-foreground flex items-center gap-1.5">
+              <p className="mt-2 text-xs text-muted-foreground flex items-center gap-1.5">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 Select at least one output type
               </p>
             )}
+          </section>
+
+          {/* ── Step 4: Reference files ── */}
+          <section>
+            <div className="flex items-center gap-2 mb-3">
+              <StepBadge n={4} done={files.length > 0} />
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+                Reference files
+              </span>
+              <span className="text-xs text-muted-foreground normal-case font-normal tracking-normal ml-1">
+                optional
+              </span>
+            </div>
+
+            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+              Upload PDFs, text files, or images to give the AI additional brand context — case studies, tone guides, past content examples.
+            </p>
+
+            {/* Existing files */}
+            {files.length > 0 && (
+              <div className="space-y-1.5 mb-3">
+                {files.map((file) => (
+                  <div
+                    key={file.id}
+                    className="flex items-center gap-2 px-3 py-2 bg-card border border-border/60 rounded-lg text-sm"
+                  >
+                    <span className="text-muted-foreground shrink-0">
+                      {fileIcon(file.mimeType)}
+                    </span>
+                    <span className="flex-1 truncate text-xs font-medium text-foreground/80">
+                      {file.filename}
+                    </span>
+                    {file.hasText && (
+                      <span className="text-[10px] text-green-600 bg-green-50 rounded px-1.5 py-0.5 font-medium shrink-0">
+                        indexed
+                      </span>
+                    )}
+                    <button
+                      onClick={() => remove(file.id)}
+                      className="w-5 h-5 flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors shrink-0 rounded"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Upload button */}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+              className="flex items-center gap-2 px-4 py-2.5 border border-dashed border-border/80 rounded-xl text-sm text-muted-foreground hover:border-primary/40 hover:text-foreground hover:bg-muted/30 transition-all w-full justify-center disabled:opacity-50"
+            >
+              {isUploading ? (
+                <>
+                  <Upload className="w-4 h-4 animate-bounce" />
+                  Uploading…
+                </>
+              ) : (
+                <>
+                  <Paperclip className="w-4 h-4" />
+                  Upload PDF, image, or text file
+                </>
+              )}
+            </button>
           </section>
 
           <div className="h-2" />
@@ -348,13 +439,10 @@ export function GeneratorForm({
         <div className="flex-1 min-w-0">
           {!isReady ? (
             <div className="flex flex-col gap-0.5">
-              {missingReasons.map((reason) => (
-                <p
-                  key={reason}
-                  className="text-xs text-muted-foreground flex items-center gap-1.5"
-                >
+              {missingReasons.map((r) => (
+                <p key={r} className="text-xs text-muted-foreground flex items-center gap-1.5">
                   <span className="w-1 h-1 rounded-full bg-muted-foreground/40 shrink-0" />
-                  {reason}
+                  {r}
                 </p>
               ))}
             </div>
@@ -364,10 +452,12 @@ export function GeneratorForm({
               <span className="font-semibold text-foreground">
                 {totalOutputs} {totalOutputs === 1 ? "piece" : "pieces"}
               </span>{" "}
-              for{" "}
-              <span className="font-semibold text-foreground">
-                {project.name}
-              </span>
+              for <span className="font-semibold text-foreground">{project.name}</span>
+              {files.length > 0 && (
+                <span className="ml-1 text-muted-foreground">
+                  · {files.length} reference {files.length === 1 ? "file" : "files"}
+                </span>
+              )}
             </p>
           )}
         </div>
