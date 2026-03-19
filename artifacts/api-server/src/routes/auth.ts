@@ -12,6 +12,14 @@ const COOKIE_OPTS = {
   maxAge: 30 * 24 * 60 * 60 * 1000,
 };
 
+function computeTier(user: typeof usersTable.$inferSelect, generationsUsed: number): string {
+  if (user.subscriptionStatus === "pro_active") return "pro";
+  if (user.promoUnlocked) return "promo";
+  if (generationsUsed < 5) return "trial";
+  if (generationsUsed < 10) return "limited";
+  return "locked";
+}
+
 router.post("/auth/signup", async (req, res): Promise<void> => {
   const { email, password } = req.body ?? {};
   if (!email || !password) {
@@ -82,16 +90,37 @@ router.post("/auth/logout", (_req, res): void => {
 });
 
 router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
+  const [user] = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.id, req.user.id));
+
+  if (!user) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+
   const [row] = await db
     .select({ value: count() })
     .from(generationsTable)
     .where(eq(generationsTable.userId, req.user.id));
 
   const generationsUsed = Number(row?.value ?? 0);
-  const tier =
-    generationsUsed >= 10 ? "locked" : generationsUsed >= 5 ? "limited" : "trial";
+  const tier = computeTier(user, generationsUsed);
 
-  res.json({ user: { ...req.user, generationsUsed, tier } });
+  res.json({
+    user: {
+      id: user.id,
+      email: user.email,
+      generationsUsed,
+      tier,
+      promoDiscount: user.promoDiscount ?? 0,
+      promoUnlocked: user.promoUnlocked ?? false,
+      promoCode: user.promoCode ?? null,
+      subscriptionStatus: user.subscriptionStatus ?? null,
+      subscriptionPlan: user.subscriptionPlan ?? null,
+    },
+  });
 });
 
 export default router;

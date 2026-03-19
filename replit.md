@@ -75,11 +75,28 @@ A brand content generation tool. Lives at `/` (root preview path).
 - All data routes (projects, files, generations, content/generate) require auth and are user-scoped
 - `JWT_SECRET` is stored as an env var
 
+**Trial / Billing tiers:**
+- `trial` — 0-4 full generations (full access, copy, export)
+- `limited` — 5-9 generations (generate only; content blurred, copy/export disabled)
+- `locked` — 10+ generations (completely blocked; upgrade required)
+- `promo` — promo code applied with `promoUnlocked=true` (full access forever)
+- `pro` — `subscriptionStatus=pro_active` (full access, Stripe-ready)
+
+**Promo codes** (seeded): `TEST100` (100%), `TEST50` (50%), `BETA` (100%), `EARLY50` (50%), `TEST95` (95%)
+
+**Key UI components:**
+- `src/components/billing-panel.tsx` — slide-in plan panel (promo input + upgrade CTA)
+- `src/components/upgrade-dialog.tsx` — modal (monthly/annual toggle, promo input, discount math)
+- `src/components/onboarding-modal.tsx` — first-visit tutorial modal (localStorage: `ce-onboarding-done`)
+- `src/components/promo-code-input.tsx` — reusable promo code input/apply widget
+- `src/components/sidebar.tsx` — colored plan badge + BillingPanel integration
+- `src/components/result-card.tsx` — `RestrictedCtx.Provider` wrapper per-card for blur/lock overlays
+
 **Key files:**
-- Frontend: `artifacts/content-engine/src/` — App.tsx, pages/{home,auth-page}.tsx, hooks/use-auth.tsx, components/{sidebar, generator-form, result-card, project-dialog, history-panel}.tsx, i18n/{translations,context,use-i18n}.ts
-- API routes: `artifacts/api-server/src/routes/{auth,projects,generations,content,files}.ts`
+- Frontend: `artifacts/content-engine/src/` — App.tsx, pages/{home,auth-page}.tsx, hooks/{use-auth,auth-context}.tsx, components/{sidebar,generator-form,result-card,project-dialog,history-panel,billing-panel,upgrade-dialog,onboarding-modal,promo-code-input}.tsx, i18n/{translations,context,use-i18n}.ts
+- API routes: `artifacts/api-server/src/routes/{auth,projects,generations,content,files,promo,billing}.ts`
 - Auth middleware: `artifacts/api-server/src/middleware/auth.ts`
-- DB schema: `lib/db/src/schema/{users,projects,generations}.ts`
+- DB schema: `lib/db/src/schema/{users,projects,generations,promo-codes}.ts`
 - OpenAPI spec: `lib/api-spec/openapi.yaml`
 
 ## TypeScript & Composite Projects

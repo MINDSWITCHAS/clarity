@@ -3,10 +3,11 @@ import { useListProjects, Project } from "@workspace/api-client-react";
 import { useProjectMutations } from "@/hooks/use-project-mutations";
 import { ProjectDialog } from "./project-dialog";
 import { HelpDialog } from "./help-dialog";
+import { BillingPanel } from "./billing-panel";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut } from "lucide-react";
+import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut, Crown, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import {
   AlertDialog,
@@ -47,13 +48,30 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const { data: projects, isLoading } = useListProjects();
   const { deleteProject, isDeleting, createProject } = useProjectMutations();
   const { locale, setLocale, t } = useI18n();
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUsage } = useAuth();
 
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [duplicateSource, setDuplicateSource] = useState<Project | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [billingOpen, setBillingOpen] = useState(false);
+
+  const tier = user?.tier ?? "trial";
+  const isPro = tier === "pro";
+  const isPromo = tier === "promo";
+  const isLimited = tier === "limited";
+  const isLocked = tier === "locked";
+
+  const planBadge = isPro
+    ? { label: t.billing.pro, color: "bg-green-100 text-green-700 border-green-200" }
+    : isPromo
+    ? { label: t.billing.promo, color: "bg-green-100 text-green-700 border-green-200" }
+    : isLimited
+    ? { label: t.billing.trialLimited, color: "bg-amber-100 text-amber-700 border-amber-200" }
+    : isLocked
+    ? { label: t.billing.locked, color: "bg-red-100 text-red-700 border-red-200" }
+    : { label: t.billing.trialActive, color: "bg-blue-100 text-blue-700 border-blue-200" };
 
   const handleEdit = (project: Project, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -128,92 +146,67 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         </p>
       </div>
 
-      <ScrollArea className="flex-1 px-2 pb-4">
+      <ScrollArea className="flex-1 px-3">
         {isLoading ? (
-          <div className="space-y-1.5 px-1">
+          <div className="space-y-1.5 py-1">
             {[1, 2, 3].map((i) => (
-              <Skeleton key={i} className="h-12 w-full rounded-md" />
+              <Skeleton key={i} className="h-12 w-full rounded-lg" />
             ))}
           </div>
-        ) : projects?.length === 0 ? (
-          <p className="text-xs text-muted-foreground px-3 py-2">
-            {t.sidebar.noBrands}
-          </p>
+        ) : !projects?.length ? (
+          <p className="text-xs text-muted-foreground px-1 py-2">{t.sidebar.noBrands}</p>
         ) : (
-          <div className="space-y-0.5">
-            {projects?.map((project) => {
-              const isActive = project.id === activeProjectId;
+          <div className="space-y-0.5 py-1">
+            {projects.map((project) => {
+              const isActive = activeProjectId === project.id;
               const chip = voiceChip(project);
               return (
                 <div
                   key={project.id}
                   onClick={() => onSelectProject(project.id)}
                   className={cn(
-                    "group flex flex-col px-2.5 py-2 rounded-lg cursor-pointer transition-all",
+                    "group relative flex flex-col gap-0.5 px-2.5 py-2.5 rounded-lg cursor-pointer transition-colors",
                     isActive
-                      ? "bg-primary text-primary-foreground"
-                      : "hover:bg-muted text-foreground/80"
+                      ? "bg-primary/10 text-primary"
+                      : "text-foreground/80 hover:bg-muted hover:text-foreground"
                   )}
                 >
                   <div className="flex items-center justify-between gap-1 min-w-0">
-                    <span className="truncate font-semibold text-sm leading-tight">
+                    <span className="text-xs font-semibold truncate flex-1 leading-tight">
                       {project.name}
                     </span>
-                    <div
-                      className="hidden group-hover:flex items-center gap-0.5 shrink-0"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                       <button
+                        type="button"
+                        title="Edit"
                         onClick={(e) => handleEdit(project, e)}
-                        className={cn(
-                          "w-5 h-5 flex items-center justify-center rounded transition-colors",
-                          isActive
-                            ? "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/20"
-                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                        )}
-                        title={t.sidebar.delete.title}
+                        className="p-1 rounded hover:bg-background/60 transition-colors"
                       >
                         <Pencil className="w-2.5 h-2.5" />
                       </button>
                       <button
+                        type="button"
+                        title="Duplicate"
                         onClick={(e) => handleDuplicate(project, e)}
-                        className={cn(
-                          "w-5 h-5 flex items-center justify-center rounded transition-colors",
-                          isActive
-                            ? "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/20"
-                            : "text-muted-foreground hover:text-foreground hover:bg-muted"
-                        )}
-                        title="Duplicate brand"
+                        className="p-1 rounded hover:bg-background/60 transition-colors"
                       >
                         <Copy className="w-2.5 h-2.5" />
                       </button>
                       <button
+                        type="button"
+                        title="Delete"
                         onClick={(e) => {
                           e.stopPropagation();
                           setProjectToDelete(project.id);
                         }}
-                        className={cn(
-                          "w-5 h-5 flex items-center justify-center rounded transition-colors",
-                          isActive
-                            ? "text-primary-foreground/70 hover:text-red-300 hover:bg-primary-foreground/20"
-                            : "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
-                        )}
-                        title={t.sidebar.delete.title}
+                        className="p-1 rounded hover:bg-background/60 transition-colors text-destructive/70 hover:text-destructive"
                       >
                         <Trash2 className="w-2.5 h-2.5" />
                       </button>
                     </div>
                   </div>
-
                   {chip && (
-                    <span
-                      className={cn(
-                        "text-[10px] leading-snug mt-0.5 truncate block",
-                        isActive
-                          ? "text-primary-foreground/60"
-                          : "text-muted-foreground"
-                      )}
-                    >
+                    <span className="text-[10px] text-muted-foreground truncate leading-tight">
                       {chip}
                     </span>
                   )}
@@ -224,28 +217,49 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         )}
       </ScrollArea>
 
-      {/* Footer */}
-      <div className="px-3 pb-3 pt-2 border-t border-border/40 shrink-0 space-y-0.5">
+      {/* Bottom nav */}
+      <div className="px-3 py-3 border-t border-border/50 space-y-0.5">
         {/* Language toggle */}
-        <div className="flex items-center gap-1 px-2.5 py-1.5">
-          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mr-1.5">
-            UI
-          </span>
-          {(Object.keys(LOCALE_LABELS) as Locale[]).map((l) => (
+        <div className="flex gap-1 mb-1.5">
+          {(["en", "da"] as Locale[]).map((l) => (
             <button
               key={l}
+              type="button"
               onClick={() => setLocale(l)}
               className={cn(
-                "px-2 py-0.5 rounded text-[11px] font-semibold transition-all",
+                "flex-1 py-1 rounded text-[10px] font-semibold transition-colors",
                 locale === l
-                  ? "bg-primary text-primary-foreground"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-muted"
               )}
             >
               {LOCALE_LABELS[l]}
             </button>
           ))}
         </div>
+
+        {/* Plan badge + billing */}
+        <button
+          type="button"
+          onClick={() => setBillingOpen(true)}
+          className={cn(
+            "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg transition-colors mb-0.5",
+            "hover:bg-muted"
+          )}
+        >
+          {isPro || isPromo
+            ? <Crown className="w-3.5 h-3.5 shrink-0 text-green-600" />
+            : isLocked
+            ? <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-red-500" />
+            : <Zap className="w-3.5 h-3.5 shrink-0 text-muted-foreground" />
+          }
+          <span className="flex-1 text-left text-xs text-foreground/70 truncate">
+            {planBadge.label}
+          </span>
+          <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wide", planBadge.color)}>
+            {isPro || isPromo ? "✓" : (isLocked ? "!" : "→")}
+          </span>
+        </button>
 
         {/* History */}
         <button
@@ -296,6 +310,12 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
       </div>
 
       <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
+
+      <BillingPanel
+        open={billingOpen}
+        onClose={() => setBillingOpen(false)}
+        onPromoSuccess={async () => { await refreshUsage(); }}
+      />
 
       <ProjectDialog
         open={isProjectDialogOpen}

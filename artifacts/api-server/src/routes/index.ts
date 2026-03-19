@@ -5,6 +5,8 @@ import projectsRouter from "./projects";
 import contentRouter from "./content";
 import filesRouter from "./files";
 import generationsRouter from "./generations";
+import promoRouter from "./promo";
+import billingRouter from "./billing";
 
 const router: IRouter = Router();
 
@@ -14,5 +16,7 @@ router.use(projectsRouter);
 router.use(filesRouter);
 router.use(contentRouter);
 router.use(generationsRouter);
+router.use(promoRouter);
+router.use(billingRouter);
 
 export default router;

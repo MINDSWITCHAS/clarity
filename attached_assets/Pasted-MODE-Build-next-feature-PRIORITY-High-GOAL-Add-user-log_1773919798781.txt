@@ -1,0 +1,49 @@
+MODE	Build next feature
+PRIORITY	High
+GOAL	Add user login and database persistence in a simple, scalable way so the app can move from local MVP behavior to real multi-user product behavior.
+CONTEXT	The app is a premium multi-language Content Engine SaaS in Replit. MVP exists. Core flows are built. We now need proper user accounts and persistent data to support private testing and later paid users. Keep implementation clean and not overbuilt.
+CORE_REQUIREMENT	Implement authentication and persistence so each user has their own saved data, access state, and usage state.
+TASK_1	Add user authentication with a simple, production-appropriate approach supported well in Replit.
+TASK_2	Support sign up, login, logout, and persistent authenticated sessions.
+TASK_3	Add password reset flow if practical with the chosen auth setup, otherwise prepare structure for it.
+TASK_4	Add a database layer for persistent storage.
+TASK_5	Move key local MVP data into real per-user persistence.
+TASK_6	Store users, projects, brands, generation history, onboarding state, trial usage state, promo access state, and subscription-related access state.
+TASK_7	Ensure each signed-in user only sees their own data.
+TASK_8	Add a simple account area where the user can see basic account info and sign out.
+TASK_9	Keep the data model compact and future-safe.
+TASK_10	Prepare the structure so Stripe subscription state can later be stored and synced cleanly.
+TASK_11	Migrate existing logic away from browser-only local persistence where relevant, but avoid risky full rewrites if not needed.
+TASK_12	If some low-risk UI preferences remain local, that is acceptable, but core business data must be persistent.
+AUTH_DIRECTION	Use a practical, low-friction auth path appropriate for this SaaS MVP. Prefer maintainability and speed over custom auth complexity.
+DATABASE_DIRECTION	Use a clean relational structure or similarly robust persistence layer that works well in Replit and can scale beyond prototype stage.
+DATA_MODEL_1	User
+DATA_MODEL_2	Project
+DATA_MODEL_3	Brand
+DATA_MODEL_4	GenerationHistory
+DATA_MODEL_5	TrialState
+DATA_MODEL_6	PromoAccess
+DATA_MODEL_7	SubscriptionState
+DATA_MODEL_8	OnboardingState
+ACCESS_LOGIC	Make sure access can later be resolved per user from trial state, promo state, and subscription state without confusion.
+MULTI_LANGUAGE_1	All auth and account UI must use the existing i18n system.
+MULTI_LANGUAGE_2	Do not hardcode visible strings in components.
+MULTI_LANGUAGE_3	Add translation keys for sign up, login, logout, account, session, auth errors, and database-backed empty states.
+MULTI_LANGUAGE_4	Support at least Danish and English.
+MULTI_LANGUAGE_5	Use safe fallbacks so missing keys do not break rendering.
+UX_1	Keep auth UI minimal, premium, and calm.
+UX_2	Do not overbuild profile settings.
+UX_3	Make login friction low.
+UX_4	Keep account area simple and useful.
+IMPORTANT_1	Do not build teams, orgs, roles, permissions, or advanced admin.
+IMPORTANT_2	Do not build social login unless it is the cleanest path in the chosen setup.
+IMPORTANT_3	Do not redesign the app.
+IMPORTANT_4	Focus on working login plus persistence for core product data.
+DELIVERABLE_1	Implement the feature directly in code.
+DELIVERABLE_2	List changed files.
+DELIVERABLE_3	Show the chosen auth approach and database model briefly.
+DELIVERABLE_4	Show which data now persists per user.
+DELIVERABLE_5	Show all new translation keys added for Danish and English.
+DELIVERABLE_6	Note what still remains before full production readiness.
+SUCCESS_CRITERIA	Users can sign up, log in, stay signed in, and see their own saved projects, brands, history, and access state. Core product data persists in database. UI works in multiple languages.
+OUTPUT_STYLE	Be concrete, minimal, and implementation-focused.

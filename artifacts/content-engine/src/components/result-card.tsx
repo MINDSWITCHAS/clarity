@@ -953,11 +953,19 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
 // ─── ResultCard (dispatcher) ──────────────────────────────────────────────────
 
 export function ResultCard({ item, delay = 0, showLanguage = false }: ResultCardProps) {
-  if (item.type === "content_pack") {
-    return <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} />;
-  }
-  if (item.type === "linkedin_angles") {
-    return <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} />;
-  }
-  return <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} />;
+  const { user } = useAuth();
+  const tier = user?.tier ?? "trial";
+  const isRestricted = tier === "limited";
+
+  const inner = item.type === "content_pack"
+    ? <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} />
+    : item.type === "linkedin_angles"
+    ? <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} />
+    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} />;
+
+  return (
+    <RestrictedCtx.Provider value={isRestricted}>
+      {inner}
+    </RestrictedCtx.Provider>
+  );
 }

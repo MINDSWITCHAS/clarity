@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, count } from "drizzle-orm";
-import { db, projectsTable, projectFilesTable, generationsTable } from "@workspace/db";
+import { db, projectsTable, projectFilesTable, generationsTable, usersTable } from "@workspace/db";
 import { GenerateContentBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { requireAuth } from "../middleware/auth";
@@ -415,13 +415,16 @@ ${bothNote}${langNote}${briefSection}`;
 }
 
 router.post("/content/generate", requireAuth, async (req, res): Promise<void> => {
-  const [usageRow] = await db
-    .select({ value: count() })
-    .from(generationsTable)
-    .where(eq(generationsTable.userId, req.user.id));
-  const generationsUsed = Number(usageRow?.value ?? 0);
+  const [[usageRow], [userData]] = await Promise.all([
+    db.select({ value: count() }).from(generationsTable).where(eq(generationsTable.userId, req.user.id)),
+    db.select({ subscriptionStatus: usersTable.subscriptionStatus, promoUnlocked: usersTable.promoUnlocked })
+      .from(usersTable).where(eq(usersTable.id, req.user.id)),
+  ]);
 
-  if (generationsUsed >= 10) {
+  const generationsUsed = Number(usageRow?.value ?? 0);
+  const hasFullAccess = userData?.subscriptionStatus === "pro_active" || userData?.promoUnlocked === true;
+
+  if (!hasFullAccess && generationsUsed >= 10) {
     res.status(403).json({
       error: "Trial complete. Upgrade to continue generating.",
       code: "TRIAL_LOCKED",

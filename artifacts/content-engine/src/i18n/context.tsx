@@ -28,7 +28,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <I18nContext.Provider value={{ locale, t: translations[locale], setLocale }}>
+    <I18nContext.Provider value={{ locale, t: translations[locale] as T, setLocale }}>
       {children}
     </I18nContext.Provider>
   );
