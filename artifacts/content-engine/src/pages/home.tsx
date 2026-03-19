@@ -1,5 +1,6 @@
 import {
   useGenerateContent,
+  useCreateGeneration,
   GenerateContentBodyCtaPreset,
   GeneratedContentItem,
   ContentOutputRequest,
@@ -8,6 +9,7 @@ import {
 import { Sidebar } from "@/components/sidebar";
 import { GeneratorForm } from "@/components/generator-form";
 import { ResultCard } from "@/components/result-card";
+import { HistoryPanel } from "@/components/history-panel";
 import { useListProjects } from "@workspace/api-client-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, RefreshCw, Sparkles } from "lucide-react";
@@ -65,16 +67,43 @@ export default function Home() {
   const [lastLanguage, setLastLanguage] =
     useState<GenerateContentBodyLanguage>("english");
   const [showResults, setShowResults] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
+  const [formReuseKey, setFormReuseKey] = useState(0);
   const { toast } = useToast();
 
   const { data: projects } = useListProjects();
   const activeProject =
     projects?.find((p) => p.id === activeProjectId) ?? null;
   const generateMutation = useGenerateContent();
+  const createGenerationMutation = useCreateGeneration();
 
   const handleSelectProject = (id: number) => {
     setActiveProjectId(id === 0 ? null : id);
     setResults([]);
+    setShowResults(false);
+    setShowHistory(false);
+  };
+
+  const handleShowHistory = () => {
+    setShowHistory(true);
+    setShowResults(false);
+  };
+
+  const handleReuseInput = (
+    projectId: number,
+    _projectName: string,
+    inputText: string
+  ) => {
+    try {
+      const key = `ce-form-${projectId}`;
+      const existing = JSON.parse(localStorage.getItem(key) ?? "{}");
+      localStorage.setItem(key, JSON.stringify({ ...existing, inputText }));
+    } catch {
+      // non-critical
+    }
+    setActiveProjectId(projectId);
+    setFormReuseKey((k) => k + 1);
+    setShowHistory(false);
     setShowResults(false);
   };
 
@@ -84,7 +113,7 @@ export default function Home() {
     ctaPreset: GenerateContentBodyCtaPreset | null;
     outputs: ContentOutputRequest[];
   }) => {
-    if (!activeProjectId) return;
+    if (!activeProjectId || !activeProject) return;
     setLastLanguage(data.language);
     try {
       const response = await generateMutation.mutateAsync({
@@ -98,6 +127,17 @@ export default function Home() {
       });
       setResults(response.items);
       setShowResults(true);
+
+      // Auto-save to history (non-critical — silent on failure)
+      createGenerationMutation.mutate({
+        data: {
+          projectId: activeProjectId,
+          projectName: activeProject.name,
+          inputText: data.inputText,
+          language: data.language,
+          outputs: response.items,
+        },
+      });
     } catch {
       toast({
         title: "Generation failed",
@@ -115,10 +155,17 @@ export default function Home() {
       <Sidebar
         activeProjectId={activeProjectId}
         onSelectProject={handleSelectProject}
+        onShowHistory={handleShowHistory}
+        historyActive={showHistory}
       />
 
       <main className="flex-1 overflow-hidden flex flex-col">
-        {!activeProject ? (
+        {showHistory ? (
+          <HistoryPanel
+            onClose={() => setShowHistory(false)}
+            onReuseInput={handleReuseInput}
+          />
+        ) : !activeProject ? (
           <div className="flex-1 flex items-center justify-center p-12">
             <div className="max-w-sm text-center space-y-5">
               <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center mx-auto">
@@ -157,6 +204,7 @@ export default function Home() {
                 className="flex-1 overflow-hidden"
               >
                 <GeneratorForm
+                  key={`${activeProjectId}-${formReuseKey}`}
                   project={activeProject}
                   onGenerate={handleGenerate}
                   isGenerating={generateMutation.isPending}
@@ -248,7 +296,12 @@ export default function Home() {
                                 {items.map((item, i) => (
                                   <div
                                     key={`${language}-${item.type}-${item.index}`}
-                                    className={item.type === "content_pack" || item.type === "linkedin_angles" ? "col-span-full" : undefined}
+                                    className={
+                                      item.type === "content_pack" ||
+                                      item.type === "linkedin_angles"
+                                        ? "col-span-full"
+                                        : undefined
+                                    }
                                   >
                                     <ResultCard
                                       item={item}

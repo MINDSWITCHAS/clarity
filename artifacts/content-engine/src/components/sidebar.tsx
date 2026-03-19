@@ -6,7 +6,7 @@ import { HelpDialog } from "./help-dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle } from "lucide-react";
+import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -29,6 +29,8 @@ function cn(...inputs: ClassValue[]) {
 interface SidebarProps {
   activeProjectId: number | null;
   onSelectProject: (id: number) => void;
+  onShowHistory: () => void;
+  historyActive?: boolean;
 }
 
 function voiceChip(project: Project): string {
@@ -40,7 +42,7 @@ function voiceChip(project: Project): string {
 
 const LOCALE_LABELS: Record<Locale, string> = { en: "EN", da: "DA" };
 
-export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
+export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive }: SidebarProps) {
   const { data: projects, isLoading } = useListProjects();
   const { deleteProject, isDeleting, createProject } = useProjectMutations();
   const { locale, setLocale, t } = useI18n();
@@ -242,6 +244,21 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
             </button>
           ))}
         </div>
+
+        {/* History */}
+        <button
+          type="button"
+          onClick={onShowHistory}
+          className={cn(
+            "w-full flex items-center gap-2 px-2.5 py-2 rounded-lg transition-colors text-xs font-medium",
+            historyActive
+              ? "bg-primary/10 text-primary"
+              : "text-muted-foreground hover:text-foreground hover:bg-muted"
+          )}
+        >
+          <Clock className="w-3.5 h-3.5 shrink-0" />
+          {t.sidebar.history}
+        </button>
 
         {/* How to use */}
         <button

@@ -1,0 +1,23 @@
+import { pgTable, text, serial, integer, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { createInsertSchema } from "drizzle-zod";
+import { z } from "zod/v4";
+
+export const generationsTable = pgTable("generations", {
+  id: serial("id").primaryKey(),
+  projectId: integer("project_id").notNull(),
+  projectName: text("project_name").notNull(),
+  inputText: text("input_text").notNull(),
+  language: text("language").notNull(),
+  outputs: jsonb("outputs")
+    .$type<Array<{ type: string; index: number; content: string; language: string }>>()
+    .notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const insertGenerationSchema = createInsertSchema(generationsTable).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertGeneration = z.infer<typeof insertGenerationSchema>;
+export type Generation = typeof generationsTable.$inferSelect;

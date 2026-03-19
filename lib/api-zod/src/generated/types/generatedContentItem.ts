@@ -6,9 +6,11 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ContentOutputType } from "./contentOutputType";
+import type { GeneratedContentItemLanguage } from "./generatedContentItemLanguage";
 
 export interface GeneratedContentItem {
   type: ContentOutputType;
   index: number;
   content: string;
+  language: GeneratedContentItemLanguage;
 }

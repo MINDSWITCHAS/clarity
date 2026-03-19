@@ -106,7 +106,9 @@ export const GenerateContentBody = zod.object({
   projectId: zod.number(),
   inputText: zod.string(),
   language: zod.enum(["danish", "english", "both"]),
-  ctaPreset: zod.enum(["reflective", "challenging", "subtle_authority"]).optional(),
+  ctaPreset: zod
+    .enum(["reflective", "challenging", "subtle_authority"])
+    .optional(),
   outputs: zod.array(
     zod.object({
       type: zod.enum([
@@ -140,4 +142,66 @@ export const GenerateContentResponse = zod.object({
       language: zod.enum(["danish", "english"]),
     }),
   ),
+});
+
+/**
+ * @summary List all saved generations
+ */
+export const ListGenerationsResponseItem = zod.object({
+  id: zod.number(),
+  projectId: zod.number(),
+  projectName: zod.string(),
+  inputText: zod.string(),
+  language: zod.string(),
+  outputs: zod.array(
+    zod.object({
+      type: zod.enum([
+        "linkedin_post",
+        "x_post",
+        "instagram_caption",
+        "presentation_outline",
+        "facebook_post",
+        "content_pack",
+        "linkedin_angles",
+      ]),
+      index: zod.number(),
+      content: zod.string(),
+      language: zod.enum(["danish", "english"]),
+    }),
+  ),
+  createdAt: zod.string(),
+});
+export const ListGenerationsResponse = zod.array(ListGenerationsResponseItem);
+
+/**
+ * @summary Save a new generation to history
+ */
+export const CreateGenerationBody = zod.object({
+  projectId: zod.number(),
+  projectName: zod.string(),
+  inputText: zod.string(),
+  language: zod.string(),
+  outputs: zod.array(
+    zod.object({
+      type: zod.enum([
+        "linkedin_post",
+        "x_post",
+        "instagram_caption",
+        "presentation_outline",
+        "facebook_post",
+        "content_pack",
+        "linkedin_angles",
+      ]),
+      index: zod.number(),
+      content: zod.string(),
+      language: zod.enum(["danish", "english"]),
+    }),
+  ),
+});
+
+/**
+ * @summary Delete a saved generation
+ */
+export const DeleteGenerationParams = zod.object({
+  id: zod.coerce.number(),
 });

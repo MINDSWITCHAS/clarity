@@ -8,6 +8,7 @@ export const translations = {
       brands: "Brands",
       noBrands: "No brands yet.",
       howToUse: "How to use",
+      history: "History",
       delete: {
         title: "Delete brand?",
         description: "This brand profile and its settings will be permanently deleted.",
@@ -58,6 +59,15 @@ export const translations = {
       uploadFile: "Upload file",
       recording: "Recording…",
     },
+    history: {
+      title: "History",
+      empty: "No history yet",
+      emptyHint: "Generated content will appear here automatically.",
+      selectPrompt: "Select a generation to view it",
+      reuseInput: "Reuse Input",
+      sourceText: "Source text",
+      deleteConfirm: "Delete this generation?",
+    },
   },
   da: {
     app: { name: "Content Engine" },
@@ -66,6 +76,7 @@ export const translations = {
       brands: "Brands",
       noBrands: "Ingen brands endnu.",
       howToUse: "Sådan bruges den",
+      history: "Historik",
       delete: {
         title: "Slet brand?",
         description: "Dette brand og dets indstillinger slettes permanent.",
@@ -115,6 +126,15 @@ export const translations = {
       generating: "Genererer…",
       uploadFile: "Upload fil",
       recording: "Optager…",
+    },
+    history: {
+      title: "Historik",
+      empty: "Ingen historik endnu",
+      emptyHint: "Genereret indhold vil automatisk vises her.",
+      selectPrompt: "Vælg en generering for at se den",
+      reuseInput: "Genbrug input",
+      sourceText: "Kildetekst",
+      deleteConfirm: "Slet denne generering?",
     },
   },
 } as const;

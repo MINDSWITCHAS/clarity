@@ -17,10 +17,12 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  CreateGenerationBody,
   CreateProjectBody,
   ErrorResponse,
   GenerateContentBody,
   GenerateContentResponse,
+  Generation,
   HealthStatus,
   Project,
   UpdateProjectBody,
@@ -614,4 +616,249 @@ export const useGenerateContent = <
   TContext
 > => {
   return useMutation(getGenerateContentMutationOptions(options));
+};
+
+/**
+ * @summary List all saved generations
+ */
+export const getListGenerationsUrl = () => {
+  return `/api/generations`;
+};
+
+export const listGenerations = async (
+  options?: RequestInit,
+): Promise<Generation[]> => {
+  return customFetch<Generation[]>(getListGenerationsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListGenerationsQueryKey = () => {
+  return [`/api/generations`] as const;
+};
+
+export const getListGenerationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listGenerations>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listGenerations>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListGenerationsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listGenerations>>> = ({
+    signal,
+  }) => listGenerations({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listGenerations>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListGenerationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listGenerations>>
+>;
+export type ListGenerationsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all saved generations
+ */
+
+export function useListGenerations<
+  TData = Awaited<ReturnType<typeof listGenerations>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listGenerations>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListGenerationsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Save a new generation to history
+ */
+export const getCreateGenerationUrl = () => {
+  return `/api/generations`;
+};
+
+export const createGeneration = async (
+  createGenerationBody: CreateGenerationBody,
+  options?: RequestInit,
+): Promise<Generation> => {
+  return customFetch<Generation>(getCreateGenerationUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createGenerationBody),
+  });
+};
+
+export const getCreateGenerationMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGeneration>>,
+    TError,
+    { data: BodyType<CreateGenerationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createGeneration>>,
+  TError,
+  { data: BodyType<CreateGenerationBody> },
+  TContext
+> => {
+  const mutationKey = ["createGeneration"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createGeneration>>,
+    { data: BodyType<CreateGenerationBody> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createGeneration(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateGenerationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createGeneration>>
+>;
+export type CreateGenerationMutationBody = BodyType<CreateGenerationBody>;
+export type CreateGenerationMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Save a new generation to history
+ */
+export const useCreateGeneration = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGeneration>>,
+    TError,
+    { data: BodyType<CreateGenerationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createGeneration>>,
+  TError,
+  { data: BodyType<CreateGenerationBody> },
+  TContext
+> => {
+  return useMutation(getCreateGenerationMutationOptions(options));
+};
+
+/**
+ * @summary Delete a saved generation
+ */
+export const getDeleteGenerationUrl = (id: number) => {
+  return `/api/generations/${id}`;
+};
+
+export const deleteGeneration = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteGenerationUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteGenerationMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteGeneration>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteGeneration>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteGeneration"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteGeneration>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteGeneration(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteGenerationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteGeneration>>
+>;
+
+export type DeleteGenerationMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a saved generation
+ */
+export const useDeleteGeneration = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteGeneration>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteGeneration>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteGenerationMutationOptions(options));
 };

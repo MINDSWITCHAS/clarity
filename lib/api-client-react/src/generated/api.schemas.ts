@@ -109,3 +109,21 @@ export interface GenerateContentBody {
 export interface GenerateContentResponse {
   items: GeneratedContentItem[];
 }
+
+export interface Generation {
+  id: number;
+  projectId: number;
+  projectName: string;
+  inputText: string;
+  language: string;
+  outputs: GeneratedContentItem[];
+  createdAt: string;
+}
+
+export interface CreateGenerationBody {
+  projectId: number;
+  projectName: string;
+  inputText: string;
+  language: string;
+  outputs: GeneratedContentItem[];
+}

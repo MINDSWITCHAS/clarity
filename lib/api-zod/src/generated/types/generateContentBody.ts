@@ -6,11 +6,13 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { ContentOutputRequest } from "./contentOutputRequest";
+import type { GenerateContentBodyCtaPreset } from "./generateContentBodyCtaPreset";
 import type { GenerateContentBodyLanguage } from "./generateContentBodyLanguage";
 
 export interface GenerateContentBody {
   projectId: number;
   inputText: string;
   language: GenerateContentBodyLanguage;
+  ctaPreset?: GenerateContentBodyCtaPreset;
   outputs: ContentOutputRequest[];
 }

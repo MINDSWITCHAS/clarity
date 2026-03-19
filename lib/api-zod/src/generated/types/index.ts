@@ -8,12 +8,16 @@
 
 export * from "./contentOutputRequest";
 export * from "./contentOutputType";
+export * from "./createGenerationBody";
 export * from "./createProjectBody";
 export * from "./errorResponse";
 export * from "./generateContentBody";
+export * from "./generateContentBodyCtaPreset";
 export * from "./generateContentBodyLanguage";
 export * from "./generateContentResponse";
 export * from "./generatedContentItem";
+export * from "./generatedContentItemLanguage";
+export * from "./generation";
 export * from "./healthStatus";
 export * from "./project";
 export * from "./updateProjectBody";
