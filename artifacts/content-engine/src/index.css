@@ -80,17 +80,17 @@
 }
 
 :root {
-  /* ── Backgrounds — Dark navy (Linear/Vercel style) ── */
-  --background: 222 47% 9%;         /* deep navy #0e1220 */
-  --foreground: 215 25% 93%;        /* near-white text */
+  /* ── Backgrounds — Medium dark slate (GitHub dark / Notion dark style) ── */
+  --background: 220 18% 18%;        /* comfortable dark slate */
+  --foreground: 215 25% 92%;        /* near-white text */
 
-  --card: 220 40% 13%;              /* slightly lighter surface */
-  --card-foreground: 215 25% 93%;
-  --card-border: 220 35% 22%;
+  --card: 220 18% 23%;              /* slightly lighter surface */
+  --card-foreground: 215 25% 92%;
+  --card-border: 220 18% 32%;
 
-  --popover: 220 40% 13%;
-  --popover-foreground: 215 25% 93%;
-  --popover-border: 220 35% 22%;
+  --popover: 220 18% 23%;
+  --popover-foreground: 215 25% 92%;
+  --popover-border: 220 18% 32%;
 
   /* ── Primary — blue CTAs, active states, links ── */
   --primary: 221 83% 60%;
@@ -98,61 +98,61 @@
   --primary-border: 221 83% 50%;
 
   /* ── Secondary ── */
-  --secondary: 220 35% 18%;
-  --secondary-foreground: 215 25% 93%;
-  --secondary-border: 220 35% 26%;
+  --secondary: 220 18% 28%;
+  --secondary-foreground: 215 25% 92%;
+  --secondary-border: 220 18% 36%;
 
-  --muted: 220 35% 18%;
-  --muted-foreground: 215 20% 55%;
-  --muted-border: 220 35% 26%;
+  --muted: 220 18% 28%;
+  --muted-foreground: 215 15% 60%;
+  --muted-border: 220 18% 36%;
 
   /* ── Accent ── */
-  --accent: 220 35% 22%;
-  --accent-foreground: 215 25% 93%;
-  --accent-border: 220 35% 30%;
+  --accent: 220 18% 32%;
+  --accent-foreground: 215 25% 92%;
+  --accent-border: 220 18% 40%;
 
-  /* ── Sidebar — deepest panel ── */
-  --sidebar: 222 50% 7%;
+  /* ── Sidebar — one shade darker than background ── */
+  --sidebar: 222 20% 14%;
 
   /* ── Brand = Primary blue ── */
   --brand: 221 83% 62%;
   --brand-foreground: 0 0% 100%;
-  --brand-muted: 221 60% 18%;
-  --brand-border: 221 60% 30%;
+  --brand-muted: 221 50% 25%;
+  --brand-border: 221 55% 38%;
 
   /* ── Upgrade = Amber (paywall only) ── */
   --upgrade: 38 92% 52%;
   --upgrade-foreground: 0 0% 100%;
-  --upgrade-muted: 38 60% 14%;
-  --upgrade-border: 38 55% 28%;
+  --upgrade-muted: 38 55% 22%;
+  --upgrade-border: 38 55% 35%;
 
   /* ── Highlight = Indigo ── */
   --highlight: 239 84% 67%;
   --highlight-foreground: 0 0% 100%;
-  --highlight-muted: 239 55% 18%;
-  --highlight-border: 239 55% 30%;
+  --highlight-muted: 239 45% 26%;
+  --highlight-border: 239 50% 38%;
 
   /* ── Success ── */
   --success: 160 84% 42%;
   --success-foreground: 0 0% 100%;
-  --success-muted: 160 50% 12%;
-  --success-border: 160 55% 25%;
+  --success-muted: 160 40% 20%;
+  --success-border: 160 45% 32%;
 
   /* ── Destructive ── */
   --destructive: 0 84% 62%;
   --destructive-foreground: 0 0% 100%;
   --destructive-border: 0 84% 48%;
 
-  --border: 220 35% 22%;
-  --input: 220 35% 18%;
+  --border: 220 18% 32%;
+  --input: 220 18% 28%;
   --ring: 221 83% 60%;
 
   --radius: 0.75rem;
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.15);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.2), 0 1px 2px -1px rgb(0 0 0 / 0.2);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.18), 0 2px 4px -2px rgb(0 0 0 / 0.18);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.18), 0 4px 6px -4px rgb(0 0 0 / 0.18);
 
   --opaque-button-border-intensity: -8;
   --sidebar-primary-border: hsl(var(--primary));
@@ -168,8 +168,8 @@
     @apply font-sans antialiased text-foreground;
     background-color: hsl(var(--background));
     background-image:
-      radial-gradient(ellipse 90% 55% at 10% 0%, hsl(221 83% 55% / 0.18) 0%, transparent 55%),
-      radial-gradient(ellipse 70% 50% at 90% 100%, hsl(270 80% 55% / 0.12) 0%, transparent 55%);
+      radial-gradient(ellipse 90% 55% at 10% 0%, hsl(221 83% 55% / 0.08) 0%, transparent 55%),
+      radial-gradient(ellipse 70% 50% at 90% 100%, hsl(270 80% 55% / 0.06) 0%, transparent 55%);
   }
 
   h1, h2, h3, h4, h5, h6 {
