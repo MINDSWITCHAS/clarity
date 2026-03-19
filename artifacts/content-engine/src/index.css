@@ -36,6 +36,9 @@
   --color-accent-foreground: hsl(var(--accent-foreground));
   --color-accent-border: hsl(var(--accent-border));
 
+  /* Sidebar panel background */
+  --color-sidebar: hsl(var(--sidebar));
+
   /* Brand = primary blue (CTAs, active states) */
   --color-brand: hsl(var(--brand));
   --color-brand-foreground: hsl(var(--brand-foreground));
@@ -76,16 +79,16 @@
 
 :root {
   /* ── Backgrounds ─────────────────────────────── */
-  --background: 0 0% 98%;           /* #FAFAFA — BG */
+  --background: 215 35% 95%;        /* cool blue-slate wash */
   --foreground: 222 47% 11%;        /* #111827 — TEXT_PRIMARY */
 
   --card: 0 0% 100%;                /* #FFFFFF — SURFACE */
   --card-foreground: 222 47% 11%;
-  --card-border: 220 13% 91%;       /* #E5E7EB — BORDER */
+  --card-border: 220 13% 89%;       /* slightly crisper border */
 
   --popover: 0 0% 100%;
   --popover-foreground: 222 47% 11%;
-  --popover-border: 220 13% 91%;
+  --popover-border: 220 13% 89%;
 
   /* ── Primary — blue CTAs, active states, links ── */
   --primary: 221 83% 53%;           /* #2563EB */
@@ -93,18 +96,21 @@
   --primary-border: 221 83% 44%;    /* #1D4ED8 — PRIMARY_HOVER */
 
   /* ── Secondary — neutral gray, secondary buttons ── */
-  --secondary: 220 14% 96%;
+  --secondary: 215 25% 93%;
   --secondary-foreground: 222 47% 11%;
-  --secondary-border: 220 13% 91%;
+  --secondary-border: 215 20% 87%;
 
-  --muted: 220 14% 96%;
+  --muted: 215 25% 93%;
   --muted-foreground: 220 9% 46%;   /* #6B7280 — TEXT_SECONDARY */
-  --muted-border: 220 13% 91%;
+  --muted-border: 215 20% 87%;
 
   /* ── Accent — neutral for hover states (NOT amber) ── */
-  --accent: 220 14% 94%;
+  --accent: 215 25% 91%;
   --accent-foreground: 222 47% 11%;
-  --accent-border: 220 13% 91%;
+  --accent-border: 215 20% 87%;
+
+  /* ── Sidebar — deeper panel ── */
+  --sidebar: 217 30% 91%;
 
   /* ── Brand = Primary blue (unified) ── */
   --brand: 221 83% 53%;             /* #2563EB */
@@ -157,7 +163,12 @@
   }
 
   body {
-    @apply font-sans antialiased bg-background text-foreground;
+    @apply font-sans antialiased text-foreground;
+    background-color: hsl(var(--background));
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% -10%, hsl(221 83% 60% / 0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 40% at 80% 110%, hsl(239 84% 67% / 0.05) 0%, transparent 60%);
+    background-attachment: fixed;
   }
 
   h1, h2, h3, h4, h5, h6 {

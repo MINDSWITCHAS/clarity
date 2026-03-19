@@ -115,7 +115,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   };
 
   return (
-    <aside className="w-56 bg-card border-r flex flex-col h-screen shrink-0">
+    <aside className="w-56 bg-sidebar border-r border-border/60 flex flex-col h-screen shrink-0">
       {/* Logo */}
       <div className="px-4 py-4 border-b border-border/50 flex items-center gap-2.5">
         <div className="w-7 h-7 rounded-lg bg-brand flex items-center justify-center shrink-0">
