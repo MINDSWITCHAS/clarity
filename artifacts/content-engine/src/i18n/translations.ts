@@ -193,24 +193,24 @@ export const translations = {
       back: "Back",
       steps: [
         {
-          title: "Welcome to Content Engine",
-          body: "Turn any content into polished social posts, Canva-ready formats, and presentations — in your brand voice.",
+          title: "Your content engine is ready",
+          body: "Turn notes, interviews, articles and rough drafts into polished LinkedIn posts, Instagram captions and presentations — in your exact brand voice.",
         },
         {
-          title: "Create your first brand",
-          body: "Add your brand name, tone of voice, audience, and CTA style. This shapes every piece of content you generate.",
+          title: "Set up your brand once",
+          body: "Create a project with your brand name, tone of voice and audience. Content Engine remembers your style for every generation — no need to explain it again.",
         },
         {
-          title: "Paste your input",
-          body: "Paste any source text — a transcript, article, interview, or rough notes. Voice-to-text is also supported.",
+          title: "Paste your text — let it do the rest",
+          body: "Drop in an article, interview, meeting notes or raw ideas. The more context, the better the output. Voice recording is also supported.",
         },
         {
-          title: "Choose your outputs",
-          body: "Select content types: LinkedIn, X, Instagram, Content Pack for Canva, or 3 LinkedIn Angles. Pick how many variations.",
+          title: "Choose exactly what you want",
+          body: "LinkedIn Post, 3 Angles, X Post, Instagram, Facebook or Content Pack for Canva. Pick one or more — and how many variations you want.",
         },
         {
-          title: "Review and use",
-          body: "Copy content directly, export as .docx or .txt, or paste into Canva. All results are saved in History.",
+          title: "Copy, export and use",
+          body: "One-click copy, export as .docx or .txt, or paste directly into Canva. Everything is saved in History — come back and reuse anytime.",
         },
       ],
     },
@@ -423,24 +423,24 @@ export const translations = {
       back: "Tilbage",
       steps: [
         {
-          title: "Velkommen til Content Engine",
-          body: "Gør enhver tekst til polerede sociale opslag, Canva-klar materiale og præsentationer — i dit brands stemme.",
+          title: "Din indholdsmotor er klar",
+          body: "Content Engine forvandler dine noter, interviews og artikler til færdige LinkedIn-opslag, Instagram-tekster og præsentationer — i netop dit brands stemme.",
         },
         {
-          title: "Opret dit første brand",
-          body: "Tilføj brandnavn, tone of voice, målgruppe og CTA-stil — det former alt det indhold, du genererer.",
+          title: "Sæt dit brand op én gang",
+          body: "Opret et projekt med dit brandnavn, tone of voice og målgruppe. Content Engine husker din stil ved alle fremtidige genereringer — du forklarer den aldrig igen.",
         },
         {
-          title: "Indsæt kildetekst",
-          body: "Indsæt kildetekst — transskript, artikel, interview eller rå noter. Stemme-til-tekst understøttes.",
+          title: "Indsæt din tekst — slip for resten",
+          body: "Kopiér en artikel, et interview, mødenotater eller rå idéer ind i formularen. Jo mere kontekst, desto bedre output. Du kan også optage din stemme direkte.",
         },
         {
-          title: "Vælg outputtyper",
-          body: "Vælg indholdstyper: LinkedIn, X, Instagram, Content Pack til Canva eller 3 LinkedIn Angles. Vælg antal variationer.",
+          title: "Vælg præcis hvad du vil have",
+          body: "LinkedIn Post, 3 Angles, X Post, Instagram, Facebook eller Content Pack til Canva. Vælg én eller flere outputtyper — og antal variationer.",
         },
         {
-          title: "Gennemgå og brug",
-          body: "Kopiér indhold direkte, eksportér som .docx eller .txt, eller indsæt i Canva. Alle resultater gemmes i Historik.",
+          title: "Kopiér, eksportér og brug",
+          body: "Kopiér med ét klik, eksportér som .docx eller .txt, og brug direkte i Canva. Alt gemmes i Historik — kom altid tilbage og genbrug.",
         },
       ],
     },
