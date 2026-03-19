@@ -31,14 +31,14 @@ const useRestricted = () => useContext(RestrictedCtx);
 
 function RestrictedOverlay() {
   return (
-    <div className="border-t border-amber-200/50 bg-amber-50/60 px-4 py-2.5 flex items-center justify-between gap-3">
-      <p className="text-[11px] text-amber-800 font-medium">
+    <div className="border-t border-upgrade-border/50 bg-upgrade-muted/60 px-4 py-2.5 flex items-center justify-between gap-3">
+      <p className="text-[11px] text-upgrade font-medium">
         Upgrade to see full content &amp; enable copy
       </p>
       <button
         type="button"
         onClick={() => window.open("mailto:upgrade@contentengine.app?subject=Upgrade%20Content%20Engine", "_blank")}
-        className="text-[11px] font-semibold text-amber-700 hover:text-amber-900 flex items-center gap-1 shrink-0 transition-colors"
+        className="text-[11px] font-semibold text-upgrade hover:text-upgrade/80 flex items-center gap-1 shrink-0 transition-colors"
       >
         Upgrade <ArrowRight className="w-3 h-3" />
       </button>
@@ -51,7 +51,7 @@ const TYPE_CONFIG = {
   x_post: { label: "X Post", icon: Twitter, color: "text-foreground", bg: "bg-foreground/8" },
   instagram_caption: { label: "Instagram", icon: Instagram, color: "text-[#E1306C]", bg: "bg-[#E1306C]/10" },
   facebook_post: { label: "Facebook", icon: Facebook, color: "text-[#1877F2]", bg: "bg-[#1877F2]/10" },
-  presentation_outline: { label: "Presentation", icon: Presentation, color: "text-violet-600", bg: "bg-violet-50" },
+  presentation_outline: { label: "Presentation", icon: Presentation, color: "text-violet-400", bg: "bg-violet-500/10" },
   content_pack: { label: "Content Pack", icon: Package2, color: "text-primary", bg: "bg-primary/10" },
   linkedin_angles: { label: "3 Angles", icon: Layers, color: "text-[#0A66C2]", bg: "bg-[#0A66C2]/10" },
 };
@@ -163,7 +163,7 @@ function CopyButton({ text, label = "Copy", size = "sm", className }: { text: st
           ? "text-[10px] px-1.5 py-0.5"
           : "text-xs px-2 py-1",
         copied
-          ? "text-green-600"
+          ? "text-success"
           : "text-muted-foreground hover:text-foreground",
         className
       )}
@@ -185,31 +185,31 @@ function HookRow({ index, text }: { index: number; text: string }) {
       className={cn(
         "w-full flex items-start gap-3 px-3 py-2.5 rounded-lg text-left transition-all group/hook",
         copied
-          ? "bg-green-50 border border-green-200/80"
-          : "bg-white/60 border border-amber-100 hover:bg-amber-50/80 hover:border-amber-200 active:scale-[0.99]",
+          ? "bg-success-muted border border-success-border/60"
+          : "bg-card/60 border border-border/60 hover:bg-upgrade-muted/30 hover:border-upgrade-border/50 active:scale-[0.99]",
         isRestricted && "cursor-default opacity-60"
       )}
     >
       <span className={cn(
         "mt-0.5 shrink-0 w-5 h-5 rounded border-2 flex items-center justify-center transition-all",
         copied
-          ? "bg-green-500 border-green-500"
-          : "border-amber-300 bg-white group-hover/hook:border-amber-400"
+          ? "bg-success border-success"
+          : "border-muted-foreground/30 bg-card group-hover/hook:border-upgrade/60"
       )}>
         {copied
           ? <CheckCircle2 className="w-3 h-3 text-white" />
-          : <Copy className="w-3 h-3 text-amber-300 opacity-0 group-hover/hook:opacity-100 transition-opacity" />
+          : <Copy className="w-3 h-3 text-muted-foreground/40 opacity-0 group-hover/hook:opacity-100 transition-opacity" />
         }
       </span>
       <p className={cn(
         "flex-1 text-sm leading-snug transition-colors",
-        copied ? "text-green-700" : "text-foreground/80 group-hover/hook:text-foreground"
+        copied ? "text-success" : "text-foreground/80 group-hover/hook:text-foreground"
       )}>
         {text}
       </p>
       <span className={cn(
         "text-[10px] font-semibold shrink-0 mt-0.5 transition-colors tabular-nums",
-        copied ? "text-green-500" : "text-amber-400/70"
+        copied ? "text-success" : "text-muted-foreground/50"
       )}>
         {copied ? "kopieret" : index + 1}
       </span>
@@ -884,18 +884,18 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
           <button
             type="button"
             onClick={() => setHooksExpanded((v) => !v)}
-            className="w-full flex items-center justify-between px-4 py-2.5 bg-amber-50/60 hover:bg-amber-50 transition-colors text-left"
+            className="w-full flex items-center justify-between px-4 py-2.5 bg-upgrade-muted/30 hover:bg-upgrade-muted/50 transition-colors text-left"
           >
             <div className="flex items-center gap-2">
-              <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <span className="text-[11px] font-semibold uppercase tracking-widest text-amber-700/80">
+              <Zap className="w-3.5 h-3.5 text-upgrade shrink-0" />
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-upgrade/80">
                 Hook options
               </span>
-              <span className="text-[10px] text-amber-600/60 font-medium">{hooks.length}</span>
+              <span className="text-[10px] text-upgrade/50 font-medium">{hooks.length}</span>
             </div>
             {hooksExpanded
-              ? <ChevronUp className="w-3.5 h-3.5 text-amber-400/60" />
-              : <ChevronDown className="w-3.5 h-3.5 text-amber-400/60" />}
+              ? <ChevronUp className="w-3.5 h-3.5 text-upgrade/50" />
+              : <ChevronDown className="w-3.5 h-3.5 text-upgrade/50" />}
           </button>
           <AnimatePresence initial={false}>
             {hooksExpanded && (
@@ -906,7 +906,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
                 transition={{ duration: 0.18 }}
                 className="overflow-hidden"
               >
-                <div className="px-3 py-2 space-y-1 bg-amber-50/30">
+                <div className="px-3 py-2 space-y-1 bg-upgrade-muted/20">
                   {hooks.map((hook, i) => (
                     <HookRow key={i} index={i} text={hook} />
                   ))}

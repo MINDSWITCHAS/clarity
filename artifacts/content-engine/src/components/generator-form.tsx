@@ -240,6 +240,16 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const isReady = hasText && hasOutputs;
   const totalOutputs = Object.values(selectedOutputs).reduce((a, b) => a + b, 0);
 
+  // Progressive-focus guidance: which step the user should act on next
+  const activeStep = !hasText ? 1 : !hasOutputs ? 4 : 5;
+
+  function stepClass(n: number, done: boolean): string {
+    if (activeStep === n) return "transition-all duration-500";
+    if (!hasText && n > 1) return "opacity-20 pointer-events-none select-none transition-all duration-500";
+    if (done) return "opacity-50 hover:opacity-70 transition-all duration-500 cursor-pointer";
+    return "opacity-65 transition-all duration-500";
+  }
+
   const missingReasons: string[] = [];
   if (!hasText) missingReasons.push(t.form.addSourceText);
   if (!hasOutputs) missingReasons.push(t.form.selectOutputHint);
@@ -348,7 +358,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </section>
 
           {/* ── Step 1: Source text ── */}
-          <section>
+          <section className={stepClass(1, hasText)}>
             <div className="flex items-center gap-2 mb-1">
               <StepBadge n={1} done={hasText} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
@@ -412,7 +422,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </section>
 
           {/* ── Step 2: Language ── */}
-          <section>
+          <section className={stepClass(2, true)}>
             <div className="flex items-center gap-2 mb-1">
               <StepBadge n={2} done={true} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
@@ -446,7 +456,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </section>
 
           {/* ── Step 3: CTA Style ── */}
-          <section>
+          <section className={stepClass(3, ctaPreset !== null)}>
             <div className="flex items-center gap-2 mb-1">
               <StepBadge n={3} done={ctaPreset !== null} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
@@ -502,7 +512,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </section>
 
           {/* ── Step 4: Output types ── */}
-          <section>
+          <section className={stepClass(4, hasOutputs)}>
             <div className="flex items-center gap-2 mb-1">
               <StepBadge n={4} done={hasOutputs} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
@@ -595,7 +605,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </section>
 
           {/* ── Step 5: Reference files ── */}
-          <section>
+          <section className={stepClass(5, files.length > 0)}>
             <div className="flex items-center gap-2 mb-3">
               <StepBadge n={5} done={files.length > 0} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
@@ -625,7 +635,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                       {file.filename}
                     </span>
                     {file.hasText && (
-                      <span className="text-[10px] text-green-600 bg-green-50 rounded px-1.5 py-0.5 font-medium shrink-0">
+                      <span className="text-[10px] text-success bg-success-muted rounded px-1.5 py-0.5 font-medium shrink-0">
                         {t.form.fileIndexed}
                       </span>
                     )}

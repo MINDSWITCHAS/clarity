@@ -63,13 +63,15 @@
   --color-success-muted: hsl(var(--success-muted));
   --color-success-border: hsl(var(--success-border));
 
+  /* Destructive */
   --color-destructive: hsl(var(--destructive));
   --color-destructive-foreground: hsl(var(--destructive-foreground));
   --color-destructive-border: hsl(var(--destructive-border));
 
-  --font-sans: 'DM Sans', sans-serif;
-  --font-display: 'Outfit', sans-serif;
+  --font-sans: "DM Sans", sans-serif;
+  --font-display: "Outfit", sans-serif;
 
+  --radius: 0.75rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -78,79 +80,79 @@
 }
 
 :root {
-  /* ── Backgrounds ─────────────────────────────── */
-  --background: 222 47% 90%;        /* vivid indigo-blue — clearly colored */
-  --foreground: 222 47% 11%;        /* #111827 — TEXT_PRIMARY */
+  /* ── Backgrounds — Dark navy (Linear/Vercel style) ── */
+  --background: 222 47% 9%;         /* deep navy #0e1220 */
+  --foreground: 215 25% 93%;        /* near-white text */
 
-  --card: 0 0% 100%;                /* #FFFFFF — SURFACE */
-  --card-foreground: 222 47% 11%;
-  --card-border: 221 30% 88%;
+  --card: 220 40% 13%;              /* slightly lighter surface */
+  --card-foreground: 215 25% 93%;
+  --card-border: 220 35% 22%;
 
-  --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  --popover-border: 221 30% 88%;
+  --popover: 220 40% 13%;
+  --popover-foreground: 215 25% 93%;
+  --popover-border: 220 35% 22%;
 
   /* ── Primary — blue CTAs, active states, links ── */
-  --primary: 221 83% 53%;           /* #2563EB */
+  --primary: 221 83% 60%;
   --primary-foreground: 0 0% 100%;
-  --primary-border: 221 83% 44%;    /* #1D4ED8 — PRIMARY_HOVER */
+  --primary-border: 221 83% 50%;
 
-  /* ── Secondary — neutral gray, secondary buttons ── */
-  --secondary: 222 35% 93%;
-  --secondary-foreground: 222 47% 11%;
-  --secondary-border: 222 30% 86%;
+  /* ── Secondary ── */
+  --secondary: 220 35% 18%;
+  --secondary-foreground: 215 25% 93%;
+  --secondary-border: 220 35% 26%;
 
-  --muted: 222 35% 93%;
-  --muted-foreground: 222 15% 45%;
-  --muted-border: 222 30% 86%;
+  --muted: 220 35% 18%;
+  --muted-foreground: 215 20% 55%;
+  --muted-border: 220 35% 26%;
 
-  /* ── Accent — neutral for hover states (NOT amber) ── */
-  --accent: 222 35% 91%;
-  --accent-foreground: 222 47% 11%;
-  --accent-border: 222 30% 86%;
+  /* ── Accent ── */
+  --accent: 220 35% 22%;
+  --accent-foreground: 215 25% 93%;
+  --accent-border: 220 35% 30%;
 
-  /* ── Sidebar — deeper panel than background ── */
-  --sidebar: 222 50% 84%;
+  /* ── Sidebar — deepest panel ── */
+  --sidebar: 222 50% 7%;
 
-  /* ── Brand = Primary blue (unified) ── */
-  --brand: 221 83% 53%;             /* #2563EB */
+  /* ── Brand = Primary blue ── */
+  --brand: 221 83% 62%;
   --brand-foreground: 0 0% 100%;
-  --brand-muted: 214 100% 97%;      /* very light blue wash */
-  --brand-border: 214 80% 85%;
+  --brand-muted: 221 60% 18%;
+  --brand-border: 221 60% 30%;
 
-  /* ── Upgrade = Amber (paywall / conversion ONLY) ── */
-  --upgrade: 38 92% 50%;            /* #F59E0B — ACCENT */
+  /* ── Upgrade = Amber (paywall only) ── */
+  --upgrade: 38 92% 52%;
   --upgrade-foreground: 0 0% 100%;
-  --upgrade-muted: 38 100% 97%;
-  --upgrade-border: 38 65% 77%;
+  --upgrade-muted: 38 60% 14%;
+  --upgrade-border: 38 55% 28%;
 
-  /* ── Highlight = Indigo (badges, secondary chips) ── */
-  --highlight: 239 84% 67%;         /* #6366F1 — SECONDARY */
+  /* ── Highlight = Indigo ── */
+  --highlight: 239 84% 67%;
   --highlight-foreground: 0 0% 100%;
-  --highlight-muted: 239 84% 97%;
-  --highlight-border: 239 70% 85%;
+  --highlight-muted: 239 55% 18%;
+  --highlight-border: 239 55% 30%;
 
   /* ── Success ── */
-  --success: 160 84% 39%;           /* #10B981 */
+  --success: 160 84% 42%;
   --success-foreground: 0 0% 100%;
-  --success-muted: 160 60% 97%;
-  --success-border: 160 70% 78%;
+  --success-muted: 160 50% 12%;
+  --success-border: 160 55% 25%;
 
   /* ── Destructive ── */
-  --destructive: 0 84% 60%;         /* #EF4444 — ERROR */
+  --destructive: 0 84% 62%;
   --destructive-foreground: 0 0% 100%;
-  --destructive-border: 0 84% 55%;
+  --destructive-border: 0 84% 48%;
 
-  --border: 220 13% 91%;            /* #E5E7EB */
-  --input: 220 13% 91%;
-  --ring: 221 83% 53%;              /* blue focus ring */
+  --border: 220 35% 22%;
+  --input: 220 35% 18%;
+  --ring: 221 83% 60%;
 
   --radius: 0.75rem;
 
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.3), 0 4px 6px -4px rgb(0 0 0 / 0.3);
 
   --opaque-button-border-intensity: -8;
   --sidebar-primary-border: hsl(var(--primary));
@@ -166,9 +168,8 @@
     @apply font-sans antialiased text-foreground;
     background-color: hsl(var(--background));
     background-image:
-      radial-gradient(ellipse 100% 70% at 10% -5%, hsl(221 83% 58% / 0.40) 0%, transparent 60%),
-      radial-gradient(ellipse 80% 60% at 90% 105%, hsl(239 84% 55% / 0.35) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 40% at 50% 50%, hsl(214 100% 65% / 0.08) 0%, transparent 70%);
+      radial-gradient(ellipse 90% 55% at 10% 0%, hsl(221 83% 55% / 0.18) 0%, transparent 55%),
+      radial-gradient(ellipse 70% 50% at 90% 100%, hsl(270 80% 55% / 0.12) 0%, transparent 55%);
   }
 
   h1, h2, h3, h4, h5, h6 {
@@ -186,8 +187,8 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  @apply bg-muted-foreground/30 rounded-full;
+  @apply bg-border rounded-full;
 }
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-muted-foreground/50;
+  @apply bg-muted-foreground/40;
 }
