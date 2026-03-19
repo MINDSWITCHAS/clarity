@@ -10,19 +10,53 @@ import { GeneratorForm } from "@/components/generator-form";
 import { ResultCard } from "@/components/result-card";
 import { useListProjects } from "@workspace/api-client-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, RefreshCw, Sparkles, FolderKanban } from "lucide-react";
+import { ArrowLeft, RefreshCw, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
+
+const TYPE_LABELS: Record<string, string> = {
+  linkedin_post: "LinkedIn",
+  x_post: "X Post",
+  instagram_caption: "Instagram",
+  facebook_post: "Facebook",
+  presentation_outline: "Presentation",
+};
+
+type GroupedResults = {
+  language: "danish" | "english";
+  byType: { type: string; label: string; items: GeneratedContentItem[] }[];
+}[];
+
+function groupResults(
+  items: GeneratedContentItem[],
+  language: GenerateContentBodyLanguage
+): GroupedResults {
+  const langs: Array<"danish" | "english"> =
+    language === "both" ? ["danish", "english"] : [language as "danish" | "english"];
+
+  return langs.map((lang) => {
+    const langItems = items.filter((item) => item.language === lang);
+    const typeOrder = [
+      ...new Set(langItems.map((i) => i.type)),
+    ];
+    const byType = typeOrder.map((type) => ({
+      type,
+      label: TYPE_LABELS[type] || type,
+      items: langItems.filter((i) => i.type === type),
+    }));
+    return { language: lang, byType };
+  });
+}
 
 export default function Home() {
   const [activeProjectId, setActiveProjectId] = useState<number | null>(null);
   const [results, setResults] = useState<GeneratedContentItem[]>([]);
+  const [lastLanguage, setLastLanguage] = useState<GenerateContentBodyLanguage>("english");
   const [showResults, setShowResults] = useState(false);
   const { toast } = useToast();
 
   const { data: projects } = useListProjects();
   const activeProject = projects?.find((p) => p.id === activeProjectId) ?? null;
-
   const generateMutation = useGenerateContent();
 
   const handleSelectProject = (id: number) => {
@@ -37,6 +71,7 @@ export default function Home() {
     outputs: ContentOutputRequest[];
   }) => {
     if (!activeProjectId) return;
+    setLastLanguage(data.language);
     try {
       const response = await generateMutation.mutateAsync({
         data: {
@@ -57,6 +92,9 @@ export default function Home() {
     }
   };
 
+  const grouped = groupResults(results, lastLanguage);
+  const isBoth = lastLanguage === "both";
+
   return (
     <div className="flex h-screen overflow-hidden bg-background">
       <Sidebar
@@ -66,42 +104,38 @@ export default function Home() {
 
       <main className="flex-1 overflow-hidden flex flex-col">
         {!activeProject ? (
-          /* Empty state — no project selected */
+          /* No project selected */
           <div className="flex-1 flex items-center justify-center p-12">
-            <div className="max-w-md text-center space-y-6">
-              <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mx-auto">
-                <Sparkles className="w-7 h-7 text-muted-foreground" />
+            <div className="max-w-sm text-center space-y-5">
+              <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center mx-auto">
+                <Sparkles className="w-6 h-6 text-muted-foreground" />
               </div>
-              <div className="space-y-2">
-                <h2 className="text-xl font-bold text-foreground">Welcome to Content Engine</h2>
+              <div className="space-y-1.5">
+                <h2 className="text-lg font-bold">Pick a brand to start</h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Select a brand project from the sidebar to start generating content — or create your first one with the <strong>+ New Project</strong> button.
+                  Select a brand from the sidebar, then paste source text and
+                  generate social content in seconds.
                 </p>
               </div>
-              {/* How it works */}
-              <div className="text-left bg-card border border-border/60 rounded-xl p-5 space-y-3">
-                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">How it works</p>
+              <div className="text-left bg-card border border-border/60 rounded-xl p-4 space-y-2.5">
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  How it works
+                </p>
                 {[
-                  "Select a brand project",
+                  "Select a brand from the sidebar",
                   "Paste source text or transcript",
                   "Choose language and output types",
                   "Click Generate Content",
                   "Copy your results",
                 ].map((step, i) => (
-                  <div key={i} className="flex items-start gap-3">
-                    <span className="w-5 h-5 rounded-full bg-muted text-muted-foreground text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                  <div key={i} className="flex items-start gap-2.5">
+                    <span className="w-5 h-5 rounded-full bg-muted text-muted-foreground text-[11px] font-bold flex items-center justify-center shrink-0 mt-px">
                       {i + 1}
                     </span>
                     <span className="text-sm text-foreground/70">{step}</span>
                   </div>
                 ))}
               </div>
-              {projects?.length === 0 && (
-                <div className="flex items-center gap-2 text-sm text-muted-foreground bg-amber-50 border border-amber-200 rounded-lg px-4 py-3">
-                  <FolderKanban className="w-4 h-4 text-amber-500 shrink-0" />
-                  <span>No projects yet — create one in the sidebar to get started.</span>
-                </div>
-              )}
             </div>
           </div>
         ) : (
@@ -110,10 +144,10 @@ export default function Home() {
               /* Generator form */
               <motion.div
                 key="form"
-                initial={{ opacity: 0, x: 16 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -16 }}
-                transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, x: -12 }}
+                transition={{ duration: 0.2 }}
                 className="flex-1 overflow-hidden"
               >
                 <GeneratorForm
@@ -123,18 +157,18 @@ export default function Home() {
                 />
               </motion.div>
             ) : (
-              /* Results */
+              /* Results view */
               <motion.div
                 key="results"
-                initial={{ opacity: 0, x: 16 }}
+                initial={{ opacity: 0, x: 12 }}
                 animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -16 }}
+                exit={{ opacity: 0 }}
                 transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
                 className="flex-1 flex flex-col overflow-hidden"
               >
                 {/* Results header */}
-                <div className="px-8 py-4 border-b border-border/50 bg-card/60 flex items-center justify-between gap-4 shrink-0">
-                  <div className="flex items-center gap-4 min-w-0">
+                <div className="px-6 py-3.5 border-b border-border/50 bg-card/60 flex items-center justify-between gap-4 shrink-0">
+                  <div className="flex items-center gap-3 min-w-0">
                     <button
                       onClick={() => setShowResults(false)}
                       className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors shrink-0"
@@ -143,17 +177,20 @@ export default function Home() {
                       Back
                     </button>
                     <div className="w-px h-4 bg-border shrink-0" />
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-foreground truncate">
-                        Generated Content
+                    <div>
+                      <p className="text-sm font-semibold">
+                        {results.length} outputs generated
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {results.length} {results.length === 1 ? "output" : "outputs"} for{" "}
-                        <span className="font-medium">{activeProject.name}</span>
+                        {activeProject.name} ·{" "}
+                        {isBoth
+                          ? "Danish & English"
+                          : lastLanguage === "danish"
+                          ? "Danish"
+                          : "English"}
                       </p>
                     </div>
                   </div>
-
                   <Button
                     variant="outline"
                     size="sm"
@@ -161,22 +198,66 @@ export default function Home() {
                       setResults([]);
                       setShowResults(false);
                     }}
-                    className="shrink-0 gap-2 text-sm"
+                    className="shrink-0 gap-1.5 text-sm h-8"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                     Generate Again
                   </Button>
                 </div>
 
-                {/* Results grid */}
-                <div className="flex-1 overflow-y-auto p-8">
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 max-w-5xl mx-auto">
-                    {results.map((item, i) => (
-                      <ResultCard
-                        key={`${item.type}-${item.index}`}
-                        item={item}
-                        delay={i}
-                      />
+                {/* Results body */}
+                <div className="flex-1 overflow-y-auto">
+                  <div className="p-6 space-y-8 max-w-4xl mx-auto">
+                    {grouped.map(({ language, byType }) => (
+                      <div key={language}>
+                        {/* Language section header (only shown for "both") */}
+                        {isBoth && (
+                          <div className="flex items-center gap-3 mb-5">
+                            <div className="flex items-center gap-2">
+                              <span className="text-base">
+                                {language === "danish" ? "🇩🇰" : "🇬🇧"}
+                              </span>
+                              <h2 className="text-base font-bold text-foreground">
+                                {language === "danish" ? "Danish" : "English"}
+                              </h2>
+                            </div>
+                            <div className="flex-1 h-px bg-border/60" />
+                          </div>
+                        )}
+
+                        {/* Output type groups */}
+                        <div className="space-y-6">
+                          {byType.map(({ type, label, items }) => (
+                            <div key={type}>
+                              {/* Type header (only if more than one type OR single-language) */}
+                              {(byType.length > 1 || !isBoth) && (
+                                <div className="flex items-center gap-2 mb-3">
+                                  <h3 className="text-sm font-semibold text-muted-foreground">
+                                    {label}
+                                  </h3>
+                                  {items.length > 1 && (
+                                    <span className="text-xs text-muted-foreground bg-muted rounded px-1.5 py-0.5">
+                                      {items.length} variations
+                                    </span>
+                                  )}
+                                  <div className="flex-1 h-px bg-border/40" />
+                                </div>
+                              )}
+
+                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                {items.map((item, i) => (
+                                  <ResultCard
+                                    key={`${language}-${item.type}-${item.index}`}
+                                    item={item}
+                                    delay={i}
+                                    showLanguage={false}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     ))}
                   </div>
                 </div>

@@ -132,6 +132,7 @@ export const GenerateContentResponse = zod.object({
       ]),
       index: zod.number(),
       content: zod.string(),
+      language: zod.enum(["danish", "english"]),
     }),
   ),
 });

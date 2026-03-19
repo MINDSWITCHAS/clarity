@@ -63,10 +63,19 @@ export interface ContentOutputRequest {
   count: number;
 }
 
+export type GeneratedContentItemLanguage =
+  (typeof GeneratedContentItemLanguage)[keyof typeof GeneratedContentItemLanguage];
+
+export const GeneratedContentItemLanguage = {
+  danish: "danish",
+  english: "english",
+} as const;
+
 export interface GeneratedContentItem {
   type: ContentOutputType;
   index: number;
   content: string;
+  language: GeneratedContentItemLanguage;
 }
 
 export type GenerateContentBodyLanguage =

@@ -290,10 +290,16 @@ components:
           type: integer
         content:
           type: string
+        language:
+          type: string
+          enum:
+            - danish
+            - english
       required:
         - type
         - index
         - content
+        - language
 
     GenerateContentBody:
       type: object
