@@ -14,6 +14,7 @@ import { ArrowLeft, RefreshCw, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
+import { useI18n } from "@/i18n/use-i18n";
 import { useState } from "react";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -55,6 +56,7 @@ function groupResults(
 }
 
 export default function Home() {
+  const { t } = useI18n();
   const [activeProjectId, setActiveProjectId] = useLocalStorage<number | null>(
     "ce-active-project",
     null
@@ -123,23 +125,16 @@ export default function Home() {
                 <Sparkles className="w-6 h-6 text-muted-foreground" />
               </div>
               <div className="space-y-1.5">
-                <h2 className="text-lg font-bold">Pick a brand to start</h2>
+                <h2 className="text-lg font-bold">{t.home.empty.title}</h2>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  Select a brand from the sidebar, then paste source text and
-                  generate social content in seconds.
+                  {t.home.empty.description}
                 </p>
               </div>
               <div className="text-left bg-card border border-border/60 rounded-xl p-4 space-y-2.5">
                 <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                  How it works
+                  {t.home.empty.howItWorks}
                 </p>
-                {[
-                  "Select a brand from the sidebar",
-                  "Paste source text or transcript",
-                  "Choose language and output types",
-                  "Click Generate Content",
-                  "Copy your results",
-                ].map((step, i) => (
+                {t.home.empty.steps.map((step, i) => (
                   <div key={i} className="flex items-start gap-2.5">
                     <span className="w-5 h-5 rounded-full bg-muted text-muted-foreground text-[11px] font-bold flex items-center justify-center shrink-0 mt-px">
                       {i + 1}
@@ -184,11 +179,11 @@ export default function Home() {
                       className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors shrink-0"
                     >
                       <ArrowLeft className="w-4 h-4" />
-                      Back
+                      {t.home.back}
                     </button>
                     <div className="w-px h-4 bg-border shrink-0" />
                     <div>
-                      <p className="text-sm font-semibold">Generated Content</p>
+                      <p className="text-sm font-semibold">{t.home.resultsTitle}</p>
                       <p className="text-xs text-muted-foreground">
                         {results.length} outputs ·{" "}
                         {activeProject.name} ·{" "}
@@ -210,7 +205,7 @@ export default function Home() {
                     className="shrink-0 gap-1.5 text-sm h-8"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
-                    Generate Again
+                    {t.home.regenerate}
                   </Button>
                 </div>
 

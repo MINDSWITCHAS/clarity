@@ -34,6 +34,7 @@ import { twMerge } from "tailwind-merge";
 import { motion, AnimatePresence } from "framer-motion";
 import { useProjectFiles } from "@/hooks/use-project-files";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
+import { useI18n } from "@/i18n/use-i18n";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -177,6 +178,7 @@ function StepBadge({ n, done }: { n: number; done: boolean }) {
 }
 
 export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFormProps) {
+  const { t } = useI18n();
   const [state, setState] = useState<FormState>(() => loadFormState(project.id));
   const { inputText, language, ctaPreset, selectedOutputs, templateId } = state;
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -294,7 +296,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="p-6 space-y-7 max-w-2xl">
+        <div className="p-6 max-w-2xl divide-y divide-border/40 [&>section]:py-6 [&>section:first-child]:pt-0">
 
           {/* ── Templates ── */}
           <section>
@@ -352,16 +354,19 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
 
           {/* ── Step 1: Source text ── */}
           <section>
-            <div className="flex items-center gap-2 mb-3">
+            <div className="flex items-center gap-2 mb-1">
               <StepBadge n={1} done={hasText} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
-                Source text or transcript
+                {t.form.steps.sourceText}
               </span>
             </div>
+            <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
+              {t.form.steps.sourceTextHint}
+            </p>
 
             <div className="relative">
               <Textarea
-                placeholder="Paste raw notes, an interview transcript, an article, a voice memo — anything you want to turn into content. The more context you give, the better the output."
+                placeholder={t.form.steps.sourceTextPlaceholder}
                 className="min-h-[260px] text-sm leading-relaxed p-4 pr-12 bg-card border-border/60 focus-visible:ring-primary/20 focus-visible:border-primary/40 rounded-xl resize-y"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
@@ -399,7 +404,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
               {isListening && (
                 <span className="text-xs text-red-500 font-medium flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
-                  Recording…
+                  {t.form.recording}
                 </span>
               )}
             </div>
@@ -407,31 +412,34 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
 
           {/* ── Step 2: Language ── */}
           <section>
-            <div className="flex items-center gap-2 mb-3">
+            <div className="flex items-center gap-2 mb-1">
               <StepBadge n={2} done={true} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
-                Language
+                {t.form.steps.language}
               </span>
             </div>
+            <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
+              {t.form.steps.languageHint}
+            </p>
             <div className="flex gap-2">
               {(["english", "danish", "both"] as const).map((lang) => (
                 <button
                   key={lang}
                   onClick={() => setLanguage(lang)}
                   className={cn(
-                    "px-5 py-2 rounded-lg text-sm font-medium transition-all border capitalize",
+                    "px-5 py-2 rounded-lg text-sm font-medium transition-all border",
                     language === lang
                       ? "bg-primary text-primary-foreground border-primary shadow-sm"
                       : "bg-card text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
                   )}
                 >
-                  {lang === "both" ? "Both" : lang.charAt(0).toUpperCase() + lang.slice(1)}
+                  {t.form.steps.languageOptions[lang]}
                 </button>
               ))}
             </div>
             {language === "both" && (
               <p className="mt-2 text-xs text-muted-foreground">
-                Generates separate Danish and English versions.
+                {t.form.steps.bothHint}
               </p>
             )}
           </section>
@@ -491,12 +499,15 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
 
           {/* ── Step 4: Output types ── */}
           <section>
-            <div className="flex items-center gap-2 mb-3">
+            <div className="flex items-center gap-2 mb-1">
               <StepBadge n={4} done={hasOutputs} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
-                Output types
+                {t.form.steps.outputTypes}
               </span>
             </div>
+            <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
+              {t.form.steps.outputTypesHint}
+            </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {OUTPUT_TYPES.map((type) => {
@@ -548,7 +559,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
                             className="mx-3 mb-3 pt-2 border-t border-primary/10 flex items-center justify-between"
                             onClick={(e) => e.stopPropagation()}
                           >
-                            <span className="text-xs text-muted-foreground">Variations</span>
+                            <span className="text-xs text-muted-foreground">{t.form.steps.variations}</span>
                             <div className="flex items-center gap-1 bg-background border border-border/60 rounded-lg overflow-hidden">
                               <button
                                 className="w-7 h-7 flex items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-30 transition-colors"
@@ -699,12 +710,12 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
           {isGenerating ? (
             <span className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 animate-pulse" />
-              Generating…
+              {t.form.generating}
             </span>
           ) : (
             <span className="flex items-center gap-2">
               <Sparkles className="w-4 h-4" />
-              Generate Content
+              {t.form.generate}
             </span>
           )}
         </Button>

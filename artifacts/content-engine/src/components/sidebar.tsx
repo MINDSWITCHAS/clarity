@@ -19,6 +19,8 @@ import {
 } from "@/components/ui/alert-dialog";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { useI18n } from "@/i18n/use-i18n";
+import type { Locale } from "@/i18n/translations";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -36,9 +38,12 @@ function voiceChip(project: Project): string {
   return first.length > 42 ? first.slice(0, 42) + "…" : first;
 }
 
+const LOCALE_LABELS: Record<Locale, string> = { en: "EN", da: "DA" };
+
 export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
   const { data: projects, isLoading } = useListProjects();
   const { deleteProject, isDeleting, createProject } = useProjectMutations();
+  const { locale, setLocale, t } = useI18n();
 
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
@@ -92,10 +97,10 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
         <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shrink-0">
           <Zap className="w-3.5 h-3.5 text-primary-foreground" />
         </div>
-        <span className="font-bold text-sm tracking-tight">Content Engine</span>
+        <span className="font-bold text-sm tracking-tight">{t.app.name}</span>
       </div>
 
-      {/* New project */}
+      {/* New brand */}
       <div className="px-3 py-3 border-b border-border/50">
         <Button
           onClick={() => {
@@ -108,14 +113,14 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
           size="sm"
         >
           <Plus className="w-3.5 h-3.5" />
-          New Brand
+          {t.sidebar.newBrand}
         </Button>
       </div>
 
       {/* Brand list */}
       <div className="px-3 pt-3 pb-1">
         <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-1.5">
-          Brands
+          {t.sidebar.brands}
         </p>
       </div>
 
@@ -128,7 +133,7 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
           </div>
         ) : projects?.length === 0 ? (
           <p className="text-xs text-muted-foreground px-3 py-2">
-            No brands yet.
+            {t.sidebar.noBrands}
           </p>
         ) : (
           <div className="space-y-0.5">
@@ -146,7 +151,6 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
                       : "hover:bg-muted text-foreground/80"
                   )}
                 >
-                  {/* Top row: name + actions */}
                   <div className="flex items-center justify-between gap-1 min-w-0">
                     <span className="truncate font-semibold text-sm leading-tight">
                       {project.name}
@@ -163,7 +167,7 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
                             ? "text-primary-foreground/70 hover:text-primary-foreground hover:bg-primary-foreground/20"
                             : "text-muted-foreground hover:text-foreground hover:bg-muted"
                         )}
-                        title="Edit brand"
+                        title={t.sidebar.delete.title}
                       >
                         <Pencil className="w-2.5 h-2.5" />
                       </button>
@@ -190,14 +194,13 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
                             ? "text-primary-foreground/70 hover:text-red-300 hover:bg-primary-foreground/20"
                             : "text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                         )}
-                        title="Delete brand"
+                        title={t.sidebar.delete.title}
                       >
                         <Trash2 className="w-2.5 h-2.5" />
                       </button>
                     </div>
                   </div>
 
-                  {/* Voice chip */}
                   {chip && (
                     <span
                       className={cn(
@@ -217,15 +220,37 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
         )}
       </ScrollArea>
 
-      {/* Help footer */}
-      <div className="px-3 pb-3 pt-2 border-t border-border/40 shrink-0">
+      {/* Footer */}
+      <div className="px-3 pb-3 pt-2 border-t border-border/40 shrink-0 space-y-0.5">
+        {/* Language toggle */}
+        <div className="flex items-center gap-1 px-2.5 py-1.5">
+          <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mr-1.5">
+            UI
+          </span>
+          {(Object.keys(LOCALE_LABELS) as Locale[]).map((l) => (
+            <button
+              key={l}
+              onClick={() => setLocale(l)}
+              className={cn(
+                "px-2 py-0.5 rounded text-[11px] font-semibold transition-all",
+                locale === l
+                  ? "bg-primary text-primary-foreground"
+                  : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              )}
+            >
+              {LOCALE_LABELS[l]}
+            </button>
+          ))}
+        </div>
+
+        {/* How to use */}
         <button
           type="button"
           onClick={() => setHelpOpen(true)}
           className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-xs font-medium"
         >
           <HelpCircle className="w-3.5 h-3.5 shrink-0" />
-          How to use
+          {t.sidebar.howToUse}
         </button>
       </div>
 
@@ -249,13 +274,13 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
       >
         <AlertDialogContent className="rounded-2xl">
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete brand?</AlertDialogTitle>
+            <AlertDialogTitle>{t.sidebar.delete.title}</AlertDialogTitle>
             <AlertDialogDescription>
-              This brand profile and its settings will be permanently deleted.
+              {t.sidebar.delete.description}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t.sidebar.delete.cancel}</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 e.preventDefault();
@@ -264,7 +289,7 @@ export function Sidebar({ activeProjectId, onSelectProject }: SidebarProps) {
               disabled={isDeleting}
               className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
             >
-              {isDeleting ? "Deleting…" : "Delete"}
+              {isDeleting ? t.sidebar.delete.loading : t.sidebar.delete.confirm}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

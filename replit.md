@@ -43,15 +43,30 @@ A brand content generation tool. Lives at `/` (root preview path).
 
 **Features:**
 - Manage multiple brand projects (name, purpose, tone of voice, audience, brand guidelines, CTA style)
-- Paste text/transcripts as input
+- Paste text/transcripts as input; voice-to-text support
 - Choose language: Danish, English, or Both
-- Select output types: LinkedIn post, X post, Instagram caption, Facebook post, Presentation outline
+- Select output types: LinkedIn post, X post, Instagram caption, Facebook post, Presentation outline, Content Pack (Canva-first), LinkedIn Angles (3 angles)
 - Choose how many variations per output type (1-10)
 - AI-powered content generation via OpenAI gpt-5.2
 - One-click copy for each output card
+- File upload support (PDF, image, text) for brand context
+- Templates for quick output selection
+- EN/DA UI language toggle (persisted in localStorage)
+
+**i18n system (`src/i18n/`):**
+- `translations.ts` — all UI strings in `en` and `da`
+- `context.tsx` — `I18nProvider` React context (wraps the app in App.tsx)
+- `use-i18n.ts` — `useI18n()` hook for consuming translations
+- Locale key: `ce-ui-lang` in localStorage; default: `en`
+- Add new locales by extending `translations` and adding to `Locale` type
+
+**Output types:**
+- `content_pack` — Canva-ready: Carousel (5 slides) + Post text + Short text + Visual style
+- `linkedin_angles` — 3 angles: Insight-driven / Contrarian / Practical + Short Version + Presentation + Visual Brief
+- All others: standard single-section results
 
 **Key files:**
-- Frontend: `artifacts/content-engine/src/` — App.tsx, pages/home.tsx, components/{sidebar, generator-form, result-card, project-dialog}.tsx, hooks/use-project-mutations.ts
+- Frontend: `artifacts/content-engine/src/` — App.tsx, pages/home.tsx, components/{sidebar, generator-form, result-card, project-dialog}.tsx, i18n/{translations,context,use-i18n}.ts
 - API routes: `artifacts/api-server/src/routes/projects.ts`, `artifacts/api-server/src/routes/content.ts`
 - DB schema: `lib/db/src/schema/projects.ts`
 - OpenAPI spec: `lib/api-spec/openapi.yaml`
