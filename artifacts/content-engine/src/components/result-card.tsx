@@ -38,13 +38,29 @@ const BRIEF_LABELS: Record<string, string> = {
 };
 
 const BRIEF_SEPARATOR_RE = /\n?---\n+VISUAL BRIEF:\n/;
+const HOOKS_BLOCK_RE = /^HOOKS:\n([\s\S]*?)\n---\n/;
 
 function parseContent(raw: string): {
   text: string;
+  hooks: string[] | null;
   brief: Array<{ key: string; value: string }> | null;
 } {
-  const parts = raw.split(BRIEF_SEPARATOR_RE);
-  if (parts.length < 2) return { text: raw.trim(), brief: null };
+  let hooks: string[] | null = null;
+  let rest = raw;
+
+  const hooksMatch = raw.match(HOOKS_BLOCK_RE);
+  if (hooksMatch) {
+    const hooksBlock = hooksMatch[1];
+    const parsed = hooksBlock
+      .split("\n")
+      .map((l) => l.replace(/^[•\-*]\s*/, "").trim())
+      .filter(Boolean);
+    if (parsed.length > 0) hooks = parsed;
+    rest = raw.slice(hooksMatch[0].length).trim();
+  }
+
+  const parts = rest.split(BRIEF_SEPARATOR_RE);
+  if (parts.length < 2) return { text: rest.trim(), hooks, brief: null };
   const text = parts[0].trim();
   const briefRaw = parts.slice(1).join("").trim();
   const brief: Array<{ key: string; value: string }> = [];
@@ -56,7 +72,7 @@ function parseContent(raw: string): {
       if (value && !value.startsWith("[")) brief.push({ key, value });
     }
   }
-  return { text, brief: brief.length > 0 ? brief : null };
+  return { text, hooks, brief: brief.length > 0 ? brief : null };
 }
 
 // ─── Content Pack parser ───────────────────────────────────────────────────────
@@ -397,7 +413,8 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
 
   const config = TYPE_CONFIG[item.type as keyof typeof TYPE_CONFIG] || TYPE_CONFIG.linkedin_post;
   const Icon = config.icon;
-  const { text, brief } = parseContent(item.content);
+  const { text, hooks, brief } = parseContent(item.content);
+  const [hooksExpanded, setHooksExpanded] = useState(true);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(text);
@@ -458,6 +475,49 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
           <span className="text-xs">{copied ? "Copied!" : "Copy"}</span>
         </Button>
       </div>
+
+      {/* Hook options */}
+      {hooks && hooks.length > 0 && (
+        <div className="border-b border-border/40">
+          <button
+            type="button"
+            onClick={() => setHooksExpanded((v) => !v)}
+            className="w-full flex items-center justify-between px-4 py-2.5 bg-amber-50/60 hover:bg-amber-50 transition-colors text-left"
+          >
+            <div className="flex items-center gap-2">
+              <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-amber-700/80">
+                Hook options
+              </span>
+              <span className="text-[10px] text-amber-600/60 font-medium">{hooks.length}</span>
+            </div>
+            {hooksExpanded
+              ? <ChevronUp className="w-3.5 h-3.5 text-amber-400/60" />
+              : <ChevronDown className="w-3.5 h-3.5 text-amber-400/60" />}
+          </button>
+          <AnimatePresence initial={false}>
+            {hooksExpanded && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                className="overflow-hidden"
+              >
+                <div className="px-4 py-3 space-y-2 bg-amber-50/30">
+                  {hooks.map((hook, i) => (
+                    <div key={i} className="flex items-start gap-2 group/hook">
+                      <span className="text-[10px] font-bold text-amber-400 mt-0.5 shrink-0 w-4">{i + 1}</span>
+                      <p className="flex-1 text-sm text-foreground/80 leading-snug">{hook}</p>
+                      <CopyButton text={hook} size="xs" className="opacity-0 group-hover/hook:opacity-100 shrink-0" />
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      )}
 
       {/* Content */}
       <div className="p-4 flex-1">
