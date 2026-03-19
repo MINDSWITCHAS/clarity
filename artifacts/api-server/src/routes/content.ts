@@ -111,59 +111,53 @@ Rules:
 - The visual brief must be concrete and Canva-ready — not generic advice
 - Output only this structure. Nothing before HOOKS, nothing after MOOD.`,
 
-  linkedin_angles: `Generate 3 genuinely different LinkedIn posts from the same source material.
+  linkedin_angles: `Generate content from the source material. Use EXACTLY this structure — no extra text, no explanations, no commentary anywhere.
 
-Same core idea. Completely different framing, emphasis, and emotional register.
-
-Use EXACTLY this output structure — no deviations, no added commentary:
-
-ANGLE 1: Insight-driven
-
-HOOKS:
-• [hook 1 — a thought leadership claim that reframes the obvious, max 14 words]
-• [hook 2 — names an insight people sense but have never articulated]
-• [hook 3 — a counterintuitive truth buried in the source material]
-
-[Full long-form post — 200–350 words. Opens with the strongest hook. Builds with depth: tension, specific details, contradictions held together. The reader leaves thinking about something differently. Final line: reframes everything above it — a gut punch, not a summary. No bullet points. No emojis.]
+ANGLE 1 (LinkedIn Post):
+[Long-form post, 200–350 words. Insight-driven — reframes the reader's thinking. First line IS the hook: a strong, specific claim, no warmup. Builds depth through tension, specific observations, contradictions held together. Final line punches — it does not summarize. No bullet points. No emojis.]
 
 ---
 
-ANGLE 2: Contrarian
-
-HOOKS:
-• [hook 1 — directly challenges a widely held belief, max 14 words]
-• [hook 2 — states the uncomfortable version of the common wisdom]
-• [hook 3 — the thing nobody in this space wants to publicly admit]
-
-[Shorter post — 100–180 words. Opens with the most uncomfortable truth from the source. One position, held with conviction. No fairness, no balance, no hedging. Pushes on the assumption the reader has been too polite to question. Ends with tension — leaves the reader unsettled, not reassured. No bullet points. No emojis.]
+ANGLE 2 (LinkedIn Post):
+[Shorter post, 100–180 words. Contrarian — states the uncomfortable truth nobody says out loud. First line IS the hook: the most challenging version of a common belief. One position, held with conviction. No hedging. No fairness. Ends with tension — leaves the reader unsettled, not reassured. No bullet points. No emojis.]
 
 ---
 
-ANGLE 3: Practical
+ANGLE 3 (LinkedIn Post):
+[Short punchy post, 60–120 words. Practical — the single most immediately actionable insight. First line IS the hook: specific, concrete, useful. Every sentence earns its place. Short sentences. Decisive ending — concrete next step, not a question.]
 
-HOOKS:
-• [hook 1 — specific and immediately useful, max 14 words]
-• [hook 2 — starts with the outcome, not the process]
+---
 
-[Short punchy post — 60–120 words. The single most immediately actionable insight from the source. Every sentence is a move — no setup, no throat-clearing, no context that doesn't earn its place. Short sentences. Ends decisively: the concrete takeaway or next step. Not a question. Not an invitation to reflect.]
+SHORT VERSION:
+[One punchy standalone paragraph, under 280 characters if possible. Works as an X post or Instagram caption. Delivers the core idea with maximum punch. No context needed. No setup.]
+
+---
+
+PRESENTATION:
+Slide 1: [Title — 6–9 words, strong opening claim]
+Slide 2: [Point — one clean, complete sentence]
+Slide 3: [Point — one clean, complete sentence]
+Slide 4: [Point — one clean, complete sentence]
+Slide 5: [Point — one clean, complete sentence]
+Slide 6: [Point — one clean, complete sentence]
+Slide 7: [Closing line — reframes or challenges everything above]
 
 ---
 
 VISUAL BRIEF:
-• Style: [one phrase]
-• Colors: [one phrase]
-• Typography: [one phrase]
-• Layout: [one phrase]
-• Visual elements: [one phrase]
-• Mood: [one phrase]
+• Style: [one phrase — e.g. "clean minimal with bold accent"]
+• Colors: [one phrase — e.g. "navy, white, electric blue accent"]
+• Typography: [one phrase — e.g. "heavy sans-serif headline, light body"]
+• Layout: [one phrase — e.g. "text-dominant, centered, generous whitespace"]
+• Visual elements: [one phrase — e.g. "abstract geometric lines, no photography"]
+• Mood: [one phrase — e.g. "confident, premium, slightly provocative"]
 
-Angle quality rules:
-- ANGLE 1 reads like someone who has wrestled with this idea for years and finally found the words
-- ANGLE 2 makes the reader push back hard or lean forward — it never lets them shrug
-- ANGLE 3 is something the reader can act on in the next 24 hours — concrete, not conceptual
-- Same brand voice across all three — different emphasis, different register, same identity
-- Each hook set is genuinely distinct — different angle, different emotional trigger
-- Nothing between or after the angles. No meta-commentary. Output only what is specified.`,
+Output rules:
+- Section headers must appear exactly as shown above
+- No text before ANGLE 1 and no text after the VISUAL BRIEF section
+- No explanations, labels, or meta-commentary anywhere in the output
+- All VISUAL BRIEF values are concrete and Canva-ready — not generic advice
+- Slide lines are short enough to fit on a single Canva slide`,
 
   linkedin_post: `Write a LinkedIn post.
 

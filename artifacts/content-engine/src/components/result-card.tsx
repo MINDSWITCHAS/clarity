@@ -208,142 +208,148 @@ function VisualBriefPanel({ raw }: { raw: string }) {
 
 // ─── Multi-Angle (LinkedIn Angles) ────────────────────────────────────────────
 
-interface AngleSection {
-  label: string;
-  hooks: string[];
-  text: string;
-}
-
-interface AnglesData {
-  angles: AngleSection[];
+interface LinkedInAnglesData {
+  angles: Array<{ header: string; text: string }>;
+  shortVersion: string | null;
+  presentation: string[];
   brief: Array<{ key: string; value: string }> | null;
 }
 
-function parseAngles(raw: string): AnglesData {
-  const briefSplit = raw.split(BRIEF_SEPARATOR_RE);
-  const mainContent = briefSplit[0].trim();
-  const briefRaw = briefSplit.length > 1 ? briefSplit.slice(1).join("").trim() : "";
-  const brief = parseVisualBriefLines(briefRaw);
+function parseLinkedInAngles(raw: string): LinkedInAnglesData {
+  const chunks = raw.split(/\n\n---\n\n|\n---\n/);
+  const angles: Array<{ header: string; text: string }> = [];
+  let shortVersion: string | null = null;
+  let presentation: string[] = [];
+  let brief: Array<{ key: string; value: string }> | null = null;
 
-  const chunks = mainContent.split(/\n---\n/);
-  const angles: AngleSection[] = chunks
-    .map((c) => c.trim())
-    .filter(Boolean)
-    .map((chunk) => {
-      const firstNewline = chunk.indexOf("\n");
-      const headerLine = firstNewline === -1 ? chunk : chunk.slice(0, firstNewline).trim();
-      const body = firstNewline === -1 ? "" : chunk.slice(firstNewline + 1).trim();
+  for (const chunk of chunks) {
+    const trimmed = chunk.trim();
+    if (!trimmed) continue;
+    const firstNewline = trimmed.indexOf("\n");
+    const headerRaw = (firstNewline === -1 ? trimmed : trimmed.slice(0, firstNewline))
+      .replace(/:$/, "")
+      .trim();
+    const content = firstNewline === -1 ? "" : trimmed.slice(firstNewline + 1).trim();
 
-      const labelMatch = headerLine.match(/^ANGLE\s*\d+[:.]\s*(.+)$/i);
-      const label = labelMatch?.[1]?.trim() ?? headerLine;
+    if (/^ANGLE\s*\d+/i.test(headerRaw)) {
+      angles.push({ header: headerRaw, text: content });
+    } else if (/^SHORT VERSION/i.test(headerRaw)) {
+      shortVersion = content;
+    } else if (/^PRESENTATION/i.test(headerRaw)) {
+      presentation = content
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+    } else if (/^VISUAL BRIEF/i.test(headerRaw)) {
+      brief = parseVisualBriefLines(content);
+    }
+  }
 
-      let hooks: string[] = [];
-      let text = body;
-
-      const hooksIdx = body.indexOf("HOOKS:\n");
-      if (hooksIdx !== -1) {
-        const afterHooks = body.slice(hooksIdx + 7);
-        const blankLine = afterHooks.indexOf("\n\n");
-        if (blankLine !== -1) {
-          const hooksBlock = afterHooks.slice(0, blankLine);
-          hooks = hooksBlock
-            .split("\n")
-            .map((l) => l.replace(/^[•\-*]\s*/, "").trim())
-            .filter(Boolean);
-          const prior = body.slice(0, hooksIdx).trim();
-          text = (prior ? prior + "\n\n" : "") + afterHooks.slice(blankLine + 2).trim();
-        }
-      }
-
-      return { label, hooks, text };
-    })
-    .filter((a) => a.text || a.label);
-
-  return { angles, brief: brief.length > 0 ? brief : null };
+  return { angles, shortVersion, presentation, brief: brief && brief.length > 0 ? brief : null };
 }
 
-const ANGLE_COLORS: Array<{ badge: string; accent: string; hookBg: string; hookText: string }> = [
-  { badge: "bg-[#0A66C2]/10 text-[#0A66C2]", accent: "border-[#0A66C2]/20", hookBg: "bg-amber-50/60", hookText: "text-amber-700/80" },
-  { badge: "bg-orange-100 text-orange-700", accent: "border-orange-200/60", hookBg: "bg-amber-50/60", hookText: "text-amber-700/80" },
-  { badge: "bg-emerald-100 text-emerald-700", accent: "border-emerald-200/60", hookBg: "bg-amber-50/60", hookText: "text-amber-700/80" },
+const ANGLE_TAB_COLORS = [
+  { badge: "bg-[#0A66C2]/10 text-[#0A66C2]", active: "border-[#0A66C2] text-[#0A66C2]" },
+  { badge: "bg-orange-100 text-orange-700", active: "border-orange-500 text-orange-700" },
+  { badge: "bg-emerald-100 text-emerald-700", active: "border-emerald-500 text-emerald-700" },
 ];
 
-function AngleTab({
-  angle,
-  colorIdx,
+const ANGLE_DESCRIPTIONS = ["Insight-driven", "Contrarian", "Practical"];
+
+function AccordionSection({
+  icon: Icon,
+  iconColor,
+  iconBg,
+  label,
+  sublabel,
+  children,
+  copyText,
+  defaultOpen = true,
 }: {
-  angle: AngleSection;
-  colorIdx: number;
+  icon: React.ElementType;
+  iconColor: string;
+  iconBg: string;
+  label: string;
+  sublabel?: string;
+  children: React.ReactNode;
+  copyText: string;
+  defaultOpen?: boolean;
 }) {
-  const [hooksOpen, setHooksOpen] = useState(true);
-  const colors = ANGLE_COLORS[colorIdx] ?? ANGLE_COLORS[0];
+  const [open, setOpen] = useState(defaultOpen);
+  const { copied, copy } = useCopy(copyText);
 
   return (
-    <div className="flex flex-col">
-      {/* Hooks */}
-      {angle.hooks.length > 0 && (
-        <div className={cn("border-b border-border/40", colors.hookBg)}>
-          <button
-            type="button"
-            onClick={() => setHooksOpen((v) => !v)}
-            className="w-full flex items-center justify-between px-4 py-2.5 hover:brightness-95 transition-all text-left"
-          >
-            <div className="flex items-center gap-2">
-              <Zap className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <span className={cn("text-[11px] font-semibold uppercase tracking-widest", colors.hookText)}>
-                Hook options
-              </span>
-              <span className="text-[10px] text-amber-600/60 font-medium">{angle.hooks.length}</span>
-            </div>
-            {hooksOpen
-              ? <ChevronUp className="w-3.5 h-3.5 text-amber-400/60" />
-              : <ChevronDown className="w-3.5 h-3.5 text-amber-400/60" />}
-          </button>
-          <AnimatePresence initial={false}>
-            {hooksOpen && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.18 }}
-                className="overflow-hidden"
+    <div className="border-t border-border/40">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-muted/30 transition-colors"
+      >
+        <div className="flex items-center gap-2.5">
+          <div className={cn("w-5 h-5 rounded flex items-center justify-center shrink-0", iconBg)}>
+            <Icon className={cn("w-3 h-3", iconColor)} />
+          </div>
+          <div className="text-left">
+            <span className="text-xs font-semibold text-foreground/80">{label}</span>
+            {sublabel && <span className="text-[10px] text-muted-foreground ml-2">{sublabel}</span>}
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          {open && (
+            <span onClick={(e) => e.stopPropagation()}>
+              <button
+                type="button"
+                onClick={copy}
+                className={cn(
+                  "flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded transition-all",
+                  copied ? "text-green-600" : "text-muted-foreground hover:text-foreground"
+                )}
               >
-                <div className="px-4 py-3 space-y-2 bg-amber-50/30">
-                  {angle.hooks.map((hook, i) => (
-                    <div key={i} className="flex items-start gap-2 group/hook">
-                      <span className="text-[10px] font-bold text-amber-400 mt-0.5 shrink-0 w-4">{i + 1}</span>
-                      <p className="flex-1 text-sm text-foreground/80 leading-snug">{hook}</p>
-                      <CopyButton text={hook} size="xs" className="opacity-0 group-hover/hook:opacity-100 shrink-0" />
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                {copied ? <CheckCircle2 className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </span>
+          )}
+          {open
+            ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/40" />
+            : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/40" />}
         </div>
-      )}
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="overflow-hidden"
+          >
+            <div className="px-4 pb-4">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
 
-      {/* Post text */}
-      <div className="p-4 flex-1 relative group/angle">
-        <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/80">{angle.text}</p>
-        <div className="absolute top-3 right-3 opacity-0 group-hover/angle:opacity-100 transition-opacity">
-          <CopyButton text={angle.text} size="sm" />
+function PresentationLines({ lines }: { lines: string[] }) {
+  return (
+    <div className="space-y-1.5">
+      {lines.map((line, i) => (
+        <div key={i} className="flex items-start gap-2 group/slide">
+          <span className="text-[10px] font-bold text-muted-foreground/40 mt-0.5 shrink-0 w-5 text-right">{i + 1}</span>
+          <p className="flex-1 text-sm text-foreground/80 leading-snug">{line}</p>
+          <CopyButton text={line} size="xs" className="opacity-0 group-hover/slide:opacity-100 shrink-0" />
         </div>
-      </div>
+      ))}
     </div>
   );
 }
 
 function MultiAngleCard({ item, delay = 0, showLanguage = false }: ResultCardProps) {
-  const { angles, brief } = parseAngles(item.content);
+  const { angles, shortVersion, presentation, brief } = parseLinkedInAngles(item.content);
   const [activeTab, setActiveTab] = useState(0);
   const { copied: copiedAll, copy: copyAll } = useCopy(item.content);
-
-  const copyAngle = () => {
-    if (angles[activeTab]) {
-      navigator.clipboard.writeText(angles[activeTab].text);
-    }
-  };
 
   return (
     <motion.div
@@ -367,7 +373,7 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false }: ResultCardPro
                 </span>
               )}
             </div>
-            <p className="text-[10px] text-muted-foreground">Insight · Contrarian · Practical</p>
+            <p className="text-[10px] text-muted-foreground">Posts · Short version · Slides · Visual brief</p>
           </div>
         </div>
         <Button
@@ -384,50 +390,83 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false }: ResultCardPro
         </Button>
       </div>
 
-      {/* Tabs */}
+      {/* Angle tabs */}
       {angles.length > 0 && (
-        <div className="border-b border-border/40 bg-muted/20 px-4 pt-2.5 pb-0 flex gap-1">
-          {angles.map((angle, i) => {
-            const colors = ANGLE_COLORS[i] ?? ANGLE_COLORS[0];
-            return (
-              <button
-                key={i}
-                type="button"
-                onClick={() => setActiveTab(i)}
-                className={cn(
-                  "px-3 py-1.5 text-xs font-medium rounded-t-md border-b-2 transition-all",
-                  activeTab === i
-                    ? cn("border-[#0A66C2] text-[#0A66C2] bg-background", colors.badge.split(" ")[0])
-                    : "border-transparent text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <span className={cn("px-1.5 py-0.5 rounded text-[10px] font-semibold mr-1.5", colors.badge)}>
-                  {i + 1}
-                </span>
-                {angle.label}
-              </button>
-            );
-          })}
-        </div>
+        <>
+          <div className="border-b border-border/40 bg-muted/20 px-4 pt-2.5 pb-0 flex gap-1">
+            {angles.map((_, i) => {
+              const colors = ANGLE_TAB_COLORS[i] ?? ANGLE_TAB_COLORS[0];
+              return (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setActiveTab(i)}
+                  className={cn(
+                    "px-3 py-1.5 text-xs font-medium rounded-t-md border-b-2 transition-all",
+                    activeTab === i ? colors.active : "border-transparent text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <span className={cn("px-1.5 py-0.5 rounded text-[10px] font-semibold mr-1.5", colors.badge)}>
+                    {i + 1}
+                  </span>
+                  {ANGLE_DESCRIPTIONS[i] ?? `Angle ${i + 1}`}
+                </button>
+              );
+            })}
+          </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
+              className="relative group/angle p-4"
+            >
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/80 pr-12">
+                {angles[activeTab]?.text}
+              </p>
+              <div className="absolute top-3 right-3 opacity-0 group-hover/angle:opacity-100 transition-opacity">
+                <CopyButton text={angles[activeTab]?.text ?? ""} size="sm" />
+              </div>
+            </motion.div>
+          </AnimatePresence>
+        </>
       )}
 
-      {/* Active angle */}
-      <AnimatePresence mode="wait">
-        {angles[activeTab] && (
-          <motion.div
-            key={activeTab}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.18 }}
-          >
-            <AngleTab angle={angles[activeTab]} colorIdx={activeTab} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Short version */}
+      {shortVersion && (
+        <AccordionSection
+          icon={Twitter}
+          iconColor="text-foreground"
+          iconBg="bg-foreground/8"
+          label="Short Version"
+          sublabel="X · Instagram"
+          copyText={shortVersion}
+        >
+          <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/80">{shortVersion}</p>
+        </AccordionSection>
+      )}
+
+      {/* Presentation */}
+      {presentation.length > 0 && (
+        <AccordionSection
+          icon={Presentation}
+          iconColor="text-violet-600"
+          iconBg="bg-violet-50"
+          label="Presentation"
+          sublabel={`${presentation.length} slides`}
+          copyText={presentation.join("\n")}
+        >
+          <PresentationLines lines={presentation} />
+        </AccordionSection>
+      )}
 
       {/* Visual brief */}
-      {brief && <VisualBriefPanel raw={brief.map((b) => `• ${b.key}: ${b.value}`).join("\n")} />}
+      {brief && brief.length > 0 && (
+        <VisualBriefPanel raw={brief.map((b) => `• ${b.key}: ${b.value}`).join("\n")} />
+      )}
     </motion.div>
   );
 }
