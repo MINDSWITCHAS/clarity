@@ -174,6 +174,49 @@ function CopyButton({ text, label = "Copy", size = "sm", className }: { text: st
   );
 }
 
+function HookRow({ index, text }: { index: number; text: string }) {
+  const isRestricted = useRestricted();
+  const { copied, copy } = useCopy(text);
+  return (
+    <button
+      type="button"
+      onClick={isRestricted ? undefined : copy}
+      disabled={isRestricted}
+      className={cn(
+        "w-full flex items-start gap-3 px-3 py-2.5 rounded-lg text-left transition-all group/hook",
+        copied
+          ? "bg-green-50 border border-green-200/80"
+          : "bg-white/60 border border-amber-100 hover:bg-amber-50/80 hover:border-amber-200 active:scale-[0.99]",
+        isRestricted && "cursor-default opacity-60"
+      )}
+    >
+      <span className={cn(
+        "mt-0.5 shrink-0 w-5 h-5 rounded border-2 flex items-center justify-center transition-all",
+        copied
+          ? "bg-green-500 border-green-500"
+          : "border-amber-300 bg-white group-hover/hook:border-amber-400"
+      )}>
+        {copied
+          ? <CheckCircle2 className="w-3 h-3 text-white" />
+          : <Copy className="w-3 h-3 text-amber-300 opacity-0 group-hover/hook:opacity-100 transition-opacity" />
+        }
+      </span>
+      <p className={cn(
+        "flex-1 text-sm leading-snug transition-colors",
+        copied ? "text-green-700" : "text-foreground/80 group-hover/hook:text-foreground"
+      )}>
+        {text}
+      </p>
+      <span className={cn(
+        "text-[10px] font-semibold shrink-0 mt-0.5 transition-colors tabular-nums",
+        copied ? "text-green-500" : "text-amber-400/70"
+      )}>
+        {copied ? "kopieret" : index + 1}
+      </span>
+    </button>
+  );
+}
+
 // ─── VisualBriefPanel ──────────────────────────────────────────────────────────
 
 function VisualBriefPanel({ raw }: { raw: string }) {
@@ -863,13 +906,9 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
                 transition={{ duration: 0.18 }}
                 className="overflow-hidden"
               >
-                <div className="px-4 py-3 space-y-2 bg-amber-50/30">
+                <div className="px-3 py-2 space-y-1 bg-amber-50/30">
                   {hooks.map((hook, i) => (
-                    <div key={i} className="flex items-start gap-2 group/hook">
-                      <span className="text-[10px] font-bold text-amber-400 mt-0.5 shrink-0 w-4">{i + 1}</span>
-                      <p className="flex-1 text-sm text-foreground/80 leading-snug">{hook}</p>
-                      <CopyButton text={hook} size="xs" className="opacity-0 group-hover/hook:opacity-100 shrink-0" />
-                    </div>
+                    <HookRow key={i} index={i} text={hook} />
                   ))}
                 </div>
               </motion.div>
