@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, projectsTable } from "@workspace/db";
+import type { Project } from "@workspace/db";
 import {
   CreateProjectBody,
   UpdateProjectBody,
@@ -14,12 +15,20 @@ import {
 
 const router: IRouter = Router();
 
+function serialize(project: Project) {
+  return {
+    ...project,
+    createdAt: project.createdAt.toISOString(),
+    updatedAt: project.updatedAt.toISOString(),
+  };
+}
+
 router.get("/projects", async (_req, res): Promise<void> => {
   const projects = await db
     .select()
     .from(projectsTable)
     .orderBy(projectsTable.createdAt);
-  res.json(ListProjectsResponse.parse(projects));
+  res.json(ListProjectsResponse.parse(projects.map(serialize)));
 });
 
 router.post("/projects", async (req, res): Promise<void> => {
@@ -34,7 +43,7 @@ router.post("/projects", async (req, res): Promise<void> => {
     .values(parsed.data)
     .returning();
 
-  res.status(201).json(GetProjectResponse.parse(project));
+  res.status(201).json(GetProjectResponse.parse(serialize(project)));
 });
 
 router.get("/projects/:id", async (req, res): Promise<void> => {
@@ -54,7 +63,7 @@ router.get("/projects/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  res.json(GetProjectResponse.parse(project));
+  res.json(GetProjectResponse.parse(serialize(project)));
 });
 
 router.patch("/projects/:id", async (req, res): Promise<void> => {
@@ -81,7 +90,7 @@ router.patch("/projects/:id", async (req, res): Promise<void> => {
     return;
   }
 
-  res.json(UpdateProjectResponse.parse(project));
+  res.json(UpdateProjectResponse.parse(serialize(project)));
 });
 
 router.delete("/projects/:id", async (req, res): Promise<void> => {
