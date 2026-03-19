@@ -10,6 +10,7 @@ import { Sidebar } from "@/components/sidebar";
 import { GeneratorForm } from "@/components/generator-form";
 import { ResultCard } from "@/components/result-card";
 import { HistoryPanel } from "@/components/history-panel";
+import { ExportButton } from "@/components/export-button";
 import { useListProjects } from "@workspace/api-client-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, RefreshCw, Sparkles } from "lucide-react";
@@ -243,18 +244,25 @@ export default function Home() {
                       </p>
                     </div>
                   </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setResults([]);
-                      setShowResults(false);
-                    }}
-                    className="shrink-0 gap-1.5 text-sm h-8"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    {t.home.regenerate}
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <ExportButton
+                      items={results}
+                      projectName={activeProject.name}
+                      language={lastLanguage}
+                    />
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setResults([]);
+                        setShowResults(false);
+                      }}
+                      className="shrink-0 gap-1.5 text-sm h-8"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      {t.home.regenerate}
+                    </Button>
+                  </div>
                 </div>
 
                 {/* Results */}
