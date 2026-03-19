@@ -474,20 +474,62 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false }: ResultCardPro
 // ─── ContentPackCard ──────────────────────────────────────────────────────────
 
 const PACK_SECTION_CONFIG: Record<string, { icon: React.ElementType; color: string; bg: string }> = {
+  "CANVA CAROUSEL": { icon: Presentation, color: "text-violet-600", bg: "bg-violet-50" },
+  "CANVA POST TEXT": { icon: Linkedin, color: "text-[#0A66C2]", bg: "bg-[#0A66C2]/10" },
+  "CANVA SHORT TEXT": { icon: Twitter, color: "text-foreground", bg: "bg-foreground/8" },
   "HOOKS": { icon: Zap, color: "text-amber-600", bg: "bg-amber-50" },
   "MAIN POST (LinkedIn)": { icon: Linkedin, color: "text-[#0A66C2]", bg: "bg-[#0A66C2]/10" },
   "SHORT POSTS": { icon: Twitter, color: "text-foreground", bg: "bg-foreground/8" },
   "PRESENTATION": { icon: Presentation, color: "text-violet-600", bg: "bg-violet-50" },
 };
 
+function CarouselLines({ raw }: { raw: string }) {
+  const lines = raw
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  return (
+    <div className="space-y-2">
+      {lines.map((line, i) => {
+        const text = line.replace(/^Slide\s*\d+[:.]\s*/i, "").trim();
+        if (!text) return null;
+        return (
+          <div key={i} className="flex items-start gap-2 group/slide">
+            <span className="text-[10px] font-bold text-violet-400/70 mt-0.5 shrink-0 w-5 text-right tabular-nums">{i + 1}</span>
+            <p className="flex-1 text-sm text-foreground/80 leading-snug font-medium">{text}</p>
+            <CopyButton text={text} size="xs" className="opacity-0 group-hover/slide:opacity-100 shrink-0" />
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+const VISUAL_SECTION_HEADERS = new Set(["VISUAL BRIEF", "VISUAL STYLE (for Canva)"]);
+const CAROUSEL_SECTION_HEADERS = new Set(["CANVA CAROUSEL", "PRESENTATION"]);
+
 function PackSectionPanel({ section, defaultOpen = true }: { section: PackSection; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const cfg = PACK_SECTION_CONFIG[section.header] ?? { icon: Package2, color: "text-primary", bg: "bg-primary/10" };
   const Icon = cfg.icon;
 
-  if (section.header === "VISUAL BRIEF") {
+  if (VISUAL_SECTION_HEADERS.has(section.header)) {
     return <VisualBriefPanel raw={section.raw} />;
   }
+
+  const isCarousel = CAROUSEL_SECTION_HEADERS.has(section.header);
+  const slideCount = isCarousel
+    ? section.raw.split("\n").map((l) => l.trim()).filter(Boolean).length
+    : 0;
+
+  const displayLabel = section.header === "CANVA CAROUSEL"
+    ? "Canva Carousel"
+    : section.header === "CANVA POST TEXT"
+    ? "Canva Post Text"
+    : section.header === "CANVA SHORT TEXT"
+    ? "Canva Short Text"
+    : section.header;
 
   return (
     <div className="border-t border-border/40 first:border-t-0">
@@ -500,7 +542,12 @@ function PackSectionPanel({ section, defaultOpen = true }: { section: PackSectio
           <div className={cn("w-5 h-5 rounded flex items-center justify-center shrink-0", cfg.bg)}>
             <Icon className={cn("w-3 h-3", cfg.color)} />
           </div>
-          <span className="text-xs font-semibold text-foreground/80">{section.header}</span>
+          <div className="text-left">
+            <span className="text-xs font-semibold text-foreground/80">{displayLabel}</span>
+            {isCarousel && slideCount > 0 && (
+              <span className="text-[10px] text-muted-foreground ml-2">{slideCount} slides</span>
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-2">
           {open && (
@@ -526,6 +573,8 @@ function PackSectionPanel({ section, defaultOpen = true }: { section: PackSectio
                 <HooksSection raw={section.raw} />
               ) : section.header === "SHORT POSTS" ? (
                 <ShortPostsSection raw={section.raw} />
+              ) : isCarousel ? (
+                <CarouselLines raw={section.raw} />
               ) : (
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/80">
                   {section.raw}
@@ -630,7 +679,7 @@ function ContentPackCard({ item, delay = 0, showLanguage = false }: ResultCardPr
               )}
             </div>
             <p className="text-[10px] text-muted-foreground">
-              Hooks · LinkedIn · X · Instagram · Presentation · Visual Brief
+              Carousel · Post text · Short text · Visual style
             </p>
           </div>
         </div>

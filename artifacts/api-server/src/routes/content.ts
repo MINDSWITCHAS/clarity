@@ -51,65 +51,39 @@ Eksempel på register: "Det er typisk her forskellen opstår." / "Dem der handle
 };
 
 const OUTPUT_TYPE_INSTRUCTIONS: Record<string, string> = {
-  content_pack: `Generate a complete Content Pack. Use EXACTLY this structure with these EXACT section headers and separators — no deviations:
+  content_pack: `Generate a Canva-ready Content Pack. Use EXACTLY this structure with these EXACT section headers and separators — no deviations:
 
-HOOKS:
-• [hook 1 — one sharp line, max 12 words, designed to stop the scroll]
-• [hook 2]
-• [hook 3]
-• [hook 4]
-• [hook 5]
-
----
-
-MAIN POST (LinkedIn):
-[Full LinkedIn post — single hook line opener, 4–8 short paragraphs of 1–3 sentences, punchline ending. No bullet points. No emojis. Use deliberate line breaks for rhythm.]
+CANVA CAROUSEL:
+Slide 1: [Opening hook — stops the scroll. Max 10 words. Makes the reader lean forward.]
+Slide 2: [First insight — one sharp, specific statement. Max 10 words.]
+Slide 3: [Second insight — contrasts or deepens the first. Max 10 words.]
+Slide 4: [Reframe — shifts how the reader sees the idea. Max 10 words.]
+Slide 5: [Punchline — the line they remember. Max 10 words.]
 
 ---
 
-SHORT POSTS:
-X: [Single tweet, max 280 characters. Sharp standalone claim. No hashtags, no emojis.]
-Instagram: [Caption with scroll-stopping first line, 3–4 short paragraphs, punchline ending, then a blank line, then 4–5 specific hashtags.]
+CANVA POST TEXT:
+[Full LinkedIn post. Single hook line opener — no warmup, no context. 4–8 short paragraphs of 1–3 sentences. Punchline ending. No bullet points. No emojis. Deliberate line breaks for rhythm.]
 
 ---
 
-PRESENTATION:
-Title: [Provocative session title — sounds like a talk people rearrange their schedule for]
-Slide 1: [Argument title]
-- [specific bullet]
-- [specific bullet]
-Slide 2: [Argument title]
-- [specific bullet]
-- [specific bullet]
-Slide 3: [Argument title]
-- [specific bullet]
-- [specific bullet]
-Slide 4: [Argument title]
-- [specific bullet]
-- [specific bullet]
-Slide 5: [Argument title]
-- [specific bullet]
-- [specific bullet]
-Slide 6: [Argument title]
-- [specific bullet]
-- [specific bullet]
-Final slide: [Single point of tension or decision — not a summary]
+CANVA SHORT TEXT:
+[Short standalone caption, under 280 characters. Sharp, punchy, self-contained. Works for X or Instagram. No hashtags. No emojis.]
 
 ---
 
-VISUAL BRIEF:
-• Style: [one short phrase]
-• Colors: [one short phrase]
-• Typography: [one short phrase]
-• Layout: [one short phrase]
-• Visual elements: [one short phrase]
-• Mood: [one short phrase]
+VISUAL STYLE (for Canva):
+• Background: [one phrase — e.g. "deep navy" or "off-white with grain texture"]
+• Text style: [one phrase — e.g. "bold white headline, light grey body"]
+• Layout: [one phrase — e.g. "centered text, generous padding, single focal point"]
+• Mood: [one phrase — e.g. "premium and direct, zero decoration"]
 
 Rules:
 - Every section must fully reflect this brand's voice and identity
 - All writing laws apply to every section
-- The visual brief must be concrete and Canva-ready — not generic advice
-- Output only this structure. Nothing before HOOKS, nothing after MOOD.`,
+- Carousel slides must each fit on a single Canva text block — no long sentences, no sub-bullets
+- VISUAL STYLE values must be concrete and actionable — not generic advice
+- Output only this structure. Nothing before CANVA CAROUSEL, nothing after MOOD.`,
 
   linkedin_angles: `Generate content from the source material. Use EXACTLY this structure — no extra text, no explanations, no commentary anywhere.
 
