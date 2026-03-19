@@ -1,0 +1,30 @@
+MODE	Build next feature
+PRIORITY	High
+GOAL	Implement promo codes and a minimal private testing setup for selected users.
+CONTEXT	The app is a premium multi-language Content Engine SaaS in Replit. MVP already exists. Proof of concept is more important than revenue. We want controlled testing with private users before broader launch.
+PROMO_OBJECTIVE	Allow private access and discounted upgrade paths without public campaign logic.
+TASK_1	Create promo code support with variable discount values from 0 to 100 percent.
+TASK_2	Support fixed examples like TEST50, TEST95, TEST100 and allow easy admin creation of more codes later.
+TASK_3	Make promo codes work with the Pro plan price of 29 EUR per month.
+TASK_4	Show clear pricing result in checkout or upgrade UI after code is applied.
+TASK_5	If discount is 100 percent, allow full free access without charging the user.
+TASK_6	If discount is between 1 and 99 percent, reduce the displayed Pro price correctly.
+TASK_7	Add validation states: valid, invalid, expired, disabled.
+TASK_8	Add optional limits per code: max redemptions, active or inactive status, optional expiry date.
+TASK_9	Keep implementation simple and maintainable. No campaign engine, referral logic, or marketing flows.
+TASK_10	Prepare the structure so Stripe integration can later consume the discount cleanly.
+TASK_11	Add a simple internal way to mark selected private test users as approved testers if needed.
+TASK_12	Do not overbuild admin. A lightweight config, seed file, or minimal datastore is enough for now.
+PRIVATE_TEST_SETUP	Support a minimal private beta mode where approved users or valid promo-code users can access premium flows for testing.
+UX_1	Add a simple promo code input in the upgrade/paywall area.
+UX_2	Show concise feedback messages for apply success or failure.
+UX_3	If user has an active 100 percent promo access path, make access state obvious in account or plan UI.
+TRIAL_RULE	Keep existing trial logic intact: 5 full generations, then 5 limited, then locked unless upgraded or unlocked by promo logic.
+IMPORTANT	Do not build public campaigns. Do not add complex admin dashboards. Do not change core generation flows. Keep focus on private testing readiness.
+DELIVERABLE_1	Implement the feature directly in code.
+DELIVERABLE_2	List changed files.
+DELIVERABLE_3	Explain data model and logic briefly.
+DELIVERABLE_4	Show how promo codes interact with trial state and upgrade state.
+DELIVERABLE_5	Note what remains for later Stripe hookup.
+SUCCESS_CRITERIA	Private users can apply promo codes. Discount logic works from 0 to 100 percent. 100 percent can unlock access cleanly. Trial logic still works. Setup is simple and testable.
+OUTPUT_STYLE	Be concrete, minimal, and implementation-focused.

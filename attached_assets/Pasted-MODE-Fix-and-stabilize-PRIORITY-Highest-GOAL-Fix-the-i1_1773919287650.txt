@@ -1,0 +1,21 @@
+MODE	Fix and stabilize
+PRIORITY	Highest
+GOAL	Fix the i18n runtime issue and stabilize the app so the MVP is usable for private testing.
+CURRENT_ERROR	useI18n must be used within I18nProvider
+CONTEXT	We are building a premium multi-language Content Engine SaaS in Replit. MVP exists. Core features already built: projects/brands, generation, structured output, Canva-ready sections, history, export, UI polish, language features, pricing direction. Proof of concept and stability matter more than revenue right now.
+TASK_1	Find the root cause of the i18n error across the app.
+TASK_2	Make sure every component or route using useI18n is always wrapped by I18nProvider.
+TASK_3	Check app entry points, layout wrappers, route structure, modal portals, shared components, and any conditional rendering that may bypass the provider.
+TASK_4	If needed, refactor provider placement so I18nProvider sits at the correct top-level level and covers the full app consistently.
+TASK_5	Verify that language switching still works after the fix.
+TASK_6	Verify that all current user flows still work after the fix: project selection, brand selection, input, generation, structured output, export, history, pricing view.
+TASK_7	Remove any duplicate, nested, inconsistent, or dead i18n setup if it creates risk.
+TASK_8	If translations or fallback logic are brittle, harden them with safe defaults so the app does not crash if a key is missing.
+IMPORTANT	Do not redesign the product. Do not add new features. Only fix the issue and improve stability around i18n and app shell behavior.
+DELIVERABLE_1	Explain the root cause briefly and clearly.
+DELIVERABLE_2	List exactly which files were changed.
+DELIVERABLE_3	Show the final code changes.
+DELIVERABLE_4	Confirm whether the error is fully fixed.
+DELIVERABLE_5	Report any remaining risks or follow-up cleanup items.
+SUCCESS_CRITERIA	The app loads without the i18n provider error. Language-dependent UI renders correctly. Main MVP flows work. No regression in generation flow or export/history.
+OUTPUT_STYLE	Be concrete, minimal, and implementation-focused. Make the fix directly in code.
