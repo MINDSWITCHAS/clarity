@@ -61,6 +61,8 @@ export const translations = {
       generating: "Generating…",
       uploadFile: "Upload file",
       recording: "Recording…",
+      demoLabel: "Starter example",
+      demoNote: "Edit or replace with your own content",
     },
     history: {
       title: "History",
@@ -246,6 +248,8 @@ export const translations = {
       generating: "Genererer…",
       uploadFile: "Upload fil",
       recording: "Optager…",
+      demoLabel: "Starteksempel",
+      demoNote: "Rediger eller erstat med dit eget indhold",
     },
     history: {
       title: "Historik",

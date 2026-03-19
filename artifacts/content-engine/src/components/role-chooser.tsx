@@ -19,6 +19,7 @@ export interface RolePrefills {
   brandGuidelines: string;
   ctaStyle: string;
   inputPlaceholder: string;
+  demoInputText: string;
 }
 
 export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
@@ -29,6 +30,7 @@ export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
     brandGuidelines: "Transform hiring communication into structured, compelling content that attracts the right candidates. No empty promises — be specific about role, culture, and growth opportunity. Avoid corporate jargon and weak job post clichés.",
     ctaStyle: "Close with a direct, specific invitation — DM to apply, link to apply, or 'learn more below'. Make it easy to take the next step.",
     inputPlaceholder: "Paste a job description, candidate brief, hiring update, or employer brand message…",
+    demoInputText: "We are hiring a Senior Project Manager to lead complex client projects across digital transformation and operations. The role requires strong stakeholder management, structured execution, and the ability to translate strategy into action. We are looking for someone experienced, proactive, and comfortable working across teams.",
   },
   consultant: {
     purpose: "We transform expertise, insights, and case experience into structured, high-value content that builds authority and attracts new clients.",
@@ -37,6 +39,7 @@ export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
     brandGuidelines: "Turn experience into clear, credible thought leadership. Lead with insight, not services. Solve vague messaging, low differentiation, and unclear value. Never sound like a generic agency — be specific and opinionated.",
     ctaStyle: "Close with a low-friction invitation — 'If this sounds familiar, let's talk' or a thought-provoking question that invites dialogue.",
     inputPlaceholder: "Paste case study notes, client results, project insights, or a consulting observation…",
+    demoInputText: "Many companies invest in growth before fixing the structural issues that limit scalability. In our recent client work, we saw that unclear ownership, fragmented reporting, and weak commercial prioritization slowed growth more than market conditions did. The biggest gains came from simplification and sharper decision structures.",
   },
   coach: {
     purpose: "We help individuals gain clarity and make progress through structured reflection, frameworks, and actionable insights.",
@@ -45,6 +48,7 @@ export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
     brandGuidelines: "Turn complex thinking into structured clarity and actionable direction. No generic positivity. Real frameworks and specific lessons. Avoid filler motivation — every piece should give the reader something they can use today.",
     ctaStyle: "End with a reflection question or a direct invitation to connect, comment, or book a call.",
     inputPlaceholder: "Paste session notes, key frameworks, client wins, reflection prompts, or content ideas…",
+    demoInputText: "A lot of professionals are not actually stuck because they lack ability. They are stuck because they are carrying too many thoughts without structure. When everything feels equally important, action becomes harder. Progress often starts when we reduce noise, define the real question, and choose one clear direction.",
   },
   founder: {
     purpose: "We communicate vision, strategy, and business thinking in a structured and credible way that builds trust with investors, team, and market.",
@@ -53,6 +57,7 @@ export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
     brandGuidelines: "Turn business thinking into clear, structured communication. No vanity metrics or startup clichés. Share real progress and real setbacks. Every post should teach something, share something real, or move the business forward.",
     ctaStyle: "Close with what you are building toward or what you need — specific, honest, and forward-looking.",
     inputPlaceholder: "Paste a company update, founder reflection, pitch notes, product announcement, or strategic thought…",
+    demoInputText: "Building a company is often presented as speed, growth, and momentum. But in reality, many of the most important founder decisions are about focus, trade-offs, and saying no. We have become much better at execution after reducing complexity and forcing clearer priorities across product, sales, and delivery.",
   },
   webshop: {
     purpose: "We convert products and offers into engaging, conversion-focused content that drives traffic and turns browsers into buyers.",
@@ -61,6 +66,7 @@ export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
     brandGuidelines: "Turn product value into clear and attractive content. Lead with benefits, not features. Use concrete language and social proof. Solve low conversion, weak product messaging, and unclear differentiation.",
     ctaStyle: "Close with a clear purchase CTA — 'Shop now', 'Link in bio', 'Limited stock', or 'Order today'.",
     inputPlaceholder: "Paste a product description, campaign brief, launch notes, or seasonal promotion…",
+    demoInputText: "Our new everyday tote bag is designed for people who want something practical, durable, and minimal. It is made from heavyweight organic cotton, has reinforced straps, and works for work, shopping, and travel. The design is simple, functional, and made to last.",
   },
   other: {
     purpose: "We communicate our services, value propositions, and expertise in a clear, structured way that builds trust and converts business customers.",
@@ -69,6 +75,7 @@ export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
     brandGuidelines: "Turn complex services into understandable and compelling communication. Solve unclear offers, weak messaging, and low conversion. Focus on business outcomes and concrete value — not technical jargon.",
     ctaStyle: "Close with a clear business action — book a demo, request a quote, get in touch, or download the case study.",
     inputPlaceholder: "Paste a service description, case study, client brief, or business update…",
+    demoInputText: "We help industrial companies improve operational performance through structured process optimization, better reporting, and stronger execution discipline. Our work typically reduces waste, improves delivery precision, and creates a clearer basis for management decisions.",
   },
 };
 

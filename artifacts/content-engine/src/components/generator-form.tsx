@@ -149,14 +149,21 @@ interface GeneratorFormProps {
     outputs: ContentOutputRequest[];
   }) => void;
   isGenerating: boolean;
+  demoInputText?: string;
 }
 
-function loadFormState(projectId: number): FormState {
+function loadFormState(projectId: number, demoInputText?: string): FormState {
   try {
     const saved = localStorage.getItem(`ce-form-${projectId}`);
-    if (saved) return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+    if (saved) {
+      const parsed = JSON.parse(saved) as Partial<FormState>;
+      if (!parsed.inputText && demoInputText) {
+        return { ...DEFAULT_STATE, ...parsed, inputText: demoInputText };
+      }
+      return { ...DEFAULT_STATE, ...parsed };
+    }
   } catch {}
-  return { ...DEFAULT_STATE };
+  return { ...DEFAULT_STATE, inputText: demoInputText ?? "" };
 }
 
 function saveFormState(projectId: number, state: FormState) {
@@ -196,7 +203,7 @@ function getRolePlaceholder(fallback: string): string {
   return fallback;
 }
 
-export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFormProps) {
+export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText }: GeneratorFormProps) {
   const { t } = useI18n();
   const { user } = useAuth();
   const tier = user?.tier ?? "trial";
@@ -204,13 +211,22 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
   const trialLeft = Math.max(0, 5 - generationsUsed);
   const limitedLeft = Math.max(0, 10 - generationsUsed);
 
-  const [state, setState] = useState<FormState>(() => loadFormState(project.id));
+  const [state, setState] = useState<FormState>(() => loadFormState(project.id, demoInputText));
   const { inputText, language, ctaPreset, selectedOutputs, templateId } = state;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { files, isUploading, upload, remove } = useProjectFiles(project.id);
 
-  useEffect(() => { setState(loadFormState(project.id)); }, [project.id]);
+  const isDemo = !!demoInputText && inputText.length > 0 && inputText === demoInputText;
+
+  useEffect(() => { setState(loadFormState(project.id, demoInputText)); }, [project.id]);
+
+  // When demo text arrives (role selected after project loads), inject it if textarea is still empty
+  useEffect(() => {
+    if (demoInputText) {
+      setState((s) => s.inputText ? s : { ...s, inputText: demoInputText });
+    }
+  }, [demoInputText]);
   useEffect(() => { saveFormState(project.id, state); }, [project.id, state]);
 
   const appendTranscript = useCallback((text: string) => {
@@ -388,6 +404,15 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
             <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
               {t.form.steps.sourceTextHint}
             </p>
+
+            {isDemo && (
+              <div className="flex items-center gap-2 mb-2 ml-7">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-highlight bg-highlight/10 border border-highlight/20 rounded-full px-2.5 py-0.5">
+                  {t.form.demoLabel}
+                </span>
+                <span className="text-[11px] text-muted-foreground">{t.form.demoNote}</span>
+              </div>
+            )}
 
             <div className="relative">
               <Textarea

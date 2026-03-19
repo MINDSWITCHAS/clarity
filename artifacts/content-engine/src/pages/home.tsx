@@ -99,7 +99,7 @@ export default function Home() {
   // Load role prefills from stored role on mount (if already set)
   useEffect(() => {
     const stored = getStoredRole();
-    if (stored && stored !== "other" && ROLE_PREFILLS[stored]) {
+    if (stored && ROLE_PREFILLS[stored]) {
       setRolePrefills(ROLE_PREFILLS[stored]);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -131,6 +131,17 @@ export default function Home() {
   const canExport = tier === "trial" || tier === "pro" || tier === "promo";
 
   const handleSelectProject = (id: number) => {
+    // Pre-seed demo text into localStorage before the form mounts, so loadFormState always finds it
+    if (id && rolePrefills?.demoInputText) {
+      try {
+        const key = `ce-form-${id}`;
+        const saved = localStorage.getItem(key);
+        const parsed = saved ? JSON.parse(saved) : {};
+        if (!parsed.inputText) {
+          localStorage.setItem(key, JSON.stringify({ ...parsed, inputText: rolePrefills.demoInputText }));
+        }
+      } catch {}
+    }
     setActiveProjectId(id === 0 ? null : id);
     setResults([]);
     setShowResults(false);
@@ -276,6 +287,7 @@ export default function Home() {
                   project={activeProject}
                   onGenerate={handleGenerate}
                   isGenerating={generateMutation.isPending}
+                  demoInputText={rolePrefills?.demoInputText}
                 />
               </motion.div>
             ) : (
@@ -454,7 +466,10 @@ export default function Home() {
       {/* Role chooser */}
       <RoleChooser
         open={showRoleChooser}
-        onClose={() => setShowRoleChooser(false)}
+        onClose={() => {
+          setRolePrefills(null);
+          setShowRoleChooser(false);
+        }}
         onRolePicked={(_role, prefills) => {
           setRolePrefills(prefills.purpose ? prefills : null);
           setShowRoleChooser(false);
