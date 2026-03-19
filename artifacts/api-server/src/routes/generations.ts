@@ -1,14 +1,16 @@
 import { Router, type IRouter } from "express";
 import { db, generationsTable } from "@workspace/db";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
+import { requireAuth } from "../middleware/auth";
 
 const router: IRouter = Router();
 
-router.get("/generations", async (_req, res) => {
+router.get("/generations", requireAuth, async (req, res) => {
   try {
     const rows = await db
       .select()
       .from(generationsTable)
+      .where(eq(generationsTable.userId, req.user!.id))
       .orderBy(desc(generationsTable.createdAt))
       .limit(200);
     res.json(rows);
@@ -18,12 +20,12 @@ router.get("/generations", async (_req, res) => {
   }
 });
 
-router.post("/generations", async (req, res) => {
+router.post("/generations", requireAuth, async (req, res) => {
   try {
     const { projectId, projectName, inputText, language, outputs } = req.body;
     const [row] = await db
       .insert(generationsTable)
-      .values({ projectId, projectName, inputText, language, outputs })
+      .values({ projectId, projectName, inputText, language, outputs, userId: req.user!.id })
       .returning();
     res.status(201).json(row);
   } catch (err) {
@@ -32,11 +34,13 @@ router.post("/generations", async (req, res) => {
   }
 });
 
-router.delete("/generations/:id", async (req, res) => {
+router.delete("/generations/:id", requireAuth, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid id" });
-    await db.delete(generationsTable).where(eq(generationsTable.id, id));
+    await db
+      .delete(generationsTable)
+      .where(and(eq(generationsTable.id, id), eq(generationsTable.userId, req.user!.id)));
     res.status(204).end();
   } catch (err) {
     console.error("[generations] DELETE error:", err);

@@ -4,6 +4,7 @@ import { z } from "zod/v4";
 
 export const generationsTable = pgTable("generations", {
   id: serial("id").primaryKey(),
+  userId: integer("user_id"),
   projectId: integer("project_id").notNull(),
   projectName: text("project_name").notNull(),
   inputText: text("input_text").notNull(),

@@ -52,6 +52,8 @@ A brand content generation tool. Lives at `/` (root preview path).
 - File upload support (PDF, image, text) for brand context
 - Templates for quick output selection
 - EN/DA UI language toggle (persisted in localStorage)
+- Content history: auto-saved generations, reuse input, delete entries
+- Multi-user: email/password auth, per-user data isolation (projects + history)
 
 **i18n system (`src/i18n/`):**
 - `translations.ts` — all UI strings in `en` and `da`
@@ -65,10 +67,19 @@ A brand content generation tool. Lives at `/` (root preview path).
 - `linkedin_angles` — 3 angles: Insight-driven / Contrarian / Practical + Short Version + Presentation + Visual Brief
 - All others: standard single-section results
 
+**Authentication:**
+- JWT stored in httpOnly cookie (`token`), 30-day expiry
+- Auth middleware: `artifacts/api-server/src/middleware/auth.ts` (requireAuth, makeToken)
+- Auth routes: `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
+- Frontend: `AuthProvider` in `src/hooks/use-auth.tsx`; login/signup page at `src/pages/auth-page.tsx`
+- All data routes (projects, files, generations, content/generate) require auth and are user-scoped
+- `JWT_SECRET` is stored as an env var
+
 **Key files:**
-- Frontend: `artifacts/content-engine/src/` — App.tsx, pages/home.tsx, components/{sidebar, generator-form, result-card, project-dialog}.tsx, i18n/{translations,context,use-i18n}.ts
-- API routes: `artifacts/api-server/src/routes/projects.ts`, `artifacts/api-server/src/routes/content.ts`
-- DB schema: `lib/db/src/schema/projects.ts`
+- Frontend: `artifacts/content-engine/src/` — App.tsx, pages/{home,auth-page}.tsx, hooks/use-auth.tsx, components/{sidebar, generator-form, result-card, project-dialog, history-panel}.tsx, i18n/{translations,context,use-i18n}.ts
+- API routes: `artifacts/api-server/src/routes/{auth,projects,generations,content,files}.ts`
+- Auth middleware: `artifacts/api-server/src/middleware/auth.ts`
+- DB schema: `lib/db/src/schema/{users,projects,generations}.ts`
 - OpenAPI spec: `lib/api-spec/openapi.yaml`
 
 ## TypeScript & Composite Projects
@@ -88,10 +99,13 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 
 ### `artifacts/api-server` (`@workspace/api-server`)
 
-Express 5 API server. Routes in `src/routes/`.
+Express 5 API server. Routes in `src/routes/`. All data routes are auth-protected (`requireAuth` middleware).
 
-- `/api/projects` — CRUD for brand projects
-- `/api/content/generate` — Generate content using OpenAI
+- `/api/auth/*` — signup, login, logout, me (public)
+- `/api/projects` — CRUD for brand projects (user-scoped)
+- `/api/projects/:id/files` — file upload/delete (user-scoped via project)
+- `/api/content/generate` — Generate content using OpenAI (user-scoped)
+- `/api/generations` — Save/list/delete content history (user-scoped)
 
 ### `artifacts/content-engine` (`@workspace/content-engine`)
 
@@ -101,7 +115,8 @@ React + Vite frontend served at `/`.
 
 Database layer using Drizzle ORM with PostgreSQL.
 
-- Tables: `projects`
+- Tables: `users`, `projects`, `project_files`, `generations`
+- `projects.user_id` and `generations.user_id` are nullable (legacy rows) but always set for new data
 - Push: `pnpm --filter @workspace/db run push`
 
 ### `lib/api-spec` (`@workspace/api-spec`)

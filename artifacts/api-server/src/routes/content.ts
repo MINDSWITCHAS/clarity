@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { db, projectsTable, projectFilesTable } from "@workspace/db";
 import { GenerateContentBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
+import { requireAuth } from "../middleware/auth";
 
 const router: IRouter = Router();
 
@@ -413,7 +414,7 @@ ${bothNote}${langNote}${briefSection}`;
   );
 }
 
-router.post("/content/generate", async (req, res): Promise<void> => {
+router.post("/content/generate", requireAuth, async (req, res): Promise<void> => {
   const parsed = GenerateContentBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });

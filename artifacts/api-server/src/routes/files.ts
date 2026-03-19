@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import multer from "multer";
 import { eq, and } from "drizzle-orm";
 import { db, projectsTable, projectFilesTable } from "@workspace/db";
+import { requireAuth } from "../middleware/auth";
 
 const require = createRequire(import.meta.url);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -42,7 +43,7 @@ async function extractText(buffer: Buffer, mimeType: string): Promise<string | n
 }
 
 // List files for a project
-router.get("/projects/:id/files", async (req, res): Promise<void> => {
+router.get("/projects/:id/files", requireAuth, async (req, res): Promise<void> => {
   const projectId = parseInt(req.params.id, 10);
   if (isNaN(projectId)) {
     res.status(400).json({ error: "Invalid project id" });
@@ -74,6 +75,7 @@ router.get("/projects/:id/files", async (req, res): Promise<void> => {
 // Upload a file for a project
 router.post(
   "/projects/:id/files",
+  requireAuth,
   upload.single("file"),
   async (req, res): Promise<void> => {
     const projectId = parseInt(req.params.id, 10);
@@ -119,7 +121,7 @@ router.post(
 );
 
 // Delete a file
-router.delete("/projects/:id/files/:fileId", async (req, res): Promise<void> => {
+router.delete("/projects/:id/files/:fileId", requireAuth, async (req, res): Promise<void> => {
   const projectId = parseInt(req.params.id, 10);
   const fileId = parseInt(req.params.fileId, 10);
   if (isNaN(projectId) || isNaN(fileId)) {

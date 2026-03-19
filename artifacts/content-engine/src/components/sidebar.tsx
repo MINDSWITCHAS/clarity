@@ -6,7 +6,8 @@ import { HelpDialog } from "./help-dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock } from "lucide-react";
+import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,6 +47,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const { data: projects, isLoading } = useListProjects();
   const { deleteProject, isDeleting, createProject } = useProjectMutations();
   const { locale, setLocale, t } = useI18n();
+  const { user, logout } = useAuth();
 
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
@@ -269,6 +271,28 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           <HelpCircle className="w-3.5 h-3.5 shrink-0" />
           {t.sidebar.howToUse}
         </button>
+
+        {/* User info */}
+        {user && (
+          <div className="flex items-center gap-2 px-2 py-1.5 mt-1 rounded-lg bg-muted/40">
+            <div className="w-5 h-5 rounded-full bg-primary/20 flex items-center justify-center shrink-0">
+              <span className="text-[9px] font-bold text-primary uppercase">
+                {user.email[0]}
+              </span>
+            </div>
+            <span className="text-[11px] text-foreground/60 truncate flex-1 font-medium leading-tight">
+              {user.email}
+            </span>
+            <button
+              type="button"
+              onClick={logout}
+              title="Sign out"
+              className="shrink-0 text-muted-foreground hover:text-foreground transition-colors p-0.5 rounded"
+            >
+              <LogOut className="w-3 h-3" />
+            </button>
+          </div>
+        )}
       </div>
 
       <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
