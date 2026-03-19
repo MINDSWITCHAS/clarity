@@ -25,6 +25,8 @@ import {
   ImageIcon,
   Upload,
   Package2,
+  Zap,
+  LayoutTemplate,
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -44,6 +46,46 @@ const OUTPUT_TYPES = [
   { id: "facebook_post", label: "Facebook", icon: Facebook, noVariations: false, description: null },
   { id: "presentation_outline", label: "Presentation", icon: Presentation, noVariations: false, description: null },
 ] as const;
+
+interface Template {
+  id: string;
+  label: string;
+  description: string;
+  detail: string;
+  icon: React.ElementType;
+  selectedOutputs: Record<string, number>;
+  ctaPreset: GenerateContentBodyCtaPreset | null;
+}
+
+const TEMPLATES: Template[] = [
+  {
+    id: "linkedin_post",
+    label: "LinkedIn Post",
+    description: "1 polished post",
+    detail: "Hook → insight → punchline",
+    icon: Linkedin,
+    selectedOutputs: { linkedin_post: 1 },
+    ctaPreset: null,
+  },
+  {
+    id: "content_pack",
+    label: "Content Pack",
+    description: "All formats",
+    detail: "LinkedIn + short posts + slides + visual brief",
+    icon: Package2,
+    selectedOutputs: { content_pack: 1 },
+    ctaPreset: null,
+  },
+  {
+    id: "quick_post",
+    label: "Quick Post",
+    description: "Short & fast",
+    detail: "1 X post, minimal structure",
+    icon: Zap,
+    selectedOutputs: { x_post: 1 },
+    ctaPreset: null,
+  },
+];
 
 const CTA_PRESETS: Array<{
   id: GenerateContentBodyCtaPreset;
@@ -72,6 +114,7 @@ interface FormState {
   language: GenerateContentBodyLanguage;
   ctaPreset: GenerateContentBodyCtaPreset | null;
   selectedOutputs: Record<string, number>;
+  templateId: string | null;
 }
 
 const DEFAULT_STATE: FormState = {
@@ -79,6 +122,7 @@ const DEFAULT_STATE: FormState = {
   language: "english",
   ctaPreset: null,
   selectedOutputs: { linkedin_post: 1 },
+  templateId: "linkedin_post",
 };
 
 interface GeneratorFormProps {
@@ -123,7 +167,7 @@ function StepBadge({ n, done }: { n: number; done: boolean }) {
 
 export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFormProps) {
   const [state, setState] = useState<FormState>(() => loadFormState(project.id));
-  const { inputText, language, ctaPreset, selectedOutputs } = state;
+  const { inputText, language, ctaPreset, selectedOutputs, templateId } = state;
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { files, isUploading, upload, remove } = useProjectFiles(project.id);
@@ -155,7 +199,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
       const next = { ...s.selectedOutputs };
       if (next[typeId]) delete next[typeId];
       else next[typeId] = 1;
-      return { ...s, selectedOutputs: next };
+      return { ...s, selectedOutputs: next, templateId: null };
     });
   }, []);
 
@@ -165,8 +209,17 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
       const cur = s.selectedOutputs[typeId] ?? 1;
       const next = cur + delta;
       if (next < 1 || next > 10) return s;
-      return { ...s, selectedOutputs: { ...s.selectedOutputs, [typeId]: next } };
+      return { ...s, selectedOutputs: { ...s.selectedOutputs, [typeId]: next }, templateId: null };
     });
+  }, []);
+
+  const applyTemplate = useCallback((template: Template) => {
+    setState((s) => ({
+      ...s,
+      selectedOutputs: template.selectedOutputs,
+      ctaPreset: template.ctaPreset,
+      templateId: template.id,
+    }));
   }, []);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -231,6 +284,60 @@ export function GeneratorForm({ project, onGenerate, isGenerating }: GeneratorFo
 
       <div className="flex-1 overflow-y-auto">
         <div className="p-6 space-y-7 max-w-2xl">
+
+          {/* ── Templates ── */}
+          <section>
+            <div className="flex items-center gap-2 mb-3">
+              <LayoutTemplate className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
+                Templates
+              </span>
+              {templateId === null && (
+                <span className="text-[10px] text-muted-foreground/50 bg-muted rounded px-1.5 py-0.5 font-medium">
+                  Custom
+                </span>
+              )}
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {TEMPLATES.map((tpl) => {
+                const Icon = tpl.icon;
+                const active = templateId === tpl.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => applyTemplate(tpl)}
+                    className={cn(
+                      "relative flex flex-col gap-1.5 p-3 rounded-xl border text-left transition-all",
+                      active
+                        ? "border-primary bg-primary/[0.06] shadow-sm"
+                        : "border-border/60 bg-card hover:border-primary/40 hover:bg-muted/30"
+                    )}
+                  >
+                    {active && (
+                      <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
+                        <Check className="w-2.5 h-2.5 text-primary-foreground" />
+                      </span>
+                    )}
+                    <div className={cn(
+                      "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors",
+                      active ? "bg-primary/15" : "bg-muted"
+                    )}>
+                      <Icon className={cn("w-3.5 h-3.5", active ? "text-primary" : "text-muted-foreground")} />
+                    </div>
+                    <div className="min-w-0 pr-4">
+                      <p className={cn("text-xs font-semibold leading-tight", active ? "text-foreground" : "text-foreground/80")}>
+                        {tpl.label}
+                      </p>
+                      <p className="text-[10px] text-muted-foreground leading-snug mt-0.5">
+                        {tpl.detail}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
 
           {/* ── Step 1: Source text ── */}
           <section>
