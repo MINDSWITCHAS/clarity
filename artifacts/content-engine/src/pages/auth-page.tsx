@@ -42,7 +42,7 @@ export default function AuthPage() {
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
       <div className="w-full max-w-sm">
         <div className="flex items-center gap-2 mb-8 justify-center">
-          <Zap className="w-4 h-4 text-foreground/35 shrink-0" />
+          <Zap className="w-4.5 h-4.5 text-foreground/55 shrink-0" />
           <span className="font-semibold text-lg tracking-[0.12em] uppercase text-foreground">CLARITY</span>
         </div>
 

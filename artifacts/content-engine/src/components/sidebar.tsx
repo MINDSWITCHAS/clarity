@@ -121,7 +121,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
     <aside className="w-56 bg-sidebar border-r border-border/60 flex flex-col h-screen shrink-0">
       {/* Logo */}
       <div className="px-4 py-4 border-b border-border/50 flex items-center gap-2">
-        <Zap className="w-3.5 h-3.5 text-foreground/35 shrink-0" />
+        <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
         <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
       </div>
 
