@@ -9,18 +9,6 @@ function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-// ── Chip constants (Danish, consistent across locales) ─────────────────────
-export const STIL_CHIPS = [
-  "Klar", "Struktureret", "Rolig", "Analytisk", "Direkte", "Troværdig",
-  "Inspirerende", "Professionel", "Personlig", "Skarp", "Udfordrende", "Igangsættende",
-];
-
-export const UNDGAA_CHIPS = [
-  "For langt", "Klichéer", "Gentagelser", "For teknisk", "Buzzy words",
-  "For generisk", "For kedelig", "Overforklaret", "For aggressiv",
-  "Upersonligt", "For kompleks", "For intern jargon",
-];
-
 // ── Data model ──────────────────────────────────────────────────────────────
 export interface BrainpoolingData {
   hvad_vil_du_kommunikere: string;
@@ -33,71 +21,14 @@ export interface BrainpoolingData {
   skabelon_key: string;
 }
 
-// ── Skabeloner definitions ──────────────────────────────────────────────────
-export type SkabelonDef = Omit<BrainpoolingData, "skabelon_key"> & { key: string; name: string };
-
-// Same undgå defaults across all templates per spec
-const UNDGAA_DEFAULTS = ["For generisk", "Klichéer"];
-
-export const SKABELONER: SkabelonDef[] = [
-  {
-    key: "konsulent",
-    name: "Konsulent",
-    hvad_vil_du_kommunikere: "Jeg vil dele indsigter fra mit arbejde, mine perspektiver og konkrete erfaringer fra cases.",
-    hvem_er_din_maalgruppe: "Ledere, beslutningstagere og virksomheder.",
-    problemer_du_loeser: "Uklar retning, ineffektiv struktur og manglende overblik.",
-    stil_chips: ["Klar", "Struktureret", "Rolig", "Analytisk"],
-    stil_custom: "",
-    undgaa_dette_chips: [...UNDGAA_DEFAULTS],
-    undgaa_dette_custom: "",
-  },
-  {
-    key: "b2b",
-    name: "B2B virksomhed",
-    hvad_vil_du_kommunikere: "Jeg vil forklare, hvad vi laver, hvordan vi skaber værdi, og hvordan vi hjælper vores kunder.",
-    hvem_er_din_maalgruppe: "Beslutningstagere og virksomheder.",
-    problemer_du_loeser: "Uklare ydelser, lav synlighed og manglende differentiering.",
-    stil_chips: ["Professionel", "Klar", "Troværdig"],
-    stil_custom: "",
-    undgaa_dette_chips: [...UNDGAA_DEFAULTS],
-    undgaa_dette_custom: "",
-  },
-  {
-    key: "detailhandel",
-    name: "Detailhandel",
-    hvad_vil_du_kommunikere: "Jeg vil vise produkter, fortælle historier og skabe lyst til køb.",
-    hvem_er_din_maalgruppe: "Kunder og forbrugere.",
-    problemer_du_loeser: "Lav synlighed, lav konvertering og uklare produkter.",
-    stil_chips: ["Inspirerende", "Igangsættende", "Personlig"],
-    stil_custom: "",
-    undgaa_dette_chips: [...UNDGAA_DEFAULTS],
-    undgaa_dette_custom: "",
-  },
-  {
-    key: "kreativ",
-    name: "Kreativ / marketing",
-    hvad_vil_du_kommunikere: "Jeg vil dele idéer, kampagner, kreative tanker og cases fra mit arbejde.",
-    hvem_er_din_maalgruppe: "Kunder, følgere og samarbejdspartnere.",
-    problemer_du_loeser: "Manglende opmærksomhed, lavt engagement og uklare budskaber.",
-    stil_chips: ["Skarp", "Udfordrende", "Inspirerende"],
-    stil_custom: "",
-    undgaa_dette_chips: [...UNDGAA_DEFAULTS],
-    undgaa_dette_custom: "",
-  },
-  {
-    key: "jobsogende",
-    name: "Ledig / jobsøgende",
-    hvad_vil_du_kommunikere: "Jeg vil fortælle, hvem jeg er, hvad jeg kan, og hvad jeg søger.",
-    hvem_er_din_maalgruppe: "Arbejdsgivere, netværk og relevante kontakter.",
-    problemer_du_loeser: "Manglende synlighed, uklar profil og svært ved at skille mig ud.",
-    stil_chips: ["Personlig", "Direkte", "Troværdig"],
-    stil_custom: "",
-    undgaa_dette_chips: [...UNDGAA_DEFAULTS],
-    undgaa_dette_custom: "",
-  },
-];
-
-const DEFAULT_SKABELON = SKABELONER[0]; // Konsulent
+// ── Skabeloner metadata (locale-independent keys + chip indices) ─────────────
+const SKABELONER_META = [
+  { key: "konsulent",   stilChipIndices: [0, 1, 2, 3], undgaaChipIndices: [5, 1] },
+  { key: "b2b",        stilChipIndices: [7, 0, 5],    undgaaChipIndices: [5, 1] },
+  { key: "detailhandel", stilChipIndices: [6, 11, 8], undgaaChipIndices: [5, 1] },
+  { key: "kreativ",    stilChipIndices: [9, 10, 6],   undgaaChipIndices: [5, 1] },
+  { key: "jobsogende", stilChipIndices: [8, 4, 5],    undgaaChipIndices: [5, 1] },
+] as const;
 
 export const EMPTY_DATA: BrainpoolingData = {
   hvad_vil_du_kommunikere: "",
@@ -110,20 +41,7 @@ export const EMPTY_DATA: BrainpoolingData = {
   skabelon_key: "skab_din_egen",
 };
 
-function fromSkabelon(s: SkabelonDef): BrainpoolingData {
-  return {
-    hvad_vil_du_kommunikere: s.hvad_vil_du_kommunikere,
-    hvem_er_din_maalgruppe: s.hvem_er_din_maalgruppe,
-    problemer_du_loeser: s.problemer_du_loeser,
-    stil_chips: [...s.stil_chips],
-    stil_custom: s.stil_custom,
-    undgaa_dette_chips: [...s.undgaa_dette_chips],
-    undgaa_dette_custom: s.undgaa_dette_custom,
-    skabelon_key: s.key,
-  };
-}
-
-const DEFAULT_DATA: BrainpoolingData = fromSkabelon(DEFAULT_SKABELON);
+const DEFAULT_DATA: BrainpoolingData = { ...EMPTY_DATA };
 
 // ── Persistence ─────────────────────────────────────────────────────────────
 const LS_KEY = (projectId: number) => `ce-brainpooling2-${projectId}`;
@@ -178,6 +96,7 @@ function ChipSelector({
   onToggle,
   onCustomChange,
   placeholder,
+  addChipLabel,
 }: {
   chips: string[];
   selected: string[];
@@ -185,6 +104,7 @@ function ChipSelector({
   onToggle: (chip: string) => void;
   onCustomChange: (val: string) => void;
   placeholder: string;
+  addChipLabel: string;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [inputVal, setInputVal] = useState(customValue);
@@ -257,7 +177,7 @@ function ChipSelector({
             }}
             className="text-xs px-2.5 py-1.5 rounded-lg bg-brand/10 text-brand border border-brand/20 hover:bg-brand/15 transition-colors font-medium"
           >
-            Tilføj
+            {addChipLabel}
           </button>
         )}
       </div>
@@ -288,16 +208,27 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
     });
   }, [projectId]);
 
-  const applySkabelon = useCallback((s: SkabelonDef | null) => {
-    if (!s) {
+  const applySkabelon = useCallback((meta: typeof SKABELONER_META[number] | null) => {
+    if (!meta) {
       setData({ ...EMPTY_DATA });
     } else {
-      setData(fromSkabelon(s));
+      const tpl = tb.skabeloner.find((s) => s.key === meta.key);
+      if (!tpl) return;
+      setData({
+        hvad_vil_du_kommunikere: tpl.hvad_vil_du_kommunikere,
+        hvem_er_din_maalgruppe: tpl.hvem_er_din_maalgruppe,
+        problemer_du_loeser: tpl.problemer_du_loeser,
+        stil_chips: meta.stilChipIndices.map((i) => tb.stilChips[i]),
+        stil_custom: "",
+        undgaa_dette_chips: meta.undgaaChipIndices.map((i) => tb.undgaaChips[i]),
+        undgaa_dette_custom: "",
+        skabelon_key: meta.key,
+      });
     }
-  }, [setData]);
+  }, [setData, tb]);
 
   const resetToDefault = useCallback(() => {
-    setData(fromSkabelon(DEFAULT_SKABELON));
+    setData({ ...EMPTY_DATA });
   }, [setData]);
 
   const toggleChip = useCallback((field: "stil_chips" | "undgaa_dette_chips", chip: string) => {
@@ -320,7 +251,7 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
     });
   }, [projectId]);
 
-  const activeSkabelon = SKABELONER.find(s => s.key === data.skabelon_key) ?? null;
+  const activeSkabelon = SKABELONER_META.find(s => s.key === data.skabelon_key) ?? null;
   const isSkabDinEgen = data.skabelon_key === "skab_din_egen" || data.skabelon_key === "custom";
 
   const fields = tb.fields as {
@@ -375,13 +306,14 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
           </button>
 
           {/* Named skabeloner */}
-          {SKABELONER.map((s) => {
-            const active = activeSkabelon?.key === s.key && !isSkabDinEgen;
+          {SKABELONER_META.map((meta, i) => {
+            const active = activeSkabelon?.key === meta.key && !isSkabDinEgen;
+            const tplName = tb.skabeloner[i]?.name ?? meta.key;
             return (
               <button
-                key={s.key}
+                key={meta.key}
                 type="button"
-                onClick={() => applySkabelon(s)}
+                onClick={() => applySkabelon(meta)}
                 className={cn(
                   "text-xs font-medium px-3 py-1.5 rounded-lg border transition-all",
                   active
@@ -389,7 +321,7 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
                     : "bg-card border-border/60 text-foreground/70 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
                 )}
               >
-                {s.name}
+                {tplName}
               </button>
             );
           })}
@@ -455,12 +387,13 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
           </label>
           <p className="text-xs text-muted-foreground mb-2.5">{fields.stil_help}</p>
           <ChipSelector
-            chips={STIL_CHIPS}
+            chips={tb.stilChips as unknown as string[]}
             selected={data.stil_chips}
             customValue={data.stil_custom}
             onToggle={(chip) => toggleChip("stil_chips", chip)}
             onCustomChange={(val) => addCustomChips("stil_custom", val)}
-            placeholder="Tilføj din egen stil…"
+            placeholder={tb.addStilPlaceholder}
+            addChipLabel={tb.addChip}
           />
         </div>
 
@@ -471,12 +404,13 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
           </label>
           <p className="text-xs text-muted-foreground mb-2.5">{fields.undgaa_dette_help}</p>
           <ChipSelector
-            chips={UNDGAA_CHIPS}
+            chips={tb.undgaaChips as unknown as string[]}
             selected={data.undgaa_dette_chips}
             customValue={data.undgaa_dette_custom}
             onToggle={(chip) => toggleChip("undgaa_dette_chips", chip)}
             onCustomChange={(val) => addCustomChips("undgaa_dette_custom", val)}
-            placeholder="Tilføj dit eget…"
+            placeholder={tb.addUndgaaPlaceholder}
+            addChipLabel={tb.addChip}
           />
         </div>
       </div>

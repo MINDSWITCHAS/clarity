@@ -36,6 +36,7 @@ type RcStrings = {
   copyBrief: string; visualBrief: string; hookOptions: string;
   linkedInAngles: string; anglesSubtitle: string; angleDescriptions: string[];
   restrictedMessage: string; upgrade: string; variation: string;
+  shortVersion: string; presentation: string; contentPackSubtitle: string;
 };
 const RcI18nCtx = createContext<RcStrings>({
   copy: "Copy", copied: "Copied", copyAll: "Copy all", copiedAll: "Copied!",
@@ -43,6 +44,7 @@ const RcI18nCtx = createContext<RcStrings>({
   linkedInAngles: "3 LinkedIn Angles", anglesSubtitle: "Post · Short version · Slides · Visual brief",
   angleDescriptions: ["Insight-based", "Contrarian", "Practical"],
   restrictedMessage: "Upgrade to see all content and enable copy", upgrade: "Upgrade", variation: "Variation",
+  shortVersion: "Short version", presentation: "Presentation", contentPackSubtitle: "Carousel · Post text · Short text · Visual look",
 });
 const useRcI18n = () => useContext(RcI18nCtx);
 
@@ -541,7 +543,7 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
           icon={Twitter}
           iconColor="text-foreground"
           iconBg="bg-foreground/8"
-          label={item.language === "danish" ? "Kort version" : "Short version"}
+          label={rc.shortVersion}
           sublabel="X · Instagram"
           copyText={shortVersion}
         >
@@ -555,7 +557,7 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
           icon={Presentation}
           iconColor="text-violet-600"
           iconBg="bg-violet-50"
-          label={item.language === "danish" ? "Præsentation" : "Presentation"}
+          label={rc.presentation}
           sublabel={`${presentation.length} slides`}
           copyText={presentation.join("\n")}
         >
@@ -788,7 +790,7 @@ function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAd
               )}
             </div>
             <p className="text-[10px] text-muted-foreground">
-              {item.language === "danish" ? "Carousel · Posttekst · Kort tekst · Visuelt look" : "Carousel · Post text · Short text · Visual look"}
+              {rc.contentPackSubtitle}
             </p>
           </div>
         </div>

@@ -851,7 +851,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     type="button"
                     onClick={() => setShowRefInfo((v) => !v)}
                     className="w-4 h-4 rounded-full text-muted-foreground/50 hover:text-muted-foreground transition-colors flex items-center justify-center shrink-0"
-                    aria-label="Vis info"
+                    aria-label={t.form.infoLabel}
                   >
                     <Info className="w-3.5 h-3.5" />
                   </button>

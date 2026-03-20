@@ -181,7 +181,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                     <div className="flex items-center gap-0.5 shrink-0">
                       <button
                         type="button"
-                        title="Rediger"
+                        title={t.sidebar.edit}
                         onClick={(e) => handleEdit(project, e)}
                         className={cn(
                           "p-1.5 rounded-md transition-colors",
@@ -194,7 +194,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       </button>
                       <button
                         type="button"
-                        title="Dupliker"
+                        title={t.sidebar.duplicate}
                         onClick={(e) => handleDuplicate(project, e)}
                         className={cn(
                           "p-1.5 rounded-md transition-colors",
@@ -207,7 +207,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       </button>
                       <button
                         type="button"
-                        title="Slet"
+                        title={t.sidebar.deleteLabel}
                         onClick={(e) => {
                           e.stopPropagation();
                           setProjectToDelete(project.id);

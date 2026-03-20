@@ -155,14 +155,14 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
         <div className="flex items-center gap-1">
           <button
             onClick={() => refetch()}
-            title="Opdater"
+            title={t.history.update}
             className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={onClose}
-            title="Luk"
+            title={t.history.close}
             className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <X className="w-3.5 h-3.5" />
@@ -222,7 +222,7 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
                         <button
                           onClick={(e) => handleDelete(gen.id, e)}
                           className="opacity-0 group-hover:opacity-100 w-4 h-4 flex items-center justify-center text-muted-foreground hover:text-destructive transition-all rounded"
-                          title="Slet"
+                          title={t.history.deleteLabel}
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
