@@ -503,4 +503,71 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
   res.json({ items });
 });
 
+// ─── POST /adjust — regenerate a single item with length instruction ──────────
+router.post("/adjust", requireAuth, async (req: any, res: any) => {
+  const { projectId, type, inputText, language, lengthPercent, ctaPreset } = req.body ?? {};
+
+  if (!projectId || !type || !inputText || !language || lengthPercent === undefined) {
+    res.status(400).json({ error: "Missing required fields" });
+    return;
+  }
+
+  const [project] = await db
+    .select()
+    .from(projectsTable)
+    .where(eq(projectsTable.id, Number(projectId)));
+
+  if (!project) {
+    res.status(404).json({ error: "Project not found" });
+    return;
+  }
+
+  const projectFiles = await db
+    .select()
+    .from(projectFilesTable)
+    .where(eq(projectFilesTable.projectId, Number(projectId)));
+
+  const referenceContext = projectFiles
+    .filter((f) => f.textContent)
+    .map((f) => `--- Reference: ${f.filename} ---\n${f.textContent}`)
+    .join("\n\n");
+
+  const absPercent = Math.abs(Number(lengthPercent));
+  let lengthInstruction = "";
+  if (Number(lengthPercent) < 0) {
+    lengthInstruction = language === "danish"
+      ? `\n\nLÆNGDEJUSTERING: Gør dette output ca. ${absPercent}% kortere. Behold præcis samme stemme, retning og kernebudskab. Vær mere præcis og kortfattet — skær uden at miste kraft eller pointe.`
+      : `\n\nLENGTH ADJUSTMENT: Make this output approximately ${absPercent}% shorter. Keep the exact same voice, direction, and key message. Be more precise and concise — cut without losing impact or punch.`;
+  } else if (Number(lengthPercent) > 0) {
+    lengthInstruction = language === "danish"
+      ? `\n\nLÆNGDEJUSTERING: Gør dette output ca. ${absPercent}% længere. Udvid med mere specifikke detaljer, eksempler eller nuancer. Behold præcis samme stemme og retning.`
+      : `\n\nLENGTH ADJUSTMENT: Make this output approximately ${absPercent}% longer. Expand with more specific details, examples, or nuance. Keep the exact same voice and direction.`;
+  }
+
+  const adjustedInputText = inputText + lengthInstruction;
+
+  const systemPrompt = buildSystemPrompt(
+    project.name,
+    project.purpose,
+    project.toneOfVoice,
+    project.audience,
+    project.brandGuidelines,
+    project.ctaStyle,
+    ctaPreset,
+    referenceContext,
+    language as "danish" | "english"
+  );
+
+  const content = await generateItem(
+    systemPrompt,
+    type,
+    adjustedInputText,
+    1,
+    1,
+    language as "danish" | "english"
+  );
+
+  res.json({ content, type, language });
+});
+
 export default router;

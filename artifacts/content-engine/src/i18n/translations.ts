@@ -226,6 +226,14 @@ export const translations = {
       upgrade: "Upgrade",
       variation: "Variation",
     },
+    lengthAdjuster: {
+      title: "Adjust length",
+      current: "Current",
+      shorterLabel: "{n}% shorter",
+      longerLabel: "{n}% longer",
+      update: "Update text",
+      updating: "Updating…",
+    },
     history: {
       title: "Your development",
       empty: "No history yet",
@@ -704,6 +712,14 @@ export const translations = {
       restrictedMessage: "Opgradér for at se alt indhold og aktivere kopiering",
       upgrade: "Opgradér",
       variation: "Variation",
+    },
+    lengthAdjuster: {
+      title: "Tilpas længde",
+      current: "Nuværende",
+      shorterLabel: "{n}% kortere",
+      longerLabel: "{n}% længere",
+      update: "Opdatér tekst",
+      updating: "Opdaterer…",
     },
     history: {
       title: "Din udvikling",

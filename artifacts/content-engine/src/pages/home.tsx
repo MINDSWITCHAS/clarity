@@ -73,6 +73,9 @@ export default function Home() {
   const [results, setResults] = useState<GeneratedContentItem[]>([]);
   const [lastLanguage, setLastLanguage] =
     useState<GenerateContentBodyLanguage>("english");
+  const [lastInputText, setLastInputText] = useState<string>("");
+  const [lastCtaPreset, setLastCtaPreset] = useState<GenerateContentBodyCtaPreset | null>(null);
+  const [adjustingKey, setAdjustingKey] = useState<string | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [formReuseKey, setFormReuseKey] = useState(0);
@@ -181,6 +184,8 @@ export default function Home() {
   }) => {
     if (!activeProjectId || !activeProject) return;
     setLastLanguage(data.language);
+    setLastInputText(data.inputText);
+    setLastCtaPreset(data.ctaPreset);
 
     // Prepend any filled Brainpooling context to the input text
     const bpData = readBrainpooling(activeProjectId);
@@ -232,6 +237,41 @@ export default function Home() {
           variant: "destructive",
         });
       }
+    }
+  };
+
+  const handleAdjust = async (item: GeneratedContentItem, percent: number) => {
+    if (!activeProjectId || !lastInputText) return;
+    const key = `${item.language}-${item.type}-${item.index}`;
+    setAdjustingKey(key);
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}api/content/adjust`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          projectId: activeProjectId,
+          type: item.type,
+          inputText: lastInputText,
+          language: item.language,
+          lengthPercent: percent,
+          ...(lastCtaPreset ? { ctaPreset: lastCtaPreset } : {}),
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json() as { content: string; type: string; language: string };
+      setResults((prev) =>
+        prev.map((r) =>
+          r.language === item.language && r.type === item.type && r.index === item.index
+            ? { ...r, content: data.content }
+            : r
+        )
+      );
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Unknown error";
+      toast({ title: t.generationFailed, description: message, variant: "destructive" });
+    } finally {
+      setAdjustingKey(null);
     }
   };
 
@@ -518,6 +558,8 @@ export default function Home() {
                                       item={item}
                                       delay={i}
                                       showLanguage={false}
+                                      onAdjust={(percent) => handleAdjust(item, percent)}
+                                      isAdjusting={adjustingKey === `${item.language}-${item.type}-${item.index}`}
                                     />
                                   </div>
                                 ))}

@@ -2,6 +2,7 @@ import { useState, createContext, useContext } from "react";
 import { GeneratedContentItem } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
+import { LengthAdjuster } from "./length-adjuster";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -435,9 +436,10 @@ function PresentationLines({ lines }: { lines: string[] }) {
   );
 }
 
-function MultiAngleCard({ item, delay = 0, showLanguage = false }: ResultCardProps) {
+function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
+  const { t } = useI18n();
   const { angles, shortVersion, presentation, brief } = parseLinkedInAngles(item.content);
   const [activeTab, setActiveTab] = useState(0);
   const { copied: copiedAll, copy: copyAll } = useCopy(item.content);
@@ -566,6 +568,10 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false }: ResultCardPro
       {/* Visual brief */}
       {brief && brief.length > 0 && (
         <VisualBriefPanel raw={brief.map((b) => `• ${b.key}: ${b.value}`).join("\n")} />
+      )}
+
+      {onAdjust && (
+        <LengthAdjuster onAdjust={onAdjust} isAdjusting={isAdjusting} t={t.lengthAdjuster} />
       )}
     </motion.div>
   );
@@ -747,9 +753,10 @@ function ShortPostsSection({ raw }: { raw: string }) {
   );
 }
 
-function ContentPackCard({ item, delay = 0, showLanguage = false }: ResultCardProps) {
+function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
+  const { t } = useI18n();
   const sections = parseContentPack(item.content);
   const { copied: copiedAll, copy: copyAll } = useCopy(item.content);
 
@@ -814,6 +821,10 @@ function ContentPackCard({ item, delay = 0, showLanguage = false }: ResultCardPr
           )
         )}
       </div>
+
+      {onAdjust && (
+        <LengthAdjuster onAdjust={onAdjust} isAdjusting={isAdjusting} t={t.lengthAdjuster} />
+      )}
     </motion.div>
   );
 }
@@ -824,13 +835,16 @@ export interface ResultCardProps {
   item: GeneratedContentItem;
   delay?: number;
   showLanguage?: boolean;
+  onAdjust?: (percent: number) => Promise<void>;
+  isAdjusting?: boolean;
 }
 
 // ─── StandardResultCard ───────────────────────────────────────────────────────
 
-function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCardProps) {
+function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
+  const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const [copiedBrief, setCopiedBrief] = useState(false);
   const [briefExpanded, setBriefExpanded] = useState(true);
@@ -1010,23 +1024,27 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
           </AnimatePresence>
         </div>
       )}
+
+      {onAdjust && (
+        <LengthAdjuster onAdjust={onAdjust} isAdjusting={isAdjusting} t={t.lengthAdjuster} />
+      )}
     </motion.div>
   );
 }
 
 // ─── ResultCard (dispatcher) ──────────────────────────────────────────────────
 
-export function ResultCard({ item, delay = 0, showLanguage = false }: ResultCardProps) {
+export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
   const { user } = useAuth();
   const { t } = useI18n();
   const tier = user?.tier ?? "trial";
   const isRestricted = tier === "limited";
 
   const inner = item.type === "content_pack"
-    ? <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} />
+    ? <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />
     : item.type === "linkedin_angles"
-    ? <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} />
-    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} />;
+    ? <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />
+    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />;
 
   return (
     <RestrictedCtx.Provider value={isRestricted}>
