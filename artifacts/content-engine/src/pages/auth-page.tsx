@@ -4,7 +4,7 @@ import { useI18n } from "@/i18n/use-i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Zap, AlertCircle, CheckCircle2, ArrowLeft, Mail } from "lucide-react";
+import { Zap, AlertCircle, CheckCircle2, ArrowLeft, Mail, Check } from "lucide-react";
 
 type AuthMode = "login" | "signup" | "forgot" | "reset" | "verify-sent" | "verifying" | "verified";
 
@@ -168,13 +168,56 @@ export default function AuthPage() {
   const goForgot = () => { setMode("forgot"); setError(""); setForgotDone(false); };
   const goLogin = () => { setMode("login"); setError(""); setForgotDone(false); setIsNotVerified(false); };
 
+  const showValueProp = mode === "login" || mode === "signup";
+  const vp = ta.valueProp;
+
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-6">
+    <div className={`min-h-screen bg-background flex flex-col items-center px-6 ${showValueProp ? "justify-start pt-14 pb-12" : "justify-center py-6"}`}>
       <div className="w-full max-w-sm">
-        <div className="flex items-center gap-2 mb-8 justify-center">
+        <div className={`flex items-center gap-2 justify-center ${showValueProp ? "mb-10" : "mb-8"}`}>
           <Zap className="w-4.5 h-4.5 text-foreground/55 shrink-0" />
           <span className="font-semibold text-lg tracking-[0.12em] uppercase text-foreground">CLARITY</span>
         </div>
+
+        {/* ── Value proposition ── */}
+        {showValueProp && (
+          <div className="mb-8 text-center">
+            <h1 className="text-[22px] font-bold text-foreground leading-tight tracking-tight mb-3">
+              {vp.headline}
+            </h1>
+            <p className="text-sm text-muted-foreground leading-relaxed mb-5 px-1">
+              {vp.sub}
+            </p>
+            <ul className="flex flex-col gap-2 mb-6 text-left max-w-[260px] mx-auto">
+              {vp.bullets.map((b, i) => (
+                <li key={i} className="flex items-start gap-2.5">
+                  <span className="mt-0.5 w-4 h-4 rounded-full bg-brand/10 border border-brand/20 flex items-center justify-center shrink-0">
+                    <Check className="w-2.5 h-2.5 text-brand" strokeWidth={2.5} />
+                  </span>
+                  <span className="text-[13px] text-foreground/80 leading-snug">{b}</span>
+                </li>
+              ))}
+            </ul>
+            {mode === "login" && (
+              <Button
+                className="w-full h-10 font-semibold"
+                onClick={() => { setMode("signup"); setError(""); setIsNotVerified(false); }}
+              >
+                {vp.cta}
+              </Button>
+            )}
+            <div className="relative my-6">
+              <div className="absolute inset-0 flex items-center">
+                <span className="w-full border-t border-border/50" />
+              </div>
+              <div className="relative flex justify-center">
+                <span className="bg-background px-3 text-[11px] font-medium text-muted-foreground/50 uppercase tracking-wider">
+                  eller
+                </span>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="bg-card border border-border/50 rounded-2xl p-7 shadow-md">
 
