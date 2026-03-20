@@ -89,7 +89,7 @@ export function UpgradeDialog({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.97, y: 12 }}
           transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-          className="relative z-10 bg-card rounded-2xl border border-border shadow-2xl w-full max-w-[560px] overflow-hidden"
+          className="relative z-10 bg-card rounded-2xl border border-border shadow-2xl w-full max-w-[896px] overflow-hidden"
         >
           {!isLocked && !promoUnlocked && (
             <button
