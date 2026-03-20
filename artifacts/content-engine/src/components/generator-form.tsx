@@ -28,6 +28,7 @@ import {
   Zap,
   LayoutTemplate,
   Layers,
+  Info,
   Lock,
   ArrowRight,
 } from "lucide-react";
@@ -167,6 +168,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const [state, setState] = useState<FormState>(() => loadFormState(project.id, demoInputText));
   const { inputText, language, ctaPreset, selectedOutputs, templateId } = state;
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [showRefInfo, setShowRefInfo] = useState(false);
 
   const { files, isUploading, upload, remove } = useProjectFiles(project.id);
 
@@ -430,22 +432,44 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
               {t.form.steps.languageHint}
             </p>
-            <div className="flex gap-2">
-              {(["english", "danish", "both"] as const).map((lang) => (
-                <button
-                  key={lang}
-                  onClick={() => setLanguage(lang)}
-                  className={cn(
-                    "px-5 py-2 rounded-lg text-sm font-medium transition-all border",
-                    language === lang
-                      ? "bg-brand text-brand-foreground border-brand shadow-sm"
-                      : "bg-card text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
-                  )}
-                >
-                  {t.form.steps.languageOptions[lang]}
-                </button>
-              ))}
-            </div>
+            {(() => {
+              const isDanish = language === "danish" || language === "both";
+              const isEnglish = language === "english" || language === "both";
+              const toggleDanish = () => {
+                if (isDanish && isEnglish) setLanguage("english");
+                else if (!isDanish) setLanguage(isEnglish ? "both" : "danish");
+              };
+              const toggleEnglish = () => {
+                if (isEnglish && isDanish) setLanguage("danish");
+                else if (!isEnglish) setLanguage(isDanish ? "both" : "english");
+              };
+              return (
+                <div className="flex gap-2">
+                  <button
+                    onClick={toggleDanish}
+                    className={cn(
+                      "px-5 py-2 rounded-lg text-sm font-medium transition-all border",
+                      isDanish
+                        ? "bg-brand text-brand-foreground border-brand shadow-sm"
+                        : "bg-card text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    {t.form.steps.languageOptions.danish}
+                  </button>
+                  <button
+                    onClick={toggleEnglish}
+                    className={cn(
+                      "px-5 py-2 rounded-lg text-sm font-medium transition-all border",
+                      isEnglish
+                        ? "bg-brand text-brand-foreground border-brand shadow-sm"
+                        : "bg-card text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
+                    )}
+                  >
+                    {t.form.steps.languageOptions.english}
+                  </button>
+                </div>
+              );
+            })()}
             {language === "both" && (
               <p className="mt-2 text-xs text-muted-foreground">
                 {t.form.steps.bothHint}
@@ -604,19 +628,33 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
           {/* ── Step 5: Reference files ── */}
           <section className={stepClass(5, files.length > 0)}>
-            <div className="flex items-center gap-2 mb-3">
+            <div className="flex items-start gap-2 mb-2">
               <StepBadge n={5} done={files.length > 0} />
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
-                {t.form.steps.referenceFiles}
-              </span>
-              <span className="text-xs text-muted-foreground normal-case font-normal tracking-normal ml-1">
-                {t.form.steps.closingStyleBadge}
-              </span>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-sm font-semibold text-foreground/90">
+                    {t.form.steps.referenceFiles}
+                  </span>
+                  <span className="text-xs text-muted-foreground font-normal">
+                    · {t.form.steps.closingStyleBadge}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowRefInfo((v) => !v)}
+                    className="w-4 h-4 rounded-full text-muted-foreground/50 hover:text-muted-foreground transition-colors flex items-center justify-center shrink-0"
+                    aria-label="Vis info"
+                  >
+                    <Info className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
             </div>
 
-            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
-              {t.form.steps.referenceFilesHint}
-            </p>
+            {showRefInfo && (
+              <div className="ml-7 mb-3 px-3 py-2.5 bg-muted/50 border border-border/40 rounded-xl text-xs text-muted-foreground leading-relaxed">
+                {t.form.steps.referenceFilesHint}
+              </div>
+            )}
 
             {/* Existing files */}
             {files.length > 0 && (
