@@ -190,7 +190,7 @@ export function buildTxtContent(
 
   const header = [
     "═".repeat(52),
-    "  CONTENT ENGINE EXPORT",
+    "  CLARITY EXPORT",
     `  Project: ${projectName}`,
     `  Date: ${date}  ·  Language: ${langDisplay}`,
     "═".repeat(52),

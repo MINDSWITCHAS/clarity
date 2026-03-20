@@ -473,7 +473,7 @@ export const translations = {
       back: "Back",
       steps: [
         {
-          title: "Your content engine is ready",
+          title: "CLARITY is ready",
           body: "Turn notes, interviews, articles and rough drafts into polished LinkedIn posts, Instagram captions and presentations — in your exact brand voice.",
         },
         {
@@ -1127,7 +1127,7 @@ export const translations = {
       back: "Tilbage",
       steps: [
         {
-          title: "Din indholdsmotor er klar",
+          title: "CLARITY er klar",
           body: "CLARITY forvandler dine noter, interviews og artikler til færdige LinkedIn-opslag, Instagram-tekster og præsentationer — i netop dit brands stemme.",
         },
         {
