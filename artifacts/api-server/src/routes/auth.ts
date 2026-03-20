@@ -1,7 +1,8 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
-import { eq, count } from "drizzle-orm";
-import { db, usersTable, generationsTable } from "@workspace/db";
+import { randomBytes } from "node:crypto";
+import { eq, count, and, gt } from "drizzle-orm";
+import { db, usersTable, generationsTable, passwordResetTokensTable } from "@workspace/db";
 import { requireAuth, makeToken } from "../middleware/auth";
 
 const router: IRouter = Router();
@@ -86,6 +87,100 @@ router.post("/auth/login", async (req, res): Promise<void> => {
 
 router.post("/auth/logout", (_req, res): void => {
   res.clearCookie("token");
+  res.json({ ok: true });
+});
+
+router.post("/auth/forgot-password", async (req, res): Promise<void> => {
+  const { email } = req.body ?? {};
+  if (!email || typeof email !== "string") {
+    res.status(400).json({ error: "Email is required" });
+    return;
+  }
+
+  const emailLower = email.trim().toLowerCase();
+
+  // Always respond with success to prevent email enumeration
+  const [user] = await db
+    .select({ id: usersTable.id })
+    .from(usersTable)
+    .where(eq(usersTable.email, emailLower));
+
+  if (user) {
+    // Delete any existing unused tokens for this user
+    await db
+      .delete(passwordResetTokensTable)
+      .where(eq(passwordResetTokensTable.userId, user.id));
+
+    const token = randomBytes(32).toString("hex");
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    await db.insert(passwordResetTokensTable).values({
+      userId: user.id,
+      token,
+      expiresAt,
+    });
+
+    const domain = process.env.REPLIT_DEV_DOMAIN ?? process.env.REPLIT_DOMAINS?.split(",")[0] ?? "localhost:5173";
+    const resetUrl = `https://${domain}/?reset=${token}`;
+
+    console.log(`\n🔐 PASSWORD RESET REQUESTED\n   Email: ${emailLower}\n   Link: ${resetUrl}\n   Expires: ${expiresAt.toISOString()}\n`);
+  }
+
+  // Always return 200 regardless of whether user exists
+  res.json({ ok: true });
+});
+
+router.post("/auth/reset-password", async (req, res): Promise<void> => {
+  const { token, password } = req.body ?? {};
+
+  if (!token || typeof token !== "string") {
+    res.status(400).json({ error: "Invalid reset token" });
+    return;
+  }
+  if (!password || typeof password !== "string" || password.length < 8) {
+    res.status(400).json({ error: "Password must be at least 8 characters" });
+    return;
+  }
+
+  const now = new Date();
+
+  const [row] = await db
+    .select()
+    .from(passwordResetTokensTable)
+    .where(
+      and(
+        eq(passwordResetTokensTable.token, token),
+        gt(passwordResetTokensTable.expiresAt, now)
+      )
+    );
+
+  if (!row || row.usedAt) {
+    res.status(400).json({ error: "This reset link has expired or already been used." });
+    return;
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  await db
+    .update(usersTable)
+    .set({ passwordHash })
+    .where(eq(usersTable.id, row.userId));
+
+  await db
+    .update(passwordResetTokensTable)
+    .set({ usedAt: now })
+    .where(eq(passwordResetTokensTable.id, row.id));
+
+  const [user] = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.id, row.userId));
+
+  if (user) {
+    const authToken = makeToken({ id: user.id, email: user.email });
+    res.cookie("token", authToken, COOKIE_OPTS);
+  }
+
   res.json({ ok: true });
 });
 
