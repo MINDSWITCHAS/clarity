@@ -431,6 +431,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 </p>
               )}
             </div>
+            <p className="text-[11px] text-muted-foreground/40 mt-2 ml-0.5 italic">
+              {t.form.systemHint}
+            </p>
           </section>
 
           {/* ── Step 2: Language ── */}

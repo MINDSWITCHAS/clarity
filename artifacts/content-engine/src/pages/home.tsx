@@ -538,6 +538,9 @@ export default function Home() {
                       <div className="px-5 pt-5 pb-4">
                         <div className="flex items-center justify-between mb-4">
                           <div>
+                            <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50 mb-1.5">
+                              {t.nextStep.systemLabel}
+                            </p>
                             <p className="text-sm font-bold text-foreground">{t.nextStep.headline}</p>
                             <p className="text-xs text-muted-foreground mt-0.5">{t.nextStep.microcopy}</p>
                           </div>

@@ -141,7 +141,7 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
       {/* Header */}
       <div className="shrink-0 border-b border-border/50 px-6 py-3.5 bg-card/60 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 min-w-0">
-          <Clock className="w-4 h-4 text-muted-foreground shrink-0" />
+          <TrendingUp className="w-4 h-4 text-emerald-500 shrink-0" />
           <div className="min-w-0">
             <h2 className="font-semibold text-sm">{t.history.title}</h2>
             {count > 0 && (
