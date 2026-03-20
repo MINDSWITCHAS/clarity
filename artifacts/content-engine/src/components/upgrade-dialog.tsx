@@ -338,7 +338,7 @@ export function UpgradeDialog({
                           {tb.studentInfo}
                         </p>
                         <a
-                          href="https://www.linkedin.com/in/malthe-lau-petersen"
+                          href="https://www.linkedin.com/in/richardtdeleuran/"
                           target="_blank"
                           rel="noopener noreferrer"
                           className="flex items-center gap-2 w-fit px-3 py-1.5 rounded-lg bg-[#0077B5]/10 hover:bg-[#0077B5]/15 border border-[#0077B5]/20 transition-colors"
