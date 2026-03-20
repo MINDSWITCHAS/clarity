@@ -20,6 +20,7 @@ interface UpgradeDialogProps {
   promoCode?: string | null;
   promoDiscount?: number;
   promoUnlocked?: boolean;
+  bonusGenerations?: number;
   onClose: () => void;
   onPromoSuccess?: (discount: number, unlocked: boolean) => void;
 }
@@ -30,6 +31,7 @@ export function UpgradeDialog({
   promoCode,
   promoDiscount = 0,
   promoUnlocked = false,
+  bonusGenerations = 0,
   onClose,
   onPromoSuccess,
 }: UpgradeDialogProps) {
@@ -304,6 +306,7 @@ export function UpgradeDialog({
                         existingCode={promoCode}
                         existingDiscount={promoDiscount}
                         existingUnlocked={promoUnlocked}
+                        existingBonusGenerations={bonusGenerations}
                         onSuccess={(discount, unlocked) => {
                           onPromoSuccess?.(discount, unlocked);
                           if (unlocked) onClose();

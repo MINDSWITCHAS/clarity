@@ -735,6 +735,7 @@ export default function Home() {
           promoCode={user?.promoCode}
           promoDiscount={user?.promoDiscount ?? 0}
           promoUnlocked={user?.promoUnlocked ?? false}
+          bonusGenerations={user?.bonusGenerations ?? 0}
           onClose={() => setUpgradeOpen(false)}
           onPromoSuccess={async (_discount, unlocked) => {
             await refreshUsage();

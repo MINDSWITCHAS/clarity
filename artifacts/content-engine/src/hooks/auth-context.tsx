@@ -20,6 +20,7 @@ export interface AuthUser {
   promoDiscount: number;
   promoUnlocked: boolean;
   promoCode: string | null;
+  bonusGenerations: number;
   subscriptionStatus: SubscriptionStatus | null;
   subscriptionPlan: SubscriptionPlan | null;
 }

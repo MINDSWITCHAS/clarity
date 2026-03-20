@@ -229,6 +229,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                   existingCode={user.promoCode}
                   existingDiscount={user.promoDiscount}
                   existingUnlocked={user.promoUnlocked}
+                  existingBonusGenerations={user.bonusGenerations ?? 0}
                   onSuccess={async (discount, unlocked) => {
                     await refreshUsage();
                     onPromoSuccess?.(discount, unlocked);
