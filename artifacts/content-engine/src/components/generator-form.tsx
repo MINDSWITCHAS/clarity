@@ -411,7 +411,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           <section>
             <div className="flex items-center gap-2 mb-3">
               <LayoutTemplate className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest flex-1">
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
                 {t.form.templates}
               </span>
               {/* Saved feedback */}
@@ -494,7 +494,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               <div className="w-5 h-5 rounded-md bg-brand/10 flex items-center justify-center shrink-0">
                 <Users className="w-3 h-3 text-brand" />
               </div>
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.steps.audience}
               </span>
               <InfoPopover content={t.form.steps.audienceInfo} />
@@ -534,7 +534,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               <div className="w-5 h-5 rounded-md bg-brand/10 flex items-center justify-center shrink-0">
                 <Target className="w-3 h-3 text-brand" />
               </div>
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.steps.problem}
               </span>
               <InfoPopover content={t.form.steps.problemInfo} />
@@ -554,7 +554,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           <section className={stepClass(1, hasText)}>
             <div className="flex items-center gap-2 mb-2">
               <StepBadge n={1} done={hasText} />
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.steps.sourceText}
               </span>
               {isDemo && (
@@ -623,7 +623,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           <section className={stepClass(2, true)}>
             <div className="flex items-center gap-2 mb-1">
               <StepBadge n={2} done={true} />
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.steps.language}
               </span>
               <InfoPopover content={t.form.steps.languageHint} />
@@ -680,7 +680,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           <section className={stepClass(3, ctaPreset !== null)}>
             <div className="flex items-center gap-2 mb-1">
               <StepBadge n={3} done={ctaPreset !== null} />
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.steps.closingStyle}
               </span>
               <span className="text-xs text-muted-foreground normal-case font-normal tracking-normal">
@@ -737,7 +737,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           <section className={stepClass(4, hasOutputs)}>
             <div className="flex items-center gap-2 mb-1">
               <StepBadge n={4} done={hasOutputs} />
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.steps.outputTypes}
               </span>
               <InfoPopover content={t.form.steps.outputTypesInfo} />
