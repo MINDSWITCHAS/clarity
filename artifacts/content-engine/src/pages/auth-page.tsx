@@ -41,11 +41,9 @@ export default function AuthPage() {
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
       <div className="w-full max-w-sm">
-        <div className="flex items-center gap-2.5 mb-8 justify-center">
-          <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
-            <Zap className="w-4 h-4 text-primary-foreground" />
-          </div>
-          <span className="font-bold text-lg tracking-tight">Content Engine</span>
+        <div className="flex items-center gap-2 mb-8 justify-center">
+          <Zap className="w-4 h-4 text-foreground/35 shrink-0" />
+          <span className="font-semibold text-lg tracking-[0.12em] uppercase text-foreground">CLARITY</span>
         </div>
 
         <div className="bg-card border border-border/50 rounded-2xl p-7 shadow-md">

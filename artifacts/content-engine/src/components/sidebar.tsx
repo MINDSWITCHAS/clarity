@@ -120,11 +120,9 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   return (
     <aside className="w-56 bg-sidebar border-r border-border/60 flex flex-col h-screen shrink-0">
       {/* Logo */}
-      <div className="px-4 py-4 border-b border-border/50 flex items-center gap-2.5">
-        <div className="w-7 h-7 rounded-lg bg-brand flex items-center justify-center shrink-0">
-          <Zap className="w-3.5 h-3.5 text-brand-foreground" />
-        </div>
-        <span className="font-bold text-sm tracking-tight">{t.app.name}</span>
+      <div className="px-4 py-4 border-b border-border/50 flex items-center gap-2">
+        <Zap className="w-3.5 h-3.5 text-foreground/35 shrink-0" />
+        <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
       </div>
 
       {/* New brand */}

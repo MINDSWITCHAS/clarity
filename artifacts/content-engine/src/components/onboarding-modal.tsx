@@ -87,9 +87,7 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
         {/* Header */}
         <div className="px-6 pt-6 pb-0 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-md bg-brand flex items-center justify-center shrink-0">
-              <Zap className="w-3.5 h-3.5 text-brand-foreground" />
-            </div>
+            <Zap className="w-3.5 h-3.5 text-foreground/35 shrink-0" />
             <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               {to.stepOf.replace("{current}", String(step + 1)).replace("{total}", String(total))}
             </span>
