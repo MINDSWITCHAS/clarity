@@ -297,6 +297,9 @@ export const translations = {
         pro_canceled: "Cancelled",
       },
       enterPromoCode: "Have a promo code?",
+      studentLabel: "Unemployed or student?",
+      studentInfo: "If you're unemployed or a student, you can get free access. Send me a message on LinkedIn and write \"CLARITY\" — I'll send you a code for 1 year of free access.",
+      studentLinkedIn: "Write on LinkedIn",
     },
     onboarding: {
       stepOf: "{current} / {total}",
@@ -744,6 +747,9 @@ export const translations = {
         pro_canceled: "Annulleret",
       },
       enterPromoCode: "Har du en kampagnekode?",
+      studentLabel: "Ledig eller studerende?",
+      studentInfo: "Hvis du er ledig eller studerende, kan du få gratis adgang. Skriv til mig på LinkedIn og skriv \"CLARITY\" – så sender jeg en kode til 1 års gratis adgang.",
+      studentLinkedIn: "Skriv på LinkedIn",
     },
     onboarding: {
       stepOf: "{current} / {total}",
