@@ -1,0 +1,37 @@
+TYPE	Conversion-optimering
+MÅL	Få flere brugere til at trykke “Generér indhold” hurtigere og uden tøven
+SEKTION	Onboarding + første skærm
+PRIMÆR_FRIKTION	Brugere tænker for længe før første handling
+LØSNING	Fjern tvivl og vis tydeligt hvad der sker når man klikker
+CTA_LABEL	Generér indhold
+CTA_SUBTEXT	Vi gør dine tanker til færdigt indhold på få sekunder
+CTA_PLACERING	Lige under inputfelt og altid synlig uden scroll
+CTA_VISUEL	Gør knappen tydeligere end alt andet på siden (farve + størrelse)
+TRYG_HEDSTEKST_UNDER_CTA	Du kan altid ændre og generere igen
+EKSEMPEL_PREVIEW_VISNING	Vis et ghost/preview eksempel under CTA før klik
+EKSEMPEL_PREVIEW_TEKST	Eksempel: Et klart og struktureret opslag baseret på din idé
+FORMÅL_PREVIEW	Give brugeren en forventning om output før klik
+INPUT_PREFILL_FORMÅL	Fjerne tom-skærm problem og mindske friktion
+INPUT_PREFILL_TEKST	Jeg har en idé til et opslag, men er ikke helt skarp på den endnu…
+SKABELONER_FORMÅL	Gøre det muligt at starte uden at tænke
+SKABELONER_MICROCOPY_OVER	Vælg en retning – eller skriv selv
+SKABELON_CLICK_FEEDBACK	Når valgt, vis kort visuel feedback (highlight + kort animation)
+HASTIGHEDS_SIGNAL	Vis tekst ved CTA: Tager få sekunder
+RISIKO_REDUKTION	Gør det tydeligt at intet er permanent og alt kan ændres
+MENTAL_MODEL	1 handling → resultat (ingen komplekse valg før klik)
+FJERN_FRIKTION	Fjern eller nedton sekundære valg før første generering
+VISUEL_HIERARKI	CTA > Input > Skabeloner > Resten
+MICROCOPY_INPUT_OVER	Skriv frit – vi gør det skarpt
+MICROCOPY_UNDER_INPUT	Stikord, noter eller halve sætninger er helt fint
+FORVENTNINGSSÆTNING	Før klik skal bruger forstå: jeg skriver noget → får noget færdigt
+FEEDBACK_EFTER_KLIK	Vis loading med tekst: Vi strukturerer dit input…
+LOADING_VARIATION	Skift tekst under loading: Skaber struktur… Gør det skarpt… Klargør output…
+FØRSTE_SUCCES	Brugeren skal opleve værdi inden for få sekunder
+SUCCESS_METRIC_1	Flere klik på “Generér indhold”
+SUCCESS_METRIC_2	Kortere tid fra landing til første klik
+SUCCESS_METRIC_3	Flere gennemførte første outputs
+IKKE_NU	Avancerede valg, komplekse flows, ekstra steps før første output
+ACCEPTKRITERIE_1	Bruger kan forstå hvad der sker uden at læse lange tekster
+ACCEPTKRITERIE_2	Bruger klikker uden at skulle tage flere valg først
+ACCEPTKRITERIE_3	CTA er visuelt det mest dominerende element
+ACCEPTKRITERIE_4	Bruger føler sig tryg ved at kunne ændre alt bagefter

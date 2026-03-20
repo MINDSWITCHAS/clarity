@@ -169,8 +169,16 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const { inputText, language, ctaPreset, selectedOutputs, templateId } = state;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showRefInfo, setShowRefInfo] = useState(false);
+  const [loadingPhase, setLoadingPhase] = useState(0);
 
   const { files, isUploading, upload, remove } = useProjectFiles(project.id);
+
+  useEffect(() => {
+    if (!isGenerating) { setLoadingPhase(0); return; }
+    const phases = t.form.generatingPhases;
+    const id = setInterval(() => setLoadingPhase((p) => (p + 1) % phases.length), 2200);
+    return () => clearInterval(id);
+  }, [isGenerating, t.form.generatingPhases]);
 
   const isDemo = !!demoInputText && inputText.length > 0 && inputText === demoInputText;
 
@@ -253,10 +261,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     return "opacity-65 transition-all duration-500";
   }
 
-  const missingReasons: string[] = [];
-  if (!hasText) missingReasons.push(t.form.addSourceText);
-  if (!hasOutputs) missingReasons.push(t.form.selectOutputHint);
-
   const handleSubmit = () => {
     if (!isReady) return;
     onGenerate({
@@ -306,16 +310,21 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
           {/* ── Templates ── */}
           <section>
-            <div className="flex items-center gap-2 mb-3">
-              <LayoutTemplate className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-                {t.form.templates}
-              </span>
-              {templateId === null && (
-                <span className="text-[10px] text-muted-foreground/50 bg-muted rounded px-1.5 py-0.5 font-medium">
-                  {t.form.customBadge}
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="flex items-center gap-2">
+                <LayoutTemplate className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
+                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
+                  {t.form.templates}
                 </span>
-              )}
+                {templateId === null && (
+                  <span className="text-[10px] text-muted-foreground/50 bg-muted rounded px-1.5 py-0.5 font-medium">
+                    {t.form.customBadge}
+                  </span>
+                )}
+              </div>
+              <span className="text-[11px] text-muted-foreground/60 italic">
+                {t.form.templatesMicrocopy}
+              </span>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {TEMPLATES.map((tpl) => {
@@ -392,18 +401,16 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 </button>
               )}
             </div>
-            <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
-              {t.form.steps.sourceTextHint}
-            </p>
-
-            {isDemo && (
-              <div className="flex items-center gap-2 mb-2 ml-7">
+            <div className="ml-7 mb-3 flex items-center justify-between">
+              <span className="text-xs font-medium text-muted-foreground">
+                {t.form.sourceTextMicrocopy}
+              </span>
+              {isDemo && (
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-highlight bg-highlight/10 border border-highlight/20 rounded-full px-2.5 py-0.5">
                   {t.form.demoLabel}
                 </span>
-                <span className="text-[11px] text-muted-foreground">{t.form.demoNote}</span>
-              </div>
-            )}
+              )}
+            </div>
 
             <Textarea
               placeholder={getRolePlaceholder(t.form.steps.sourceTextPlaceholder)}
@@ -412,13 +419,18 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               onChange={(e) => setInputText(e.target.value)}
             />
 
-            {/* Only show warning when typing but below minimum */}
-            {inputText.length > 0 && !hasText && (
-              <p className="text-xs text-amber-600 flex items-center gap-1.5 mt-1.5">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                {t.form.charsMinimum.replace("{n}", String(inputText.trim().length))}
+            <div className="flex items-center justify-between mt-2">
+              <p className="text-[11px] text-muted-foreground/60">
+                {t.form.sourceTextSubcopy}
               </p>
-            )}
+              {/* Only show warning when typing but below minimum */}
+              {inputText.length > 0 && !hasText && (
+                <p className="text-xs text-amber-600 flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  {t.form.charsMinimum.replace("{n}", String(inputText.trim().length))}
+                </p>
+              )}
+            </div>
           </section>
 
           {/* ── Step 2: Language ── */}
@@ -765,68 +777,60 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </div>
         </div>
       ) : (
-        <div className="border-t border-border/50 bg-card/90 backdrop-blur-md px-6 py-4 flex items-center justify-between gap-6 shrink-0">
-          <div className="flex-1 min-w-0">
-            {!isReady ? (
-              <div className="flex flex-col gap-0.5">
-                {missingReasons.map((r) => (
-                  <p key={r} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                    <span className="w-1 h-1 rounded-full bg-muted-foreground/40 shrink-0" />
-                    {r}
-                  </p>
-                ))}
-              </div>
-            ) : (
-              <div className="space-y-0.5">
-                <p className="text-xs text-muted-foreground">
-                  {t.form.readyToGenerate}{" "}
-                  <span className="font-semibold text-foreground">
-                    {totalOutputs} {totalOutputs === 1 ? t.form.piece : t.form.pieces}
-                  </span>{" "}
-                  {t.form.forBrand} <span className="font-semibold text-foreground">{project.name}</span>
-                  {files.length > 0 && (
-                    <span className="ml-1 text-muted-foreground">
-                      · {files.length} {files.length === 1 ? t.form.referenceFile : t.form.referenceFiles}
-                    </span>
-                  )}
-                </p>
-                {tier === "trial" && (
-                  <p className="text-[11px] text-muted-foreground/70">
-                    {trialLeft > 0
-                      ? t.form.generationsUsedOf
-                          .replace("{used}", String(generationsUsed))
-                          .replace("{unit}", generationsUsed === 1 ? t.form.generation : t.form.generations)
-                          .replace("{left}", String(trialLeft))
-                      : t.form.lastFullGen}
-                  </p>
-                )}
-              </div>
-            )}
-          </div>
+        <div className="border-t border-border/50 bg-card/95 backdrop-blur-md px-6 pt-4 pb-5 shrink-0 space-y-3">
+          {/* Ghost preview — shown when form not ready yet */}
+          {!isReady && !isGenerating && (
+            <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-muted/60 border border-border/30">
+              <Sparkles className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0 mt-0.5" />
+              <p className="text-xs text-muted-foreground/50 italic leading-relaxed">
+                {t.form.ctaGhostPreview}
+              </p>
+            </div>
+          )}
 
-          <Button
-            size="lg"
+          {/* Trial usage indicator */}
+          {isReady && tier === "trial" && (
+            <p className="text-[11px] text-muted-foreground/60 text-center">
+              {trialLeft > 0
+                ? t.form.generationsUsedOf
+                    .replace("{used}", String(generationsUsed))
+                    .replace("{unit}", generationsUsed === 1 ? t.form.generation : t.form.generations)
+                    .replace("{left}", String(trialLeft))
+                : t.form.lastFullGen}
+            </p>
+          )}
+
+          {/* Main CTA button */}
+          <button
             disabled={!isReady || isGenerating}
             onClick={handleSubmit}
             className={cn(
-              "shrink-0 rounded-xl px-7 h-12 font-semibold text-sm transition-all duration-200",
+              "w-full rounded-2xl h-14 font-bold text-base transition-all duration-200 flex items-center justify-center gap-2.5",
               isReady && !isGenerating
-                ? "bg-brand text-brand-foreground shadow-md hover:bg-brand/90 hover:shadow-lg hover:-translate-y-0.5 border-0"
-                : "opacity-50 cursor-not-allowed"
+                ? "bg-brand text-brand-foreground shadow-lg hover:bg-brand/90 hover:shadow-xl hover:-translate-y-0.5 cursor-pointer"
+                : isGenerating
+                ? "bg-brand text-brand-foreground opacity-90 cursor-default"
+                : "bg-muted text-muted-foreground cursor-not-allowed"
             )}
           >
-            {isGenerating ? (
-              <span className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 animate-pulse" />
-                {t.form.generating}
-              </span>
-            ) : (
-              <span className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4" />
-                {t.form.generate}
+            <Sparkles className={cn("w-5 h-5", isGenerating && "animate-pulse")} />
+            {isGenerating
+              ? t.form.generatingPhases[loadingPhase]
+              : t.form.generate}
+          </button>
+
+          {/* Subtext + trust signal */}
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[11px] text-muted-foreground/60 leading-snug">
+              {isReady ? t.form.ctaSubtext : t.form.ctaTrustText}
+            </p>
+            {isReady && !isGenerating && (
+              <span className="text-[11px] text-muted-foreground/50 shrink-0 flex items-center gap-1">
+                <Zap className="w-3 h-3" />
+                {t.form.ctaSpeedSignal}
               </span>
             )}
-          </Button>
+          </div>
         </div>
       )}
     </div>
