@@ -1,9 +1,10 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { RotateCcw, X } from "lucide-react";
+import { RotateCcw, X, Pencil, ArrowRight } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/use-i18n";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import { motion, AnimatePresence } from "framer-motion";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -194,6 +195,7 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
   const { locale, t } = useI18n();
   const tb = t.brainpooling;
   const [data, setDataRaw] = useState<BrainpoolingData>(() => load(projectId));
+  const [nudgeDismissed, setNudgeDismissed] = useState(false);
 
   const setData = useCallback((next: BrainpoolingData) => {
     setDataRaw(next);
@@ -201,6 +203,7 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
   }, [projectId]);
 
   const setField = useCallback(<K extends keyof BrainpoolingData>(key: K, val: BrainpoolingData[K]) => {
+    setNudgeDismissed(true);
     setDataRaw((prev) => {
       const next = { ...prev, [key]: val, skabelon_key: "custom" };
       save(projectId, next);
@@ -211,6 +214,7 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
   const applySkabelon = useCallback((meta: typeof SKABELONER_META[number] | null) => {
     if (!meta) {
       setData({ ...EMPTY_DATA });
+      setNudgeDismissed(false);
     } else {
       const tpl = tb.skabeloner.find((s) => s.key === meta.key);
       if (!tpl) return;
@@ -224,6 +228,7 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
         undgaa_dette_custom: "",
         skabelon_key: meta.key,
       });
+      setNudgeDismissed(false);
     }
   }, [setData, tb]);
 
@@ -343,6 +348,57 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
           </p>
         )}
       </div>
+
+      {/* ── Nudge: shown when a template is active and not yet dismissed ── */}
+      <AnimatePresence>
+        {!isSkabDinEgen && !nudgeDismissed && (
+          <motion.div
+            key="nudge"
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+            className="relative rounded-2xl border border-brand/20 bg-brand/[0.05] overflow-hidden"
+          >
+            {/* Left accent bar */}
+            <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-brand/40 rounded-l-2xl" />
+
+            <div className="px-5 py-4 pl-6">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-2 mb-1.5">
+                    <Pencil className="w-3.5 h-3.5 text-brand shrink-0" />
+                    <p className="text-[13px] font-semibold text-foreground">{(tb.nudge as { title: string; body: string; cta: string; tip: string }).title}</p>
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+                    {(tb.nudge as { title: string; body: string; cta: string; tip: string }).body}
+                  </p>
+                  <div className="flex items-center gap-3 flex-wrap">
+                    <button
+                      type="button"
+                      onClick={() => setNudgeDismissed(true)}
+                      className="flex items-center gap-1.5 text-xs font-semibold text-brand hover:text-brand/80 bg-brand/10 hover:bg-brand/15 border border-brand/20 rounded-lg px-3 py-1.5 transition-colors"
+                    >
+                      {(tb.nudge as { title: string; body: string; cta: string; tip: string }).cta}
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                    <p className="text-[11px] text-muted-foreground/60 italic">
+                      {(tb.nudge as { title: string; body: string; cta: string; tip: string }).tip}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setNudgeDismissed(true)}
+                  className="shrink-0 text-muted-foreground/30 hover:text-muted-foreground transition-colors mt-0.5"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ── Fields ── */}
       <div className="space-y-5">
