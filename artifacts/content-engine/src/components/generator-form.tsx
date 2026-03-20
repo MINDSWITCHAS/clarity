@@ -206,18 +206,10 @@ function StepBadge({ n, done }: { n: number; done: boolean }) {
   );
 }
 
-const ROLE_PLACEHOLDERS: Record<string, string> = {
-  recruiter: "Paste a job description, candidate brief, or hiring update…",
-  consultant: "Paste case study notes, project insights, or client feedback…",
-  coach: "Paste session notes, key frameworks, client wins, or content ideas…",
-  founder: "Paste your announcement, company update, pitch notes, or founder reflection…",
-  webshop: "Paste a product description, launch notes, or campaign brief…",
-};
-
-function getRolePlaceholder(fallback: string): string {
+function getRolePlaceholder(rolePlaceholders: Record<string, string>, fallback: string): string {
   try {
     const role = localStorage.getItem("ce-user-role");
-    if (role && ROLE_PLACEHOLDERS[role]) return ROLE_PLACEHOLDERS[role];
+    if (role && rolePlaceholders[role]) return rolePlaceholders[role];
   } catch {}
   return fallback;
 }

@@ -1,0 +1,187 @@
+TYPE	Central-translation-map
+MÅL	Styree alt brugerrettet tekst via én central translation map, så dansk og engelsk skifter fuldt og konsekvent i hele appen
+SEKTION	Hele appen
+ARKITEKTUR	Opret én central translation map med nøgler for al brugerrettet tekst
+SPROG_STATE	Brug én global language state med værdierne da og en
+SPROG_SWITCH	Når bruger skifter sprog, skal hele UI re-renderes ud fra translation map
+FORBUDT_HARDCODE	Der må ikke ligge hardcodede labels, placeholders eller hjælpetekster direkte i komponenter
+FORBUDT_BLANDET_SPROG	Der må ikke vises dansk og engelsk blandet i samme view
+FALLBACK_REGEL	Hvis en nøgle mangler på valgt sprog, brug engelsk fallback midlertidigt og log manglen til intern debug
+NØGLESTANDARD	Brug konsekvente nøgler opdelt efter område, fx common, input, templates, pricing, onboarding, preview, brand, privacy, errors
+
+COMMON_DA_APP_NAME	CLARITY
+COMMON_EN_APP_NAME	CLARITY
+COMMON_DA_TAGLINE	Say it clearly. Again and again.
+COMMON_EN_TAGLINE	Say it clearly. Again and again.
+COMMON_DA_RESET	Reset
+COMMON_EN_RESET	Reset
+COMMON_DA_SAVE_STATUS	Gemt ✓
+COMMON_EN_SAVE_STATUS	Saved ✓
+COMMON_DA_OPTAG	Optag
+COMMON_EN_OPTAG	Record
+COMMON_DA_VÆLG_SPROG	Vælg sprog
+COMMON_EN_VÆLG_SPROG	Choose language
+COMMON_DA_VÆLG_ET_ELLER_FLERE_SPROG	Vælg ét eller flere sprog
+COMMON_EN_VÆLG_ET_ELLER_FLERE_SPROG	Choose one or more languages
+COMMON_DA_GENERER_INDHOLD	Generér indhold
+COMMON_EN_GENERER_INDHOLD	Generate content
+COMMON_DA_OPDATER_TEKST	Opdatér tekst
+COMMON_EN_OPDATER_TEKST	Update text
+COMMON_DA_START_ABONNEMENT	Start abonnement
+COMMON_EN_START_ABONNEMENT	Start subscription
+COMMON_DA_FORTSÆT	Fortsæt
+COMMON_EN_FORTSÆT	Continue
+
+INPUT_DA_SECTION_TITLE	Input
+INPUT_EN_SECTION_TITLE	Input
+INPUT_DA_HEADLINE	Skriv frit – vi gør det skarpt
+INPUT_EN_HEADLINE	Write freely – we’ll make it sharp
+INPUT_DA_KILDETEKST_LABEL	Kildetekst
+INPUT_EN_KILDETEKST_LABEL	Source text
+INPUT_DA_KILDETEKST_HELP	Tænk ikke på struktur. Skriv det hele ned, som det falder dig ind – noter, idéer eller halve sætninger. Vi rydder op og gør det skarpt for dig.
+INPUT_EN_KILDETEKST_HELP	Don’t think about structure. Write everything down as it comes to you – notes, ideas, or half sentences. We’ll clean it up and make it sharp for you.
+INPUT_DA_KILDETEKST_PLACEHOLDER	Skriv det hele ned, som det falder dig ind
+INPUT_EN_KILDETEKST_PLACEHOLDER	Write it all down as it comes to you
+
+INPUT_DA_FIELD_1_LABEL	Hvad vil du kommunikere
+INPUT_EN_FIELD_1_LABEL	What do you want to communicate
+INPUT_DA_FIELD_1_HELP	Beskriv kort, hvad du vil sige, dele eller sætte fokus på
+INPUT_EN_FIELD_1_HELP	Briefly describe what you want to say, share, or highlight
+
+INPUT_DA_FIELD_2_LABEL	Hvem er din målgruppe?
+INPUT_EN_FIELD_2_LABEL	Who is your target audience?
+INPUT_DA_FIELD_2_PLACEHOLDER	Min målgruppe er...
+INPUT_EN_FIELD_2_PLACEHOLDER	My target audience is...
+INPUT_DA_FIELD_2_HELP	Vælg gerne flere eller skriv dine egne
+INPUT_EN_FIELD_2_HELP	Select multiple or add your own
+INPUT_DA_FIELD_2_CHIPS	Små virksomhedsejere; Konsulenter; Selvstændige; Marketingansvarlige; B2B virksomheder; B2C virksomheder; Beslutningstagere; Iværksættere; Ledere; Specialister; Ledig / studerende; Kreative
+INPUT_EN_FIELD_2_CHIPS	Small business owners; Consultants; Self-employed professionals; Marketing leads; B2B companies; B2C companies; Decision-makers; Founders; Managers; Specialists; Unemployed / students; Creatives
+
+INPUT_DA_FIELD_3_LABEL	Problemer du løser
+INPUT_EN_FIELD_3_LABEL	Problems you solve
+INPUT_DA_FIELD_3_PLACEHOLDER	Jeg hjælper med at løse...
+INPUT_EN_FIELD_3_PLACEHOLDER	I help solve...
+INPUT_DA_FIELD_3_HELP	Beskriv gerne kort hvilket problem du hjælper med at løse. Du bestemmer selv hvor detaljeret
+INPUT_EN_FIELD_3_HELP	Briefly describe the problem you help solve. You decide how detailed you want to be.
+
+INPUT_DA_FIELD_4_LABEL	Stil
+INPUT_EN_FIELD_4_LABEL	Tone
+INPUT_DA_FIELD_4_HELP	Vælg gerne flere. Tilføj også gerne dine egne
+INPUT_EN_FIELD_4_HELP	Select multiple. You can also add your own
+INPUT_DA_FIELD_4_CHIPS	Klar; Struktureret; Rolig; Analytisk; Direkte; Troværdig; Inspirerende; Professionel; Personlig; Skarp; Udfordrende; Igangsættende
+INPUT_EN_FIELD_4_CHIPS	Clear; Structured; Calm; Analytical; Direct; Credible; Inspiring; Professional; Personal; Sharp; Challenging; Activating
+
+INPUT_DA_FIELD_5_LABEL	Undgå dette
+INPUT_EN_FIELD_5_LABEL	Avoid this
+INPUT_DA_FIELD_5_HELP	Vælg gerne flere. Tilføj også gerne dine egne
+INPUT_EN_FIELD_5_HELP	Select multiple. You can also add your own
+INPUT_DA_FIELD_5_CHIPS	For langt; Klichéer; Gentagelser; For teknisk; For generisk; Buzzy words; For kedelig; Overforklaret; For aggressiv; Upersonligt; For kompleks; For intern jargon
+INPUT_EN_FIELD_5_CHIPS	Too long; Clichés; Repetition; Too technical; Too generic; Buzzy words; Too boring; Overexplained; Too aggressive; Impersonal; Too complex; Internal jargon
+
+INPUT_DA_FIELD_6_LABEL	Dit ønske med opslaget
+INPUT_EN_FIELD_6_LABEL	Your goal with the post
+INPUT_DA_FIELD_6_PLACEHOLDER	Hvad skal læseren gøre eller tage med sig?
+INPUT_EN_FIELD_6_PLACEHOLDER	What should the reader do or take away?
+INPUT_DA_FIELD_6_INFOBOX	Hvad vil du gerne have læseren til at gøre, tænke eller føle efter de har set dit indhold? Fx kommentere, tage kontakt eller reflektere
+INPUT_EN_FIELD_6_INFOBOX	What do you want the reader to do, think, or feel after seeing your content? For example comment, get in touch, or reflect
+
+INPUT_DA_PLATFORM_LABEL	Vælg platform
+INPUT_EN_PLATFORM_LABEL	Choose platform
+INPUT_DA_PLATFORM_SUBTEXT	Vælg gerne flere
+INPUT_EN_PLATFORM_SUBTEXT	Select multiple
+INPUT_DA_PLATFORM_INFOBOX	Hver platform har forskellige standarder for længde, tone og format. Vi tilpasser automatisk dit indhold til den valgte platform
+INPUT_EN_PLATFORM_INFOBOX	Each platform has different expectations for length, tone, and format. We automatically adapt your content to the selected platform
+
+INPUT_DA_REFERENCE_LABEL	Har du noget vi kan tage udgangspunkt i?
+INPUT_EN_REFERENCE_LABEL	Do you have anything we can use as a starting point?
+INPUT_DA_REFERENCE_INFOBOX	Du kan tilføje noget, der minder om det, du vil lave. Det kan være en tidligere post, noter, en brandguide – eller et opslag fra en konkurrent, du synes fungerer godt. Vi bruger det til at forstå retning, tone og opbygning.
+INPUT_EN_REFERENCE_INFOBOX	You can add something similar to what you want to create. It can be a previous post, notes, a brand guide, or even a post from a competitor that you think works well. We use it to understand direction, tone, and structure.
+
+TEMPLATES_DA_LABEL	Skabeloner
+TEMPLATES_EN_LABEL	Templates
+TEMPLATES_DA_SUBTEXT	Vælg en retning – eller skriv selv
+TEMPLATES_EN_SUBTEXT	Choose a direction – or write your own
+TEMPLATES_DA_LIST	Skab din egen; Konsulent; B2B virksomhed; Detailhandel; Kreativ / marketing; Ledig / studerende
+TEMPLATES_EN_LIST	Create your own; Consultant; B2B company; Retail; Creative / marketing; Unemployed / student
+TEMPLATES_DEFAULT_DA	Konsulent
+TEMPLATES_DEFAULT_EN	Consultant
+
+ONBOARDING_DA_TITLE	Sådan bruger du Content Engine
+ONBOARDING_EN_TITLE	How to use Content Engine
+ONBOARDING_DA_HOOK	Skab kontinuitet og en rød tråd i din kommunikation
+ONBOARDING_EN_HOOK	Create continuity and a common thread in your communication
+ONBOARDING_DA_TRUST	Dine data er dine, og du kan altid slette dem.
+ONBOARDING_EN_TRUST	Your data is yours, and you can always delete it.
+
+PREVIEW_DA_TITLE	Dit første udkast
+PREVIEW_EN_TITLE	Your first draft
+PREVIEW_DA_SUBTITLE	Baseret på dit input – klar til brug
+PREVIEW_EN_SUBTITLE	Based on your input – ready to use
+PREVIEW_DA_EDIT	Redigér input
+PREVIEW_EN_EDIT	Edit input
+PREVIEW_DA_REGENERATE	Generér ny version
+PREVIEW_EN_REGENERATE	Generate new version
+PREVIEW_DA_COPY	Kopiér
+PREVIEW_EN_COPY	Copy
+PREVIEW_DA_LENGTH_LABEL	Tilpas længde
+PREVIEW_EN_LENGTH_LABEL	Adjust length
+PREVIEW_DA_SHORTER	Gør kortere
+PREVIEW_EN_SHORTER	Make shorter
+PREVIEW_DA_LONGER	Gør længere
+PREVIEW_EN_LONGER	Make longer
+
+PRICING_DA_TITLE	Vælg abonnement
+PRICING_EN_TITLE	Choose subscription
+PRICING_DA_INTRO	Skab klar og konsistent kommunikation – uden at starte forfra hver gang
+PRICING_EN_INTRO	Create clear and consistent communication – without starting over every time
+PRICING_DA_MONTHLY	Månedlig
+PRICING_EN_MONTHLY	Monthly
+PRICING_DA_YEARLY	Årlig
+PRICING_EN_YEARLY	Yearly
+PRICING_DA_MOST_VALUE	Mest værdi
+PRICING_EN_MOST_VALUE	Best value
+PRICING_DA_SAVINGS	Spar 548 kr om året
+PRICING_EN_SAVINGS	Save DKK 548 per year
+PRICING_DA_TRYGHED	Ingen binding. Opsig når som helst. 14 dages fuld returret.
+PRICING_EN_TRYGHED	No commitment. Cancel anytime. 14-day full refund.
+PRICING_DA_CAMPAIGN_CODE	Indtast kampagnekode
+PRICING_EN_CAMPAIGN_CODE	Enter promo code
+PRICING_DA_LIMIT_NOTICE	3 fulde forsøg + 3 begrænsede forsøg
+PRICING_EN_LIMIT_NOTICE	3 full attempts + 3 limited attempts
+
+BRAND_DA_NAME_LABEL	Firmanavn / brandnavn
+BRAND_EN_NAME_LABEL	Company name / brand name
+BRAND_DA_NAME_PLACEHOLDER	Virksomhedens navn A/S
+BRAND_EN_NAME_PLACEHOLDER	Company name Ltd.
+BRAND_DA_DESC_LABEL	Hvad laver virksomheden?
+BRAND_EN_DESC_LABEL	What does the company do?
+BRAND_DA_POSITIONING_LABEL	Hvad står virksomheden for, og hvordan skal den opleves?
+BRAND_EN_POSITIONING_LABEL	What does the company stand for, and how should it be perceived?
+BRAND_DA_PROFILE_LABEL	Brandprofil
+BRAND_EN_PROFILE_LABEL	Brand profile
+
+PRIVACY_DA_SECTION	Privatliv og data
+PRIVACY_EN_SECTION	Privacy and data
+PRIVACY_DA_SHORT	Dine data er dine. Du kan altid redigere, eksportere eller slette dem.
+PRIVACY_EN_SHORT	Your data is yours. You can always edit, export, or delete it.
+PRIVACY_DA_DELETE_DATA	Slet mine data
+PRIVACY_EN_DELETE_DATA	Delete my data
+PRIVACY_DA_DELETE_ACCOUNT	Slet konto
+PRIVACY_EN_DELETE_ACCOUNT	Delete account
+
+IMPLEMENTERING_REGEL_1	Refaktorér eksisterende komponenter til at bruge translation map
+IMPLEMENTERING_REGEL_2	Flyt template labels, chip-lister, infobokse og placeholders ind i translation map
+IMPLEMENTERING_REGEL_3	Sørg for at også prefill-indhold og defaults følger valgt sprog
+IMPLEMENTERING_REGEL_4	Sørg for at sprogvalg også påvirker pricing, betalingsmur, onboarding, brand-sektion og privacy-tekster
+IMPLEMENTERING_REGEL_5	Test alle views i både da og en
+
+TESTKRAV_1	Skift fra dansk til engelsk og tilbage uden mixed language
+TESTKRAV_2	Skabeloner skifter korrekt navn ved sprogskift
+TESTKRAV_3	Hjælpetekster, infobokse og placeholders skifter korrekt
+TESTKRAV_4	Default tekst og prefill skifter korrekt
+TESTKRAV_5	Pricing og privacy views skifter korrekt
+
+ACCEPTKRITERIE_1	Alle brugerrettede tekster kommer fra én central translation map
+ACCEPTKRITERIE_2	Ingen hardcodede danske eller engelske tekster er tilbage i UI-komponenter
+ACCEPTKRITERIE_3	Sprogskift er komplet og konsekvent
+ACCEPTKRITERIE_4	Appen føles native på både dansk og engelsk
