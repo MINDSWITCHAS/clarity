@@ -1,0 +1,91 @@
+MODE	Implement Brainpooling + Skabeloner
+PRIORITY	High
+GOAL	Add a structured Brainpooling section and built-in Skabeloner so users can choose a predefined profile and get prefilled fields directly inside the app.
+
+CONTEXT	The app already supports structured brand/content setup. We now want to rename and simplify this part of the product, and make it usable through selectable Skabeloner inside the UI. This must be built into the app, not pasted manually by the user.
+
+SECTION_NAME	BRAINPOOLING
+SECTION_PURPOSE	A simple editable setup that helps the user define what they want to communicate and how the content should be shaped.
+
+FIELDS
+FIELD_1_KEY	hvad_vil_du_kommunikere
+FIELD_1_LABEL	Hvad vil du kommunikere
+FIELD_2_KEY	hvem_er_din_maalgruppe
+FIELD_2_LABEL	Hvem er din målgruppe
+FIELD_3_KEY	problemer_du_loeser
+FIELD_3_LABEL	Problemer du løser
+FIELD_4_KEY	stil
+FIELD_4_LABEL	Stil
+FIELD_5_KEY	undgaa_dette
+FIELD_5_LABEL	Undgå dette
+
+IMPORTANT_FIELD_RULE_1	Show field labels as questions in Danish.
+IMPORTANT_FIELD_RULE_2	When a Skabelon is selected, prefill field values as first-person statements where relevant.
+IMPORTANT_FIELD_RULE_3	All prefilled content must remain editable.
+IMPORTANT_FIELD_RULE_4	This must use the i18n system and Danish must be default.
+
+SKABELONER_SECTION_LABEL	Skabeloner
+SKABELONER_SECTION_PURPOSE	Let the user choose a predefined profile to get started faster.
+
+SKABELON_1_NAME	Konsulent
+SKABELON_1_hvad_vil_du_kommunikere	Jeg vil dele indsigter fra mit arbejde, mine perspektiver og konkrete erfaringer fra cases.
+SKABELON_1_hvem_er_din_maalgruppe	Ledere, beslutningstagere og virksomheder.
+SKABELON_1_problemer_du_loeser	Uklar retning, ineffektiv struktur og manglende overblik.
+SKABELON_1_stil	Klar, struktureret, rolig og analytisk.
+SKABELON_1_undgaa_dette	Ingen hype, ingen buzzwords og ikke fluffy eller generisk.
+
+SKABELON_2_NAME	B2B virksomhed
+SKABELON_2_hvad_vil_du_kommunikere	Jeg vil forklare, hvad vi laver, hvordan vi skaber værdi, og hvordan vi hjælper vores kunder.
+SKABELON_2_hvem_er_din_maalgruppe	Beslutningstagere og virksomheder.
+SKABELON_2_problemer_du_loeser	Uklare ydelser, lav synlighed og manglende differentiering.
+SKABELON_2_stil	Professionel, klar og værdidrevet.
+SKABELON_2_undgaa_dette	Undgå generiske formuleringer og tomme salgsfraser.
+
+SKABELON_3_NAME	Detailhandel
+SKABELON_3_hvad_vil_du_kommunikere	Jeg vil vise produkter, fortælle historier og skabe lyst til køb.
+SKABELON_3_hvem_er_din_maalgruppe	Kunder og forbrugere.
+SKABELON_3_problemer_du_loeser	Lav synlighed, lav konvertering og uklare produkter.
+SKABELON_3_stil	Let, inspirerende og konkret.
+SKABELON_3_undgaa_dette	Undgå lange forklaringer og tungt sprog.
+
+SKABELON_4_NAME	Ledig / jobsøgende
+SKABELON_4_hvad_vil_du_kommunikere	Jeg vil fortælle, hvem jeg er, hvad jeg kan, og hvad jeg søger.
+SKABELON_4_hvem_er_din_maalgruppe	Arbejdsgivere, netværk og relevante kontakter.
+SKABELON_4_problemer_du_loeser	Manglende synlighed, uklar profil og svært ved at skille mig ud.
+SKABELON_4_stil	Personlig, klar og ærlig.
+SKABELON_4_undgaa_dette	Undgå standardformuleringer og klichéer.
+
+SKABELON_5_NAME	Kreativ / marketing
+SKABELON_5_hvad_vil_du_kommunikere	Jeg vil dele idéer, kampagner, kreative tanker og cases fra mit arbejde.
+SKABELON_5_hvem_er_din_maalgruppe	Kunder, følgere og samarbejdspartnere.
+SKABELON_5_problemer_du_loeser	Manglende opmærksomhed, lavt engagement og uklare budskaber.
+SKABELON_5_stil	Kreativ, skarp og engagerende.
+SKABELON_5_undgaa_dette	Undgå at blive for smart, for vag eller uforståelig.
+
+UX_1	Add a visible Skabeloner chooser in the Brainpooling flow.
+UX_2	When the user selects a Skabelon, auto-fill all 5 fields immediately.
+UX_3	Make it obvious that all fields can be edited afterwards.
+UX_4	Allow the user to switch Skabelon without breaking the rest of the flow.
+UX_5	Keep the UI simple, premium, and Danish-first.
+
+I18N_1	Danish must be default.
+I18N_2	All labels, helper text, button text, and Skabelon names must go through i18n.
+I18N_3	English can remain available as an optional language.
+
+HELPER_TEXT
+BRAINPOOLING_HELPER	Udfyld felterne selv eller vælg en skabelon for at komme hurtigt i gang.
+SKABELONER_HELPER	Vælg en skabelon og tilpas den bagefter, så den passer til dig.
+
+IMPORTANT_1	Do not require manual copy-paste from the user.
+IMPORTANT_2	Build this directly into the app.
+IMPORTANT_3	Do not overbuild with many more roles yet.
+IMPORTANT_4	Keep the structure exactly to these 5 Brainpooling fields and 5 Skabeloner for now.
+
+DELIVERABLE_1	Implement Brainpooling with the new Danish labels.
+DELIVERABLE_2	Add the 5 Skabeloner directly in the app.
+DELIVERABLE_3	Make Skabelon selection prefill the fields.
+DELIVERABLE_4	List changed files.
+DELIVERABLE_5	Confirm the feature works in Danish by default.
+
+SUCCESS_CRITERIA	Users can enter Brainpooling manually or choose a Skabelon and get all 5 fields prefilled immediately inside the app.
+OUTPUT_STYLE	Concrete, minimal, implementation-focused.

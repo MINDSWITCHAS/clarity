@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Outfit:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
@@ -165,9 +165,16 @@
   }
 
   body {
-    @apply font-sans antialiased text-foreground;
+    @apply font-sans subpixel-antialiased text-foreground;
+    font-weight: 450;
+    font-size: 15px;
+    line-height: 1.6;
     background-color: hsl(var(--background));
     background-image: none;
+  }
+
+  p, span, label, li, td, th {
+    font-weight: 450;
   }
 
   h1, h2, h3, h4, h5, h6 {
