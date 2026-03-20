@@ -1034,7 +1034,7 @@ export const translations = {
       apply: "Anvend",
       validDiscount: "{discount}% rabat anvendt",
       valid100: "Fuld adgang låst op!",
-      validEarlyAccess: "Aktiveret! Du har fået 10 ekstra genereringer.",
+      validEarlyAccess: "Du har fået 10 ekstra generationer",
       validPro30: "Pro-adgang aktiveret! 30 dage gratis.",
       alreadyActive: "Kampagnekode aktiv: {discount}% rabat",
       alreadyUnlocked: "Kampagnekode aktiv: fuld adgang",
