@@ -132,7 +132,7 @@ export const translations = {
         referenceFilesHint: "Add anything that shows the direction, tone or feel you're going for — a past post, notes, a brand guide, or even a competitor's content that you think works well. We use it to understand direction, tone, and structure.",
         referenceFilesInfoLabel: "What can I add here?",
       },
-      audienceChips: ["Small business owners", "Consultants", "Self-employed professionals", "Marketing leads", "B2B companies", "B2C companies", "Decision-makers", "Founders", "Managers", "Specialists", "Unemployed / students", "Creatives"],
+      audienceChips: ["Consultants", "Self-employed professionals", "Marketing leads", "B2B companies", "B2C companies", "Consumers", "Decision-makers", "Founders", "Managers", "Specialists", "Recruiters", "Creatives"],
       generate: "Generate Content",
       generating: "Generating…",
       generatingPhases: [
@@ -655,7 +655,7 @@ export const translations = {
         referenceFilesHint: "Du kan tilføje noget, der minder om det, du vil lave. Det kan være en tidligere post, noter, en brandguide – eller et opslag fra en konkurrent, du synes fungerer godt. Vi bruger det til at forstå retning, tone og opbygning.",
         referenceFilesInfoLabel: "Hvad kan jeg tilføje her?",
       },
-      audienceChips: ["Små virksomhedsejere", "Konsulenter", "Selvstændige", "Marketingansvarlige", "B2B virksomheder", "B2C virksomheder", "Beslutningstagere", "Iværksættere", "Ledere", "Specialister", "Ledig / studerende", "Kreative"],
+      audienceChips: ["Konsulenter", "Selvstændige", "Marketingansvarlige", "B2B virksomheder", "B2C virksomheder", "Forbrugere", "Beslutningstagere", "Iværksættere", "Ledere", "Specialister", "Rekruttere", "Kreative"],
       generate: "Generér indhold",
       generating: "Genererer…",
       generatingPhases: [
