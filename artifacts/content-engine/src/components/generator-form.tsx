@@ -376,10 +376,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     const contextParts: string[] = [];
     const audienceParts = [...audienceChips, ...(audienceCustom.trim() ? [audienceCustom.trim()] : [])];
     if (audienceParts.length > 0) {
-      contextParts.push(`Målgruppe: ${audienceParts.join(', ')}`);
+      contextParts.push(`${t.form.contextAudienceLabel}: ${audienceParts.join(', ')}`);
     }
     if (problemText.trim()) {
-      contextParts.push(`Problem vi løser: ${problemText.trim()}`);
+      contextParts.push(`${t.form.contextProblemLabel}: ${problemText.trim()}`);
     }
     const finalInputText = contextParts.length > 0
       ? contextParts.join('\n') + '\n\n' + inputText

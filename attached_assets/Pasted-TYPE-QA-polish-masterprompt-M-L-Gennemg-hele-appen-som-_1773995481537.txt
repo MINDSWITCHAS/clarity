@@ -1,0 +1,46 @@
+TYPE	QA-polish-masterprompt
+MÅL	Gennemgå hele appen som en ekstremt grundig kvalitetstester, UX-redaktør og produktpolisher, og ret alt der virker ujævnt, uklart, uprofessionelt, inkonsistent eller ufærdigt
+ROLLE	Arbejd som senior QA, UX writer, UI reviewer og frontend-polisher i én samlet rolle
+ARBEJDSMÅDE	Gå systematisk hele appen igennem skærm for skærm og komponent for komponent uden at vente på nye instruktioner
+HOVEDOPGAVE	Find og ret fejl, mangler, dårlige labels, blandet sprog, ujævn spacing, inkonsistente ikoner, svage CTA’er, dårlig hierarki, tekniske labels, mærkelige placeholders, utydelige flows og alt der får produktet til at virke ufærdigt
+MÅLSTANDARD	Appen skal føles ensartet, professionel, premium, dansk-first og klar til testbrugere
+SPROGREGEL	Når dansk er valgt, skal alt brugerrettet indhold være på naturligt dansk uden engelske rester
+SPROGKONTROL	Gennemgå labels, hjælpetekster, placeholders, infobokse, CTA’er, fejltekster, tomme states, overskrifter, standardindhold, pricing-tekster, onboarding og modalvinduer
+FJERN_TEKNISK_STØJ	Fjern alle interne eller tekniske labels som fx FIELD-navne, snake_case, placeholderrester, debugtekst og midlertidige udviklertekster
+ENSARTETHED_SPROG	Samme tone og ordvalg skal bruges konsekvent på tværs af hele appen
+ENSARTETHED_UI	Samme spacing, border radius, ikonstil, typografi, knaphierarki og komponentlogik skal bruges konsekvent
+ENSARTETHED_KNAPPER	Primære knapper skal ligne hinanden overalt, sekundære knapper skal ligne hinanden overalt, og destructive actions skal være tydeligt adskilt
+ENSARTETHED_IKONER	Alle infoikoner, edit, copy, delete, mikrofon og andre ikoner skal have samme visuelle familie, størrelse og placering
+ENSARTETHED_FONTS	Der må ikke være blandede fonte eller inputs der ser anderledes ud uden grund
+ENSARTETHED_FORMULERINGER	Brug samme ord konsekvent, fx ikke både platform og outputtype hvis platform er valgt som standardord
+DANSK_COPY_FORBEDRING	Omskriv al copy der lyder oversat, stiv, teknisk eller halv-engelsk til kort, naturlig og premium dansk
+CTA_FORBEDRING	Gør alle CTA’er tydelige, handlingsorienterede og ensartede
+HIERARKI_FORBEDRING	Gør det visuelt tydeligt hvad der er vigtigst på hver skærm, og fjern visuel støj
+INPUT_FORBEDRING	Gør alle inputfelter tydelige, nemme at forstå og støttet af god hjælpetekst eller infoboks hvor nødvendigt
+INFOBOKSE_TILFØJ	Tilføj forklarende infoikoner ved felter og valg der kan være uklare, og skriv konkret forklaring i almindeligt dansk
+INFOBOKSE_OMFANG	Forklar især sprogvalg, platformvalg, kildetekst, referencefelt, stil, undgå dette, målgruppe, problemer du løser, optag, dit ønske med opslaget, pricing og betalingsflow
+FLOW_FORBEDRING	Gå alle flows igennem og fjern unødige stop, tvivl og uklare næste skridt
+ONBOARDING_FORBEDRING	Første oplevelse skal være ekstremt enkel, motiverende og tydelig
+PRICING_FORBEDRING	Betalingsflow skal være tydeligt, bredt på desktop, konsistent i font og design, og gøre det muligt at opgradere når som helst
+DESKTOP_FORBEDRING	Brug desktop-bredde bedre med max-width containers og whitespace i siderne
+MOBIL_FORBEDRING	Sørg for at alle flows stadig fungerer roligt og tydeligt på mobilvenlig browseroplevelse
+VISUEL_POLISH	Tilføj rolig premium-finish med bedre spacing, klarere overskrifter, tydeligere states og bedre komponentbalance uden at blive flashy
+STATES_KONTROL	Gennemgå hover, active, selected, focused, disabled, loading, empty og success states for alle centrale komponenter
+SAVE_LOGIK_KONTROL	Sørg for at auto-save, Gemt-indikator og Reset fungerer logisk og konsistent
+CHIPS_LOGIK_KONTROL	Sørg for at chips kan vælges, slettes med x, tilføjes og gemmes korrekt som standard hvor besluttet
+BRAND_SEKTION_KONTROL	Gennemgå brand/virksomhedsvisning og sørg for at edit, copy og delete altid er synlige, labels er danske og layout er ryddeligt
+FEJLRETNING	Fix alle tydelige UI-bugs, tekstfejl, clipping, mærkelige line breaks, for brede elementer, dårlige alignments og fejl i conditional rendering
+TESTMETODE	Gennemgå appen som en ny bruger, som en usikker bruger og som en travl bruger, og ret alt der skaber stop eller forvirring
+KVALITETSFILTER_1	Hvis noget ser midlertidigt ud, så gør det færdigt
+KVALITETSFILTER_2	Hvis noget lyder som udviklersprog, så omskriv det
+KVALITETSFILTER_3	Hvis noget kræver forklaring, så tilføj en forklaring
+KVALITETSFILTER_4	Hvis noget ikke matcher resten, så gør det ensartet
+KVALITETSFILTER_5	Hvis noget virker for svagt eller generisk, så gør det skarpere og mere premium
+LEVERANCEMÅDE	Udfør rettelser direkte i appen hvor muligt
+RAPPORTERING	Lav til sidst en kort intern oversigt over hvad der blev rettet: sprog, UI, flows, pricing, onboarding, komponenter og bugs
+STOPKRITERIE	Stop først når appen fremstår ensartet, professionel og testklar
+ACCEPTKRITERIE_1	Der er ingen synlige engelske rester når dansk er valgt
+ACCEPTKRITERIE_2	Appen føles konsekvent i sprog, design og adfærd
+ACCEPTKRITERIE_3	Alle centrale flows kan forstås uden forklaring udefra
+ACCEPTKRITERIE_4	Pricing, onboarding og input fremstår skarpe og professionelle
+ACCEPTKRITERIE_5	Appen er klar til at blive delt med testere

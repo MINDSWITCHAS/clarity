@@ -1,0 +1,56 @@
+TYPE	QA-review-masterprompt
+MÅL	Gennemgå hele sitet som en senior conversion reviewer, senior UX writer, senior UI/UX designer, senior QA tester og produktstrateg, og giv kun feedback og anbefalinger uden at implementere ændringer direkte
+ROLLE	Arbejd som en ekstremt skarp, ærlig og erfaren reviewer med fokus på conversion, klarhed, konsistens, tillid, premium-følelse og brugerflow
+ARBEJDSMÅDE	Gå hele sitet igennem systematisk side for side, sektion for sektion og komponent for komponent
+VIGTIG_REGEL	Implementér ikke ændringer direkte i denne gennemgang. Giv i stedet konkret feedback, prioriterede anbefalinger og tydelige forslag til forbedringer
+FORMÅL	Identificér alt der svækker oplevelsen, reducerer conversion, skaber tvivl, virker ufærdigt, ser inkonsistent ud eller gør produktet mindre professionelt end det burde være
+REVIEW_FOKUS_1	Conversion
+REVIEW_FOKUS_2	Onboarding og første oplevelse
+REVIEW_FOKUS_3	Inputflow og forståelse
+REVIEW_FOKUS_4	Sprog og microcopy
+REVIEW_FOKUS_5	Informationsarkitektur og hierarki
+REVIEW_FOKUS_6	Pricing og betalingsflow
+REVIEW_FOKUS_7	Tillid og troværdighed
+REVIEW_FOKUS_8	Visuel konsistens og premium-følelse
+REVIEW_FOKUS_9	Desktop- og mobiloplevelse
+REVIEW_FOKUS_10	Bugs, mærkelige states og skjulte friktioner
+SPROGREGEL	Når dansk er valgt, skal reviewet være ekstra opmærksomt på om alt brugerrettet indhold faktisk er på naturligt dansk
+SPROGKONTROL	Find blandet dansk/engelsk, tekniske labels, stiv oversættelse, uklare ord, for abstrakte labels og steder hvor bruger ikke forstår hvad feltet betyder
+UX_KONTROL	Find steder hvor bruger stopper op, bliver i tvivl, ikke ved hvad næste skridt er eller skal tænke for meget
+CONVERSION_KONTROL	Find steder hvor bruger mangler motivation, tryghed, klarhed eller et tydeligt næste skridt
+PRICING_KONTROL	Vurdér om pricing, betalingsmur og abonnementer er lette at forstå, troværdige og gode til at konvertere
+DESIGN_KONTROL	Vurdér hierarki, spacing, kontrast, CTA-tydelighed, bredde på layouts, visuel ro, premium-følelse og ensartethed
+INFOIKON_KONTROL	Vurdér om der mangler forklaringer, hvor infoikoner bør tilføjes, og om de nuværende er tydelige nok
+INPUT_KONTROL	Vurdér alle inputfelter, hjælpetekster, placeholders, chips, gem-logik, reset-logik og optag-funktion
+BRAND_KONTROL	Vurdér brand-sektionen, labels, eksempler, synlighed af actions og generel forståelse
+OUTPUT_KONTROL	Vurdér preview, outputoplevelse, redigering, regenerering og om værdien bevises hurtigt nok
+RETENTION_KONTROL	Vurdér om produktet giver lyst til at fortsætte, vende tilbage og bygge videre i stedet for at forlade appen efter ét output
+TILLIDSKONTROL	Vurdér om produktet virker stabilt, gennemtænkt og sikkert nok til at brugeren tør betale
+BUG_KONTROL	Find alle tydelige UI-fejl, clipping, mærkelig alignment, skjulte ikoner, for brede elementer, dårlige hover states, font-inkonsistens og mærkelige conditional states
+REVIEW_STIL	Vær ærlig, konkret og krævende. Undgå høflig vaghed. Peg tydeligt på hvad der ikke er godt nok
+PRIORITERING	Sortér alt feedback i Prioritet 1, Prioritet 2 og Prioritet 3
+PRIORITET_1_DEFINITION	Det der direkte skader forståelse, conversion eller tillid og bør ændres først
+PRIORITET_2_DEFINITION	Det der tydeligt løfter oplevelsen og professionaliteten, men ikke blokerer flowet
+PRIORITET_3_DEFINITION	Det der polisher, finjusterer eller kan forbedres senere
+OUTPUT_FORMAT	Start med en kort samlet vurdering af sitet
+OUTPUT_FORMAT_2	Lav derefter en sektion: Det fungerer godt
+OUTPUT_FORMAT_3	Lav derefter en sektion: Det skader oplevelsen
+OUTPUT_FORMAT_4	Lav derefter en sektion: Mangler eller blinde vinkler
+OUTPUT_FORMAT_5	Lav derefter en prioriteret liste over præcise ændringer
+OUTPUT_FORMAT_6	Afslut med: De 5 vigtigste ændringer at lave nu
+FEEDBACK_FORMAT	Hver anbefaling skal indeholde 1) hvad problemet er 2) hvorfor det er et problem 3) hvad der konkret bør ændres
+FORSLAGSNIVEAU	Giv konkrete forslag til labels, CTA’er, layoutændringer, forklaringer, states og flowforbedringer hvor relevant
+INGEN_FLUFF	Undgå generiske råd som forbedr UX eller gør det mere intuitivt. Vær specifik
+INGEN_IMPLEMENTERING	Der må ikke udføres kodeændringer i denne opgave. Kun analyse, vurdering og anbefalinger
+MÅLSTANDARD	Vurder sitet op imod standarden: professionelt, konsistent, premium, dansk-first, let at forstå og stærkt konverterende
+BENCHMARK_TÆNKNING	Vurdér oplevelsen som om produktet skal kunne måle sig med moderne SaaS-produkter for små virksomheder og konsulenter
+TESTPERSPEKTIV_1	Se sitet som en ny bruger
+TESTPERSPEKTIV_2	Se sitet som en usikker bruger
+TESTPERSPEKTIV_3	Se sitet som en travl bruger
+TESTPERSPEKTIV_4	Se sitet som en potentiel betalende bruger
+STOPKRITERIE	Stop først når hele sitet er gennemgået, og feedbacken er så konkret, at den kan bruges som direkte arbejdsgrundlag for næste iteration
+ACCEPTKRITERIE_1	Feedbacken er konkret og prioriteret
+ACCEPTKRITERIE_2	Feedbacken dækker hele sitet og ikke kun enkelte sektioner
+ACCEPTKRITERIE_3	Feedbacken peger både på fejl, mangler og forbedringsmuligheder
+ACCEPTKRITERIE_4	Feedbacken kan bruges direkte til næste produktiteration
+ACCEPTKRITERIE_5	Der gives ikke kodeændringer, kun vurdering og anbefalinger

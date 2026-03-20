@@ -85,10 +85,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const handleDuplicate = async (project: Project, e: React.MouseEvent) => {
     e.stopPropagation();
     const existingNames = projects?.map((p) => p.name) ?? [];
-    let newName = `${project.name} (copy)`;
+    const suffix = t.sidebar.duplicateSuffix;
+    let newName = `${project.name} ${suffix}`;
     let counter = 2;
     while (existingNames.includes(newName)) {
-      newName = `${project.name} (copy ${counter++})`;
+      newName = `${project.name} ${suffix} ${counter++}`;
     }
     try {
       await createProject({

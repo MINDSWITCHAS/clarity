@@ -227,8 +227,8 @@ export default function Home() {
         setUpgradeOpen(true);
       } else {
         toast({
-          title: "Generation failed",
-          description: message,
+          title: t.generationFailed,
+          description: message || t.generationFailedDesc,
           variant: "destructive",
         });
       }
