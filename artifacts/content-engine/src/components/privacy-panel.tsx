@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Shield, Database, Download, Trash2, UserX, ChevronRight } from "lucide-react";
+import { X, Shield, Database, Download, Trash2, UserX, ChevronRight, Scale } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
@@ -116,10 +116,28 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
                   </div>
                 </Section>
 
+                {/* GDPR */}
+                <Section icon={Scale} label={tp.gdpr.title} desc={tp.gdpr.desc}>
+                  <ul className="mt-3 space-y-1.5">
+                    {tp.gdpr.rights.map((right, i) => (
+                      <li key={i} className="flex items-start gap-1.5 text-[11px] text-foreground/70 leading-snug">
+                        <span className="text-brand mt-0.5 shrink-0">·</span>
+                        <span>{right}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-4 pt-3 border-t border-border/30 space-y-1.5">
+                    <DataRow label={tp.gdpr.controller} value={tp.gdpr.controllerName} />
+                    <DataRow label={tp.gdpr.cvr} value={tp.gdpr.cvrNumber} />
+                    <DataRow label={tp.gdpr.contact} value={tp.gdpr.contactEmail} />
+                  </div>
+                  <p className="text-[10px] text-muted-foreground/50 mt-3 leading-relaxed">{tp.gdpr.requestNote}</p>
+                </Section>
+
                 {/* Export */}
                 <Section icon={Download} label={tp.exportData} desc={tp.exportDataDesc}>
                   <a
-                    href="mailto:export@contentengine.app?subject=Anmod%20om%20dataeksport"
+                    href={`mailto:contact@mindswitch.dk?subject=${encodeURIComponent("Anmod om dataeksport / Request data export")}`}
                     className={cn(
                       "mt-3 w-full flex items-center justify-between px-3.5 py-2.5",
                       "rounded-xl border border-border/60 bg-muted/30 hover:bg-muted/60 transition-colors",
