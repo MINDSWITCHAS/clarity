@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Zap, Check, ArrowRight, Crown, AlertTriangle, Info } from "lucide-react";
+import { X, Zap, Check, ArrowRight, Crown, AlertTriangle, Info, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
@@ -19,10 +19,12 @@ interface BillingPanelProps {
 }
 
 export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const tb = t.billing;
   const { user, refreshUsage } = useAuth();
   const [studentOpen, setStudentOpen] = useState(false);
+  const [isCheckingOut, setIsCheckingOut] = useState<"monthly" | "annual" | null>(null);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
 
   if (!user) return null;
 
@@ -51,6 +53,8 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
     : "text-blue-700 bg-blue-50 border-blue-200";
 
   const handleCheckout = async (plan: "monthly" | "annual") => {
+    setIsCheckingOut(plan);
+    setCheckoutError(null);
     try {
       const r = await fetch("/api/billing/checkout", {
         method: "POST",
@@ -59,15 +63,17 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
         credentials: "include",
       });
       const data = await r.json();
+      if (!r.ok) {
+        setCheckoutError(data.error ?? (locale === "da" ? "Noget gik galt. Prøv igen." : "Something went wrong. Please try again."));
+        return;
+      }
       if (data.url) {
-        if (data.mode === "mailto") {
-          window.location.href = data.url;
-        } else {
-          window.open(data.url, "_blank");
-        }
+        window.location.href = data.url;
       }
     } catch {
-      window.location.href = `mailto:upgrade@contentengine.app?subject=Upgrade%20Content%20Engine`;
+      setCheckoutError(locale === "da" ? "Kunne ikke forbinde til betalingstjenesten. Prøv igen." : "Could not connect to payment service. Please try again.");
+    } finally {
+      setIsCheckingOut(null);
     }
   };
 
@@ -162,7 +168,8 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                   <button
                     type="button"
                     onClick={() => handleCheckout("annual")}
-                    className="w-full flex items-center justify-between px-4 py-3.5 bg-brand text-brand-foreground rounded-2xl hover:bg-brand/90 transition-colors shadow-sm [box-shadow:0_2px_10px_rgba(37,99,235,0.25)]"
+                    disabled={isCheckingOut !== null}
+                    className="w-full flex items-center justify-between px-4 py-3.5 bg-brand text-brand-foreground rounded-2xl hover:bg-brand/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors shadow-sm [box-shadow:0_2px_10px_rgba(37,99,235,0.25)]"
                   >
                     <div className="text-left">
                       <div className="flex items-center gap-2">
@@ -173,20 +180,33 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                       </div>
                       <p className="text-xs opacity-80">{tb.priceAnnual}</p>
                     </div>
-                    <ArrowRight className="w-4 h-4 shrink-0" />
+                    {isCheckingOut === "annual"
+                      ? <span className="w-4 h-4 border-2 border-brand-foreground/30 border-t-brand-foreground rounded-full animate-spin shrink-0" />
+                      : <ArrowRight className="w-4 h-4 shrink-0" />
+                    }
                   </button>
                   {/* Monthly — secondary */}
                   <button
                     type="button"
                     onClick={() => handleCheckout("monthly")}
-                    className="w-full flex items-center justify-between px-4 py-3 bg-muted/60 hover:bg-muted rounded-2xl border border-border/60 hover:border-border transition-all"
+                    disabled={isCheckingOut !== null}
+                    className="w-full flex items-center justify-between px-4 py-3 bg-muted/60 hover:bg-muted disabled:opacity-60 disabled:cursor-not-allowed rounded-2xl border border-border/60 hover:border-border transition-all"
                   >
                     <div className="text-left">
                       <p className="text-sm font-semibold">{tb.monthly}</p>
                       <p className="text-xs text-muted-foreground">{tb.priceMonthly}</p>
                     </div>
-                    <ArrowRight className="w-4 h-4 shrink-0 text-muted-foreground" />
+                    {isCheckingOut === "monthly"
+                      ? <span className="w-4 h-4 border-2 border-muted-foreground/20 border-t-muted-foreground/60 rounded-full animate-spin shrink-0" />
+                      : <ArrowRight className="w-4 h-4 shrink-0 text-muted-foreground" />
+                    }
                   </button>
+                  {checkoutError && (
+                    <div className="flex items-start gap-2 px-3 py-2.5 bg-destructive/8 border border-destructive/20 rounded-xl">
+                      <AlertCircle className="w-3.5 h-3.5 text-destructive shrink-0 mt-0.5" />
+                      <p className="text-[11px] text-destructive leading-snug">{checkoutError}</p>
+                    </div>
+                  )}
                   <p className="text-center text-[10px] text-muted-foreground/60">{tb.checkout.note}</p>
                 </div>
               )}

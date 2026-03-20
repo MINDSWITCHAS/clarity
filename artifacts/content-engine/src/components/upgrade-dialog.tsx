@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Lock, Sparkles, Check, ArrowRight, X, Zap, Star, ChevronDown, Info } from "lucide-react";
+import { Lock, Sparkles, Check, ArrowRight, X, Zap, Star, ChevronDown, Info, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useI18n } from "@/i18n/use-i18n";
@@ -33,11 +33,12 @@ export function UpgradeDialog({
   onClose,
   onPromoSuccess,
 }: UpgradeDialogProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const tb = t.billing;
   const isLocked = mode === "locked";
   const [selectedPlan, setSelectedPlan] = useState<BillingPlan>("annual");
   const [isCheckingOut, setIsCheckingOut] = useState(false);
+  const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [promoOpen, setPromoOpen] = useState(false);
   const [studentOpen, setStudentOpen] = useState(false);
 
@@ -49,6 +50,7 @@ export function UpgradeDialog({
 
   const handleCheckout = async () => {
     setIsCheckingOut(true);
+    setCheckoutError(null);
     try {
       const r = await fetch("/api/billing/checkout", {
         method: "POST",
@@ -57,15 +59,15 @@ export function UpgradeDialog({
         credentials: "include",
       });
       const data = await r.json();
+      if (!r.ok) {
+        setCheckoutError(data.error ?? "Something went wrong. Please try again.");
+        return;
+      }
       if (data.url) {
-        if (data.mode === "mailto") {
-          window.location.href = data.url;
-        } else {
-          window.open(data.url, "_blank");
-        }
+        window.location.href = data.url;
       }
     } catch {
-      window.location.href = `mailto:upgrade@contentengine.app?subject=Start%20abonnement`;
+      setCheckoutError("Could not connect to payment service. Please try again.");
     } finally {
       setIsCheckingOut(false);
     }
@@ -260,13 +262,21 @@ export function UpgradeDialog({
 
               {/* CTA */}
               <div className="space-y-2.5">
+                {checkoutError && (
+                  <div className="flex items-start gap-2 px-4 py-3 bg-destructive/8 border border-destructive/20 rounded-xl">
+                    <AlertCircle className="w-4 h-4 text-destructive shrink-0 mt-0.5" />
+                    <p className="text-xs text-destructive leading-snug">{checkoutError}</p>
+                  </div>
+                )}
                 <Button
-                  className="w-full h-12 text-[14px] font-bold gap-2 bg-brand text-brand-foreground hover:bg-brand/90 shadow-sm [box-shadow:0_2px_14px_rgba(37,99,235,0.25)]"
+                  className="w-full h-12 text-[14px] font-bold gap-2 bg-brand text-brand-foreground hover:bg-brand/90 shadow-sm [box-shadow:0_2px_14px_rgba(37,99,235,0.25)] disabled:opacity-60"
                   onClick={handleCheckout}
                   disabled={isCheckingOut}
                 >
-                  {isCheckingOut ? "…" : tb.ctaPrimary}
-                  {!isCheckingOut && <ArrowRight className="w-4 h-4" />}
+                  {isCheckingOut
+                    ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-brand-foreground/30 border-t-brand-foreground rounded-full animate-spin" />{locale === "da" ? "Henter betaling…" : "Loading checkout…"}</span>
+                    : <><span>{tb.ctaPrimary}</span><ArrowRight className="w-4 h-4" /></>
+                  }
                 </Button>
                 <p className="text-center text-[11px] text-muted-foreground/60">{tb.trust}</p>
               </div>
