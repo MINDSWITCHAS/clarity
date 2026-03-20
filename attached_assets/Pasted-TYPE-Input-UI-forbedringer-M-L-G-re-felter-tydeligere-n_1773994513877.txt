@@ -1,0 +1,62 @@
+TYPE	Input-UI-forbedringer
+MÅL	Gøre felter tydeligere, nemmere og mere guidede
+SEKTION	Input
+
+MÅLGRUPPE_LABEL	Hvem er din målgruppe?
+MÅLGRUPPE_PLACEHOLDER	Min målgruppe er...
+MÅLGRUPPE_INPUTTYPE	Chips + fri tekst (som Stil)
+MÅLGRUPPE_MULTISELECT	Ja
+MÅLGRUPPE_STANDARD_CHIPS	Små virksomhedsejere; Konsulenter; Selvstændige; Marketingansvarlige; B2B virksomheder; B2C virksomheder; Beslutningstagere; Iværksættere; Ledere; Specialister; Jobsøgende; Kreative
+MÅLGRUPPE_HELP	Vælg gerne flere eller skriv dine egne
+
+PROBLEM_LABEL	Problemer du løser
+PROBLEM_PLACEHOLDER	Jeg hjælper med at løse...
+PROBLEM_HELP	Beskriv gerne kort hvilket problem du hjælper med at løse. Du bestemmer selv hvor detaljeret
+
+STEMME_LABEL	Optag
+STEMME_PLACERING	Flyt tættere på inputfelt og gør mere visuelt tydelig
+STEMME_STØRRELSE	Større og mere fremtrædende CTA
+
+SPROG_LABEL	Vælg sprog
+SPROG_SUBTEXT	Vælg ét eller flere sprog
+
+AFSLUTNING_LABEL	Dit ønske med opslaget
+AFSLUTNING_INFOBOX	Hvad vil du gerne have læseren til at gøre, tænke eller føle efter de har set dit indhold? Fx kommentere, tage kontakt eller reflektere
+AFSLUTNING_PLACEHOLDER	Hvad skal læseren gøre eller tage med sig?
+
+OUTPUT_LABEL	Vælg platform
+OUTPUT_SUBTEXT	Vælg gerne flere
+OUTPUT_INFOBOX	Hver platform har forskellige standarder for længde, tone og format. Vi tilpasser automatisk dit indhold til den valgte platform
+
+INFOIKON_STØRRELSE	Gør alle infoikoner større og mere synlige
+INFOIKON_ANTAL	Tilføj infoikoner ved alle centrale felter
+INFOIKON_INDHOLD	5–10 linjer forklaring pr. felt
+
+LAYOUT_BREDDE	Indhold må ikke fylde hele skærmens bredde
+LAYOUT_MAX_WIDTH	Brug centered container med max-width
+LAYOUT_WHITESPACE	Tilføj luft i siderne for bedre læsbarhed
+
+FJERN_ELEMENTER	Fjern: "Stemme FIELD how_this_brand_sounds" og lignende tekniske labels
+FJERN_BRAND_STØJ	Fjern malplacerede labels fra brand-sektion
+
+TYPE	Brand-UI-forbedringer
+SEKTION	Brand-visning
+
+BRAND_ACTIONS_VISNING	Vis altid edit, copy og delete ikoner
+BRAND_ACTIONS_HOVER	Ikoner må ikke kun vises ved hover
+BRAND_ACTIONS_PLACERING	Fast synlig position (top højre i kort)
+BRAND_ACTIONS_FORMÅL	Gøre det nemt at redigere uden at lede
+
+TYPE	UX-guiding
+SEKTION	Input
+
+GUIDING_FORMÅL	Gøre det ekstremt tydeligt hvad bruger skal gøre
+GUIDING_METODE	Kombinér korte labels + infobokse
+GUIDING_TONE	Enkel, forklarende, ikke teknisk
+GUIDING_DYBDE	Bruger skal kunne forstå hvert felt uden erfaring
+
+ACCEPTKRITERIE_1	Bruger forstår alle felter uden forklaring
+ACCEPTKRITERIE_2	Alle labels er på naturligt dansk
+ACCEPTKRITERIE_3	Input føles guidet, ikke teknisk
+ACCEPTKRITERIE_4	UI er ryddet for støj og fejlplacerede elementer
+ACCEPTKRITERIE_5	Brand-actions er altid synlige

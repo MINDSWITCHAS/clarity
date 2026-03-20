@@ -177,33 +177,43 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                     <span className="text-xs font-semibold truncate flex-1 leading-tight">
                       {project.name}
                     </span>
-                    <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                    <div className="flex items-center gap-0.5 shrink-0">
                       <button
                         type="button"
-                        title="Edit"
+                        title="Rediger"
                         onClick={(e) => handleEdit(project, e)}
-                        className="p-1 rounded hover:bg-background/60 transition-colors"
+                        className={cn(
+                          "p-1.5 rounded-md transition-colors",
+                          isActive
+                            ? "text-brand/60 hover:text-brand hover:bg-brand/10"
+                            : "text-muted-foreground/50 hover:text-foreground hover:bg-muted"
+                        )}
                       >
-                        <Pencil className="w-2.5 h-2.5" />
+                        <Pencil className="w-3 h-3" />
                       </button>
                       <button
                         type="button"
-                        title="Duplicate"
+                        title="Dupliker"
                         onClick={(e) => handleDuplicate(project, e)}
-                        className="p-1 rounded hover:bg-background/60 transition-colors"
+                        className={cn(
+                          "p-1.5 rounded-md transition-colors",
+                          isActive
+                            ? "text-brand/60 hover:text-brand hover:bg-brand/10"
+                            : "text-muted-foreground/50 hover:text-foreground hover:bg-muted"
+                        )}
                       >
-                        <Copy className="w-2.5 h-2.5" />
+                        <Copy className="w-3 h-3" />
                       </button>
                       <button
                         type="button"
-                        title="Delete"
+                        title="Slet"
                         onClick={(e) => {
                           e.stopPropagation();
                           setProjectToDelete(project.id);
                         }}
-                        className="p-1 rounded hover:bg-background/60 transition-colors text-destructive/70 hover:text-destructive"
+                        className="p-1.5 rounded-md text-muted-foreground/40 hover:text-destructive hover:bg-destructive/5 transition-colors"
                       >
-                        <Trash2 className="w-2.5 h-2.5" />
+                        <Trash2 className="w-3 h-3" />
                       </button>
                     </div>
                   </div>

@@ -31,6 +31,8 @@ import {
   Info,
   Lock,
   ArrowRight,
+  Users,
+  Target,
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -43,6 +45,46 @@ import { BrainpoolingPanel } from "@/components/brainpooling-panel";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
+}
+
+function InfoPopover({ content }: { content: string }) {
+  const [open, setOpen] = useState(false);
+  const lines = content.split('\n');
+  return (
+    <div className="relative inline-block">
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }}
+        className="w-5 h-5 rounded-full bg-muted/70 hover:bg-muted text-muted-foreground/50 hover:text-muted-foreground flex items-center justify-center transition-colors shrink-0"
+        aria-label="Info"
+      >
+        <Info className="w-3.5 h-3.5" />
+      </button>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0, y: -4, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.97 }}
+            transition={{ duration: 0.15 }}
+            className="absolute left-0 top-7 z-50 w-72 px-4 py-3.5 bg-card border border-border/60 rounded-2xl shadow-lg"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="absolute top-3 right-3 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+            <div className="space-y-1.5 text-xs text-muted-foreground leading-relaxed pr-4">
+              {lines.map((line, i) => line ? <p key={i}>{line}</p> : <div key={i} className="h-1" />)}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
 }
 
 const OUTPUT_TYPES = [
@@ -84,6 +126,9 @@ interface FormState {
   ctaPreset: GenerateContentBodyCtaPreset | null;
   selectedOutputs: Record<string, number>;
   templateId: string | null;
+  audienceChips: string[];
+  audienceCustom: string;
+  problemText: string;
 }
 
 const DEFAULT_STATE: FormState = {
@@ -92,6 +137,9 @@ const DEFAULT_STATE: FormState = {
   ctaPreset: null,
   selectedOutputs: { linkedin_post: 1 },
   templateId: "linkedin_post",
+  audienceChips: [],
+  audienceCustom: "",
+  problemText: "",
 };
 
 interface GeneratorFormProps {
@@ -166,7 +214,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const limitedLeft = Math.max(0, 10 - generationsUsed);
 
   const [state, setState] = useState<FormState>(() => loadFormState(project.id, demoInputText));
-  const { inputText, language, ctaPreset, selectedOutputs, templateId } = state;
+  const { inputText, language, ctaPreset, selectedOutputs, templateId, audienceChips, audienceCustom, problemText } = state;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [showRefInfo, setShowRefInfo] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState(0);
@@ -210,6 +258,20 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const setCtaPreset = useCallback((preset: GenerateContentBodyCtaPreset | null) =>
     setState((s) => ({ ...s, ctaPreset: s.ctaPreset === preset ? null : preset })), []);
+
+  const toggleAudienceChip = useCallback((chip: string) =>
+    setState((s) => ({
+      ...s,
+      audienceChips: s.audienceChips.includes(chip)
+        ? s.audienceChips.filter((c) => c !== chip)
+        : [...s.audienceChips, chip],
+    })), []);
+
+  const setAudienceCustom = useCallback((text: string) =>
+    setState((s) => ({ ...s, audienceCustom: text })), []);
+
+  const setProblemText = useCallback((text: string) =>
+    setState((s) => ({ ...s, problemText: text })), []);
 
   const handleToggleOutput = useCallback((typeId: string) => {
     setState((s) => {
@@ -263,8 +325,19 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const handleSubmit = () => {
     if (!isReady) return;
+    const contextParts: string[] = [];
+    const audienceParts = [...audienceChips, ...(audienceCustom.trim() ? [audienceCustom.trim()] : [])];
+    if (audienceParts.length > 0) {
+      contextParts.push(`Målgruppe: ${audienceParts.join(', ')}`);
+    }
+    if (problemText.trim()) {
+      contextParts.push(`Problem vi løser: ${problemText.trim()}`);
+    }
+    const finalInputText = contextParts.length > 0
+      ? contextParts.join('\n') + '\n\n' + inputText
+      : inputText;
     onGenerate({
-      inputText,
+      inputText: finalInputText,
       language,
       ctaPreset,
       outputs: Object.entries(selectedOutputs).map(([type, count]) => ({
@@ -283,25 +356,11 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     <div className="flex flex-col h-full bg-background">
       {/* Project header */}
       <div className="px-6 py-4 border-b border-border/40 bg-card/80 shrink-0">
-        <div className="flex items-center gap-2 mb-1">
+        <div className="flex items-center gap-2">
           <span className="font-bold text-sm">{project.name}</span>
           <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/10 text-brand font-semibold uppercase tracking-wide border border-brand/20">
             {t.form.activeBadge}
           </span>
-        </div>
-        <div className="flex flex-wrap gap-x-3 gap-y-0.5">
-          {project.toneOfVoice && (
-            <span className="text-[11px] text-muted-foreground leading-snug">
-              <span className="text-foreground/40 font-medium mr-1">{t.form.voiceLabel}</span>
-              {project.toneOfVoice.split(/[.,\n]/)[0].trim().slice(0, 60)}
-            </span>
-          )}
-          {project.audience && (
-            <span className="text-[11px] text-muted-foreground leading-snug">
-              <span className="text-foreground/40 font-medium mr-1">{t.form.audienceLabel}</span>
-              {project.audience.split(/[.,\n]/)[0].trim().slice(0, 55)}
-            </span>
-          )}
         </div>
       </div>
 
@@ -374,47 +433,108 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             <BrainpoolingPanel projectId={project.id} />
           </section>
 
+          {/* ── Audience (Målgruppe) ── */}
+          <section>
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-5 h-5 rounded-md bg-brand/10 flex items-center justify-center shrink-0">
+                <Users className="w-3 h-3 text-brand" />
+              </div>
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
+                {t.form.steps.audience}
+              </span>
+              <InfoPopover content={t.form.steps.audienceInfo} />
+            </div>
+            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+              {t.form.steps.audienceHint}
+            </p>
+            <div className="flex flex-wrap gap-2 mb-3">
+              {t.form.audienceChips.map((chip) => (
+                <button
+                  key={chip}
+                  type="button"
+                  onClick={() => toggleAudienceChip(chip)}
+                  className={cn(
+                    "px-3 py-1.5 rounded-full text-xs font-medium border transition-all duration-150",
+                    audienceChips.includes(chip)
+                      ? "bg-brand text-brand-foreground border-brand shadow-sm"
+                      : "bg-card text-foreground/65 border-border/60 hover:border-brand/40 hover:text-foreground hover:bg-brand/[0.04]"
+                  )}
+                >
+                  {chip}
+                </button>
+              ))}
+            </div>
+            <input
+              type="text"
+              placeholder={t.form.steps.audiencePlaceholder}
+              value={audienceCustom}
+              onChange={(e) => setAudienceCustom(e.target.value)}
+              className="w-full px-4 py-2.5 rounded-2xl border border-border/60 bg-card text-sm placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand/60 transition-all shadow-sm"
+            />
+          </section>
+
+          {/* ── Problem ── */}
+          <section>
+            <div className="flex items-center gap-2 mb-2">
+              <div className="w-5 h-5 rounded-md bg-brand/10 flex items-center justify-center shrink-0">
+                <Target className="w-3 h-3 text-brand" />
+              </div>
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
+                {t.form.steps.problem}
+              </span>
+              <InfoPopover content={t.form.steps.problemInfo} />
+            </div>
+            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+              {t.form.steps.problemHint}
+            </p>
+            <Textarea
+              placeholder={t.form.steps.problemPlaceholder}
+              className="min-h-[80px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:border-brand/60 rounded-2xl resize-y shadow-sm transition-shadow duration-200 placeholder:text-muted-foreground/40"
+              value={problemText}
+              onChange={(e) => setProblemText(e.target.value)}
+            />
+          </section>
+
           {/* ── Step 1: Source text ── */}
           <section className={stepClass(1, hasText)}>
-            <div className="flex items-center gap-2 mb-1">
+            <div className="flex items-center gap-2 mb-2">
               <StepBadge n={1} done={hasText} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
                 {t.form.steps.sourceText}
-              </span>
-              {/* Voice button — next to label */}
-              {speechSupported && (
-                <button
-                  type="button"
-                  onClick={toggleSpeech}
-                  title={isListening ? t.form.stopRecording : t.form.recordVoice}
-                  className={cn(
-                    "flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-all shrink-0",
-                    isListening
-                      ? "bg-red-500 text-white border-red-500 shadow-sm animate-pulse"
-                      : "bg-card text-foreground/60 border-border/60 hover:border-brand/50 hover:text-brand hover:bg-brand/5"
-                  )}
-                >
-                  {isListening
-                    ? <><MicOff className="w-3 h-3" />{t.form.stopRecording}</>
-                    : <><Mic className="w-3 h-3" />{t.form.recordVoice}</>
-                  }
-                </button>
-              )}
-            </div>
-            <div className="ml-7 mb-3 flex items-center justify-between">
-              <span className="text-xs font-medium text-muted-foreground">
-                {t.form.sourceTextMicrocopy}
               </span>
               {isDemo && (
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-highlight bg-highlight/10 border border-highlight/20 rounded-full px-2.5 py-0.5">
                   {t.form.demoLabel}
                 </span>
               )}
+              <InfoPopover content={t.form.steps.sourceTextHint} />
             </div>
+            <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
+              {t.form.sourceTextMicrocopy}
+            </p>
+
+            {/* Voice button — above textarea, bigger and more prominent */}
+            {speechSupported && (
+              <button
+                type="button"
+                onClick={toggleSpeech}
+                className={cn(
+                  "flex items-center justify-center gap-2 w-full px-4 py-3 rounded-2xl text-sm font-semibold border transition-all duration-150 mb-3",
+                  isListening
+                    ? "bg-red-500 text-white border-red-500 shadow-md"
+                    : "bg-card text-foreground/65 border-border/60 hover:border-brand/50 hover:text-brand hover:bg-brand/[0.04] hover:shadow-sm"
+                )}
+              >
+                {isListening
+                  ? <><MicOff className="w-4 h-4" />{t.form.stopRecording}</>
+                  : <><Mic className="w-4 h-4" />{t.form.recordVoice}</>
+                }
+              </button>
+            )}
 
             <Textarea
               placeholder={getRolePlaceholder(t.form.steps.sourceTextPlaceholder)}
-              className="min-h-[260px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:border-brand/60 rounded-2xl resize-y shadow-sm transition-shadow duration-200 placeholder:text-muted-foreground/40"
+              className="min-h-[240px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:border-brand/60 rounded-2xl resize-y shadow-sm transition-shadow duration-200 placeholder:text-muted-foreground/40"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
             />
@@ -440,9 +560,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           <section className={stepClass(2, true)}>
             <div className="flex items-center gap-2 mb-1">
               <StepBadge n={2} done={true} />
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
                 {t.form.steps.language}
               </span>
+              <InfoPopover content={t.form.steps.languageHint} />
             </div>
             <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
               {t.form.steps.languageHint}
@@ -496,12 +617,13 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           <section className={stepClass(3, ctaPreset !== null)}>
             <div className="flex items-center gap-2 mb-1">
               <StepBadge n={3} done={ctaPreset !== null} />
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
                 {t.form.steps.closingStyle}
               </span>
-              <span className="text-xs text-muted-foreground normal-case font-normal tracking-normal ml-1">
-                {t.form.steps.closingStyleBadge} · {t.form.steps.closingStyleSub}
+              <span className="text-xs text-muted-foreground normal-case font-normal tracking-normal">
+                {t.form.steps.closingStyleBadge}
               </span>
+              <InfoPopover content={t.form.steps.closingStyleInfo} />
             </div>
             <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
               {t.form.steps.closingStyleHint}
@@ -552,9 +674,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           <section className={stepClass(4, hasOutputs)}>
             <div className="flex items-center gap-2 mb-1">
               <StepBadge n={4} done={hasOutputs} />
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
                 {t.form.steps.outputTypes}
               </span>
+              <InfoPopover content={t.form.steps.outputTypesInfo} />
             </div>
             <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
               {t.form.steps.outputTypesHint}
