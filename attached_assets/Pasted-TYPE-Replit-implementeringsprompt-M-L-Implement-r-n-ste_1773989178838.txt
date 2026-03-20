@@ -1,0 +1,61 @@
+TYPE	Replit-implementeringsprompt
+MÅL	Implementér næste version af Input-sektionen i Content Engine med fokus på dansk UX, skarp guiding og enkel skabelonlogik
+SEKTION	Input
+SPROG	Default skal være dansk i hele denne sektion
+TONALITET	Kort, premium, naturlig dansk. Ingen halv-engelsk. Ingen fyld
+PRIMÆRT_FORMÅL	Gøre det ekstremt let at komme i gang med input til content-generering
+FLOW	Bruger starter i skabelonvalg og arbejder derefter videre i Input
+CTA_PRIMÆR	Generér indhold
+CTA_LOGIK	Der skal kun være én tydelig primær CTA i Input-flowet
+SKABELONER_VISNING	Behold nuværende enkle valgflow. Ingen tiles inde i tekstfelter
+SKABELONER_RÆKKEFØLGE	Skab din egen; Konsulent; B2B virksomhed; Detailhandel; Kreativ / marketing; Ledig / jobsøgende
+SKABELON_DEFAULT	Konsulent
+SKABELON_DEFAULT_VISNING	Forudvalgt med let highlight
+SKABELON_FOKUS	Skab din egen skal stå først og have mere visuel vægt end de øvrige valg, fx fed skrift
+SKABELON_VALG_LOGIK	Når bruger vælger en skabelon, prefilles alle 5 Input-felter automatisk, men alt skal kunne redigeres
+SKABELON_EGEN_LABEL	Skab din egen
+SKABELON_EGEN_ADFÆRD	Vælges Skab din egen, vises tomme felter med hjælpetekster
+INPUT_FELTER	Hvad vil du kommunikere; Hvem er din målgruppe; Problemer du løser; Stil; Undgå dette
+FELT_1_LABEL	Hvad vil du kommunikere
+FELT_1_HELP	Beskriv kort, hvad du vil sige, dele eller sætte fokus på
+FELT_2_LABEL	Hvem er din målgruppe
+FELT_2_HELP	Beskriv med få ord, hvem der skal se det her, og hvem du gerne vil have opmærksomhed fra
+FELT_3_LABEL	Problemer du løser
+FELT_3_HELP	Beskriv kort hvilke problemer du hjælper med at løse. Det behøver ikke være langt
+FELT_4_LABEL	Stil
+FELT_4_HELP	Vælg gerne flere. Tilføj også gerne dine egne
+FELT_5_LABEL	Undgå dette
+FELT_5_HELP	Vælg gerne flere. Tilføj også gerne dine egne
+TEKSTFELTER_STØRRELSE	Alle fritekstfelter skal være store nok til minimum 5–6 linjer
+GUIDING_PRINCIP	UI skal notche brugeren tydeligt mod det mest logiske næste valg. Alt sekundært tones ned
+DESIGN_PRINCIP	Rolig og premium, men med klarere hierarki og tydeligere fokus
+STIL_INPUTTYPE	Klikbare chips + mulighed for fri tekst
+STIL_MULTISELECT	Ja
+STIL_STANDARD_CHIPS	Klar; Struktureret; Rolig; Analytisk; Direkte; Troværdig; Inspirerende; Professionel; Personlig; Skarp; Udfordrende; Igangsættende
+STIL_CHIPS_ANTAL	12
+UNDGÅ_INPUTTYPE	Klikbare chips + mulighed for fri tekst
+UNDGÅ_MULTISELECT	Ja
+UNDGÅ_CHIPS_ANTAL	12
+UNDGÅ_STANDARD_CHIPS	Buzzy words; For generisk; For langt; Klichéer; Gentagelser; For teknisk; For kedelig; Overforklaret; For aggressiv; Uden personlighed; For kompleks; For intern jargon
+UNDGÅ_DEFAULT_PÅ_TVÆRS	Ja, samme default i alle skabeloner
+RESET_VISNING	Altid synlig
+RESET_PLACERING	Øverst i Input-sektionen
+RESET_LABEL	Reset til standard
+GENERERING_FRA_INPUT	Klik på Generér indhold åbner næste step med hurtigt preview som første visning
+OUTPUT_VALG_TIDSPUNKT	Output-type vælges efter klik på Generér indhold, ikke før
+PREVIEW_FØRST	Ja
+PREVIEW_PRIMÆR_HANDLING	Redigér input
+PREVIEW_SEKUNDÆR_HANDLING	Regenerér
+PREVIEW_OPDATERING	Auto-update ved ændringer i input
+PREVIEW_HASTIGHED	Næsten instant med kort debounce
+UX_PRIORITET_1	Dansk copy skal føles naturlig, kort og premium
+UX_PRIORITET_2	Valg skal være tydelige og nemme at scanne
+UX_PRIORITET_3	Det skal være svært at vælge forkert og let at komme videre
+IMPLEMENTERING_FOKUS_NU	Færdiggør Input UI og skabelon-logik før yderligere preview- og outputarbejde
+IKKE_NU	Native app; komplekst multi-step outputvalg før første preview; flashy design
+ACCEPTKRITERIE_1	Bruger kan vælge skabelon eller Skab din egen uden tvivl
+ACCEPTKRITERIE_2	Alle 5 Input-felter er tydelige, på dansk og hurtige at forstå
+ACCEPTKRITERIE_3	Stil og Undgå dette understøtter både chips og fri tekst
+ACCEPTKRITERIE_4	Konsulent er default, men Skab din egen er visuelt mest fremhævet
+ACCEPTKRITERIE_5	Der er kun én tydelig primær CTA i Input: Generér indhold
+ACCEPTKRITERIE_6	Preview opdaterer automatisk næsten instant efter ændringer

@@ -232,15 +232,23 @@ export const translations = {
     },
     brainpooling: {
       title: "Brainpooling",
+      subtitle: "Define your voice and focus — the AI uses this for every generation.",
       helper: "Fill in yourself or pick a template",
+      reset: "Reset to default",
+      skabDinEgen: "Create your own",
       skabelonerLabel: "Templates",
-      skabelonerHelper: "Choose a template to pre-fill all fields — then edit freely.",
+      skabelonerHelper: "Fields are pre-filled — edit anything freely.",
       fields: {
         hvad_vil_du_kommunikere: "What do you want to communicate?",
+        hvad_vil_du_kommunikere_help: "Briefly describe what you want to say, share, or put focus on.",
         hvem_er_din_maalgruppe: "Who is your target audience?",
+        hvem_er_din_maalgruppe_help: "Describe in a few words who should see this and whose attention you want.",
         problemer_du_loeser: "What problems do you solve?",
+        problemer_du_loeser_help: "Briefly describe which problems you help solve. It doesn't need to be long.",
         stil: "Style",
+        stil_help: "Choose one or more. Add your own too.",
         undgaa_dette: "Avoid this",
+        undgaa_dette_help: "Choose one or more. Add your own too.",
       },
       skabeloner: [
         {
@@ -517,15 +525,23 @@ export const translations = {
     },
     brainpooling: {
       title: "Brainpooling",
+      subtitle: "Definer din stemme og dit fokus — AI'en bruger det til alle genereringer.",
       helper: "Udfyld selv eller vælg en skabelon",
+      reset: "Reset til standard",
+      skabDinEgen: "Skab din egen",
       skabelonerLabel: "Skabeloner",
-      skabelonerHelper: "Vælg en skabelon og tilpas den bagefter, så den passer til dig.",
+      skabelonerHelper: "Felterne er forudfyldt — rediger frit bagefter.",
       fields: {
-        hvad_vil_du_kommunikere: "Hvad vil du kommunikere?",
-        hvem_er_din_maalgruppe: "Hvem er din målgruppe?",
-        problemer_du_loeser: "Problemer du løser?",
+        hvad_vil_du_kommunikere: "Hvad vil du kommunikere",
+        hvad_vil_du_kommunikere_help: "Beskriv kort, hvad du vil sige, dele eller sætte fokus på.",
+        hvem_er_din_maalgruppe: "Hvem er din målgruppe",
+        hvem_er_din_maalgruppe_help: "Beskriv med få ord, hvem der skal se det her, og hvem du gerne vil have opmærksomhed fra.",
+        problemer_du_loeser: "Problemer du løser",
+        problemer_du_loeser_help: "Beskriv kort hvilke problemer du hjælper med at løse. Det behøver ikke være langt.",
         stil: "Stil",
+        stil_help: "Vælg gerne flere. Tilføj også gerne dine egne.",
         undgaa_dette: "Undgå dette",
+        undgaa_dette_help: "Vælg gerne flere. Tilføj også gerne dine egne.",
       },
       skabeloner: [
         {
