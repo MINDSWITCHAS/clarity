@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback, useRef, useEffect } from "react";
 import { RotateCcw, X } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/use-i18n";
@@ -191,7 +191,7 @@ interface BrainpoolingPanelProps {
 }
 
 export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const tb = t.brainpooling;
   const [data, setDataRaw] = useState<BrainpoolingData>(() => load(projectId));
 
@@ -230,6 +230,17 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
   const resetToDefault = useCallback(() => {
     setData({ ...EMPTY_DATA });
   }, [setData]);
+
+  // Re-apply active template in new locale whenever UI language changes.
+  // Skips "custom" / "skab_din_egen" to preserve user-edited content.
+  useEffect(() => {
+    const activeKey = data.skabelon_key;
+    if (activeKey === "custom" || activeKey === "skab_din_egen") return;
+    const meta = SKABELONER_META.find((m) => m.key === activeKey);
+    if (!meta) return;
+    applySkabelon(meta);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locale]);
 
   const toggleChip = useCallback((field: "stil_chips" | "undgaa_dette_chips", chip: string) => {
     setDataRaw((prev) => {
