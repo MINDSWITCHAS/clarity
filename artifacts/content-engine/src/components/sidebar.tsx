@@ -240,10 +240,10 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
               type="button"
               onClick={() => setLocale(l)}
               className={cn(
-                "flex-1 py-1.5 rounded-lg text-xs font-bold transition-all duration-150",
+                "flex-1 py-1.5 rounded-lg text-xs font-bold border-2 transition-all duration-150",
                 locale === l
-                  ? "bg-brand text-white shadow-sm"
-                  : "bg-muted/80 text-foreground/40 border border-border hover:text-foreground/70"
+                  ? "border-brand text-brand bg-brand/5"
+                  : "border-border text-foreground/40 bg-transparent hover:text-foreground/70 hover:border-border/80"
               )}
             >
               {LOCALE_LABELS[l]}
