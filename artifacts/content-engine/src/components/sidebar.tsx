@@ -250,6 +250,18 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           ))}
         </div>
 
+        {/* Always-visible upgrade CTA for non-pro users */}
+        {!isPro && !isPromo && (
+          <button
+            type="button"
+            onClick={() => setBillingOpen(true)}
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 mb-1.5 bg-brand text-brand-foreground rounded-xl text-xs font-bold hover:bg-brand/90 transition-colors shadow-sm [box-shadow:0_2px_8px_rgba(37,99,235,0.22)]"
+          >
+            <Zap className="w-3 h-3" />
+            {t.billing.startSubscription}
+          </button>
+        )}
+
         {/* Plan badge + billing */}
         <button
           type="button"

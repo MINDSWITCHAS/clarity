@@ -153,33 +153,35 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
               {/* Upgrade options */}
               {!isPro && !isPromo && (
                 <div className="space-y-2">
-                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
                     {tb.upgradeToPro}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => handleCheckout("monthly")}
-                    className="w-full flex items-center justify-between px-4 py-3 bg-upgrade text-upgrade-foreground rounded-xl hover:bg-upgrade/90 transition-colors"
-                  >
-                    <div className="text-left">
-                      <p className="text-sm font-semibold">{tb.monthly}</p>
-                      <p className="text-xs opacity-80">{tb.priceMonthly}</p>
-                    </div>
-                    <ArrowRight className="w-4 h-4 shrink-0" />
-                  </button>
+                  {/* Annual — primary */}
                   <button
                     type="button"
                     onClick={() => handleCheckout("annual")}
-                    className="w-full flex items-center justify-between px-4 py-3 bg-muted/60 hover:bg-muted rounded-xl border border-border/60 hover:border-border transition-all"
+                    className="w-full flex items-center justify-between px-4 py-3.5 bg-brand text-brand-foreground rounded-2xl hover:bg-brand/90 transition-colors shadow-sm [box-shadow:0_2px_10px_rgba(37,99,235,0.25)]"
                   >
                     <div className="text-left">
                       <div className="flex items-center gap-2">
                         <p className="text-sm font-semibold">{tb.annual}</p>
-                        <span className="text-[9px] font-bold px-1.5 py-0.5 bg-green-100 text-green-700 rounded-full uppercase tracking-wide">
+                        <span className="text-[9px] font-bold px-1.5 py-0.5 bg-white/20 text-white rounded-full uppercase tracking-wide">
                           {tb.saveAnnual}
                         </span>
                       </div>
-                      <p className="text-xs text-muted-foreground">{tb.priceAnnual}</p>
+                      <p className="text-xs opacity-80">{tb.priceAnnual}</p>
+                    </div>
+                    <ArrowRight className="w-4 h-4 shrink-0" />
+                  </button>
+                  {/* Monthly — secondary */}
+                  <button
+                    type="button"
+                    onClick={() => handleCheckout("monthly")}
+                    className="w-full flex items-center justify-between px-4 py-3 bg-muted/60 hover:bg-muted rounded-2xl border border-border/60 hover:border-border transition-all"
+                  >
+                    <div className="text-left">
+                      <p className="text-sm font-semibold">{tb.monthly}</p>
+                      <p className="text-xs text-muted-foreground">{tb.priceMonthly}</p>
                     </div>
                     <ArrowRight className="w-4 h-4 shrink-0 text-muted-foreground" />
                   </button>
