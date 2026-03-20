@@ -118,6 +118,23 @@ const TEMPLATE_LABELS: Record<string, string> = {
   quick_post: "",
 };
 
+interface TemplateCustom {
+  selectedOutputs: Record<string, number>;
+  ctaPreset: GenerateContentBodyCtaPreset | null;
+  language: GenerateContentBodyLanguage;
+}
+
+function tplKey(id: string) { return `ce-tpl-custom-${id}`; }
+function loadTemplateCustom(id: string): TemplateCustom | null {
+  try { const raw = localStorage.getItem(tplKey(id)); return raw ? JSON.parse(raw) : null; } catch { return null; }
+}
+function saveTemplateCustom(id: string, data: TemplateCustom) {
+  try { localStorage.setItem(tplKey(id), JSON.stringify(data)); } catch {}
+}
+function clearTemplateCustom(id: string) {
+  try { localStorage.removeItem(tplKey(id)); } catch {}
+}
+
 const CTA_PRESET_IDS: GenerateContentBodyCtaPreset[] = ["reflective", "challenging", "subtle_authority"];
 
 interface FormState {
@@ -216,8 +233,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const [state, setState] = useState<FormState>(() => loadFormState(project.id, demoInputText));
   const { inputText, language, ctaPreset, selectedOutputs, templateId, audienceChips, audienceCustom, problemText } = state;
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showRefInfo, setShowRefInfo] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState(0);
+  const [savedFeedback, setSavedFeedback] = useState(false);
 
   const { files, isUploading, upload, remove } = useProjectFiles(project.id);
 
@@ -239,6 +258,19 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     }
   }, [demoInputText]);
   useEffect(() => { saveFormState(project.id, state); }, [project.id, state]);
+
+  // Auto-save template customizations with debounce
+  useEffect(() => {
+    if (!templateId) return;
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    setSavedFeedback(false);
+    saveTimerRef.current = setTimeout(() => {
+      saveTemplateCustom(templateId, { selectedOutputs, ctaPreset, language });
+      setSavedFeedback(true);
+      setTimeout(() => setSavedFeedback(false), 2000);
+    }, 900);
+    return () => { if (saveTimerRef.current) clearTimeout(saveTimerRef.current); };
+  }, [templateId, selectedOutputs, ctaPreset, language]);
 
   const appendTranscript = useCallback((text: string) => {
     setState((s) => ({
@@ -293,13 +325,29 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   }, []);
 
   const applyTemplate = useCallback((template: Template) => {
+    const custom = loadTemplateCustom(template.id);
+    setState((s) => ({
+      ...s,
+      selectedOutputs: custom ? custom.selectedOutputs : template.selectedOutputs,
+      ctaPreset: custom ? custom.ctaPreset : template.ctaPreset,
+      language: custom ? custom.language : s.language,
+      templateId: template.id,
+    }));
+  }, []);
+
+  const resetTemplate = useCallback(() => {
+    if (!templateId) return;
+    const template = TEMPLATES.find((t) => t.id === templateId);
+    if (!template) return;
+    clearTemplateCustom(templateId);
+    setSavedFeedback(false);
     setState((s) => ({
       ...s,
       selectedOutputs: template.selectedOutputs,
       ctaPreset: template.ctaPreset,
-      templateId: template.id,
+      language: DEFAULT_STATE.language,
     }));
-  }, []);
+  }, [templateId]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -369,21 +417,36 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
           {/* ── Templates ── */}
           <section>
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="flex items-center gap-2">
-                <LayoutTemplate className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
-                <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-                  {t.form.templates}
-                </span>
-                {templateId === null && (
-                  <span className="text-[10px] text-muted-foreground/50 bg-muted rounded px-1.5 py-0.5 font-medium">
-                    {t.form.customBadge}
-                  </span>
-                )}
-              </div>
-              <span className="text-[11px] text-muted-foreground/60 italic">
-                {t.form.templatesMicrocopy}
+            <div className="flex items-center gap-2 mb-3">
+              <LayoutTemplate className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
+              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest flex-1">
+                {t.form.templates}
               </span>
+              {/* Saved feedback */}
+              <AnimatePresence>
+                {savedFeedback && templateId && (
+                  <motion.span
+                    key="saved"
+                    initial={{ opacity: 0, scale: 0.9 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    transition={{ duration: 0.2 }}
+                    className="text-[11px] font-semibold text-green-600 bg-green-50 border border-green-200 rounded-full px-2.5 py-0.5"
+                  >
+                    {t.form.templateSaved}
+                  </motion.span>
+                )}
+              </AnimatePresence>
+              {/* Reset button — always visible when template is active */}
+              {templateId && (
+                <button
+                  type="button"
+                  onClick={resetTemplate}
+                  className="text-[11px] font-medium text-muted-foreground/60 hover:text-foreground bg-muted/60 hover:bg-muted border border-border/50 rounded-full px-2.5 py-1 transition-colors"
+                >
+                  {t.form.templateReset}
+                </button>
+              )}
             </div>
             <div className="grid grid-cols-3 gap-2">
               {TEMPLATES.map((tpl) => {
@@ -513,22 +576,30 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               {t.form.sourceTextMicrocopy}
             </p>
 
-            {/* Voice button — above textarea, bigger and more prominent */}
+            {/* Voice button — prominent mic button above textarea */}
             {speechSupported && (
               <button
                 type="button"
                 onClick={toggleSpeech}
                 className={cn(
-                  "flex items-center justify-center gap-2 w-full px-4 py-3 rounded-2xl text-sm font-semibold border transition-all duration-150 mb-3",
+                  "group flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-2xl text-sm font-semibold border-2 transition-all duration-200 mb-3 shadow-sm",
                   isListening
-                    ? "bg-red-500 text-white border-red-500 shadow-md"
-                    : "bg-card text-foreground/65 border-border/60 hover:border-brand/50 hover:text-brand hover:bg-brand/[0.04] hover:shadow-sm"
+                    ? "bg-red-500 text-white border-red-400 shadow-red-100 shadow-md animate-pulse"
+                    : "bg-card text-foreground/70 border-border/70 hover:border-brand hover:text-brand hover:bg-brand/[0.04] hover:shadow-brand/10 hover:shadow-md"
                 )}
               >
-                {isListening
-                  ? <><MicOff className="w-4 h-4" />{t.form.stopRecording}</>
-                  : <><Mic className="w-4 h-4" />{t.form.recordVoice}</>
-                }
+                {isListening ? (
+                  <>
+                    <MicOff className="w-5 h-5" />
+                    <span>{t.form.stopRecording}</span>
+                    <span className="text-xs font-normal opacity-75">· {t.form.recording}</span>
+                  </>
+                ) : (
+                  <>
+                    <Mic className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    <span>{t.form.recordVoice}</span>
+                  </>
+                )}
               </button>
             )}
 
