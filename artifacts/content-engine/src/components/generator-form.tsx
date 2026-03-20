@@ -899,7 +899,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
-              className="flex items-center gap-2 px-4 py-3 border-2 border-dashed border-border/60 rounded-2xl text-sm text-muted-foreground hover:border-brand/50 hover:text-brand hover:bg-brand/[0.03] transition-all duration-150 w-full justify-center disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-3 border-2 border-dashed border-border rounded-2xl text-sm text-muted-foreground hover:border-brand/70 hover:text-brand hover:bg-brand/[0.03] transition-all duration-150 w-full justify-center disabled:opacity-50"
             >
               {isUploading ? (
                 <>
