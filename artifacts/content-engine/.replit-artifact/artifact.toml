@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "Content Engine"
+title = "Clarity"
 version = "1.0.0"
 id = "artifacts/content-engine"
 router = "path"
