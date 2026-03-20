@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useI18n } from "@/i18n/use-i18n";
 import { useState, useRef, useEffect } from "react";
+import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
 
 const TYPE_LABELS: Record<string, string> = {
   linkedin_post: "LinkedIn",
@@ -179,11 +180,19 @@ export default function Home() {
   }) => {
     if (!activeProjectId || !activeProject) return;
     setLastLanguage(data.language);
+
+    // Prepend any filled Brainpooling context to the input text
+    const bpData = readBrainpooling(activeProjectId);
+    const bpContext = brainpoolingAsContext(bpData);
+    const enrichedInputText = bpContext
+      ? `${bpContext}\n\n${data.inputText}`
+      : data.inputText;
+
     try {
       const response = await generateMutation.mutateAsync({
         data: {
           projectId: activeProjectId,
-          inputText: data.inputText,
+          inputText: enrichedInputText,
           language: data.language,
           ...(data.ctaPreset ? { ctaPreset: data.ctaPreset } : {}),
           outputs: data.outputs,

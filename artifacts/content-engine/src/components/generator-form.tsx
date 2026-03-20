@@ -38,6 +38,7 @@ import { useProjectFiles } from "@/hooks/use-project-files";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { useI18n } from "@/i18n/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
+import { BrainpoolingPanel } from "@/components/brainpooling-panel";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -355,6 +356,11 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 );
               })}
             </div>
+          </section>
+
+          {/* ── Brainpooling ── */}
+          <section>
+            <BrainpoolingPanel projectId={project.id} />
           </section>
 
           {/* ── Step 1: Source text ── */}
