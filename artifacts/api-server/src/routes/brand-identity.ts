@@ -1,0 +1,144 @@
+import { Router, type IRouter } from "express";
+import { createRequire } from "node:module";
+import multer from "multer";
+import { requireAuth } from "../middleware/auth";
+import { openai } from "@workspace/integrations-openai-ai-server";
+
+const require = createRequire(import.meta.url);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const pdfParse = require("pdf-parse") as (buf: Buffer) => Promise<{ text: string }>;
+
+const router: IRouter = Router();
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = ["application/pdf", "text/plain"];
+    cb(null, allowed.includes(file.mimetype));
+  },
+});
+
+router.post(
+  "/brand-identity/generate",
+  requireAuth,
+  upload.single("file"),
+  async (req, res): Promise<void> => {
+    const { linkedinUrl, locale } = req.body as {
+      linkedinUrl?: string;
+      locale?: string;
+    };
+    const lang = locale === "en" ? "en" : "da";
+
+    let material = "";
+
+    if (req.file) {
+      try {
+        if (req.file.mimetype === "application/pdf") {
+          const data = await pdfParse(req.file.buffer);
+          material = data.text?.trim() ?? "";
+        } else {
+          material = req.file.buffer.toString("utf-8").trim();
+        }
+      } catch {
+        res.status(422).json({ error: "Could not read the uploaded file" });
+        return;
+      }
+    }
+
+    const urlRef = linkedinUrl?.trim();
+
+    if (!material && !urlRef) {
+      res.status(400).json({ error: "No material provided" });
+      return;
+    }
+
+    if (material && material.length < 100) {
+      res
+        .status(422)
+        .json({ error: "Not enough content in the uploaded file" });
+      return;
+    }
+
+    const sourceBlock = [
+      material ? `=== CV / DOCUMENT ===\n${material}` : "",
+      urlRef ? `=== LINKEDIN URL (reference) ===\n${urlRef}` : "",
+    ]
+      .filter(Boolean)
+      .join("\n\n");
+
+    const langInstruction =
+      lang === "da"
+        ? "Write ALL output fields in natural, professional Danish."
+        : "Write ALL output fields in natural, professional English.";
+
+    const prompt = `You are a senior brand strategist and executive positioning writer.
+
+Task: Analyze the provided material and generate a sharp, credible, professional brand identity for use in a content generation platform.
+
+${langInstruction}
+
+Source material:
+${sourceBlock}
+
+Generate JSON with exactly these 5 fields:
+
+1. "purpose" — What this brand/person does. 2–4 lines. Clear value proposition, who they help and what they achieve. No generic language. No CV bullet points.
+2. "toneOfVoice" — How this brand sounds. 3–6 short lines describing voice, style, and communication behavior concretely — not just adjectives, but how it actually behaves in writing.
+3. "audience" — Who reads this. Sharp, specific description of the exact target reader: their role, their mindset, what makes them stop and pay attention. Be concrete.
+4. "brandGuidelines" — What problems this brand solves. 4–8 concrete problem types. Include writing rules: what to always do, what to avoid, what is off-brand.
+5. "ctaStyle" — How content closes. A default closing style: specific invitation, reflection, or call to next step. One clear approach, not multiple options.
+
+Strict rules:
+- Do NOT invent facts not present or clearly inferable from the material
+- Do NOT use generic HR language or hollow phrases
+- Write with market positioning, credibility, and differentiation in mind
+- Reflect the seniority, patterns, results, and strengths visible in the material
+- If the LinkedIn URL is provided without document text, generate the best identity you can from publicly available positioning signals at that profile reference
+- Output ONLY valid JSON — no markdown, no explanation, no commentary outside the JSON
+
+Return format (no other text):
+{"purpose":"...","toneOfVoice":"...","audience":"...","brandGuidelines":"...","ctaStyle":"..."}`;
+
+    try {
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0.55,
+        response_format: { type: "json_object" },
+      });
+
+      const raw = completion.choices[0]?.message?.content ?? "{}";
+      let parsed: Record<string, string>;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        res.status(500).json({ error: "Failed to parse AI response" });
+        return;
+      }
+
+      const result = {
+        purpose: (parsed.purpose ?? "").trim(),
+        toneOfVoice: (parsed.toneOfVoice ?? "").trim(),
+        audience: (parsed.audience ?? "").trim(),
+        brandGuidelines: (parsed.brandGuidelines ?? "").trim(),
+        ctaStyle: (parsed.ctaStyle ?? "").trim(),
+      };
+
+      if (!result.purpose || !result.toneOfVoice) {
+        res.status(422).json({
+          error:
+            "Not enough content to generate a brand identity. Add more material or write yourself.",
+        });
+        return;
+      }
+
+      res.json(result);
+    } catch (err) {
+      console.error("Brand identity generation error:", err);
+      res.status(500).json({ error: "Generation failed. Please try again." });
+    }
+  }
+);
+
+export default router;

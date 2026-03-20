@@ -1,0 +1,88 @@
+TYPE	Brandidentitet-fra-CV-eller-LinkedIn
+MÅL	Gøre det muligt at generere forslag til brandidentitet ud fra et uploadet CV eller en LinkedIn-URL
+SEKTION	Brand-oprettelse + onboarding
+FUNKTION_AKTIV	Ja
+
+FEATURE_LABEL	Byg brandidentitet automatisk
+FEATURE_PLACERING	I brand-oprettelse før de manuelle brandfelter
+FEATURE_FORMÅL	Hjælpe brugeren hurtigt i gang med en skarp brandidentitet uden at starte fra nul
+
+INPUT_MULIGHED_1	Upload CV
+INPUT_MULIGHED_2	Indsæt LinkedIn-URL
+INPUT_MULIGHED_3	Skriv selv
+INPUT_VISNING	Vis som tre tydelige valg
+DEFAULT_VALG	Skriv selv
+
+CV_UPLOAD_LABEL	Upload dit CV
+LINKEDIN_LABEL	Indsæt din LinkedIn-URL
+MANUEL_LABEL	Skriv selv
+
+MICROCOPY_TOP	Kom hurtigere i gang. Upload dit CV eller indsæt din LinkedIn-profil, så foreslår vi en brandidentitet for dig.
+MICROCOPY_TRYGHED	Vi bruger kun materialet til at foreslå din brandidentitet. Du kan altid redigere eller slette det bagefter.
+
+INFOIKON_CV	Ja
+INFOIKON_CV_TEKST	Upload dit CV, hvis du vil have hjælp til at omsætte din erfaring, dine styrker og din position til en skarp brandidentitet.
+INFOIKON_LINKEDIN	Ja
+INFOIKON_LINKEDIN_TEKST	Indsæt din LinkedIn-profil, hvis du vil have hjælp til at omsætte din profiltekst, erfaring og fokus til en brandidentitet.
+
+OUTPUT_FORMÅL	Generér første udkast til brandidentitet ud fra brugerens materiale
+OUTPUT_FELT_1	Hvad dette brand gør
+OUTPUT_FELT_2	Hvordan dette brand lyder
+OUTPUT_FELT_3	Hvem skal læse det
+OUTPUT_FELT_4	Problemer dette brand løser
+OUTPUT_FELT_5	Brandprofil
+
+GENERERING_LOGIK	Hvis bruger uploader CV eller indsætter LinkedIn-URL, skal systemet analysere materialet og foreslå udfyldning til alle brandfelter
+REDIGERING_LOGIK	Alle forslag skal kunne redigeres manuelt bagefter
+OVERSKRIVNING_LOGIK	Spørg ikke brugeren først; fyld felterne med forslag og vis tydeligt at de kan redigeres
+
+PROMPT_ROLLE	Arbejd som senior brandstrateg og executive positioning-writer
+PROMPT_OPGAVE	Analyser brugerens CV eller LinkedIn-profil og omsæt det til en skarp, troværdig og professionel brandidentitet
+PROMPT_MÅL	Skab en brandidentitet der gør brugerens erfaring, styrker, position og værdi let at forstå og let at kommunikere
+PROMPT_TONE	Premium, klar, troværdig, konkret, uden buzzwords
+PROMPT_SPROG	Følg valgt appsprog. Hvis dansk er valgt, skriv alt på naturligt dansk. Hvis engelsk er valgt, skriv alt på naturligt engelsk.
+PROMPT_REGEL_1	Skriv ikke generisk HR-sprog
+PROMPT_REGEL_2	Skriv ikke CV-sprog i punktopstilling medmindre det giver mening i feltet
+PROMPT_REGEL_3	Skriv med fokus på marked, position, troværdighed og differentiering
+PROMPT_REGEL_4	Brug substans fra materialet, ikke tomme formuleringer
+PROMPT_REGEL_5	Hvis materialet viser senioritet, ansvar og resultater, så skal det kunne mærkes i outputtet
+PROMPT_REGEL_6	Undgå at opfinde fakta som ikke fremgår af materialet
+PROMPT_REGEL_7	Hvis noget er uklart, vælg den mest sandsynlige og troværdige formulering uden at overdrive
+PROMPT_REGEL_8	Fremhæv erfaring, mønstre, styrkeposition og type af problemer personen er stærkest til at løse
+PROMPT_REGEL_9	Gør outputtet brugbart direkte i brandfelterne uden omskrivning
+PROMPT_REGEL_10	Skriv kort, skarpt og professionelt
+
+PROMPT_FIELD_1_LABEL	Hvad dette brand gør
+PROMPT_FIELD_1_INSTRUKTION	Skriv 2–4 linjer, der klart forklarer hvad personen eller virksomheden hjælper med, og hvilken værdi de skaber
+PROMPT_FIELD_2_LABEL	Hvordan dette brand lyder
+PROMPT_FIELD_2_INSTRUKTION	Skriv 3–6 korte linjer om tone, stil og hvordan kommunikationen bør opleves
+PROMPT_FIELD_3_LABEL	Hvem skal læse det
+PROMPT_FIELD_3_INSTRUKTION	Skriv en skarp beskrivelse af målgruppen i klart sprog. Vær konkret om hvem der skal genkende sig selv
+PROMPT_FIELD_4_LABEL	Problemer dette brand løser
+PROMPT_FIELD_4_INSTRUKTION	Skriv 4–8 konkrete problemtyper som brandet hjælper med at løse
+PROMPT_FIELD_5_LABEL	Brandprofil
+PROMPT_FIELD_5_INSTRUKTION	Skriv en samlet brandprofil i 2–4 korte afsnit med tydelig position, styrker og troværdighed
+
+PROMPT_LINKEDIN_URL_LOGIK	Hvis brugeren indsætter en LinkedIn-URL, hent og læs profilens synlige indhold og brug det som kildemateriale
+PROMPT_CV_LOGIK	Hvis brugeren uploader et CV, brug CV'et som primær kilde
+PROMPT_KILDEPRIORITET	Hvis både CV og LinkedIn findes, brug begge og vægt CV højest for fakta og LinkedIn højest for offentlig positionering
+
+UI_RESULTAT_LABEL	Forslag til din brandidentitet
+UI_RESULTAT_SUBTEXT	Vi har lavet et første udkast baseret på dit materiale. Du kan redigere det hele.
+UI_CTA_1	Brug forslag
+UI_CTA_2	Generér igen
+UI_CTA_3	Redigér selv
+
+TRYGHEDSTEKST	Dit materiale bruges kun til at foreslå din brandidentitet, og du kan altid slette det igen.
+PRIVATLIV_LINK	Link til Privatliv og data fra denne sektion
+
+FEJLTEKST_1	Vi kunne ikke læse materialet. Prøv igen eller skriv selv.
+FEJLTEKST_2	Vi fandt ikke nok indhold til at lave et godt forslag. Tilføj mere materiale eller skriv selv.
+FEJLTEKST_3	LinkedIn-profilen kunne ikke læses. Prøv et CV i stedet eller skriv selv.
+
+ACCEPTKRITERIE_1	Bruger kan vælge upload CV, LinkedIn-URL eller skriv selv
+ACCEPTKRITERIE_2	Systemet kan foreslå indhold til alle brandfelter
+ACCEPTKRITERIE_3	Output føles skarpt, troværdigt og professionelt
+ACCEPTKRITERIE_4	Bruger kan redigere alt bagefter
+ACCEPTKRITERIE_5	Sprog følger valgt appsprog
+ACCEPTKRITERIE_6	Der opfindes ikke fakta som ikke kan udledes af materialet

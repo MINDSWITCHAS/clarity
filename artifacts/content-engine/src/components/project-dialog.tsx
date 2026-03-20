@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -17,7 +17,23 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/i18n/use-i18n";
-import { Brain } from "lucide-react";
+import {
+  Brain,
+  Upload,
+  Linkedin,
+  Pencil,
+  Info,
+  Loader2,
+  CheckCircle2,
+  AlertCircle,
+  X,
+  FileText,
+} from "lucide-react";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 
 const projectSchema = z.object({
   name: z.string().min(1),
@@ -45,6 +61,32 @@ interface ProjectDialogProps {
   initialValues?: ProjectInitialValues | null;
 }
 
+type GenMode = "manual" | "cv" | "linkedin";
+type GenStatus = "idle" | "loading" | "success" | "error";
+
+function InfoPopover({ content }: { content: string }) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-muted text-muted-foreground hover:bg-muted/80 transition-colors shrink-0"
+          aria-label="Info"
+        >
+          <Info className="w-2.5 h-2.5" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        side="bottom"
+        align="start"
+        className="max-w-[calc(100vw-2rem)] w-72 text-xs leading-relaxed text-muted-foreground p-3"
+      >
+        {content}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
 export function ProjectDialog({
   open,
   onOpenChange,
@@ -56,8 +98,9 @@ export function ProjectDialog({
     useProjectMutations();
   const { data: projects } = useListProjects();
   const { toast } = useToast();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const pd = t.projectDialog;
+  const big = t.brandIdentityGen;
 
   const form = useForm<ProjectFormValues>({
     resolver: zodResolver(projectSchema),
@@ -70,6 +113,15 @@ export function ProjectDialog({
       ctaStyle: "",
     },
   });
+
+  // Brand identity generation state
+  const [genMode, setGenMode] = useState<GenMode>("manual");
+  const [cvFile, setCvFile] = useState<File | null>(null);
+  const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [genStatus, setGenStatus] = useState<GenStatus>("idle");
+  const [genError, setGenError] = useState<string | null>(null);
+  const [wasGenerated, setWasGenerated] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (open) {
@@ -92,13 +144,83 @@ export function ProjectDialog({
               ctaStyle: initialValues?.ctaStyle ?? "",
             }
       );
+      // Reset generation state on open
+      setGenMode("manual");
+      setCvFile(null);
+      setLinkedinUrl("");
+      setGenStatus("idle");
+      setGenError(null);
+      setWasGenerated(false);
     }
   }, [open, project, initialValues, form]);
+
+  const handleGenerate = async () => {
+    setGenStatus("loading");
+    setGenError(null);
+
+    try {
+      const formData = new FormData();
+      formData.append("locale", locale);
+
+      if (genMode === "cv" && cvFile) {
+        formData.append("file", cvFile);
+      } else if (genMode === "linkedin" && linkedinUrl.trim()) {
+        formData.append("linkedinUrl", linkedinUrl.trim());
+      }
+
+      const res = await fetch("/api/brand-identity/generate", {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        const errMsg = (body as { error?: string }).error ?? "";
+
+        if (res.status === 422 && errMsg.toLowerCase().includes("enough")) {
+          setGenError(genMode === "linkedin" ? big.errorLinkedIn : big.errorTooShort);
+        } else if (res.status === 422) {
+          setGenError(big.errorNoMaterial);
+        } else {
+          setGenError(big.errorGeneral);
+        }
+        setGenStatus("error");
+        return;
+      }
+
+      const data = await res.json() as {
+        purpose: string;
+        toneOfVoice: string;
+        audience: string;
+        brandGuidelines: string;
+        ctaStyle: string;
+      };
+
+      form.setValue("purpose", data.purpose, { shouldDirty: true });
+      form.setValue("toneOfVoice", data.toneOfVoice, { shouldDirty: true });
+      form.setValue("audience", data.audience, { shouldDirty: true });
+      form.setValue("brandGuidelines", data.brandGuidelines, { shouldDirty: true });
+      form.setValue("ctaStyle", data.ctaStyle, { shouldDirty: true });
+
+      setGenStatus("success");
+      setWasGenerated(true);
+    } catch {
+      setGenError(big.errorGeneral);
+      setGenStatus("error");
+    }
+  };
+
+  const canGenerate =
+    genStatus !== "loading" &&
+    ((genMode === "cv" && cvFile !== null) ||
+      (genMode === "linkedin" && linkedinUrl.trim().length > 5));
 
   const onSubmit = async (values: ProjectFormValues) => {
     if (!isEditing) {
       const duplicate = projects?.some(
-        (p: any) => p.name.trim().toLowerCase() === values.name.trim().toLowerCase()
+        (p: any) =>
+          p.name.trim().toLowerCase() === values.name.trim().toLowerCase()
       );
       if (duplicate) {
         form.setError("name", { message: pd.brandNameDuplicate });
@@ -119,6 +241,7 @@ export function ProjectDialog({
   };
 
   const isPending = isCreating || isUpdating;
+  const isGenerating = genStatus === "loading";
 
   const fieldDefs = [
     { key: "purpose" as const, minH: "min-h-[140px]" },
@@ -127,6 +250,12 @@ export function ProjectDialog({
     { key: "brandGuidelines" as const, minH: "min-h-[130px]" },
     { key: "ctaStyle" as const, minH: "min-h-[120px]" },
   ] as const;
+
+  const modeButtons = [
+    { id: "cv" as GenMode, label: big.modeCV, icon: Upload },
+    { id: "linkedin" as GenMode, label: big.modeLinkedIn, icon: Linkedin },
+    { id: "manual" as GenMode, label: big.modeManual, icon: Pencil },
+  ];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -147,15 +276,182 @@ export function ProjectDialog({
             <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
               {pd.headerDesc}
             </p>
-            {!isEditing && initialValues?.purpose && (
+            {!isEditing && !wasGenerated && initialValues?.purpose && (
               <div className="mt-2.5 px-3 py-2 rounded-lg bg-brand-muted border border-brand-border text-[11px] text-brand font-medium flex items-center gap-1.5">
                 <span>✦</span>
                 {pd.prefillNote}
               </div>
             )}
+            {wasGenerated && (
+              <div className="mt-2.5 px-3 py-2 rounded-lg bg-green-500/10 border border-green-500/20 text-[11px] text-green-700 dark:text-green-400 font-medium flex items-center gap-1.5">
+                <CheckCircle2 className="w-3 h-3 shrink-0" />
+                {big.successNote}
+              </div>
+            )}
           </DialogHeader>
 
           <div className="px-6 py-5 overflow-y-auto space-y-6">
+            {/* Brand Identity Generation Section — only for new brands */}
+            {!isEditing && (
+              <div className="space-y-3">
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  {big.microcopy}
+                </p>
+
+                {/* Mode chooser */}
+                <div className="flex gap-2">
+                  {modeButtons.map(({ id, label, icon: Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setGenMode(id);
+                        setGenStatus("idle");
+                        setGenError(null);
+                      }}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border-2 transition-colors ${
+                        genMode === id
+                          ? "border-brand text-brand bg-brand/10"
+                          : "border-border/50 text-muted-foreground hover:border-border hover:text-foreground"
+                      }`}
+                    >
+                      <Icon className="w-3 h-3 shrink-0" />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* CV upload zone */}
+                {genMode === "cv" && (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {big.cvLabel}
+                      </span>
+                      <InfoPopover content={big.cvInfoText} />
+                    </div>
+                    {cvFile ? (
+                      <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-muted/50 border border-border">
+                        <div className="flex items-center gap-2 text-xs text-foreground min-w-0">
+                          <FileText className="w-3.5 h-3.5 text-brand shrink-0" />
+                          <span className="truncate font-medium">{cvFile.name}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => { setCvFile(null); setGenStatus("idle"); setGenError(null); }}
+                          className="ml-2 text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="w-full flex flex-col items-center justify-center gap-1.5 px-4 py-5 rounded-lg border-2 border-border border-dashed text-muted-foreground hover:border-brand hover:text-brand transition-colors bg-background"
+                      >
+                        <Upload className="w-4 h-4" />
+                        <span className="text-xs font-medium">{big.cvDrop}</span>
+                        <span className="text-[10px] text-muted-foreground/60">{big.cvHint}</span>
+                      </button>
+                    )}
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".pdf,.txt,application/pdf,text/plain"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0] ?? null;
+                        setCvFile(f);
+                        setGenStatus("idle");
+                        setGenError(null);
+                        e.target.value = "";
+                      }}
+                    />
+                  </div>
+                )}
+
+                {/* LinkedIn URL input */}
+                {genMode === "linkedin" && (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {big.linkedinLabel}
+                      </span>
+                      <InfoPopover content={big.linkedinInfoText} />
+                    </div>
+                    <Input
+                      type="url"
+                      placeholder={big.linkedinPlaceholder}
+                      value={linkedinUrl}
+                      onChange={(e) => {
+                        setLinkedinUrl(e.target.value);
+                        setGenStatus("idle");
+                        setGenError(null);
+                      }}
+                      className="bg-background font-medium placeholder:text-muted-foreground/40"
+                    />
+                  </div>
+                )}
+
+                {/* Generate button + error + trust note */}
+                {genMode !== "manual" && (
+                  <div className="space-y-2">
+                    {genStatus === "error" && genError && (
+                      <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-destructive/8 border border-destructive/20 text-xs text-destructive">
+                        <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                        <span>{genError}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        onClick={handleGenerate}
+                        disabled={!canGenerate || isGenerating}
+                        className="flex items-center gap-1.5 bg-primary text-primary-foreground shadow-sm"
+                        size="sm"
+                      >
+                        {isGenerating ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            {big.generating}
+                          </>
+                        ) : genStatus === "success" ? (
+                          <>
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            {big.retryBtn}
+                          </>
+                        ) : (
+                          big.generateBtn
+                        )}
+                      </Button>
+                      {(genStatus === "error" || genStatus === "success") && (
+                        <button
+                          type="button"
+                          onClick={() => setGenMode("manual")}
+                          className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 transition-colors"
+                        >
+                          {big.manualBtn}
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-[10px] text-muted-foreground/60 leading-relaxed">
+                      {big.trustNote}
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Divider when in non-manual mode to separate generation from name */}
+            {!isEditing && genMode !== "manual" && (
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-border/40" />
+                </div>
+              </div>
+            )}
+
             {/* Brand name */}
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -185,31 +481,34 @@ export function ProjectDialog({
               </div>
             </div>
 
-            {fieldDefs.map((f) => {
-              const fieldT = pd.fields[f.key];
-              return (
-                <div key={f.key} className="space-y-1.5">
-                  <div className="flex items-baseline gap-2">
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      {fieldT.label}
-                    </Label>
-                    <span className="text-[10px] text-muted-foreground/50 normal-case tracking-normal font-normal">
-                      {fieldT.hint}
-                    </span>
+            {/* Brand identity fields — dimmed while loading */}
+            <div className={`space-y-6 transition-opacity duration-200 ${isGenerating ? "opacity-40 pointer-events-none" : ""}`}>
+              {fieldDefs.map((f) => {
+                const fieldT = pd.fields[f.key];
+                return (
+                  <div key={f.key} className="space-y-1.5">
+                    <div className="flex items-baseline gap-2">
+                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {fieldT.label}
+                      </Label>
+                      <span className="text-[10px] text-muted-foreground/50 normal-case tracking-normal font-normal">
+                        {fieldT.hint}
+                      </span>
+                    </div>
+                    <Textarea
+                      placeholder={fieldT.placeholder}
+                      className={`${f.minH} resize-y bg-background leading-relaxed text-sm placeholder:text-muted-foreground/35`}
+                      {...form.register(f.key)}
+                    />
+                    {form.formState.errors[f.key] && (
+                      <p className="text-xs text-destructive">
+                        {form.formState.errors[f.key]?.message}
+                      </p>
+                    )}
                   </div>
-                  <Textarea
-                    placeholder={fieldT.placeholder}
-                    className={`${f.minH} resize-y bg-background leading-relaxed text-sm placeholder:text-muted-foreground/35`}
-                    {...form.register(f.key)}
-                  />
-                  {form.formState.errors[f.key] && (
-                    <p className="text-xs text-destructive">
-                      {form.formState.errors[f.key]?.message}
-                    </p>
-                  )}
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
           <DialogFooter className="px-6 py-4 border-t bg-muted/30 shrink-0 flex gap-2">
@@ -223,14 +522,14 @@ export function ProjectDialog({
             </Button>
             <Button
               type="submit"
-              disabled={isPending}
+              disabled={isPending || isGenerating}
               className="bg-primary text-primary-foreground shadow-sm"
             >
               {isPending
                 ? pd.saving
                 : isEditing
-                ? pd.save
-                : pd.create}
+                  ? pd.save
+                  : pd.create}
             </Button>
           </DialogFooter>
         </form>

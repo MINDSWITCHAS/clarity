@@ -8,6 +8,7 @@ import generationsRouter from "./generations";
 import promoRouter from "./promo";
 import billingRouter from "./billing";
 import accountRouter from "./account";
+import brandIdentityRouter from "./brand-identity";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(generationsRouter);
 router.use(promoRouter);
 router.use(billingRouter);
 router.use(accountRouter);
+router.use(brandIdentityRouter);
 
 export default router;
