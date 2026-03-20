@@ -1,0 +1,107 @@
+Implement the UI flow for CLARITY as a premium, minimal, conversion-focused product. Do not redesign the whole app. Improve the existing structure.
+
+Goals:
+- Remove friction
+- Make the product feel finished
+- Keep everything on one page
+- No step flow
+- No empty states
+- No unnecessary choices
+
+Core UI decisions:
+1. Show template chips at the top
+2. Show the full Brainpooling block beneath them
+3. All 5 Brainpooling fields must be visible at once
+4. Clicking a template must instantly autofill all relevant fields
+5. All fields should have sensible prefilled default content from the start
+6. Use one primary CTA only: Generate Content
+7. Show output directly below the input section on the same page
+8. Output must appear inside a clean premium card
+9. Keep Regenerate + length controls in the same output area
+10. Do not use a multi-step wizard, tabs, or hidden flows
+
+Brainpooling fields:
+- What do you want to communicate
+- Who is your target audience
+- What problems do you solve
+- Style
+- Avoid this
+
+Brainpooling UX rules:
+- UI labels should use second-person wording
+- Generated prompt logic can still use first-person internally if needed
+- Style and Avoid This should support both selectable chips and custom user input
+- Add clear but subtle helper text under each field
+- Keep helper text short and premium, not instructional overload
+
+Templates:
+Create a horizontal chip row for:
+- Consultant
+- B2B Company
+- Retail
+- Job Seeker / Student
+- Creative / Marketing
+
+Template behavior:
+- Consultant should be selected by default
+- Clicking a template highlights it clearly
+- Clicking a template autofills all Brainpooling fields immediately
+- After click, keep focus in the same flow and do not interrupt the user
+- If needed, gently scroll the form into view
+
+Layout:
+- Max-width centered layout
+- Clean spacing
+- One accent color only
+- Calm premium styling
+- Strong visual hierarchy
+- Avoid full-width stretched content
+- Keep the CTA visually obvious
+- Use consistent iconography, spacing, and typography
+- Add small info/help icons only where they truly help
+
+Output area:
+- Render directly below the form
+- Use a premium card/container
+- Include:
+  - generated output
+  - Regenerate
+  - length adjustment controls
+  - Copy
+  - Save if already supported
+- Length adjustment should support the existing +/- length logic
+- Regenerating must preserve the current direction, not reset the form
+
+Language:
+- Danish must remain default
+- English toggle can remain supported
+- Ensure translation is fully synced across this UI
+- No mixed-language labels in the interface
+
+Do not change:
+- pricing logic
+- history/export logic
+- subscription logic
+- core product positioning as a structuring tool, not an AI writer
+
+Product tone:
+CLARITY should feel:
+- premium
+- calm
+- clear
+- trustworthy
+- structured
+- not playful
+- not generic AI
+
+Important:
+- Tighten copy where needed so it feels premium and concise
+- Remove anything that feels beta, unfinished, or overly technical
+- Prefer clarity over feature exposure
+- Make the first screen feel useful immediately
+
+Deliver:
+- Updated UI implementation
+- Improved microcopy for this flow
+- Clean component structure
+- Reuse existing app architecture where possible

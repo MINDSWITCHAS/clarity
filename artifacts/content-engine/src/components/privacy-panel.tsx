@@ -86,7 +86,7 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -24 }}
               transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-              className="fixed left-56 top-0 bottom-0 z-50 w-80 bg-card border-r border-border shadow-2xl flex flex-col"
+              className="fixed left-56 top-0 bottom-0 z-50 w-[32rem] bg-card border-r border-border shadow-2xl flex flex-col"
             >
               {/* Header */}
               <div className="px-5 py-4 border-b border-border/50 flex items-center justify-between">
