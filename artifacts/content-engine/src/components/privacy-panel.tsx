@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Shield, Database, Download, Trash2, UserX, ChevronRight, Scale } from "lucide-react";
+import { X, Shield, Database, Download, Trash2, UserX, ChevronRight, Scale, Pencil, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
@@ -31,14 +31,61 @@ type DeleteState = "idle" | "deleting" | "done";
 export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
   const { t } = useI18n();
   const tp = t.privacy;
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUsage } = useAuth();
 
   const [confirmDeleteData, setConfirmDeleteData] = useState(false);
   const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false);
   const [deleteDataState, setDeleteDataState] = useState<DeleteState>("idle");
   const [deleteAccountState, setDeleteAccountState] = useState<DeleteState>("idle");
 
+  const [editingEmail, setEditingEmail] = useState(false);
+  const [emailInput, setEmailInput] = useState("");
+  const [emailSaving, setEmailSaving] = useState(false);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [emailSuccess, setEmailSuccess] = useState(false);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+
   if (!user) return null;
+
+  const handleStartEditEmail = () => {
+    setEmailInput(user.email);
+    setEmailError(null);
+    setEmailSuccess(false);
+    setEditingEmail(true);
+    setTimeout(() => emailInputRef.current?.focus(), 60);
+  };
+
+  const handleSaveEmail = async () => {
+    const trimmed = emailInput.trim().toLowerCase();
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      setEmailError(tp.editEmailInvalid);
+      return;
+    }
+    setEmailSaving(true);
+    setEmailError(null);
+    try {
+      const res = await fetch("/api/account/email", {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: trimmed }),
+      });
+      const data = await res.json() as { ok?: boolean; error?: string };
+      if (!res.ok) {
+        if (res.status === 409) setEmailError(tp.editEmailInUse);
+        else setEmailError(data.error ?? tp.editEmailInvalid);
+        return;
+      }
+      await refreshUsage();
+      setEditingEmail(false);
+      setEmailSuccess(true);
+      setTimeout(() => setEmailSuccess(false), 3000);
+    } catch {
+      setEmailError(tp.editEmailInvalid);
+    } finally {
+      setEmailSaving(false);
+    }
+  };
 
   const memberSince = new Date(user.createdAt ?? Date.now()).toLocaleDateString("da-DK", {
     year: "numeric",
@@ -110,8 +157,84 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
 
                 {/* Mine data */}
                 <Section icon={Database} label={tp.myData} desc={tp.myDataDesc}>
-                  <div className="space-y-2 mt-3">
-                    <DataRow label={tp.email} value={user.email} />
+                  <div className="space-y-3 mt-3">
+
+                    {/* Email — inline editable */}
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="text-[11px] text-muted-foreground/60 font-medium">{tp.email}</span>
+                        {!editingEmail && (
+                          <button
+                            type="button"
+                            onClick={handleStartEditEmail}
+                            className="flex items-center gap-1 text-[11px] font-medium text-brand/70 hover:text-brand transition-colors"
+                          >
+                            <Pencil className="w-3 h-3" />
+                            {tp.editEmail}
+                          </button>
+                        )}
+                      </div>
+
+                      {editingEmail ? (
+                        <div className="space-y-2">
+                          <input
+                            ref={emailInputRef}
+                            type="email"
+                            value={emailInput}
+                            onChange={(e) => { setEmailInput(e.target.value); setEmailError(null); }}
+                            onKeyDown={(e) => { if (e.key === "Enter") handleSaveEmail(); if (e.key === "Escape") setEditingEmail(false); }}
+                            placeholder={tp.editEmailPlaceholder}
+                            className={cn(
+                              "w-full text-sm px-3 py-2 rounded-xl border bg-background",
+                              "placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 transition-all",
+                              emailError
+                                ? "border-destructive/50 focus:ring-destructive/20"
+                                : "border-border/60 focus:ring-brand/25 focus:border-brand/50"
+                            )}
+                          />
+                          {emailError && (
+                            <p className="text-[11px] text-destructive">{emailError}</p>
+                          )}
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={handleSaveEmail}
+                              disabled={emailSaving}
+                              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand text-brand-foreground hover:bg-brand/90 transition-colors disabled:opacity-60"
+                            >
+                              <Check className="w-3 h-3" />
+                              {emailSaving ? tp.editEmailSaving : tp.editEmailSave}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => { setEditingEmail(false); setEmailError(null); }}
+                              disabled={emailSaving}
+                              className="text-xs font-medium px-3 py-1.5 rounded-lg border border-border/60 text-muted-foreground hover:bg-muted/50 transition-colors"
+                            >
+                              {tp.editEmailCancel}
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[12px] text-foreground/80 font-medium truncate">{user.email}</span>
+                          {emailSuccess && (
+                            <AnimatePresence>
+                              <motion.span
+                                initial={{ opacity: 0, scale: 0.9 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0 }}
+                                className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 shrink-0"
+                              >
+                                <Check className="w-3 h-3" />
+                                {tp.editEmailSuccess}
+                              </motion.span>
+                            </AnimatePresence>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
                     <DataRow label={tp.memberSince} value={memberSince} />
                   </div>
                 </Section>
