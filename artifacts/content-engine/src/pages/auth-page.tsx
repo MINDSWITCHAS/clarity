@@ -48,7 +48,7 @@ export default function AuthPage() {
           <span className="font-bold text-lg tracking-tight">Content Engine</span>
         </div>
 
-        <div className="bg-card border border-border/60 rounded-2xl p-7 shadow-sm">
+        <div className="bg-card border border-border/50 rounded-2xl p-7 shadow-md">
           <h1 className="text-lg font-bold mb-1">
             {mode === "login" ? ta.loginTitle : ta.signupTitle}
           </h1>

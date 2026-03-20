@@ -424,10 +424,10 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false }: ResultCardPro
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: delay * 0.07, ease: [0.23, 1, 0.32, 1] }}
-      className="bg-card rounded-xl border border-[#0A66C2]/20 shadow-sm overflow-hidden flex flex-col"
+      className="bg-card rounded-2xl border border-[#0A66C2]/20 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col"
     >
       {/* Card header */}
-      <div className="px-4 py-3 border-b border-border/40 bg-[#0A66C2]/[0.03] flex items-center justify-between gap-3">
+      <div className="px-4 py-3.5 border-b border-border/30 bg-[#0A66C2]/[0.03] flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-[#0A66C2]/10 flex items-center justify-center shrink-0">
             <Layers className="w-3.5 h-3.5 text-[#0A66C2]" />
@@ -734,10 +734,10 @@ function ContentPackCard({ item, delay = 0, showLanguage = false }: ResultCardPr
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: delay * 0.07, ease: [0.23, 1, 0.32, 1] }}
-      className="bg-card rounded-xl border border-primary/20 shadow-sm overflow-hidden flex flex-col"
+      className="bg-card rounded-2xl border border-primary/20 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col"
     >
       {/* Pack header */}
-      <div className="px-4 py-3 border-b border-border/40 bg-primary/[0.03] flex items-center justify-between gap-3">
+      <div className="px-4 py-3.5 border-b border-border/30 bg-primary/[0.03] flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
             <Package2 className="w-3.5 h-3.5 text-primary" />
@@ -835,12 +835,12 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: delay * 0.07, ease: [0.23, 1, 0.32, 1] }}
-      className="group bg-card rounded-xl border border-border/50 shadow-sm hover:shadow-md transition-shadow overflow-hidden flex flex-col"
+      className="group bg-card rounded-2xl border border-border/50 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col"
     >
       {/* Card header */}
-      <div className="px-4 py-3 border-b border-border/40 flex items-center justify-between gap-3 bg-muted/20">
+      <div className="px-4 py-3.5 border-b border-border/30 flex items-center justify-between gap-3 bg-muted/15">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center shrink-0", config.bg)}>
+          <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center shrink-0", config.bg)}>
             <Icon className={cn("w-3.5 h-3.5", config.color)} />
           </div>
           <div className="min-w-0">

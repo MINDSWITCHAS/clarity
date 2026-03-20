@@ -282,10 +282,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Project header */}
-      <div className="px-6 py-3 border-b border-border/50 bg-card/60 shrink-0">
+      <div className="px-6 py-4 border-b border-border/40 bg-card/80 shrink-0">
         <div className="flex items-center gap-2 mb-1">
           <span className="font-bold text-sm">{project.name}</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold uppercase tracking-wide border border-primary/15">
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/10 text-brand font-semibold uppercase tracking-wide border border-brand/20">
             {t.form.activeBadge}
           </span>
         </div>
@@ -306,7 +306,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="p-6 max-w-2xl divide-y divide-border/40 [&>section]:py-6 [&>section:first-child]:pt-0">
+        <div className="p-6 max-w-2xl divide-y divide-border/30 [&>section]:py-8 [&>section:first-child]:pt-0">
 
           {/* ── Templates ── */}
           <section>
@@ -338,22 +338,22 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     type="button"
                     onClick={() => applyTemplate(tpl)}
                     className={cn(
-                      "relative flex flex-col gap-1.5 p-3 rounded-xl border text-left transition-all",
+                      "relative flex flex-col gap-1.5 p-3 rounded-2xl border text-left transition-all duration-150",
                       active
-                        ? "border-primary bg-primary/[0.06] shadow-sm"
-                        : "border-border/60 bg-card hover:border-primary/40 hover:bg-muted/30"
+                        ? "border-brand/50 bg-brand/[0.07] shadow-sm"
+                        : "border-border/60 bg-card hover:border-brand/30 hover:bg-brand/[0.03] hover:shadow-sm"
                     )}
                   >
                     {active && (
-                      <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-primary flex items-center justify-center">
-                        <Check className="w-2.5 h-2.5 text-primary-foreground" />
+                      <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-brand flex items-center justify-center">
+                        <Check className="w-2.5 h-2.5 text-brand-foreground" />
                       </span>
                     )}
                     <div className={cn(
-                      "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors",
-                      active ? "bg-primary/15" : "bg-muted"
+                      "w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors",
+                      active ? "bg-brand/20" : "bg-muted/70"
                     )}>
-                      <Icon className={cn("w-3.5 h-3.5", active ? "text-primary" : "text-muted-foreground")} />
+                      <Icon className={cn("w-3.5 h-3.5", active ? "text-brand" : "text-muted-foreground")} />
                     </div>
                     <div className="min-w-0 pr-4">
                       <p className={cn("text-xs font-semibold leading-tight", active ? "text-foreground" : "text-foreground/80")}>
@@ -414,7 +414,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
             <Textarea
               placeholder={getRolePlaceholder(t.form.steps.sourceTextPlaceholder)}
-              className="min-h-[260px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-brand/20 focus-visible:border-brand/40 rounded-xl resize-y"
+              className="min-h-[260px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:border-brand/60 rounded-2xl resize-y shadow-sm transition-shadow duration-200 placeholder:text-muted-foreground/40"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
             />
@@ -515,10 +515,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     type="button"
                     onClick={() => setCtaPreset(presetId)}
                     className={cn(
-                      "w-full text-left px-4 py-3 rounded-xl border transition-all",
+                      "w-full text-left px-4 py-3 rounded-2xl border transition-all duration-150",
                       ctaPreset === presetId
-                        ? "border-brand/40 bg-brand-muted shadow-sm"
-                        : "border-border/60 bg-card hover:border-brand/20 hover:bg-muted/30"
+                        ? "border-brand/50 bg-brand/[0.07] shadow-sm"
+                        : "border-border/60 bg-card hover:border-brand/25 hover:bg-brand/[0.03]"
                     )}
                   >
                     <div className="flex items-center gap-2">
@@ -571,26 +571,26 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     key={type.id}
                     onClick={() => handleToggleOutput(type.id)}
                     className={cn(
-                      "rounded-xl border cursor-pointer transition-all select-none",
+                      "rounded-2xl border cursor-pointer transition-all duration-150 select-none",
                       isSelected
-                        ? "border-brand/40 bg-brand-muted shadow-sm"
-                        : "border-border/60 bg-card hover:border-brand/30 hover:bg-brand-muted/40"
+                        ? "border-brand/50 bg-brand/[0.07] shadow-sm"
+                        : "border-border/60 bg-card hover:border-brand/30 hover:bg-brand/[0.03] hover:shadow-sm"
                     )}
                   >
-                    <div className="flex items-center gap-3 p-3">
+                    <div className="flex items-center gap-3 p-3.5">
                       <div className={cn(
-                        "w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors",
-                        isSelected ? "bg-brand border-brand text-brand-foreground" : "border-muted-foreground/30"
+                        "w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all duration-150",
+                        isSelected ? "bg-brand border-brand text-brand-foreground shadow-sm" : "border-muted-foreground/25 bg-card"
                       )}>
                         {isSelected && <Check className="w-3 h-3" />}
                       </div>
-                      <Icon className={cn("w-4 h-4 shrink-0", isSelected ? "text-brand" : "text-muted-foreground")} />
+                      <Icon className={cn("w-4 h-4 shrink-0 transition-colors", isSelected ? "text-brand" : "text-muted-foreground/60")} />
                       <div className="min-w-0">
-                        <span className={cn("text-sm font-medium block", isSelected ? "text-foreground" : "text-muted-foreground")}>
+                        <span className={cn("text-sm font-semibold block transition-colors", isSelected ? "text-foreground" : "text-foreground/70")}>
                           {type.label}
                         </span>
                         {type.description && (
-                          <span className={cn("text-[10px] leading-none", isSelected ? "text-brand/70" : "text-muted-foreground/60")}>
+                          <span className={cn("text-[10px] leading-none transition-colors", isSelected ? "text-brand/70" : "text-muted-foreground/50")}>
                             {type.description}
                           </span>
                         )}
@@ -713,7 +713,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={isUploading}
-              className="flex items-center gap-2 px-4 py-2.5 border border-dashed border-border/80 rounded-xl text-sm text-muted-foreground hover:border-primary/40 hover:text-foreground hover:bg-muted/30 transition-all w-full justify-center disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-3 border-2 border-dashed border-border/60 rounded-2xl text-sm text-muted-foreground hover:border-brand/50 hover:text-brand hover:bg-brand/[0.03] transition-all duration-150 w-full justify-center disabled:opacity-50"
             >
               {isUploading ? (
                 <>
@@ -780,7 +780,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </div>
         </div>
       ) : (
-        <div className="border-t border-border/50 bg-card/95 backdrop-blur-md px-6 pt-4 pb-5 shrink-0 space-y-3">
+        <div className="border-t border-border/40 bg-card/98 backdrop-blur-md px-6 pt-5 pb-5 shrink-0 space-y-3 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
           {/* Ghost preview — shown when form not ready yet */}
           {!isReady && !isGenerating && (
             <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-muted/60 border border-border/30">
@@ -810,10 +810,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             className={cn(
               "w-full rounded-2xl h-14 font-bold text-base transition-all duration-200 flex items-center justify-center gap-2.5",
               isReady && !isGenerating
-                ? "bg-brand text-brand-foreground shadow-lg hover:bg-brand/90 hover:shadow-xl hover:-translate-y-0.5 cursor-pointer"
+                ? "bg-brand text-brand-foreground shadow-[0_4px_18px_rgba(37,99,235,0.38)] hover:shadow-[0_6px_24px_rgba(37,99,235,0.45)] hover:-translate-y-0.5 cursor-pointer"
                 : isGenerating
-                ? "bg-brand text-brand-foreground opacity-90 cursor-default"
-                : "bg-muted text-muted-foreground cursor-not-allowed"
+                ? "bg-brand text-brand-foreground shadow-[0_4px_18px_rgba(37,99,235,0.28)] cursor-default"
+                : "bg-muted text-muted-foreground cursor-not-allowed shadow-none"
             )}
           >
             <Sparkles className={cn("w-5 h-5", isGenerating && "animate-pulse")} />
