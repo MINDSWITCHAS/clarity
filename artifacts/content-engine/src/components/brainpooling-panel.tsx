@@ -367,8 +367,8 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
             className={cn(
               "text-xs px-3 py-1.5 rounded-lg border transition-all font-bold",
               isSkabDinEgen
-                ? "bg-foreground text-background border-foreground shadow-sm"
-                : "bg-card border-border/70 text-foreground hover:border-foreground/40 hover:bg-muted/30"
+                ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))] border-[hsl(var(--brand-border))] shadow-sm"
+                : "bg-[hsl(var(--brand-muted))] border-[hsl(var(--brand-border))] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand))] hover:text-[hsl(var(--brand-foreground))] hover:border-[hsl(var(--brand))]"
             )}
           >
             {tb.skabDinEgen}
