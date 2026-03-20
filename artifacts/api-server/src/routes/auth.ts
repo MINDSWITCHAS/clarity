@@ -112,6 +112,7 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
     user: {
       id: user.id,
       email: user.email,
+      createdAt: user.createdAt.toISOString(),
       generationsUsed,
       tier,
       promoDiscount: user.promoDiscount ?? 0,

@@ -7,6 +7,7 @@ import filesRouter from "./files";
 import generationsRouter from "./generations";
 import promoRouter from "./promo";
 import billingRouter from "./billing";
+import accountRouter from "./account";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(contentRouter);
 router.use(generationsRouter);
 router.use(promoRouter);
 router.use(billingRouter);
+router.use(accountRouter);
 
 export default router;

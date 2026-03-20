@@ -4,10 +4,11 @@ import { useProjectMutations } from "@/hooks/use-project-mutations";
 import { ProjectDialog } from "./project-dialog";
 import { HelpDialog } from "./help-dialog";
 import { BillingPanel } from "./billing-panel";
+import { PrivacyPanel } from "./privacy-panel";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut, Crown, AlertTriangle } from "lucide-react";
+import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut, Crown, AlertTriangle, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import {
   AlertDialog,
@@ -58,6 +59,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
   const [billingOpen, setBillingOpen] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
 
   const tier = user?.tier ?? "trial";
   const isPro = tier === "pro";
@@ -311,6 +313,16 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           {t.sidebar.howToUse}
         </button>
 
+        {/* Privacy & data */}
+        <button
+          type="button"
+          onClick={() => setPrivacyOpen(true)}
+          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-xs font-medium"
+        >
+          <Shield className="w-3.5 h-3.5 shrink-0" />
+          {t.sidebar.privacyAndData}
+        </button>
+
         {/* Change role (discreet) */}
         {onRoleChange && (
           <button
@@ -352,6 +364,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         open={billingOpen}
         onClose={() => setBillingOpen(false)}
         onPromoSuccess={async () => { await refreshUsage(); }}
+      />
+
+      <PrivacyPanel
+        open={privacyOpen}
+        onClose={() => setPrivacyOpen(false)}
       />
 
       <ProjectDialog

@@ -14,6 +14,7 @@ export type SubscriptionPlan = "monthly" | "annual";
 export interface AuthUser {
   id: number;
   email: string;
+  createdAt?: string;
   generationsUsed: number;
   tier: UserTier;
   promoDiscount: number;

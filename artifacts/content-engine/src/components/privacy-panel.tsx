@@ -1,0 +1,264 @@
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { X, Shield, Database, Download, Trash2, UserX, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n/use-i18n";
+import { useAuth } from "@/hooks/use-auth";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+interface PrivacyPanelProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+type DeleteState = "idle" | "deleting" | "done";
+
+export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
+  const { t } = useI18n();
+  const tp = t.privacy;
+  const { user, logout } = useAuth();
+
+  const [confirmDeleteData, setConfirmDeleteData] = useState(false);
+  const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false);
+  const [deleteDataState, setDeleteDataState] = useState<DeleteState>("idle");
+  const [deleteAccountState, setDeleteAccountState] = useState<DeleteState>("idle");
+
+  if (!user) return null;
+
+  const memberSince = new Date(user.createdAt ?? Date.now()).toLocaleDateString("da-DK", {
+    year: "numeric",
+    month: "long",
+  });
+
+  const handleDeleteData = async () => {
+    setDeleteDataState("deleting");
+    try {
+      await fetch("/api/account/data", { method: "DELETE", credentials: "include" });
+      setDeleteDataState("done");
+      setTimeout(() => setDeleteDataState("idle"), 3500);
+    } catch {
+      setDeleteDataState("idle");
+    }
+  };
+
+  const handleDeleteAccount = async () => {
+    setDeleteAccountState("deleting");
+    try {
+      await fetch("/api/account", { method: "DELETE", credentials: "include" });
+      setDeleteAccountState("done");
+      setTimeout(() => {
+        logout();
+      }, 2000);
+    } catch {
+      setDeleteAccountState("idle");
+    }
+  };
+
+  return (
+    <>
+      <AnimatePresence>
+        {open && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm"
+              onClick={onClose}
+            />
+            <motion.div
+              initial={{ opacity: 0, x: -24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -24 }}
+              transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+              className="fixed left-56 top-0 bottom-0 z-50 w-80 bg-card border-r border-border shadow-2xl flex flex-col"
+            >
+              {/* Header */}
+              <div className="px-5 py-4 border-b border-border/50 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Shield className="w-4 h-4 text-muted-foreground" />
+                  <h2 className="text-sm font-bold">{tp.title}</h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-5 space-y-5">
+
+                {/* Tagline */}
+                <p className="text-xs text-muted-foreground/70 leading-relaxed">{tp.tagline}</p>
+
+                {/* Mine data */}
+                <Section icon={Database} label={tp.myData} desc={tp.myDataDesc}>
+                  <div className="space-y-2 mt-3">
+                    <DataRow label={tp.email} value={user.email} />
+                    <DataRow label={tp.memberSince} value={memberSince} />
+                  </div>
+                </Section>
+
+                {/* Export */}
+                <Section icon={Download} label={tp.exportData} desc={tp.exportDataDesc}>
+                  <a
+                    href="mailto:export@contentengine.app?subject=Anmod%20om%20dataeksport"
+                    className={cn(
+                      "mt-3 w-full flex items-center justify-between px-3.5 py-2.5",
+                      "rounded-xl border border-border/60 bg-muted/30 hover:bg-muted/60 transition-colors",
+                      "text-sm font-medium text-foreground/80"
+                    )}
+                  >
+                    <span>{tp.exportBtn}</span>
+                    <ChevronRight className="w-4 h-4 text-muted-foreground/50" />
+                  </a>
+                  <p className="text-[11px] text-muted-foreground/50 mt-2 leading-relaxed">{tp.exportNote}</p>
+                </Section>
+
+                {/* Slet data */}
+                <Section icon={Trash2} label={tp.deleteData} desc={tp.deleteDataDesc} destructive>
+                  {deleteDataState === "done" ? (
+                    <p className="mt-3 text-xs font-medium text-emerald-600">{tp.deleteDataSuccess}</p>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-3 w-full border-destructive/30 text-destructive hover:bg-destructive/5 hover:border-destructive/60 transition-all"
+                      onClick={() => setConfirmDeleteData(true)}
+                      disabled={deleteDataState === "deleting"}
+                    >
+                      <Trash2 className="w-3.5 h-3.5 mr-2" />
+                      {deleteDataState === "deleting" ? tp.deleting : tp.deleteDataBtn}
+                    </Button>
+                  )}
+                </Section>
+
+                {/* Slet konto */}
+                <Section icon={UserX} label={tp.deleteAccount} desc={tp.deleteAccountDesc} destructive>
+                  {deleteAccountState === "done" ? (
+                    <p className="mt-3 text-xs font-medium text-emerald-600">{tp.deleteAccountSuccess}</p>
+                  ) : (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-3 w-full border-destructive/40 text-destructive hover:bg-destructive/8 hover:border-destructive transition-all"
+                      onClick={() => setConfirmDeleteAccount(true)}
+                      disabled={deleteAccountState === "deleting"}
+                    >
+                      <UserX className="w-3.5 h-3.5 mr-2" />
+                      {deleteAccountState === "deleting" ? tp.deleting : tp.deleteAccountBtn}
+                    </Button>
+                  )}
+                </Section>
+
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Confirm: delete data */}
+      <AlertDialog open={confirmDeleteData} onOpenChange={setConfirmDeleteData}>
+        <AlertDialogContent className="rounded-2xl max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{tp.deleteDataConfirmTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{tp.deleteDataConfirmText}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tp.cancel}</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+              onClick={() => { setConfirmDeleteData(false); handleDeleteData(); }}
+            >
+              {tp.deleteDataConfirmCta}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* Confirm: delete account */}
+      <AlertDialog open={confirmDeleteAccount} onOpenChange={setConfirmDeleteAccount}>
+        <AlertDialogContent className="rounded-2xl max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{tp.deleteAccountConfirmTitle}</AlertDialogTitle>
+            <AlertDialogDescription>{tp.deleteAccountConfirmText}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{tp.cancel}</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+              onClick={() => { setConfirmDeleteAccount(false); handleDeleteAccount(); }}
+            >
+              {tp.deleteAccountConfirmCta}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
+function Section({
+  icon: Icon,
+  label,
+  desc,
+  destructive = false,
+  children,
+}: {
+  icon: React.ElementType;
+  label: string;
+  desc: string;
+  destructive?: boolean;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className={cn(
+      "rounded-xl border p-4",
+      destructive
+        ? "border-destructive/15 bg-destructive/[0.025]"
+        : "border-border/50 bg-muted/20"
+    )}>
+      <div className="flex items-start gap-2.5">
+        <div className={cn(
+          "w-7 h-7 rounded-lg flex items-center justify-center shrink-0 mt-0.5",
+          destructive ? "bg-destructive/10" : "bg-muted"
+        )}>
+          <Icon className={cn("w-3.5 h-3.5", destructive ? "text-destructive/70" : "text-muted-foreground")} />
+        </div>
+        <div className="min-w-0 flex-1">
+          <p className={cn("text-[13px] font-semibold", destructive ? "text-destructive/90" : "text-foreground")}>
+            {label}
+          </p>
+          <p className="text-[11px] text-muted-foreground/70 mt-0.5 leading-relaxed">{desc}</p>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DataRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-[11px] text-muted-foreground/60 font-medium">{label}</span>
+      <span className="text-[12px] text-foreground/80 font-medium truncate max-w-[160px]">{value}</span>
+    </div>
+  );
+}
