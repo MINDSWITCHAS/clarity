@@ -233,17 +233,17 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
       {/* Bottom nav */}
       <div className="px-3 py-3 border-t border-border/50 space-y-0.5">
         {/* Language toggle */}
-        <div className="flex gap-0.5 mb-1.5 p-0.5 bg-foreground/10 rounded-lg border border-foreground/15">
+        <div className="flex gap-1.5 mb-1.5">
           {(["en", "da"] as Locale[]).map((l) => (
             <button
               key={l}
               type="button"
               onClick={() => setLocale(l)}
               className={cn(
-                "flex-1 py-1.5 rounded-md text-xs font-bold transition-all duration-150",
+                "flex-1 py-1.5 rounded-lg text-xs font-bold transition-all duration-150",
                 locale === l
                   ? "bg-brand text-white shadow-sm"
-                  : "text-foreground/50 hover:text-foreground"
+                  : "bg-muted/80 text-foreground/40 border border-border hover:text-foreground/70"
               )}
             >
               {LOCALE_LABELS[l]}
