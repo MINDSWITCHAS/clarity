@@ -226,7 +226,7 @@ export const translations = {
       annualSavings: "Save €66 per year",
       ctaPrimary: "Start subscription",
       ctaLimited: "Continue with limited access",
-      trust: "Cancel anytime — no commitment",
+      trust: "No commitment. Cancel anytime. 14-day full refund.",
       features: {
         title: "What you get",
         list: [
@@ -635,7 +635,7 @@ export const translations = {
       annualSavings: "Spar 548 kr om året",
       ctaPrimary: "Start abonnement",
       ctaLimited: "Fortsæt med begrænset adgang",
-      trust: "Opsig når som helst – ingen binding",
+      trust: "Ingen binding. Opsig når som helst. 14 dages fuld returret.",
       features: {
         title: "Det får du",
         list: [
