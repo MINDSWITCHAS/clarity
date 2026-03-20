@@ -7,7 +7,7 @@ import {
 } from "@workspace/api-client-react";
 import { ResultCard } from "@/components/result-card";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, Clock, Trash2, RefreshCw, X } from "lucide-react";
+import { Repeat2, Clock, Trash2, RefreshCw, X, TrendingUp } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useI18n } from "@/i18n/use-i18n";
@@ -23,7 +23,7 @@ const TYPE_LABELS: Record<string, string> = {
   facebook_post: "Facebook",
   presentation_outline: "Slides",
   content_pack: "Pack",
-  linkedin_angles: "3 Angles",
+  linkedin_angles: "3 Vinkler",
 };
 
 function formatRelativeTime(dateStr: string): string {
@@ -32,12 +32,12 @@ function formatRelativeTime(dateStr: string): string {
   const mins = Math.floor(diff / 60_000);
   const hours = Math.floor(diff / 3_600_000);
   const days = Math.floor(diff / 86_400_000);
-  if (mins < 1) return "Just now";
-  if (mins < 60) return `${mins}m ago`;
-  if (hours < 24) return `${hours}h ago`;
-  if (days === 1) return "Yesterday";
-  if (days < 7) return `${days}d ago`;
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  if (mins < 1) return "Lige nu";
+  if (mins < 60) return `${mins} min siden`;
+  if (hours < 24) return `${hours}t siden`;
+  if (days === 1) return "I går";
+  if (days < 7) return `${days}d siden`;
+  return date.toLocaleDateString("da-DK", { day: "numeric", month: "short" });
 }
 
 function getOutputTypes(outputs: GeneratedContentItem[]): string[] {
@@ -50,6 +50,7 @@ interface GroupedResultsProps {
 }
 
 function GroupedResults({ items, language }: GroupedResultsProps) {
+  const { t } = useI18n();
   const isBoth = language === "both";
   const langs: Array<"danish" | "english"> = isBoth
     ? ["danish", "english"]
@@ -66,7 +67,7 @@ function GroupedResults({ items, language }: GroupedResultsProps) {
               <div className="flex items-center gap-2 mb-4">
                 <span className="text-sm">{lang === "danish" ? "🇩🇰" : "🇬🇧"}</span>
                 <h3 className="text-sm font-bold">
-                  {lang === "danish" ? "Danish" : "English"}
+                  {lang === "danish" ? t.home.languageDanish : t.home.languageEnglish}
                 </h3>
                 <div className="flex-1 h-px bg-border/50" />
               </div>
@@ -133,30 +134,35 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
     if (selectedId === id) setSelectedId(null);
   };
 
+  const count = (generations as Generation[] | undefined)?.length ?? 0;
+
   return (
     <div className="flex flex-col h-full overflow-hidden bg-background">
       {/* Header */}
       <div className="shrink-0 border-b border-border/50 px-6 py-3.5 bg-card/60 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <Clock className="w-4 h-4 text-muted-foreground" />
-          <h2 className="font-semibold text-sm">{t.history.title}</h2>
-          {generations && (
-            <span className="text-[11px] text-muted-foreground bg-muted rounded-full px-2 py-0.5 font-medium">
-              {generations.length}
-            </span>
-          )}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <Clock className="w-4 h-4 text-muted-foreground shrink-0" />
+          <div className="min-w-0">
+            <h2 className="font-semibold text-sm">{t.history.title}</h2>
+            {count > 0 && (
+              <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-px">
+                <TrendingUp className="w-3 h-3 text-emerald-500" />
+                {count} outputs · {t.history.progressionLabel}
+              </p>
+            )}
+          </div>
         </div>
         <div className="flex items-center gap-1">
           <button
             onClick={() => refetch()}
-            title="Refresh"
+            title="Opdater"
             className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <RefreshCw className="w-3.5 h-3.5" />
           </button>
           <button
             onClick={onClose}
-            title="Close"
+            title="Luk"
             className="w-7 h-7 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
           >
             <X className="w-3.5 h-3.5" />
@@ -216,7 +222,7 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
                         <button
                           onClick={(e) => handleDelete(gen.id, e)}
                           className="opacity-0 group-hover:opacity-100 w-4 h-4 flex items-center justify-center text-muted-foreground hover:text-destructive transition-all rounded"
-                          title="Delete"
+                          title="Slet"
                         >
                           <Trash2 className="w-3 h-3" />
                         </button>
@@ -236,7 +242,7 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
                       ))}
                       {gen.language !== "english" && (
                         <span className="text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded font-medium">
-                          {gen.language === "both" ? "EN+DA" : "DA"}
+                          {gen.language === "both" ? "DA+EN" : "DA"}
                         </span>
                       )}
                     </div>
@@ -268,23 +274,25 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
                     {formatRelativeTime(selected.createdAt)}
                     {" · "}
                     {selected.language === "both"
-                      ? "English + Danish"
+                      ? `${t.home.languageDanish} + ${t.home.languageEnglish}`
                       : selected.language === "danish"
-                      ? "Danish"
-                      : "English"}
+                      ? t.home.languageDanish
+                      : t.home.languageEnglish}
                   </p>
                 </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="shrink-0 gap-1.5 text-xs h-8 rounded-lg"
-                  onClick={() =>
-                    onReuseInput(selected.projectId, selected.projectName, selected.inputText)
-                  }
-                >
-                  <ArrowLeft className="w-3 h-3" />
-                  {t.history.reuseInput}
-                </Button>
+                <div className="flex flex-col items-end gap-1 shrink-0">
+                  <Button
+                    size="sm"
+                    className="gap-1.5 text-xs h-8 rounded-lg"
+                    onClick={() =>
+                      onReuseInput(selected.projectId, selected.projectName, selected.inputText)
+                    }
+                  >
+                    <Repeat2 className="w-3.5 h-3.5" />
+                    {t.history.reuseInput}
+                  </Button>
+                  <p className="text-[10px] text-muted-foreground">{t.history.reuseHint}</p>
+                </div>
               </div>
 
               {/* Source text preview */}

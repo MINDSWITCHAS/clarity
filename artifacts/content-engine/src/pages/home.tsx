@@ -17,7 +17,7 @@ import { RoleChooser, useRoleSetup, ROLE_PREFILLS, type RolePrefills } from "@/c
 import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil } from "lucide-react";
+import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, Save, ArrowRight, Repeat2, LayoutGrid } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -367,7 +367,7 @@ export default function Home() {
                     </div>
                   </div>
                   {/* Quality signals strip */}
-                  <div className="px-6 pb-3 flex items-center gap-4">
+                  <div className="px-6 pb-3 flex items-center gap-3 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
                       {t.home.qualitySignals.map((signal) => (
                         <span
@@ -379,7 +379,11 @@ export default function Home() {
                         </span>
                       ))}
                     </div>
-                    <p className="text-[11px] text-muted-foreground ml-auto shrink-0">
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted-foreground bg-muted/60 border border-border/40 rounded-full px-2.5 py-0.5">
+                      <Save className="w-3 h-3" />
+                      {t.saveSignal}
+                    </span>
+                    <p className="text-[11px] text-muted-foreground ml-auto shrink-0 hidden sm:block">
                       {t.home.reassuranceText}
                     </p>
                   </div>
@@ -405,7 +409,7 @@ export default function Home() {
 
                 {/* Results */}
                 <div className="flex-1 overflow-y-auto">
-                  <div className="p-6 space-y-8 max-w-5xl mx-auto">
+                  <div className="p-6 space-y-8 max-w-5xl mx-auto pb-2">
                     {grouped.map(({ language, byType }) => (
                       <div key={language}>
                         {isBoth && (
@@ -462,6 +466,69 @@ export default function Home() {
                         </div>
                       </div>
                     ))}
+
+                    {/* Next step panel */}
+                    <motion.div
+                      initial={{ opacity: 0, y: 12 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
+                      className="border border-border/50 rounded-2xl bg-card overflow-hidden"
+                    >
+                      <div className="px-5 pt-5 pb-4">
+                        <div className="flex items-center justify-between mb-4">
+                          <div>
+                            <p className="text-sm font-bold text-foreground">{t.nextStep.headline}</p>
+                            <p className="text-xs text-muted-foreground mt-0.5">{t.nextStep.microcopy}</p>
+                          </div>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                          {/* Option 1: New version */}
+                          <button
+                            type="button"
+                            onClick={() => { setResults([]); setShowResults(false); }}
+                            className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                              <Repeat2 className="w-4 h-4 text-primary" />
+                            </div>
+                            <div>
+                              <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{t.nextStep.option1}</p>
+                            </div>
+                            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-primary/60 group-hover:translate-x-0.5 transition-all mt-auto" />
+                          </button>
+
+                          {/* Option 2: New post same direction */}
+                          <button
+                            type="button"
+                            onClick={() => { setResults([]); setShowResults(false); }}
+                            className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
+                              <RefreshCw className="w-4 h-4 text-emerald-600" />
+                            </div>
+                            <div>
+                              <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{t.nextStep.option2}</p>
+                            </div>
+                            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-primary/60 group-hover:translate-x-0.5 transition-all mt-auto" />
+                          </button>
+
+                          {/* Option 3: More formats */}
+                          <button
+                            type="button"
+                            onClick={() => { setResults([]); setShowResults(false); }}
+                            className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center">
+                              <LayoutGrid className="w-4 h-4 text-violet-600" />
+                            </div>
+                            <div>
+                              <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{t.nextStep.option3}</p>
+                            </div>
+                            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-primary/60 group-hover:translate-x-0.5 transition-all mt-auto" />
+                          </button>
+                        </div>
+                      </div>
+                    </motion.div>
                   </div>
                 </div>
               </motion.div>
