@@ -24,6 +24,7 @@ import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useI18n } from "@/i18n/use-i18n";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
+import { useQuickStart, isQuickStartDone, isHintDismissed, dismissHint } from "@/hooks/use-quick-start";
 
 const TYPE_LABELS: Record<string, string> = {
   linkedin_post: "LinkedIn",
@@ -64,7 +65,16 @@ function groupResults(
 }
 
 export default function Home() {
-  const { t } = useI18n();
+  // ── New-user detection (synchronous — must run before hooks) ─────────────────
+  // When the user completes email verification, auth-page sets 'ce-just-verified'
+  // in sessionStorage. We pre-set onboarding keys here so modals never fire.
+  if (typeof window !== "undefined" && sessionStorage.getItem("ce-just-verified") === "1") {
+    sessionStorage.removeItem("ce-just-verified");
+    localStorage.setItem("ce-onboarding-done", "1");
+    localStorage.setItem("ce-role-chosen", "1");
+  }
+
+  const { t, locale } = useI18n();
   const { user, refreshUsage } = useAuth();
   const [activeProjectId, setActiveProjectId] = useLocalStorage<number | null>(
     "ce-active-project",
@@ -85,6 +95,21 @@ export default function Home() {
   const activeProject = projects?.find((p) => p.id === activeProjectId) ?? null;
   const generateMutation = useGenerateContent();
   const createGenerationMutation = useCreateGeneration();
+
+  // ── Quick Start ─────────────────────────────────────────────────────────────
+  const { isInitializing, justInitialized } = useQuickStart({
+    projects,
+    setActiveProjectId: (id) => setActiveProjectId(id),
+    locale,
+  });
+  // Show hint for returning users whose quick-start already ran, or after the
+  // hook completes for brand-new users (justInitialized goes true exactly once).
+  const [showQuickHint, setShowQuickHint] = useState(
+    () => isQuickStartDone() && !isHintDismissed()
+  );
+  useEffect(() => {
+    if (justInitialized && !isHintDismissed()) setShowQuickHint(true);
+  }, [justInitialized]);
 
   // Onboarding
   const onboarding = useOnboarding();
@@ -203,6 +228,8 @@ export default function Home() {
     outputs: ContentOutputRequest[];
   }) => {
     if (!activeProjectId || !activeProject) return;
+    // Dismiss first-run hint
+    if (showQuickHint) { setShowQuickHint(false); dismissHint(); }
     setLastLanguage(data.language);
     setLastInputText(data.inputText);
     setLastCtaPreset(data.ctaPreset);
@@ -315,6 +342,13 @@ export default function Home() {
             onClose={() => setShowHistory(false)}
             onReuseInput={handleReuseInput}
           />
+        ) : isInitializing ? (
+          <div className="flex-1 flex items-center justify-center p-12">
+            <div className="flex flex-col items-center gap-4">
+              <span className="w-8 h-8 border-2 border-brand/30 border-t-brand rounded-full animate-spin" />
+              <p className="text-sm text-muted-foreground">{t.quickStartInitializing}</p>
+            </div>
+          </div>
         ) : !activeProject ? (
           <div className="flex-1 flex items-center justify-center p-12">
             <div className="max-w-sm text-center space-y-5">
@@ -343,7 +377,36 @@ export default function Home() {
             </div>
           </div>
         ) : (
-          <AnimatePresence mode="wait">
+          <>
+            {/* ── Quick-start first-run hint ─────────────────────────────── */}
+            <AnimatePresence>
+              {showQuickHint && !showResults && (
+                <motion.div
+                  key="quick-hint"
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
+                  className="shrink-0 flex items-center justify-between gap-3 px-5 py-2.5 bg-brand/[0.06] border-b border-brand/15"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Zap className="w-3.5 h-3.5 text-brand shrink-0" />
+                    <p className="text-[13px] font-medium text-foreground/80 truncate">
+                      {t.quickStartHint}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => { setShowQuickHint(false); dismissHint(); }}
+                    className="text-muted-foreground hover:text-foreground transition-colors shrink-0"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <AnimatePresence mode="wait">
             {!showResults ? (
               <motion.div
                 key="form"
@@ -660,6 +723,7 @@ export default function Home() {
               </motion.div>
             )}
           </AnimatePresence>
+          </>
         )}
       </main>
 

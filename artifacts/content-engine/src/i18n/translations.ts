@@ -325,6 +325,8 @@ export const translations = {
       option3: "Make it more personal",
     },
     saveSignal: "Saved",
+    quickStartHint: "Press 'Generate content' to see your first result",
+    quickStartInitializing: "Setting up your workspace…",
     generationFailed: "Generation failed",
     generationFailedDesc: "Something went wrong. Please try again.",
     resultCard: {
@@ -974,6 +976,8 @@ export const translations = {
       option3: "Gør den mere personlig",
     },
     saveSignal: "Gemt",
+    quickStartHint: "Tryk 'Generér indhold' for at se dit første resultat",
+    quickStartInitializing: "Gør din arbejdsplads klar…",
     generationFailed: "Genereringen mislykkedes",
     generationFailedDesc: "Noget gik galt. Prøv igen.",
     resultCard: {

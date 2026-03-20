@@ -56,6 +56,7 @@ export default function AuthPage() {
           });
           clearUrlParam("verify");
           if (r.ok) {
+            sessionStorage.setItem("ce-just-verified", "1");
             await refreshUsage();
             setMode("verified");
           } else {
