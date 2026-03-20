@@ -242,8 +242,8 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
               className={cn(
                 "flex-1 py-1.5 rounded-lg text-xs font-bold border-2 transition-all duration-150",
                 locale === l
-                  ? "border-brand text-brand bg-brand/5"
-                  : "border-border text-foreground/40 bg-transparent hover:text-foreground/70 hover:border-border/80"
+                  ? "border-brand text-brand bg-brand/10 shadow-sm"
+                  : "border-foreground/25 text-foreground/50 bg-transparent hover:text-foreground/70"
               )}
             >
               {LOCALE_LABELS[l]}
