@@ -22,7 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useI18n } from "@/i18n/use-i18n";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
 
 const TYPE_LABELS: Record<string, string> = {
@@ -109,6 +109,15 @@ export default function Home() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Locale-aware demo text — updates when UI language changes
+  const localeDemoText = useMemo(() => {
+    const role = getStoredRole();
+    if (!role) return rolePrefills?.demoInputText;
+    const rd = t.form.roleDemoTexts as Record<string, string>;
+    return rd[role] ?? rolePrefills?.demoInputText;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rolePrefills, t]);
+
   // Upgrade dialog state
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [upgradeMode, setUpgradeMode] = useState<"entering-limited" | "limited" | "locked">("limited");
@@ -136,14 +145,14 @@ export default function Home() {
   const canExport = tier === "trial" || tier === "pro" || tier === "promo";
 
   const handleSelectProject = (id: number) => {
-    // Pre-seed demo text into localStorage before the form mounts, so loadFormState always finds it
-    if (id && rolePrefills?.demoInputText) {
+    // Pre-seed locale-aware demo text into localStorage before the form mounts
+    if (id && localeDemoText) {
       try {
         const key = `ce-form-${id}`;
         const saved = localStorage.getItem(key);
         const parsed = saved ? JSON.parse(saved) : {};
         if (!parsed.inputText) {
-          localStorage.setItem(key, JSON.stringify({ ...parsed, inputText: rolePrefills.demoInputText }));
+          localStorage.setItem(key, JSON.stringify({ ...parsed, inputText: localeDemoText }));
         }
       } catch {}
     }
@@ -338,7 +347,7 @@ export default function Home() {
                   project={activeProject}
                   onGenerate={handleGenerate}
                   isGenerating={generateMutation.isPending}
-                  demoInputText={rolePrefills?.demoInputText}
+                  demoInputText={localeDemoText}
                 />
               </motion.div>
             ) : (

@@ -23,11 +23,11 @@ export interface BrainpoolingData {
 
 // ── Skabeloner metadata (locale-independent keys + chip indices) ─────────────
 const SKABELONER_META = [
-  { key: "konsulent",   stilChipIndices: [0, 1, 2, 3], undgaaChipIndices: [5, 1] },
-  { key: "b2b",        stilChipIndices: [7, 0, 5],    undgaaChipIndices: [5, 1] },
-  { key: "detailhandel", stilChipIndices: [6, 11, 8], undgaaChipIndices: [5, 1] },
-  { key: "kreativ",    stilChipIndices: [9, 10, 6],   undgaaChipIndices: [5, 1] },
-  { key: "jobsogende", stilChipIndices: [8, 4, 5],    undgaaChipIndices: [5, 1] },
+  { key: "konsulent",   stilChipIndices: [0, 1, 2, 3], undgaaChipIndices: [4, 1] },
+  { key: "b2b",        stilChipIndices: [7, 0, 5],    undgaaChipIndices: [4, 1] },
+  { key: "detailhandel", stilChipIndices: [6, 11, 8], undgaaChipIndices: [4, 1] },
+  { key: "kreativ",    stilChipIndices: [9, 10, 6],   undgaaChipIndices: [4, 1] },
+  { key: "jobsogende", stilChipIndices: [8, 4, 5],    undgaaChipIndices: [4, 1] },
 ] as const;
 
 export const EMPTY_DATA: BrainpoolingData = {

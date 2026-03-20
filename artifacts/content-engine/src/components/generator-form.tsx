@@ -596,7 +596,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             )}
 
             <Textarea
-              placeholder={getRolePlaceholder(t.form.steps.sourceTextPlaceholder)}
+              placeholder={getRolePlaceholder(t.form.rolePlaceholders as Record<string, string>, t.form.steps.sourceTextPlaceholder)}
               className="min-h-[240px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:border-brand/60 rounded-2xl resize-y shadow-sm transition-shadow duration-200 placeholder:text-muted-foreground/40"
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
