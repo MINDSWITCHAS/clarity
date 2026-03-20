@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { useI18n } from "@/i18n/use-i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -7,6 +8,8 @@ import { Zap, AlertCircle } from "lucide-react";
 
 export default function AuthPage() {
   const { login, signup } = useAuth();
+  const { t } = useI18n();
+  const ta = t.auth;
   const [mode, setMode] = useState<"login" | "signup">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,7 +27,7 @@ export default function AuthPage() {
         await signup(email, password);
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
+      setError(err instanceof Error ? err.message : ta.error);
     } finally {
       setIsLoading(false);
     }
@@ -47,12 +50,10 @@ export default function AuthPage() {
 
         <div className="bg-card border border-border/60 rounded-2xl p-7 shadow-sm">
           <h1 className="text-lg font-bold mb-1">
-            {mode === "login" ? "Welcome back" : "Create your account"}
+            {mode === "login" ? ta.loginTitle : ta.signupTitle}
           </h1>
           <p className="text-sm text-muted-foreground mb-6">
-            {mode === "login"
-              ? "Sign in to access your content projects."
-              : "Start generating great content today."}
+            {mode === "login" ? ta.loginSubtitle : ta.signupSubtitle}
           </p>
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -61,7 +62,7 @@ export default function AuthPage() {
                 htmlFor="email"
                 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider"
               >
-                Email
+                {ta.emailLabel}
               </Label>
               <Input
                 id="email"
@@ -80,13 +81,13 @@ export default function AuthPage() {
                 htmlFor="password"
                 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider"
               >
-                Password
+                {ta.passwordLabel}
               </Label>
               <Input
                 id="password"
                 type="password"
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
-                placeholder={mode === "signup" ? "At least 8 characters" : ""}
+                placeholder={mode === "signup" ? ta.passwordPlaceholder : ""}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
@@ -108,24 +109,20 @@ export default function AuthPage() {
               disabled={isLoading}
             >
               {isLoading
-                ? mode === "login"
-                  ? "Signing in…"
-                  : "Creating account…"
-                : mode === "login"
-                  ? "Sign in"
-                  : "Create account"}
+                ? mode === "login" ? ta.signingIn : ta.creatingAccount
+                : mode === "login" ? ta.signIn : ta.createAccount}
             </Button>
           </form>
         </div>
 
         <p className="text-center text-sm text-muted-foreground mt-5">
-          {mode === "login" ? "Don't have an account? " : "Already have an account? "}
+          {mode === "login" ? ta.noAccount : ta.haveAccount}{" "}
           <button
             type="button"
             onClick={switchMode}
             className="font-semibold text-foreground hover:text-primary transition-colors"
           >
-            {mode === "login" ? "Sign up" : "Sign in"}
+            {mode === "login" ? ta.signUp : ta.signIn}
           </button>
         </p>
       </div>

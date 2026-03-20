@@ -367,9 +367,28 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           <section className={stepClass(1, hasText)}>
             <div className="flex items-center gap-2 mb-1">
               <StepBadge n={1} done={hasText} />
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest flex-1">
                 {t.form.steps.sourceText}
               </span>
+              {/* Voice button — next to label */}
+              {speechSupported && (
+                <button
+                  type="button"
+                  onClick={toggleSpeech}
+                  title={isListening ? t.form.stopRecording : t.form.recordVoice}
+                  className={cn(
+                    "flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium border transition-all shrink-0",
+                    isListening
+                      ? "bg-red-500 text-white border-red-500 shadow-sm animate-pulse"
+                      : "bg-card text-foreground/60 border-border/60 hover:border-brand/50 hover:text-brand hover:bg-brand/5"
+                  )}
+                >
+                  {isListening
+                    ? <><MicOff className="w-3 h-3" />{t.form.stopRecording}</>
+                    : <><Mic className="w-3 h-3" />{t.form.recordVoice}</>
+                  }
+                </button>
+              )}
             </div>
             <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
               {t.form.steps.sourceTextHint}
@@ -391,40 +410,13 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               onChange={(e) => setInputText(e.target.value)}
             />
 
-            <div className="flex items-center justify-between mt-2 gap-3">
-              <div className="flex-1 min-w-0">
-                {inputText.length > 0 && !hasText ? (
-                  <p className="text-xs text-amber-600 flex items-center gap-1.5">
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    {t.form.charsMinimum.replace("{n}", String(inputText.trim().length))}
-                  </p>
-                ) : (
-                  <span className="text-xs text-muted-foreground">
-                    {inputText.length > 0 ? t.form.charCount.replace("{n}", String(inputText.length)) : ""}
-                  </span>
-                )}
-              </div>
-
-              {/* Voice input button — always visible */}
-              {speechSupported && (
-                <button
-                  type="button"
-                  onClick={toggleSpeech}
-                  title={isListening ? t.form.stopRecording : t.form.recordVoice}
-                  className={cn(
-                    "flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium border transition-all shrink-0",
-                    isListening
-                      ? "bg-red-500 text-white border-red-500 shadow-md animate-pulse"
-                      : "bg-card text-foreground/70 border-border hover:border-brand/50 hover:text-brand hover:bg-brand/5"
-                  )}
-                >
-                  {isListening
-                    ? <><MicOff className="w-4 h-4" />{t.form.stopRecording}</>
-                    : <><Mic className="w-4 h-4" />{t.form.recordVoice}</>
-                  }
-                </button>
-              )}
-            </div>
+            {/* Only show warning when typing but below minimum */}
+            {inputText.length > 0 && !hasText && (
+              <p className="text-xs text-amber-600 flex items-center gap-1.5 mt-1.5">
+                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                {t.form.charsMinimum.replace("{n}", String(inputText.trim().length))}
+              </p>
+            )}
           </section>
 
           {/* ── Step 2: Language ── */}

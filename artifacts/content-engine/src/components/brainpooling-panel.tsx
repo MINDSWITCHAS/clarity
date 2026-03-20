@@ -16,9 +16,9 @@ export const STIL_CHIPS = [
 ];
 
 export const UNDGAA_CHIPS = [
-  "Buzzy words", "For generisk", "For langt", "Klichéer", "Gentagelser",
-  "For teknisk", "For kedelig", "Overforklaret", "For aggressiv",
-  "Uden personlighed", "For kompleks", "For intern jargon",
+  "For langt", "Klichéer", "Gentagelser", "For teknisk", "Buzzy words",
+  "For generisk", "For kedelig", "Overforklaret", "For aggressiv",
+  "Upersonligt", "For kompleks", "For intern jargon",
 ];
 
 // ── Data model ──────────────────────────────────────────────────────────────
@@ -36,6 +36,9 @@ export interface BrainpoolingData {
 // ── Skabeloner definitions ──────────────────────────────────────────────────
 export type SkabelonDef = Omit<BrainpoolingData, "skabelon_key"> & { key: string; name: string };
 
+// Same undgå defaults across all templates per spec
+const UNDGAA_DEFAULTS = ["For generisk", "Klichéer"];
+
 export const SKABELONER: SkabelonDef[] = [
   {
     key: "konsulent",
@@ -45,7 +48,7 @@ export const SKABELONER: SkabelonDef[] = [
     problemer_du_loeser: "Uklar retning, ineffektiv struktur og manglende overblik.",
     stil_chips: ["Klar", "Struktureret", "Rolig", "Analytisk"],
     stil_custom: "",
-    undgaa_dette_chips: ["Buzzy words", "For generisk"],
+    undgaa_dette_chips: [...UNDGAA_DEFAULTS],
     undgaa_dette_custom: "",
   },
   {
@@ -56,7 +59,7 @@ export const SKABELONER: SkabelonDef[] = [
     problemer_du_loeser: "Uklare ydelser, lav synlighed og manglende differentiering.",
     stil_chips: ["Professionel", "Klar", "Troværdig"],
     stil_custom: "",
-    undgaa_dette_chips: ["For generisk", "For intern jargon"],
+    undgaa_dette_chips: [...UNDGAA_DEFAULTS],
     undgaa_dette_custom: "",
   },
   {
@@ -67,7 +70,7 @@ export const SKABELONER: SkabelonDef[] = [
     problemer_du_loeser: "Lav synlighed, lav konvertering og uklare produkter.",
     stil_chips: ["Inspirerende", "Igangsættende", "Personlig"],
     stil_custom: "",
-    undgaa_dette_chips: ["For langt", "Overforklaret"],
+    undgaa_dette_chips: [...UNDGAA_DEFAULTS],
     undgaa_dette_custom: "",
   },
   {
@@ -78,7 +81,7 @@ export const SKABELONER: SkabelonDef[] = [
     problemer_du_loeser: "Manglende opmærksomhed, lavt engagement og uklare budskaber.",
     stil_chips: ["Skarp", "Udfordrende", "Inspirerende"],
     stil_custom: "",
-    undgaa_dette_chips: ["For generisk", "Uden personlighed"],
+    undgaa_dette_chips: [...UNDGAA_DEFAULTS],
     undgaa_dette_custom: "",
   },
   {
@@ -89,7 +92,7 @@ export const SKABELONER: SkabelonDef[] = [
     problemer_du_loeser: "Manglende synlighed, uklar profil og svært ved at skille mig ud.",
     stil_chips: ["Personlig", "Direkte", "Troværdig"],
     stil_custom: "",
-    undgaa_dette_chips: ["Klichéer", "For generisk"],
+    undgaa_dette_chips: [...UNDGAA_DEFAULTS],
     undgaa_dette_custom: "",
   },
 ];

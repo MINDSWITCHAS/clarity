@@ -1,0 +1,93 @@
+TYPE	Replit-implementeringsprompt
+MÅL	Gennemgå hele appen og ret alt UI, så alt der skal være på dansk, faktisk er på dansk, når dansk er valgt
+FOKUS	Sprogkonsistens, tydeligere placeholders, bedre hjælpetekster, mere premium dansk copy og enklere onboarding i appen
+VIGTIG_REGEL	Når bruger har valgt dansk, skal al synlig UI-copy være på dansk, inkl. labels, placeholders, hjælpetekster, CTA'er, statusord, tomme states, preview-tekster, default-indhold og systemnære mikrotekster
+OMFANG	Hele appen, ikke kun Input-sektionen
+KONTROL_OPGAVE	Lav en fuld dansk-audit af alle skærme, flows, modaler, felter, cards, tomme states, onboarding-trin, preview-visninger, CTA'er, hjælpetekster og valideringsbeskeder
+KONTROL_METODE	Find og ret alle engelske rester, blandet dansk/engelsk, tekniske feltnavne, placeholder-tekster der ligner rigtigt indhold og copy der ikke føles naturlig på dansk
+EKSEMPEL_FEJL_1	Brainpooling skal ikke stå på engelsk i UI
+EKSEMPEL_FEJL_2	FIELD how_this_brand_sounds må ikke vises i UI
+EKSEMPEL_FEJL_3	FIELD target_audience må ikke vises i UI
+EKSEMPEL_FEJL_4	What this brand does skal oversættes til dansk
+EKSEMPEL_FEJL_5	Purpose and positioning skal oversættes til dansk og gøres tydeligere visuelt
+EKSEMPEL_FEJL_6	Brand profile skal oversættes til dansk
+EKSEMPEL_FEJL_7	Engelsk default-indhold må ikke vises, når dansk er valgt
+SEKTION	Input
+INPUT_NAVN	Brug Input som sektionsnavn, ikke Brainpooling
+INPUT_FELTER	Hvad vil du kommunikere; Hvem er din målgruppe; Problemer du løser; Stil; Undgå dette
+SKABELONER_RÆKKEFØLGE	Skab din egen; Konsulent; B2B virksomhed; Detailhandel; Kreativ / marketing; Ledig / jobsøgende
+SKABELON_DEFAULT	Konsulent
+SKABELON_DEFAULT_VISNING	Forudvalgt med let highlight
+SKABELON_FOKUS	Skab din egen skal stå først og have mere visuel vægt end de øvrige valg, fx fed skrift
+SKABELON_LOGIK	Når bruger vælger en skabelon, prefilles alle 5 Input-felter automatisk, men alt skal kunne redigeres
+SKABELON_EGEN_ADFÆRD	Vælges Skab din egen, vises tomme felter med hjælpetekster
+FELT_1_LABEL	Hvad vil du kommunikere
+FELT_1_HELP	Beskriv kort, hvad du vil sige, dele eller sætte fokus på
+FELT_2_LABEL	Hvem er din målgruppe
+FELT_2_HELP	Beskriv med få ord, hvem der skal se det her, og hvem du gerne vil have opmærksomhed fra
+FELT_3_LABEL	Problemer du løser
+FELT_3_HELP	Beskriv kort hvilke problemer du hjælper med at løse. Det behøver ikke være langt
+FELT_4_LABEL	Stil
+FELT_4_HELP	Vælg gerne flere. Tilføj også gerne dine egne
+FELT_5_LABEL	Undgå dette
+FELT_5_HELP	Vælg gerne flere. Tilføj også gerne dine egne
+TEKSTFELTER_STØRRELSE	Alle fritekstfelter skal være store nok til minimum 5–6 linjer
+GUIDING_PRINCIP	UI skal notche brugeren tydeligt mod det mest logiske næste valg. Alt sekundært tones ned
+CTA_PRIMÆR	Generér indhold
+CTA_LOGIK	Der skal kun være én tydelig primær CTA i Input-flowet
+RESET_LABEL	Reset til standard
+RESET_VISNING	Altid synlig
+RESET_PLACERING	Øverst i Input-sektionen
+STIL_INPUTTYPE	Klikbare chips + mulighed for fri tekst
+STIL_MULTISELECT	Ja
+STIL_STANDARD_CHIPS	Klar; Struktureret; Rolig; Analytisk; Direkte; Troværdig; Inspirerende; Professionel; Personlig; Skarp; Udfordrende; Igangsættende
+STIL_CHIPS_ANTAL	12
+UNDGÅ_INPUTTYPE	Klikbare chips + mulighed for fri tekst
+UNDGÅ_MULTISELECT	Ja
+UNDGÅ_CHIPS_ANTAL	12
+UNDGÅ_STANDARD_CHIPS_RÆKKEFØLGE	For langt; Klichéer; Gentagelser; For teknisk; Buzzy words; For generisk; For kedelig; Overforklaret; For aggressiv; Upersonligt; For kompleks; For intern jargon
+UNDGÅ_DEFAULT_PÅ_TVÆRS	Ja, samme default i alle skabeloner
+BRAND_OPRETTELSE	Ved oprettelse af nyt brand skal sproget også være dansk som default, når dansk er valgt
+BRAND_FELT_LABEL	Firmanavn / brandnavn
+BRAND_FELT_TIDLIGERE	Brandnavn
+BRAND_FELT_PLACEHOLDER	Virksomhedens navn A/S
+BRAND_FELT_PLACEHOLDER_STIL	Placeholder skal være tydeligt nedtonet, så det ligner noget man skriver hen over, ikke et faktisk indholdsfelt
+BRAND_EKSEMPLER_FJERN	ESP; Porto; Amco Corporate
+BRAND_EKSEMPLER_ERSTAT	Brug mere neutrale og meningsfulde placeholders eller ingen faste eksempler, hvis de virker for konkrete
+BRAND_SEKTIONER_PÅ_DANSK	Alt i brand-opsætning skal oversættes til dansk, inkl. labels, hjælpetekster, sektionstitler og default-indhold
+SEKTIONS_TYDELIGHED	Purpose and positioning er i dag for svær at se. Gør sektionstitler tydeligere med bedre kontrast, spacing og hierarki
+KILDETEKST_LABEL	Kildetekst
+KILDETEKST_HELP	Tænk ikke på struktur. Skriv det hele ned, som det falder dig ind – noter, idéer eller halve sætninger. Vi rydder op og gør det skarpt for dig.
+KILDETEKST_FORMÅL	Det skal være meget tydeligt, at brugeren gerne må skrive ustruktureret, frit og uden krav om form
+KILDETEKST_UNDERSTØTTELSE	Gør det klart, at input må være stikord, noter, løs tekst, kort tekst, lang tekst eller rå tanker
+KILDETEKST_UI	Hjælpeteksten skal være synlig nok til at blive læst, men stadig føles rolig og premium
+STEMME_FUNKTION	Stemme-funktionen skal ligge øverst ved siden af Kildetekst, ikke gemt længere nede i flowet
+STEMME_LABEL	Brug en kort dansk label, fx Stemme
+STEMME_FORMÅL	Det skal være tydeligt, at brugeren kan skrive eller indtale sit rå input
+TEGN_TÆLLER	Fjern synlig tekst som fx 235 tegn, hvis den ikke hjælper brugeren fremad
+DANSK_DEFAULTS	Når dansk er valgt, må ingen engelske default-tekster eller preset-tekster stå tilbage i felter eller previews
+MIKROCOPY_STIL	Dansk copy skal være naturlig, kort, premium, tryg og uden halv-engelsk tone
+FORBUDT_COPY	Ingen tekniske feltnavne i UI; ingen interne keys; ingen placeholder-eksempler der ligner færdigt indhold; ingen blandet dansk/engelsk
+PREVIEW_LOGIK	Klik på Generér indhold åbner næste step med hurtigt preview som første visning
+OUTPUT_VALG_TIDSPUNKT	Output-type vælges efter klik på Generér indhold, ikke før
+PREVIEW_FØRST	Ja
+PREVIEW_PRIMÆR_HANDLING	Redigér input
+PREVIEW_SEKUNDÆR_HANDLING	Regenerér
+PREVIEW_OPDATERING	Auto-update ved ændringer i input
+PREVIEW_HASTIGHED	Næsten instant med kort debounce
+UX_PRIORITET_1	Hele oplevelsen skal føles dansk fra ende til anden
+UX_PRIORITET_2	Bruger skal hurtigt forstå hvad der skal skrives, uden at tænke for meget over struktur
+UX_PRIORITET_3	Sektioner og labels skal være lette at se og nemme at scanne
+UX_PRIORITET_4	Det skal være svært at vælge forkert og let at komme videre
+DESIGNRETNING	Rolig og premium, men med klarere hierarki og tydeligere fokus
+IKKE_NU	Native app; flashy design; komplekst multi-step outputvalg før første preview
+LEVERANCEKRAV_1	Lav en komplet liste over alle engelske UI-elementer og blandede sprog-rester og ret dem systematisk
+LEVERANCEKRAV_2	Sørg for at dansk også gælder hjælpetekst, placeholder, CTA, sektionstitler, presets og default-indhold
+LEVERANCEKRAV_3	Erstat alle tekniske feltnavne i UI med læsbare danske labels
+LEVERANCEKRAV_4	Opdater brand-oprettelse med Firmanavn / brandnavn og bedre placeholder-adfærd
+LEVERANCEKRAV_5	Opdater Kildetekst med den nye forklarende hjælpetekst og flyt Stemme ved siden af
+ACCEPTKRITERIE_1	Ingen synlig engelsk eller teknisk UI-copy er tilbage, når dansk er valgt
+ACCEPTKRITERIE_2	Brand-oprettelse føles dansk, tydelig og mere premium
+ACCEPTKRITERIE_3	Kildetekst forklarer klart, at brugeren gerne må skrive frit og ustruktureret
+ACCEPTKRITERIE_4	Undgå dette-chips bruger den nye rækkefølge og det nye ord Upersonligt
+ACCEPTKRITERIE_5	Hele Input-flowet er tydeligt, dansk og let at forstå uden forklaring
