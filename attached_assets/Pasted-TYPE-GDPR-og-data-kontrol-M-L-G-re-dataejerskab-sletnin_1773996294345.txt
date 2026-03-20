@@ -1,0 +1,97 @@
+TYPE	GDPR-og-data-kontrol
+MÅL	Gøre dataejerskab, sletning og privatliv tydeligt, troværdigt og let at handle på
+SEKTION	Konto + settings + onboarding + footer + brand/datahåndtering
+
+DATA_PRINCIP_1	Bruger ejer sine data
+DATA_PRINCIP_2	Bruger kan altid slette sine data
+DATA_PRINCIP_3	Bruger kan altid slette sin konto
+DATA_PRINCIP_4	Bruger skal kunne forstå dette uden juridisk sprog
+DATA_PRINCIP_5	Privatliv og kontrol skal føles tydeligt og trygt
+
+PRIMÆR_TEKST_KORT	Dine data er dine. Du kan altid redigere, eksportere eller slette dem.
+PRIMÆR_TEKST_TONE	Kort, rolig, troværdig, ikke juridisk tung
+
+SETTINGS_SEKTION_LABEL	Privatliv og data
+SETTINGS_PLACERING	Fast synlig i konto/menu/settings
+SETTINGS_UNDERSEKTION_1	Mine data
+SETTINGS_UNDERSEKTION_2	Eksportér data
+SETTINGS_UNDERSEKTION_3	Slet mine data
+SETTINGS_UNDERSEKTION_4	Slet konto
+
+MINE_DATA_LABEL	Mine data
+MINE_DATA_BESKRIVELSE	Se hvad der er gemt om dig, dine brands og dit indhold
+
+EKSPORT_LABEL	Eksportér mine data
+EKSPORT_BESKRIVELSE	Download dine data og dit indhold i et brugbart format
+
+SLET_DATA_LABEL	Slet mine data
+SLET_DATA_BESKRIVELSE	Slet alt indhold, brands, historik og gemte input uden at slette kontoen
+SLET_DATA_OMFANG	Brugers indhold; brands; historik; gemte standarder; referencefiler; metadata der er knyttet til brugerindhold
+SLET_DATA_KNAP	Slet alle mine data
+SLET_DATA_CONFIRM_TITLE	Slet alle dine data?
+SLET_DATA_CONFIRM_TEXT	Dette sletter dit indhold, dine brands, din historik og dine gemte standarder. Handlingen kan ikke fortrydes.
+SLET_DATA_CONFIRM_CTA	Ja, slet mine data
+SLET_DATA_CANCEL	Annullér
+SLET_DATA_SUCCESS	Dine data er slettet
+SLET_DATA_LOGIK	Sletning skal være reel og permanent, ikke kun skjule data i UI
+SLET_DATA_TID	Start sletning med det samme efter bekræftelse
+SLET_DATA_FEEDBACK	Vis tydelig successtatus efter sletning
+
+SLET_KONTO_LABEL	Slet konto
+SLET_KONTO_BESKRIVELSE	Slet din konto og fjern alle tilknyttede data permanent
+SLET_KONTO_KNAP	Slet min konto
+SLET_KONTO_CONFIRM_TITLE	Slet din konto?
+SLET_KONTO_CONFIRM_TEXT	Din konto og alle tilknyttede data slettes permanent. Handlingen kan ikke fortrydes.
+SLET_KONTO_CONFIRM_CTA	Ja, slet min konto
+SLET_KONTO_CANCEL	Annullér
+SLET_KONTO_SUCCESS	Din konto er slettet
+SLET_KONTO_LOGIK	Fuld permanent sletning af konto og data
+SLET_KONTO_POST_ACTION	Log brugeren ud og vis tydelig bekræftelse
+
+BRAND_SLET_LABEL	Slet brand
+BRAND_SLET_CONFIRM_TITLE	Slet dette brand?
+BRAND_SLET_CONFIRM_TEXT	Brandet og tilknyttede standarder slettes permanent.
+BRAND_SLET_CONFIRM_CTA	Ja, slet brand
+BRAND_SLET_SUCCESS	Brandet er slettet
+
+HISTORIK_SLET_LABEL	Slet historik
+HISTORIK_SLET_BESKRIVELSE	Slet tidligere outputs og gemte versioner
+HISTORIK_SLET_KNAP	Slet historik
+
+FOOTER_PRIVATLIV_LINK	Privatliv og data
+FOOTER_PRIVATLIV_TEXT	Dine data er dine. Du kan altid slette dem.
+FOOTER_VISNING	Vis diskret men tydeligt i footer og settings
+
+ONBOARDING_TRYGHEDSTEKST	Dine data er dine, og du kan altid slette dem.
+ONBOARDING_PLACERING	Vis diskret i onboarding eller første settings-reference, ikke som stor blok
+
+INFOIKON_PRIVATLIV	Ja
+INFOIKON_PRIVATLIV_PLACERING	Ved relevante datafelter, upload og referencefiler
+INFOIKON_PRIVATLIV_TEKST	Det du tilføjer her, er dit. Du kan altid redigere eller slette det senere.
+
+REFERENCEFIL_PRIVATLIVSTEKST	Materiale du uploader bruges kun til at hjælpe dig med at skabe bedre indhold og kan altid slettes igen.
+KILDETEKST_PRIVATLIVSTEKST	Det du skriver her, er dit eget materiale og kan altid ændres eller slettes.
+
+GDPR_SPROG	Fjern juridisk snask og skriv det i klart dansk
+GDPR_FORMULERING_1	Dine data er dine
+GDPR_FORMULERING_2	Du kan altid slette dem
+GDPR_FORMULERING_3	Vi gemmer kun det, der hjælper dig med at bruge produktet
+
+ACCOUNT_MENU_TILFØJELSE	Tilføj menupunkt: Privatliv og data
+ACCOUNT_MENU_SYNLIGHED	Det skal være let at finde uden at lede
+
+DELETE_ACTIONS_DESIGN	Destructive actions skal være tydelige men rolige
+DELETE_ACTIONS_COLOR	Brug konsekvent destructive styling
+DELETE_ACTIONS_PLACERING	Synligt i settings og ved relevante objekter
+DELETE_ACTIONS_HOVER	Må ikke være skjult bag hover alene
+
+TRUST_BLOCK_LABEL	Tryk og kontrol
+TRUST_BLOCK_TEXT	Du bestemmer over dine data. Redigér, eksportér eller slet når som helst.
+TRUST_BLOCK_PLACERING	Pricing, settings eller footer som diskret tillidsblok
+
+ACCEPTKRITERIE_1	Bruger kan nemt finde Privatliv og data
+ACCEPTKRITERIE_2	Bruger kan slette egne data uden at kontakte support
+ACCEPTKRITERIE_3	Bruger kan slette konto uden friktion
+ACCEPTKRITERIE_4	Sproget er klart dansk og uden juridisk støj
+ACCEPTKRITERIE_5	Det føles trygt og professionelt
+ACCEPTKRITERIE_6	Sletning er reel og permanent
