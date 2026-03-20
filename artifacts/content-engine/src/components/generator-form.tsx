@@ -974,7 +974,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </div>
         </div>
       ) : (
-        <div className="border-t border-border/40 bg-card/98 backdrop-blur-md px-6 pt-5 pb-5 shrink-0 space-y-3 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+        <div className="border-t border-border/40 bg-card/98 backdrop-blur-md shrink-0 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+          <div className="px-6 pt-5 pb-5 space-y-3 max-w-2xl">
           {/* Ghost preview — shown when form not ready yet */}
           {!isReady && !isGenerating && (
             <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-muted/60 border border-border/30">
@@ -1027,6 +1028,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 {t.form.ctaSpeedSignal}
               </span>
             )}
+          </div>
           </div>
         </div>
       )}
