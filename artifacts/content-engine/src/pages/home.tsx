@@ -118,6 +118,17 @@ export default function Home() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rolePrefills, t]);
 
+  // Locale-aware project dialog prefills — purpose/toneOfVoice/etc in correct language
+  const localeRolePrefills = useMemo(() => {
+    if (!rolePrefills) return null;
+    const role = getStoredRole();
+    if (!role) return rolePrefills;
+    const pd = (t.form.rolePrefillData as Record<string, Record<string, string>>)[role];
+    if (!pd) return rolePrefills;
+    return { ...rolePrefills, ...pd };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rolePrefills, t]);
+
   // Upgrade dialog state
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [upgradeMode, setUpgradeMode] = useState<"entering-limited" | "limited" | "locked">("limited");
@@ -294,7 +305,7 @@ export default function Home() {
         onSelectProject={handleSelectProject}
         onShowHistory={handleShowHistory}
         historyActive={showHistory}
-        rolePrefills={rolePrefills}
+        rolePrefills={localeRolePrefills}
         onRoleChange={() => setShowRoleChooser(true)}
       />
 
