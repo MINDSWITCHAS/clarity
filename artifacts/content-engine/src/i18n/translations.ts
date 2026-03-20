@@ -153,6 +153,14 @@ export const translations = {
       option3: "Expand to more formats",
       microcopy: "Build on it — don't start over",
     },
+    feedback: {
+      effectSignal: "You now have a finished starting point",
+      timeSignal: "This took a few seconds",
+      headline: "Your text is ready — want to sharpen it further?",
+      option1: "Make it more direct",
+      option2: "Make it shorter",
+      option3: "Make it more personal",
+    },
     saveSignal: "Saved",
     history: {
       title: "Your previous outputs",
@@ -535,6 +543,14 @@ export const translations = {
       option2: "Lav et nyt opslag fra samme retning",
       option3: "Udvid til flere formater",
       microcopy: "Byg videre – start ikke forfra",
+    },
+    feedback: {
+      effectSignal: "Du har nu et færdigt udgangspunkt",
+      timeSignal: "Dette tog få sekunder",
+      headline: "Din tekst er klar – vil du gøre den endnu skarpere?",
+      option1: "Gør den mere direkte",
+      option2: "Gør den kortere",
+      option3: "Gør den mere personlig",
     },
     saveSignal: "Gemt",
     history: {

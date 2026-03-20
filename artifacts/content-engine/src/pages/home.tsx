@@ -17,7 +17,7 @@ import { RoleChooser, useRoleSetup, ROLE_PREFILLS, type RolePrefills } from "@/c
 import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, Save, ArrowRight, Repeat2, LayoutGrid } from "lucide-react";
+import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, Save, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -109,6 +109,7 @@ export default function Home() {
   // Upgrade dialog state
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [upgradeMode, setUpgradeMode] = useState<"entering-limited" | "limited" | "locked">("limited");
+  const [showAhaBanner, setShowAhaBanner] = useState(false);
   const prevTierRef = useRef(user?.tier);
 
   // Detect tier transitions to show upgrade dialog automatically
@@ -200,6 +201,7 @@ export default function Home() {
       });
       setResults(response.items);
       setShowResults(true);
+      setShowAhaBanner(true);
 
       // Refresh usage so tier transitions are detected
       await refreshUsage();
@@ -350,6 +352,7 @@ export default function Home() {
                         onClick={() => {
                           setResults([]);
                           setShowResults(false);
+                          setShowAhaBanner(false);
                         }}
                         className="shrink-0 gap-1.5 text-sm h-8"
                       >
@@ -358,7 +361,7 @@ export default function Home() {
                       </Button>
                       <Button
                         size="sm"
-                        onClick={() => setShowResults(false)}
+                        onClick={() => { setShowResults(false); setShowAhaBanner(false); }}
                         className="shrink-0 gap-1.5 text-sm h-8"
                       >
                         <Pencil className="w-3.5 h-3.5" />
@@ -410,6 +413,64 @@ export default function Home() {
                 {/* Results */}
                 <div className="flex-1 overflow-y-auto">
                   <div className="p-6 space-y-8 max-w-5xl mx-auto pb-2">
+
+                    {/* Aha banner — activation signal */}
+                    <AnimatePresence>
+                      {showAhaBanner && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
+                          className="relative bg-gradient-to-r from-emerald-50 to-emerald-50/60 border border-emerald-200/70 rounded-2xl px-5 py-4 overflow-hidden"
+                        >
+                          {/* Dismiss */}
+                          <button
+                            type="button"
+                            onClick={() => setShowAhaBanner(false)}
+                            className="absolute top-3 right-3 w-6 h-6 flex items-center justify-center text-emerald-400 hover:text-emerald-700 transition-colors rounded"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* Top row: signals */}
+                          <div className="flex items-center gap-3 mb-3">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+                              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                              {t.feedback.effectSignal}
+                            </span>
+                            <span className="w-px h-3 bg-emerald-200" />
+                            <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600/80">
+                              <Zap className="w-3 h-3 shrink-0" />
+                              {t.feedback.timeSignal}
+                            </span>
+                          </div>
+
+                          {/* Headline + options */}
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <Wand2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                              <p className="text-sm font-semibold text-emerald-900">
+                                {t.feedback.headline}
+                              </p>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {([t.feedback.option1, t.feedback.option2, t.feedback.option3] as string[]).map((opt) => (
+                                <button
+                                  key={opt}
+                                  type="button"
+                                  onClick={() => { setShowAhaBanner(false); setShowResults(false); }}
+                                  className="text-xs font-semibold text-emerald-700 bg-white border border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50 rounded-full px-3 py-1 transition-all"
+                                >
+                                  {opt}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
                     {grouped.map(({ language, byType }) => (
                       <div key={language}>
                         {isBoth && (
@@ -485,7 +546,7 @@ export default function Home() {
                           {/* Option 1: New version */}
                           <button
                             type="button"
-                            onClick={() => { setResults([]); setShowResults(false); }}
+                            onClick={() => { setResults([]); setShowResults(false); setShowAhaBanner(false); }}
                             className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
                           >
                             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
@@ -500,7 +561,7 @@ export default function Home() {
                           {/* Option 2: New post same direction */}
                           <button
                             type="button"
-                            onClick={() => { setResults([]); setShowResults(false); }}
+                            onClick={() => { setResults([]); setShowResults(false); setShowAhaBanner(false); }}
                             className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
                           >
                             <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
@@ -515,7 +576,7 @@ export default function Home() {
                           {/* Option 3: More formats */}
                           <button
                             type="button"
-                            onClick={() => { setResults([]); setShowResults(false); }}
+                            onClick={() => { setResults([]); setShowResults(false); setShowAhaBanner(false); }}
                             className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
                           >
                             <div className="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center">
