@@ -17,7 +17,7 @@ import { RoleChooser, useRoleSetup, ROLE_PREFILLS, type RolePrefills } from "@/c
 import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle } from "lucide-react";
+import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -309,62 +309,79 @@ export default function Home() {
                 className="flex-1 flex flex-col overflow-hidden"
               >
                 {/* Results header */}
-                <div className="px-6 py-3.5 border-b border-border/50 bg-card/60 flex items-center justify-between gap-4 shrink-0">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <button
-                      onClick={() => setShowResults(false)}
-                      className="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors shrink-0"
-                    >
-                      <ArrowLeft className="w-4 h-4" />
-                      {t.home.back}
-                    </button>
-                    <div className="w-px h-4 bg-border shrink-0" />
-                    <div>
-                      <p className="text-sm font-semibold">{t.home.resultsTitle}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {results.length} outputs ·{" "}
-                        {activeProject.name} ·{" "}
+                <div className="border-b border-border/50 bg-card/80 shrink-0">
+                  {/* Top row: title + actions */}
+                  <div className="px-6 py-3.5 flex items-center justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="text-base font-bold text-foreground leading-tight">{t.home.resultsTitle}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {t.home.resultsSubtitle} ·{" "}
                         {isBoth
-                          ? "Danish & English"
+                          ? t.home.languageBoth
                           : lastLanguage === "danish"
-                          ? "Danish"
-                          : "English"}
+                          ? t.home.languageDanish
+                          : t.home.languageEnglish}
                       </p>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {(isLimited || isLocked) && (
-                      <button
-                        type="button"
+                    <div className="flex items-center gap-2 shrink-0">
+                      {(isLimited || isLocked) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUpgradeMode(isLocked ? "locked" : "limited");
+                            setUpgradeOpen(true);
+                          }}
+                          className="flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:text-amber-900 transition-colors px-2.5 py-1.5 bg-amber-50 border border-amber-200/60 rounded-lg"
+                        >
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                          {t.sidebar.upgrade}
+                        </button>
+                      )}
+                      {canExport && (
+                        <ExportButton
+                          items={results}
+                          projectName={activeProject.name}
+                          language={lastLanguage}
+                        />
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
                         onClick={() => {
-                          setUpgradeMode(isLocked ? "locked" : "limited");
-                          setUpgradeOpen(true);
+                          setResults([]);
+                          setShowResults(false);
                         }}
-                        className="flex items-center gap-1.5 text-xs font-semibold text-amber-700 hover:text-amber-900 transition-colors px-2.5 py-1.5 bg-amber-50 border border-amber-200/60 rounded-lg"
+                        className="shrink-0 gap-1.5 text-sm h-8"
                       >
-                        <AlertTriangle className="w-3.5 h-3.5" />
-                        {t.sidebar.upgrade}
-                      </button>
-                    )}
-                    {canExport && (
-                      <ExportButton
-                        items={results}
-                        projectName={activeProject.name}
-                        language={lastLanguage}
-                      />
-                    )}
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => {
-                        setResults([]);
-                        setShowResults(false);
-                      }}
-                      className="shrink-0 gap-1.5 text-sm h-8"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      {t.home.regenerate}
-                    </Button>
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        {t.home.regenerate}
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => setShowResults(false)}
+                        className="shrink-0 gap-1.5 text-sm h-8"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                        {t.home.back}
+                      </Button>
+                    </div>
+                  </div>
+                  {/* Quality signals strip */}
+                  <div className="px-6 pb-3 flex items-center gap-4">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {t.home.qualitySignals.map((signal) => (
+                        <span
+                          key={signal}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/60 rounded-full px-2.5 py-0.5"
+                        >
+                          <CheckCircle2 className="w-3 h-3" />
+                          {signal}
+                        </span>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-muted-foreground ml-auto shrink-0">
+                      {t.home.reassuranceText}
+                    </p>
                   </div>
                 </div>
 
@@ -398,7 +415,7 @@ export default function Home() {
                                 {language === "danish" ? "🇩🇰" : "🇬🇧"}
                               </span>
                               <h2 className="text-base font-bold">
-                                {language === "danish" ? "Danish" : "English"}
+                                {language === "danish" ? t.home.languageDanish : t.home.languageEnglish}
                               </h2>
                             </div>
                             <div className="flex-1 h-px bg-border/60" />
@@ -415,7 +432,7 @@ export default function Home() {
                                   </h3>
                                   {items.length > 1 && (
                                     <span className="text-xs text-muted-foreground bg-muted rounded px-1.5 py-0.5">
-                                      {items.length} variations
+                                      {items.length} {t.home.variationsLabel}
                                     </span>
                                   )}
                                   <div className="flex-1 h-px bg-border/40" />

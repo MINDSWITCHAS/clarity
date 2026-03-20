@@ -33,14 +33,14 @@ function RestrictedOverlay() {
   return (
     <div className="border-t border-upgrade-border/50 bg-upgrade-muted/60 px-4 py-2.5 flex items-center justify-between gap-3">
       <p className="text-[11px] text-upgrade font-medium">
-        Upgrade to see full content &amp; enable copy
+        Opgradér for at se alt indhold og aktivere kopiering
       </p>
       <button
         type="button"
         onClick={() => window.open("mailto:upgrade@contentengine.app?subject=Upgrade%20Content%20Engine", "_blank")}
         className="text-[11px] font-semibold text-upgrade hover:text-upgrade/80 flex items-center gap-1 shrink-0 transition-colors"
       >
-        Upgrade <ArrowRight className="w-3 h-3" />
+        Opgradér <ArrowRight className="w-3 h-3" />
       </button>
     </div>
   );
@@ -149,7 +149,7 @@ function useCopy(text: string, delay = 2000) {
 
 // ─── CopyButton ────────────────────────────────────────────────────────────────
 
-function CopyButton({ text, label = "Copy", size = "sm", className }: { text: string; label?: string; size?: "sm" | "xs"; className?: string }) {
+function CopyButton({ text, label = "Kopiér", size = "sm", className }: { text: string; label?: string; size?: "sm" | "xs"; className?: string }) {
   const isRestricted = useRestricted();
   const { copied, copy } = useCopy(text);
   if (isRestricted) return null;
@@ -169,7 +169,7 @@ function CopyButton({ text, label = "Copy", size = "sm", className }: { text: st
       )}
     >
       {copied ? <CheckCircle2 className="w-3 h-3 shrink-0" /> : <Copy className="w-3 h-3 shrink-0" />}
-      {copied ? "Copied" : label}
+      {copied ? "Kopieret" : label}
     </button>
   );
 }
@@ -235,13 +235,13 @@ function VisualBriefPanel({ raw }: { raw: string }) {
         <div className="flex items-center gap-2">
           <Palette className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
           <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/80">
-            Visual Brief
+            Visuelt brief
           </span>
         </div>
         <div className="flex items-center gap-2">
           {open && (
             <span onClick={(e) => e.stopPropagation()}>
-              <CopyButton text={briefText} label="Copy brief" size="xs" />
+              <CopyButton text={briefText} label="Kopiér brief" size="xs" />
             </span>
           )}
           {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/40" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/40" />}
@@ -321,7 +321,7 @@ const ANGLE_TAB_COLORS = [
   { badge: "bg-emerald-100 text-emerald-700", active: "border-emerald-500 text-emerald-700" },
 ];
 
-const ANGLE_DESCRIPTIONS = ["Insight-driven", "Contrarian", "Practical"];
+const ANGLE_DESCRIPTIONS = ["Indsigtsbaseret", "Kontrær", "Praktisk"];
 
 function AccordionSection({
   icon: Icon,
@@ -373,7 +373,7 @@ function AccordionSection({
                 )}
               >
                 {copied ? <CheckCircle2 className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                {copied ? "Copied" : "Copy"}
+                {copied ? "Kopieret" : "Kopiér"}
               </button>
             </span>
           )}
@@ -434,14 +434,14 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false }: ResultCardPro
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold">3 LinkedIn Angles</span>
+              <span className="text-sm font-semibold">3 LinkedIn Vinkler</span>
               {showLanguage && (
                 <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground bg-muted rounded px-1.5 py-0.5">
                   {item.language === "danish" ? "🇩🇰 DK" : "🇬🇧 EN"}
                 </span>
               )}
             </div>
-            <p className="text-[10px] text-muted-foreground">Posts · Short version · Slides · Visual brief</p>
+            <p className="text-[10px] text-muted-foreground">Opslag · Kort version · Slides · Visuelt brief</p>
           </div>
         </div>
         {!isRestricted && (
@@ -455,7 +455,7 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false }: ResultCardPro
             )}
           >
             {copiedAll ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            {copiedAll ? "Copied!" : "Copy all"}
+            {copiedAll ? "Kopieret!" : "Kopiér alt"}
           </Button>
         )}
       </div>
@@ -516,7 +516,7 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false }: ResultCardPro
           icon={Twitter}
           iconColor="text-foreground"
           iconBg="bg-foreground/8"
-          label="Short Version"
+          label="Kort version"
           sublabel="X · Instagram"
           copyText={shortVersion}
         >
@@ -530,7 +530,7 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false }: ResultCardPro
           icon={Presentation}
           iconColor="text-violet-600"
           iconBg="bg-violet-50"
-          label="Presentation"
+          label="Præsentation"
           sublabel={`${presentation.length} slides`}
           copyText={presentation.join("\n")}
         >
@@ -757,7 +757,7 @@ function ContentPackCard({ item, delay = 0, showLanguage = false }: ResultCardPr
               )}
             </div>
             <p className="text-[10px] text-muted-foreground">
-              Carousel · Post text · Short text · Visual style
+              Carousel · Posttekst · Kort tekst · Visuelt look
             </p>
           </div>
         </div>
@@ -773,7 +773,7 @@ function ContentPackCard({ item, delay = 0, showLanguage = false }: ResultCardPr
             )}
           >
             {copiedAll ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            {copiedAll ? "Copied!" : "Copy all"}
+            {copiedAll ? "Kopieret!" : "Kopiér alt"}
           </Button>
         )}
       </div>
@@ -873,7 +873,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
             )}
           >
             {copied ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span className="text-xs">{copied ? "Copied!" : "Copy"}</span>
+            <span className="text-xs">{copied ? "Kopieret!" : "Kopiér"}</span>
           </Button>
         )}
       </div>
@@ -889,7 +889,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
             <div className="flex items-center gap-2">
               <Zap className="w-3.5 h-3.5 text-upgrade shrink-0" />
               <span className="text-[11px] font-semibold uppercase tracking-widest text-upgrade/80">
-                Hook options
+                Hook-muligheder
               </span>
               <span className="text-[10px] text-upgrade/50 font-medium">{hooks.length}</span>
             </div>
@@ -938,7 +938,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
             <div className="flex items-center gap-2">
               <Palette className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
               <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/80">
-                Visual Brief
+                Visuelt brief
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -952,7 +952,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false }: ResultCar
                   )}
                 >
                   {copiedBrief ? <CheckCircle2 className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                  {copiedBrief ? "Copied" : "Copy brief"}
+                  {copiedBrief ? "Kopieret" : "Kopiér brief"}
                 </button>
               )}
               {briefExpanded
