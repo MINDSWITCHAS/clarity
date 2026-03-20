@@ -60,7 +60,11 @@ async function buildAll() {
     bundle: true,
     format: "cjs",
     outfile: path.resolve(distDir, "index.cjs"),
+    banner: {
+      js: `var __importMetaUrl=(function(){if(typeof __filename!=="undefined"){try{return require("url").pathToFileURL(__filename).href;}catch(e){}}return"file://";})();`,
+    },
     define: {
+      "import.meta.url": "__importMetaUrl",
       "process.env.NODE_ENV": '"production"',
     },
     minify: true,
