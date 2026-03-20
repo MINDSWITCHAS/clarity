@@ -1,0 +1,127 @@
+import { Resend } from "resend";
+
+function getResend(): Resend {
+  const key = process.env.RESEND_API_KEY;
+  if (!key) throw new Error("RESEND_API_KEY is not set");
+  return new Resend(key);
+}
+
+function getFrom(): string {
+  return process.env.EMAIL_FROM ?? "CLARITY <no-reply@clarity.app>";
+}
+
+function getAppUrl(): string {
+  return (
+    process.env.APP_URL ??
+    (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : null) ??
+    "http://localhost:5173"
+  );
+}
+
+function baseTemplate(title: string, preheader: string, body: string): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${title}</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #f0f2f7; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; -webkit-font-smoothing: antialiased; }
+  .preheader { display: none; max-height: 0; overflow: hidden; }
+  .wrapper { padding: 48px 16px; }
+  .card { background: #ffffff; border-radius: 16px; max-width: 480px; margin: 0 auto; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .header { padding: 32px 40px 0; }
+  .logo { display: flex; align-items: center; gap: 8px; }
+  .logo-icon { font-size: 16px; }
+  .logo-name { font-size: 13px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #111827; }
+  .body { padding: 28px 40px 36px; }
+  h1 { font-size: 22px; font-weight: 700; color: #111827; line-height: 1.3; margin-bottom: 12px; }
+  p { font-size: 14px; color: #6b7280; line-height: 1.6; margin-bottom: 16px; }
+  .cta { display: inline-block; margin: 8px 0 20px; background: #2563eb; color: #ffffff !important; text-decoration: none; font-size: 14px; font-weight: 600; padding: 12px 28px; border-radius: 10px; }
+  .divider { height: 1px; background: #f3f4f6; margin: 20px 0; }
+  .link-fallback { font-size: 12px; color: #9ca3af; word-break: break-all; }
+  .link-fallback a { color: #6b7280; }
+  .footer { padding: 20px 40px; background: #f9fafb; border-top: 1px solid #f3f4f6; }
+  .footer p { font-size: 11px; color: #9ca3af; margin: 0; }
+</style>
+</head>
+<body>
+<span class="preheader">${preheader}</span>
+<div class="wrapper">
+  <div class="card">
+    <div class="header">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-name">CLARITY</span>
+      </div>
+    </div>
+    <div class="body">
+      ${body}
+    </div>
+    <div class="footer">
+      <p>Du modtager denne email fra CLARITY. Hvis du ikke har oprettet en konto, kan du ignorere denne email.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>`;
+}
+
+export async function sendPasswordResetEmail(to: string, token: string): Promise<void> {
+  const resetUrl = `${getAppUrl()}/?reset=${token}`;
+  const html = baseTemplate(
+    "Nulstil din adgangskode — CLARITY",
+    "Klik på linket herunder for at nulstille din adgangskode.",
+    `
+    <h1>Nulstil din adgangskode</h1>
+    <p>Vi har modtaget en anmodning om at nulstille adgangskoden til din CLARITY-konto. Klik på knappen herunder for at vælge en ny adgangskode.</p>
+    <a href="${resetUrl}" class="cta">Nulstil adgangskode</a>
+    <p>Linket er gyldigt i <strong>1 time</strong>. Hvis du ikke har anmodet om dette, kan du ignorere denne email — din konto er sikker.</p>
+    <div class="divider"></div>
+    <p class="link-fallback">Virker knappen ikke? Kopiér dette link i din browser:<br/><a href="${resetUrl}">${resetUrl}</a></p>
+    `
+  );
+
+  const resend = getResend();
+  const { error } = await resend.emails.send({
+    from: getFrom(),
+    to,
+    subject: "Nulstil din adgangskode",
+    html,
+  });
+
+  if (error) {
+    console.error("Failed to send password reset email:", error);
+    throw new Error("Failed to send password reset email");
+  }
+}
+
+export async function sendVerificationEmail(to: string, token: string): Promise<void> {
+  const verifyUrl = `${getAppUrl()}/?verify=${token}`;
+  const html = baseTemplate(
+    "Bekræft din email — CLARITY",
+    "Ét klik og du er klar til at bruge CLARITY.",
+    `
+    <h1>Velkommen til CLARITY</h1>
+    <p>Tak fordi du oprettede en konto. Klik på knappen herunder for at bekræfte din email og aktivere din konto.</p>
+    <a href="${verifyUrl}" class="cta">Bekræft min email</a>
+    <p>Linket er gyldigt i <strong>24 timer</strong>. Hvis du ikke har oprettet en konto, kan du ignorere denne email.</p>
+    <div class="divider"></div>
+    <p class="link-fallback">Virker knappen ikke? Kopiér dette link i din browser:<br/><a href="${verifyUrl}">${verifyUrl}</a></p>
+    `
+  );
+
+  const resend = getResend();
+  const { error } = await resend.emails.send({
+    from: getFrom(),
+    to,
+    subject: "Bekræft din email — CLARITY",
+    html,
+  });
+
+  if (error) {
+    console.error("Failed to send verification email:", error);
+    throw new Error("Failed to send verification email");
+  }
+}

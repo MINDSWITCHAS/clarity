@@ -28,7 +28,7 @@ export interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  signup: (email: string, password: string) => Promise<void>;
+  signup: (email: string, password: string) => Promise<{ requiresVerification: boolean }>;
   logout: () => Promise<void>;
   refreshUsage: () => Promise<void>;
 }
@@ -70,13 +70,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       credentials: "include",
     });
     const data = await r.json();
-    if (!r.ok) throw new Error(data.error ?? "Login failed");
+    if (!r.ok) {
+      const err = new Error(data.error ?? "Login failed") as Error & { code?: string };
+      if (data.code) err.code = data.code;
+      throw err;
+    }
     setUser(data.user ?? null);
     queryClient.invalidateQueries();
     await refreshUsage();
   };
 
-  const signup = async (email: string, password: string) => {
+  const signup = async (email: string, password: string): Promise<{ requiresVerification: boolean }> => {
     const r = await fetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -85,9 +89,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
     const data = await r.json();
     if (!r.ok) throw new Error(data.error ?? "Signup failed");
-    setUser(data.user ?? null);
-    queryClient.invalidateQueries();
-    await refreshUsage();
+    if (data.requiresVerification) {
+      return { requiresVerification: true };
+    }
+    // Legacy path: immediate login (no verification required)
+    if (data.user) {
+      setUser(data.user);
+      queryClient.invalidateQueries();
+      await refreshUsage();
+    }
+    return { requiresVerification: false };
   };
 
   const logout = async () => {

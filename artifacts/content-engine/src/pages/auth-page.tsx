@@ -4,28 +4,34 @@ import { useI18n } from "@/i18n/use-i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Zap, AlertCircle, CheckCircle2, ArrowLeft } from "lucide-react";
+import { Zap, AlertCircle, CheckCircle2, ArrowLeft, Mail } from "lucide-react";
 
-type AuthMode = "login" | "signup" | "forgot" | "reset";
+type AuthMode = "login" | "signup" | "forgot" | "reset" | "verify-sent" | "verifying" | "verified";
 
-function getResetToken(): string | null {
+function getUrlParam(key: string): string | null {
   const params = new URLSearchParams(window.location.search);
-  return params.get("reset");
+  return params.get(key);
 }
 
-function clearResetToken() {
+function clearUrlParam(key: string) {
   const url = new URL(window.location.href);
-  url.searchParams.delete("reset");
+  url.searchParams.delete(key);
   window.history.replaceState({}, "", url.toString());
 }
 
 export default function AuthPage() {
-  const { login, signup } = useAuth();
+  const { login, signup, refreshUsage } = useAuth();
   const { t } = useI18n();
   const ta = t.auth;
 
-  const resetToken = getResetToken();
-  const [mode, setMode] = useState<AuthMode>(resetToken ? "reset" : "login");
+  const resetToken = getUrlParam("reset");
+  const verifyToken = getUrlParam("verify");
+
+  const [mode, setMode] = useState<AuthMode>(() => {
+    if (verifyToken) return "verifying";
+    if (resetToken) return "reset";
+    return "login";
+  });
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -35,24 +41,58 @@ export default function AuthPage() {
   const [forgotDone, setForgotDone] = useState(false);
   const [resetDone, setResetDone] = useState(false);
   const [resetErr, setResetErr] = useState("");
+  const [resendSent, setResendSent] = useState(false);
+  const [isNotVerified, setIsNotVerified] = useState(false);
+  const [verifyError, setVerifyError] = useState("");
 
+  // Auto-verify when token is in URL
   useEffect(() => {
-    // If a reset token appears after initial render, switch to reset mode
-    if (resetToken) setMode("reset");
+    if (verifyToken && mode === "verifying") {
+      (async () => {
+        setIsLoading(true);
+        try {
+          const r = await fetch(`/api/auth/verify-email?token=${encodeURIComponent(verifyToken)}`, {
+            credentials: "include",
+          });
+          clearUrlParam("verify");
+          if (r.ok) {
+            await refreshUsage();
+            setMode("verified");
+          } else {
+            const body = await r.json().catch(() => ({}));
+            setVerifyError((body as { error?: string }).error ?? "Verification failed. Try requesting a new link.");
+            setMode("login");
+          }
+        } catch {
+          setVerifyError("Could not complete verification. Please try again.");
+          setMode("login");
+        } finally {
+          setIsLoading(false);
+        }
+      })();
+    }
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setIsNotVerified(false);
     setIsLoading(true);
     try {
       if (mode === "login") {
         await login(email, password);
       } else if (mode === "signup") {
-        await signup(email, password);
+        const result = await signup(email, password);
+        if (result.requiresVerification) {
+          setMode("verify-sent");
+        }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : ta.error);
+      const e = err as Error & { code?: string };
+      if (e.code === "EMAIL_NOT_VERIFIED") {
+        setIsNotVerified(true);
+      }
+      setError(e.message ?? ta.error);
     } finally {
       setIsLoading(false);
     }
@@ -93,9 +133,9 @@ export default function AuthPage() {
         setResetErr((body as { error?: string }).error ?? ta.error);
         return;
       }
-      clearResetToken();
+      clearUrlParam("reset");
       setResetDone(true);
-      // Give auth context time to reload
+      await refreshUsage();
       setTimeout(() => window.location.reload(), 800);
     } catch {
       setResetErr(ta.error);
@@ -104,22 +144,29 @@ export default function AuthPage() {
     }
   };
 
+  const handleResendVerification = async () => {
+    if (!email || resendSent) return;
+    setResendSent(true);
+    try {
+      await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+      });
+    } catch {
+      // fail silently — user already sees "sent" state
+    }
+  };
+
   const switchMode = () => {
     setMode((m) => (m === "login" ? "signup" : "login"));
     setError("");
+    setIsNotVerified(false);
   };
 
-  const goForgot = () => {
-    setMode("forgot");
-    setError("");
-    setForgotDone(false);
-  };
-
-  const goLogin = () => {
-    setMode("login");
-    setError("");
-    setForgotDone(false);
-  };
+  const goForgot = () => { setMode("forgot"); setError(""); setForgotDone(false); };
+  const goLogin = () => { setMode("login"); setError(""); setForgotDone(false); setIsNotVerified(false); };
 
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-6">
@@ -131,6 +178,64 @@ export default function AuthPage() {
 
         <div className="bg-card border border-border/50 rounded-2xl p-7 shadow-md">
 
+          {/* ── VERIFYING (auto) ── */}
+          {mode === "verifying" && (
+            <div className="flex flex-col items-center gap-3 py-4">
+              <span className="w-5 h-5 border-2 border-brand/30 border-t-brand rounded-full animate-spin" />
+              <p className="text-sm text-muted-foreground">Bekræfter din email…</p>
+            </div>
+          )}
+
+          {/* ── VERIFIED ── */}
+          {mode === "verified" && (
+            <div className="space-y-4">
+              <div className="flex items-start gap-3 text-sm bg-green-500/10 border border-green-500/20 rounded-xl px-4 py-3.5">
+                <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-semibold text-green-700 mb-0.5">Email bekræftet</p>
+                  <p className="text-green-700/80">Din konto er aktiv. Du er nu logget ind.</p>
+                </div>
+              </div>
+              <Button className="w-full h-10 font-semibold" onClick={() => window.location.reload()}>
+                Gå til app
+              </Button>
+            </div>
+          )}
+
+          {/* ── VERIFY SENT (after signup) ── */}
+          {mode === "verify-sent" && (
+            <div className="space-y-4">
+              <div className="flex items-start gap-3 px-4 py-4 bg-brand/[0.06] border border-brand/20 rounded-2xl">
+                <Mail className="w-4.5 h-4.5 text-brand shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-sm font-semibold text-foreground mb-1">Tjek din inbox</p>
+                  <p className="text-[13px] text-muted-foreground leading-relaxed">
+                    Vi har sendt et bekræftelseslink til <strong>{email}</strong>. Klik på linket for at aktivere din konto.
+                  </p>
+                </div>
+              </div>
+              <p className="text-center text-xs text-muted-foreground">
+                Ikke modtaget?{" "}
+                <button
+                  type="button"
+                  disabled={resendSent}
+                  onClick={handleResendVerification}
+                  className="font-semibold text-foreground hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {resendSent ? "Sendt ✓" : "Send igen"}
+                </button>
+              </p>
+              <button
+                type="button"
+                onClick={goLogin}
+                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mx-auto"
+              >
+                <ArrowLeft className="w-3 h-3" />
+                Tilbage til login
+              </button>
+            </div>
+          )}
+
           {/* ── RESET MODE ── */}
           {mode === "reset" && (
             <>
@@ -138,17 +243,14 @@ export default function AuthPage() {
               <p className="text-sm text-muted-foreground mb-6">{ta.resetSubtitle}</p>
 
               {resetDone ? (
-                <div className="flex items-start gap-2 text-sm text-green-700 dark:text-green-400 bg-green-500/10 rounded-lg px-3 py-3">
+                <div className="flex items-start gap-2 text-sm text-green-700 bg-green-500/10 rounded-lg px-3 py-3">
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{ta.resetSuccess}</span>
                 </div>
               ) : (
                 <form onSubmit={handleReset} className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label
-                      htmlFor="new-password"
-                      className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider"
-                    >
+                    <Label htmlFor="new-password" className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
                       {ta.newPasswordLabel}
                     </Label>
                     <Input
@@ -179,11 +281,7 @@ export default function AuthPage() {
 
               {resetErr && (
                 <p className="text-center text-sm text-muted-foreground mt-4">
-                  <button
-                    type="button"
-                    onClick={goLogin}
-                    className="font-semibold text-foreground hover:text-primary transition-colors"
-                  >
+                  <button type="button" onClick={goLogin} className="font-semibold text-foreground hover:text-primary transition-colors">
                     {ta.backToLogin}
                   </button>
                 </p>
@@ -194,11 +292,7 @@ export default function AuthPage() {
           {/* ── FORGOT MODE ── */}
           {mode === "forgot" && (
             <>
-              <button
-                type="button"
-                onClick={goLogin}
-                className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mb-4"
-              >
+              <button type="button" onClick={goLogin} className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mb-4">
                 <ArrowLeft className="w-3 h-3" />
                 {ta.backToLogin}
               </button>
@@ -207,17 +301,14 @@ export default function AuthPage() {
               <p className="text-sm text-muted-foreground mb-6">{ta.forgotSubtitle}</p>
 
               {forgotDone ? (
-                <div className="flex items-start gap-2 text-sm text-green-700 dark:text-green-400 bg-green-500/10 border border-green-500/20 rounded-lg px-3 py-3 leading-relaxed">
+                <div className="flex items-start gap-2 text-sm text-green-700 bg-green-500/10 border border-green-500/20 rounded-lg px-3 py-3 leading-relaxed">
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{ta.forgotSuccess}</span>
                 </div>
               ) : (
                 <form onSubmit={handleForgot} className="space-y-4">
                   <div className="space-y-1.5">
-                    <Label
-                      htmlFor="forgot-email"
-                      className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider"
-                    >
+                    <Label htmlFor="forgot-email" className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
                       {ta.emailLabel}
                     </Label>
                     <Input
@@ -257,12 +348,16 @@ export default function AuthPage() {
                 {mode === "login" ? ta.loginSubtitle : ta.signupSubtitle}
               </p>
 
+              {verifyError && (
+                <div className="flex items-start gap-2 text-sm text-destructive bg-destructive/8 rounded-lg px-3 py-2.5 mb-4">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{verifyError}</span>
+                </div>
+              )}
+
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="space-y-1.5">
-                  <Label
-                    htmlFor="email"
-                    className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider"
-                  >
+                  <Label htmlFor="email" className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
                     {ta.emailLabel}
                   </Label>
                   <Input
@@ -279,18 +374,11 @@ export default function AuthPage() {
 
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
-                    <Label
-                      htmlFor="password"
-                      className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider"
-                    >
+                    <Label htmlFor="password" className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
                       {ta.passwordLabel}
                     </Label>
                     {mode === "login" && (
-                      <button
-                        type="button"
-                        onClick={goForgot}
-                        className="text-[10px] text-muted-foreground hover:text-foreground transition-colors"
-                      >
+                      <button type="button" onClick={goForgot} className="text-[10px] text-muted-foreground hover:text-foreground transition-colors">
                         {ta.forgotPassword}
                       </button>
                     )}
@@ -309,17 +397,28 @@ export default function AuthPage() {
                 </div>
 
                 {error && (
-                  <div className="flex items-start gap-2 text-sm text-destructive bg-destructive/8 rounded-lg px-3 py-2.5">
-                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                    <span>{error}</span>
+                  <div className="space-y-2">
+                    <div className="flex items-start gap-2 text-sm text-destructive bg-destructive/8 rounded-lg px-3 py-2.5">
+                      <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                      <span>{error}</span>
+                    </div>
+                    {isNotVerified && email && (
+                      <div className="flex items-center justify-between px-3 py-2 bg-muted/50 border border-border/50 rounded-lg">
+                        <p className="text-[11px] text-muted-foreground">Ikke modtaget?</p>
+                        <button
+                          type="button"
+                          disabled={resendSent}
+                          onClick={handleResendVerification}
+                          className="text-[11px] font-semibold text-brand hover:text-brand/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          {resendSent ? "Sendt ✓" : "Send bekræftelsesmail igen"}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
 
-                <Button
-                  type="submit"
-                  className="w-full h-10 font-semibold"
-                  disabled={isLoading}
-                >
+                <Button type="submit" className="w-full h-10 font-semibold" disabled={isLoading}>
                   {isLoading
                     ? mode === "login" ? ta.signingIn : ta.creatingAccount
                     : mode === "login" ? ta.signIn : ta.createAccount}

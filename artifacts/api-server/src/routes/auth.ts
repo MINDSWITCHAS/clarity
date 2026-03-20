@@ -1,9 +1,10 @@
 import { Router, type IRouter } from "express";
 import bcrypt from "bcryptjs";
-import { randomBytes } from "node:crypto";
+import { randomBytes, createHash } from "node:crypto";
 import { eq, count, and, gt } from "drizzle-orm";
 import { db, usersTable, generationsTable, passwordResetTokensTable } from "@workspace/db";
 import { requireAuth, makeToken } from "../middleware/auth";
+import { sendPasswordResetEmail, sendVerificationEmail } from "../lib/email";
 
 const router: IRouter = Router();
 
@@ -13,6 +14,10 @@ const COOKIE_OPTS = {
   maxAge: 30 * 24 * 60 * 60 * 1000,
 };
 
+function hashToken(plain: string): string {
+  return createHash("sha256").update(plain).digest("hex");
+}
+
 function computeTier(user: typeof usersTable.$inferSelect, generationsUsed: number): string {
   if (user.subscriptionStatus === "pro_active") return "pro";
   if (user.promoUnlocked) return "promo";
@@ -20,6 +25,8 @@ function computeTier(user: typeof usersTable.$inferSelect, generationsUsed: numb
   if (generationsUsed < 10) return "limited";
   return "locked";
 }
+
+// ── Signup ─────────────────────────────────────────────────────────────────────
 
 router.post("/auth/signup", async (req, res): Promise<void> => {
   const { email, password } = req.body ?? {};
@@ -45,15 +52,31 @@ router.post("/auth/signup", async (req, res): Promise<void> => {
   }
 
   const passwordHash = await bcrypt.hash(password, 12);
-  const [user] = await db
-    .insert(usersTable)
-    .values({ email: emailLower, passwordHash })
-    .returning();
 
-  const token = makeToken({ id: user.id, email: user.email });
-  res.cookie("token", token, COOKIE_OPTS);
-  res.status(201).json({ user: { id: user.id, email: user.email } });
+  // Generate email verification token
+  const plainToken = randomBytes(32).toString("hex");
+  const hashedToken = hashToken(plainToken);
+  const verificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000); // 24 hours
+
+  await db.insert(usersTable).values({
+    email: emailLower,
+    passwordHash,
+    emailVerified: false,
+    emailVerificationToken: hashedToken,
+    emailVerificationExpires: verificationExpires,
+  });
+
+  // Send verification email (non-blocking — user gets the success response even if email fails)
+  try {
+    await sendVerificationEmail(emailLower, plainToken);
+  } catch (err) {
+    console.error("Failed to send verification email during signup:", err);
+  }
+
+  res.status(201).json({ ok: true, requiresVerification: true });
 });
+
+// ── Login ──────────────────────────────────────────────────────────────────────
 
 router.post("/auth/login", async (req, res): Promise<void> => {
   const { email, password } = req.body ?? {};
@@ -80,15 +103,109 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     return;
   }
 
+  if (!user.emailVerified) {
+    res.status(403).json({
+      error: "Please verify your email before logging in. Check your inbox for a verification link.",
+      code: "EMAIL_NOT_VERIFIED",
+    });
+    return;
+  }
+
   const token = makeToken({ id: user.id, email: user.email });
   res.cookie("token", token, COOKIE_OPTS);
   res.json({ user: { id: user.id, email: user.email } });
 });
 
+// ── Logout ─────────────────────────────────────────────────────────────────────
+
 router.post("/auth/logout", (_req, res): void => {
   res.clearCookie("token");
   res.json({ ok: true });
 });
+
+// ── Verify email ───────────────────────────────────────────────────────────────
+
+router.get("/auth/verify-email", async (req, res): Promise<void> => {
+  const { token } = req.query;
+  if (!token || typeof token !== "string") {
+    res.status(400).json({ error: "Invalid verification token" });
+    return;
+  }
+
+  const hashedToken = hashToken(token);
+  const now = new Date();
+
+  const [user] = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.emailVerificationToken, hashedToken));
+
+  if (!user) {
+    res.status(400).json({ error: "This verification link is invalid or has already been used." });
+    return;
+  }
+
+  if (user.emailVerificationExpires && user.emailVerificationExpires < now) {
+    res.status(400).json({ error: "This verification link has expired. Please request a new one.", code: "LINK_EXPIRED" });
+    return;
+  }
+
+  await db
+    .update(usersTable)
+    .set({
+      emailVerified: true,
+      emailVerificationToken: null,
+      emailVerificationExpires: null,
+    })
+    .where(eq(usersTable.id, user.id));
+
+  // Auto-login after verification
+  const authToken = makeToken({ id: user.id, email: user.email });
+  res.cookie("token", authToken, COOKIE_OPTS);
+  res.json({ ok: true });
+});
+
+// ── Resend verification ────────────────────────────────────────────────────────
+
+router.post("/auth/resend-verification", async (req, res): Promise<void> => {
+  const { email } = req.body ?? {};
+  if (!email || typeof email !== "string") {
+    res.status(400).json({ error: "Email is required" });
+    return;
+  }
+
+  const emailLower = email.trim().toLowerCase();
+
+  // Always respond success to prevent enumeration
+  const [user] = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.email, emailLower));
+
+  if (user && !user.emailVerified) {
+    const plainToken = randomBytes(32).toString("hex");
+    const hashedToken = hashToken(plainToken);
+    const verificationExpires = new Date(Date.now() + 24 * 60 * 60 * 1000);
+
+    await db
+      .update(usersTable)
+      .set({
+        emailVerificationToken: hashedToken,
+        emailVerificationExpires: verificationExpires,
+      })
+      .where(eq(usersTable.id, user.id));
+
+    try {
+      await sendVerificationEmail(emailLower, plainToken);
+    } catch (err) {
+      console.error("Failed to resend verification email:", err);
+    }
+  }
+
+  res.json({ ok: true });
+});
+
+// ── Forgot password ────────────────────────────────────────────────────────────
 
 router.post("/auth/forgot-password", async (req, res): Promise<void> => {
   const { email } = req.body ?? {};
@@ -99,36 +216,39 @@ router.post("/auth/forgot-password", async (req, res): Promise<void> => {
 
   const emailLower = email.trim().toLowerCase();
 
-  // Always respond with success to prevent email enumeration
+  // Always respond success to prevent email enumeration
   const [user] = await db
     .select({ id: usersTable.id })
     .from(usersTable)
     .where(eq(usersTable.email, emailLower));
 
   if (user) {
-    // Delete any existing unused tokens for this user
+    // Delete any existing tokens for this user
     await db
       .delete(passwordResetTokensTable)
       .where(eq(passwordResetTokensTable.userId, user.id));
 
-    const token = randomBytes(32).toString("hex");
+    const plainToken = randomBytes(32).toString("hex");
+    const hashedToken = hashToken(plainToken);
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
 
     await db.insert(passwordResetTokensTable).values({
       userId: user.id,
-      token,
+      token: hashedToken,
       expiresAt,
     });
 
-    const domain = process.env.REPLIT_DEV_DOMAIN ?? process.env.REPLIT_DOMAINS?.split(",")[0] ?? "localhost:5173";
-    const resetUrl = `https://${domain}/?reset=${token}`;
-
-    console.log(`\n🔐 PASSWORD RESET REQUESTED\n   Email: ${emailLower}\n   Link: ${resetUrl}\n   Expires: ${expiresAt.toISOString()}\n`);
+    try {
+      await sendPasswordResetEmail(emailLower, plainToken);
+    } catch (err) {
+      console.error("Failed to send password reset email:", err);
+    }
   }
 
-  // Always return 200 regardless of whether user exists
   res.json({ ok: true });
 });
+
+// ── Reset password ─────────────────────────────────────────────────────────────
 
 router.post("/auth/reset-password", async (req, res): Promise<void> => {
   const { token, password } = req.body ?? {};
@@ -142,6 +262,7 @@ router.post("/auth/reset-password", async (req, res): Promise<void> => {
     return;
   }
 
+  const hashedToken = hashToken(token);
   const now = new Date();
 
   const [row] = await db
@@ -149,7 +270,7 @@ router.post("/auth/reset-password", async (req, res): Promise<void> => {
     .from(passwordResetTokensTable)
     .where(
       and(
-        eq(passwordResetTokensTable.token, token),
+        eq(passwordResetTokensTable.token, hashedToken),
         gt(passwordResetTokensTable.expiresAt, now)
       )
     );
@@ -183,6 +304,8 @@ router.post("/auth/reset-password", async (req, res): Promise<void> => {
 
   res.json({ ok: true });
 });
+
+// ── Me ────────────────────────────────────────────────────────────────────────
 
 router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
   const [user] = await db
