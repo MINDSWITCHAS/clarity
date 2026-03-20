@@ -4,7 +4,8 @@ import { useI18n } from "@/i18n/use-i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Zap, AlertCircle, CheckCircle2, ArrowLeft, Mail, Check } from "lucide-react";
+import { Zap, AlertCircle, CheckCircle2, ArrowLeft, Mail, Check, Tag } from "lucide-react";
+import { PromoCodeInput } from "@/components/promo-code-input";
 
 type AuthMode = "login" | "signup" | "forgot" | "reset" | "verify-sent" | "verifying" | "verified";
 
@@ -42,6 +43,7 @@ export default function AuthPage() {
   const [resetDone, setResetDone] = useState(false);
   const [resetErr, setResetErr] = useState("");
   const [resendSent, setResendSent] = useState(false);
+  const [promoApplied, setPromoApplied] = useState(false);
   const [isNotVerified, setIsNotVerified] = useState(false);
   const [verifyError, setVerifyError] = useState("");
 
@@ -240,6 +242,24 @@ export default function AuthPage() {
                   <p className="text-green-700/80">Din konto er aktiv. Du er nu logget ind.</p>
                 </div>
               </div>
+
+              {/* Promo code input — user is now authenticated */}
+              {!promoApplied && (
+                <div className="border border-border/50 rounded-xl px-4 py-3.5 space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Tag className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+                    <p className="text-[12px] font-semibold text-foreground/70">{t.promo.haveCode}</p>
+                  </div>
+                  <PromoCodeInput onSuccess={() => setPromoApplied(true)} />
+                </div>
+              )}
+              {promoApplied && (
+                <div className="flex items-center gap-2 px-4 py-3 bg-green-50 border border-green-200/60 rounded-xl">
+                  <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
+                  <p className="text-[12px] font-semibold text-green-800">Kode aktiveret!</p>
+                </div>
+              )}
+
               <Button className="w-full h-10 font-semibold" onClick={() => window.location.reload()}>
                 Gå til app
               </Button>

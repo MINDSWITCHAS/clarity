@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { eq, and } from "drizzle-orm";
-import { db, usersTable, promoCodesTable } from "@workspace/db";
+import { eq, sql } from "drizzle-orm";
+import { db, usersTable, promoCodesTable, promoRedemptionsTable } from "@workspace/db";
 import { requireAuth } from "../middleware/auth";
 
 const router: IRouter = Router();
@@ -53,26 +53,46 @@ router.post("/promo/apply", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
-  const promoUnlocked = promo.discountPercent === 100;
+  // Determine what to apply based on type
+  const type = promo.type ?? "discount";
+  const userUpdates: Partial<typeof usersTable.$inferInsert> = {
+    promoCode: promo.code,
+  };
+  let bonusGenerations = 0;
 
-  await db
-    .update(usersTable)
-    .set({
-      promoCode: promo.code,
-      promoDiscount: promo.discountPercent,
-      promoUnlocked,
-    })
-    .where(eq(usersTable.id, req.user.id));
+  if (type === "pro30") {
+    const expiry = new Date();
+    expiry.setDate(expiry.getDate() + 30);
+    userUpdates.subscriptionStatus = "pro_active";
+    userUpdates.subscriptionPlan = "pro";
+    userUpdates.subscriptionCurrentPeriodEnd = expiry;
+  } else if (type === "earlyaccess" || type === "limited100") {
+    bonusGenerations = 10;
+    userUpdates.bonusGenerations = (user.bonusGenerations ?? 0) + bonusGenerations;
+  } else {
+    // Legacy discount codes
+    const promoUnlocked = promo.discountPercent === 100;
+    userUpdates.promoDiscount = promo.discountPercent;
+    userUpdates.promoUnlocked = promoUnlocked;
+  }
 
-  await db
-    .update(promoCodesTable)
+  await db.update(usersTable).set(userUpdates).where(eq(usersTable.id, req.user.id));
+
+  await db.update(promoCodesTable)
     .set({ usesCount: promo.usesCount + 1 })
     .where(eq(promoCodesTable.id, promo.id));
 
+  await db.insert(promoRedemptionsTable).values({
+    userId: req.user.id,
+    code: promo.code,
+  });
+
   res.json({
     ok: true,
+    type,
     discount: promo.discountPercent,
-    unlocked: promoUnlocked,
+    unlocked: type === "discount" && promo.discountPercent === 100,
+    bonusGenerations,
     code: promo.code,
   });
 });

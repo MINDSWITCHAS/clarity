@@ -380,6 +380,8 @@ export const translations = {
       apply: "Apply",
       validDiscount: "{discount}% discount applied",
       valid100: "Full access unlocked!",
+      validEarlyAccess: "Activated! You got 10 extra generations.",
+      validPro30: "Pro access activated! 30 days free.",
       alreadyActive: "Promo active: {discount}% off",
       alreadyUnlocked: "Promo active: full access",
       invalid: "Invalid code",
@@ -388,6 +390,7 @@ export const translations = {
       inactive: "Code is not active",
       alreadyApplied: "A promo code is already active",
       applying: "Applying…",
+      haveCode: "Have a promo code?",
     },
     billing: {
       title: "Plan & Billing",
@@ -1031,6 +1034,8 @@ export const translations = {
       apply: "Anvend",
       validDiscount: "{discount}% rabat anvendt",
       valid100: "Fuld adgang låst op!",
+      validEarlyAccess: "Aktiveret! Du har fået 10 ekstra genereringer.",
+      validPro30: "Pro-adgang aktiveret! 30 dage gratis.",
       alreadyActive: "Kampagnekode aktiv: {discount}% rabat",
       alreadyUnlocked: "Kampagnekode aktiv: fuld adgang",
       invalid: "Ugyldig kode",
@@ -1039,6 +1044,7 @@ export const translations = {
       inactive: "Koden er ikke aktiv",
       alreadyApplied: "En kampagnekode er allerede aktiv",
       applying: "Anvender…",
+      haveCode: "Har du en kode?",
     },
     billing: {
       title: "Plan og betaling",

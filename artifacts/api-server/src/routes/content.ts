@@ -417,14 +417,15 @@ ${bothNote}${langNote}${briefSection}`;
 router.post("/content/generate", requireAuth, async (req, res): Promise<void> => {
   const [[usageRow], [userData]] = await Promise.all([
     db.select({ value: count() }).from(generationsTable).where(eq(generationsTable.userId, req.user.id)),
-    db.select({ subscriptionStatus: usersTable.subscriptionStatus, promoUnlocked: usersTable.promoUnlocked })
+    db.select({ subscriptionStatus: usersTable.subscriptionStatus, promoUnlocked: usersTable.promoUnlocked, bonusGenerations: usersTable.bonusGenerations })
       .from(usersTable).where(eq(usersTable.id, req.user.id)),
   ]);
 
   const generationsUsed = Number(usageRow?.value ?? 0);
   const hasFullAccess = userData?.subscriptionStatus === "pro_active" || userData?.promoUnlocked === true;
+  const generationLimit = 10 + (userData?.bonusGenerations ?? 0);
 
-  if (!hasFullAccess && generationsUsed >= 10) {
+  if (!hasFullAccess && generationsUsed >= generationLimit) {
     res.status(403).json({
       error: "Trial complete. Upgrade to continue generating.",
       code: "TRIAL_LOCKED",

@@ -13,7 +13,7 @@ function cn(...inputs: ClassValue[]) {
 type PromoState =
   | { status: "idle" }
   | { status: "loading" }
-  | { status: "success"; discount: number; unlocked: boolean }
+  | { status: "success"; type: string; discount: number; unlocked: boolean; bonusGenerations: number }
   | { status: "error"; message: string };
 
 const ERROR_MAP: Record<string, keyof typeof import("@/i18n/translations").translations.en.promo> = {
@@ -29,6 +29,7 @@ interface PromoCodeInputProps {
   existingCode?: string | null;
   existingDiscount?: number;
   existingUnlocked?: boolean;
+  baseUrl?: string;
 }
 
 export function PromoCodeInput({
@@ -36,6 +37,7 @@ export function PromoCodeInput({
   existingCode,
   existingDiscount = 0,
   existingUnlocked = false,
+  baseUrl = "",
 }: PromoCodeInputProps) {
   const { t } = useI18n();
   const tp = t.promo;
@@ -63,7 +65,8 @@ export function PromoCodeInput({
     if (!trimmed) return;
     setState({ status: "loading" });
     try {
-      const r = await fetch("/api/promo/apply", {
+      const url = baseUrl ? `${baseUrl}api/promo/apply` : "/api/promo/apply";
+      const r = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: trimmed }),
@@ -75,12 +78,25 @@ export function PromoCodeInput({
         setState({ status: "error", message: tp[key] as string });
         return;
       }
-      setState({ status: "success", discount: data.discount, unlocked: data.unlocked });
-      onSuccess?.(data.discount, data.unlocked);
+      setState({
+        status: "success",
+        type: data.type ?? "discount",
+        discount: data.discount ?? 0,
+        unlocked: data.unlocked ?? false,
+        bonusGenerations: data.bonusGenerations ?? 0,
+      });
+      onSuccess?.(data.discount ?? 0, data.unlocked ?? false);
     } catch {
       setState({ status: "error", message: tp.invalid });
     }
   };
+
+  function getSuccessMessage(s: Extract<PromoState, { status: "success" }>): string {
+    if (s.type === "earlyaccess" || s.type === "limited100") return tp.validEarlyAccess;
+    if (s.type === "pro30") return tp.validPro30;
+    if (s.unlocked) return tp.valid100;
+    return tp.validDiscount.replace("{discount}", String(s.discount));
+  }
 
   const isLoading = state.status === "loading";
 
@@ -96,9 +112,7 @@ export function PromoCodeInput({
             <Check className="w-3 h-3 text-green-600" />
           </div>
           <p className="text-[12px] font-semibold text-green-800">
-            {state.unlocked
-              ? tp.valid100
-              : tp.validDiscount.replace("{discount}", String(state.discount))}
+            {getSuccessMessage(state)}
           </p>
         </div>
       ) : (

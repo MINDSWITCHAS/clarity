@@ -21,8 +21,9 @@ function hashToken(plain: string): string {
 function computeTier(user: typeof usersTable.$inferSelect, generationsUsed: number): string {
   if (user.subscriptionStatus === "pro_active") return "pro";
   if (user.promoUnlocked) return "promo";
+  const limit = 10 + (user.bonusGenerations ?? 0);
   if (generationsUsed < 5) return "trial";
-  if (generationsUsed < 10) return "limited";
+  if (generationsUsed < limit) return "limited";
   return "locked";
 }
 
@@ -336,8 +337,10 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
       promoDiscount: user.promoDiscount ?? 0,
       promoUnlocked: user.promoUnlocked ?? false,
       promoCode: user.promoCode ?? null,
+      bonusGenerations: user.bonusGenerations ?? 0,
       subscriptionStatus: user.subscriptionStatus ?? null,
       subscriptionPlan: user.subscriptionPlan ?? null,
+      subscriptionCurrentPeriodEnd: user.subscriptionCurrentPeriodEnd?.toISOString() ?? null,
     },
   });
 });
