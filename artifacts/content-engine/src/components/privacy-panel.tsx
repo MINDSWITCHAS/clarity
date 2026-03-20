@@ -260,7 +260,7 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
                 {/* Export */}
                 <Section icon={Download} label={tp.exportData} desc={tp.exportDataDesc}>
                   <a
-                    href={`mailto:contact@mindswitch.dk?subject=${encodeURIComponent("Anmod om dataeksport / Request data export")}`}
+                    href={`mailto:support@clarity.app?subject=${encodeURIComponent("Anmod om dataeksport / Request data export")}`}
                     className={cn(
                       "mt-3 w-full flex items-center justify-between px-3.5 py-2.5",
                       "rounded-xl border border-border/60 bg-muted/30 hover:bg-muted/60 transition-colors",

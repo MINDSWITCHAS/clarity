@@ -2,7 +2,7 @@ export type Locale = "en" | "da";
 
 export const translations = {
   en: {
-    app: { name: "Content Engine" },
+    app: { name: "CLARITY" },
     auth: {
       loginTitle: "Welcome back",
       loginSubtitle: "Sign in to access your content projects.",
@@ -67,7 +67,7 @@ export const translations = {
       exportData: "Export my data",
       exportDataDesc: "Download your data and content in a usable format.",
       exportBtn: "Export data",
-      exportNote: "Send an email to contact@mindswitch.dk to request your data export.",
+      exportNote: "Send an email to support@clarity.app to request your data export.",
       deleteData: "Delete my data",
       deleteDataDesc: "Delete all content, brands, history, and saved settings — without deleting your account.",
       deleteDataBtn: "Delete all my data",
@@ -108,8 +108,8 @@ export const translations = {
         cvr: "CVR",
         cvrNumber: "30722558",
         contact: "Contact",
-        contactEmail: "contact@mindswitch.dk",
-        requestNote: "To exercise any of your rights, contact us at contact@mindswitch.dk. We will respond within 30 days.",
+        contactEmail: "support@clarity.app",
+        requestNote: "To exercise any of your rights, contact us at support@clarity.app. We will respond within 30 days.",
       },
     },
     home: {
@@ -463,7 +463,7 @@ export const translations = {
         },
         {
           title: "Set up your brand once",
-          body: "Create a project with your brand name, tone of voice and audience. Content Engine remembers your style for every generation — no need to explain it again.",
+          body: "Create a project with your brand name, tone of voice and audience. CLARITY remembers your style for every generation — no need to explain it again.",
         },
         {
           title: "Paste your text — let it do the rest",
@@ -641,7 +641,7 @@ export const translations = {
     },
   },
   da: {
-    app: { name: "Content Engine" },
+    app: { name: "CLARITY" },
     auth: {
       loginTitle: "Velkommen tilbage",
       loginSubtitle: "Log ind for at tilgå dine indholdsprojekter.",
@@ -706,7 +706,7 @@ export const translations = {
       exportData: "Eksportér mine data",
       exportDataDesc: "Download dine data og dit indhold i et brugbart format.",
       exportBtn: "Eksportér data",
-      exportNote: "Send en e-mail til contact@mindswitch.dk for at anmode om din dataeksport.",
+      exportNote: "Send en e-mail til support@clarity.app for at anmode om din dataeksport.",
       deleteData: "Slet mine data",
       deleteDataDesc: "Slet alt indhold, brands, historik og gemte standarder — uden at slette kontoen.",
       deleteDataBtn: "Slet alle mine data",
@@ -747,8 +747,8 @@ export const translations = {
         cvr: "CVR",
         cvrNumber: "30722558",
         contact: "Kontakt",
-        contactEmail: "contact@mindswitch.dk",
-        requestNote: "For at udøve dine rettigheder kan du kontakte os på contact@mindswitch.dk. Vi besvarer din henvendelse inden for 30 dage.",
+        contactEmail: "support@clarity.app",
+        requestNote: "For at udøve dine rettigheder kan du kontakte os på support@clarity.app. Vi besvarer din henvendelse inden for 30 dage.",
       },
     },
     home: {
@@ -1098,11 +1098,11 @@ export const translations = {
       steps: [
         {
           title: "Din indholdsmotor er klar",
-          body: "Content Engine forvandler dine noter, interviews og artikler til færdige LinkedIn-opslag, Instagram-tekster og præsentationer — i netop dit brands stemme.",
+          body: "CLARITY forvandler dine noter, interviews og artikler til færdige LinkedIn-opslag, Instagram-tekster og præsentationer — i netop dit brands stemme.",
         },
         {
           title: "Sæt dit brand op én gang",
-          body: "Opret et projekt med dit brandnavn, tone of voice og målgruppe. Content Engine husker din stil ved alle fremtidige genereringer — du forklarer den aldrig igen.",
+          body: "Opret et projekt med dit brandnavn, tone of voice og målgruppe. CLARITY husker din stil ved alle fremtidige genereringer — du forklarer den aldrig igen.",
         },
         {
           title: "Indsæt din tekst — slip for resten",

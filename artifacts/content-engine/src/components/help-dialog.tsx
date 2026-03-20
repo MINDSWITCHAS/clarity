@@ -154,7 +154,7 @@ export function HelpDialog({ open, onOpenChange }: HelpDialogProps) {
         <DialogHeader className="px-6 pt-5 pb-4 border-b border-border/40 bg-muted/20">
           <DialogTitle className="flex items-center gap-2 text-base">
             <HelpCircle className="w-4 h-4 text-primary shrink-0" />
-            How to use Content Engine
+            How to use CLARITY
           </DialogTitle>
         </DialogHeader>
 

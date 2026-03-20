@@ -57,7 +57,7 @@ function RestrictedOverlay() {
       </p>
       <button
         type="button"
-        onClick={() => window.open("mailto:upgrade@contentengine.app?subject=Upgrade%20Content%20Engine", "_blank")}
+        onClick={() => window.open("mailto:support@clarity.app?subject=Upgrade%20CLARITY", "_blank")}
         className="text-[11px] font-semibold text-upgrade hover:text-upgrade/80 flex items-center gap-1 shrink-0 transition-colors"
       >
         {rc.upgrade} <ArrowRight className="w-3 h-3" />

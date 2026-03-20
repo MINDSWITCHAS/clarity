@@ -935,7 +935,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </div>
           <button
             type="button"
-            onClick={() => window.open("mailto:upgrade@contentengine.app?subject=Upgrade%20Content%20Engine", "_blank")}
+            onClick={() => window.open("mailto:support@clarity.app?subject=Upgrade%20CLARITY", "_blank")}
             className="text-xs font-semibold text-upgrade hover:text-upgrade/80 flex items-center gap-1 shrink-0 transition-colors"
           >
             {t.sidebar.upgrade} <ArrowRight className="w-3 h-3" />
@@ -959,7 +959,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             <Button
               size="sm"
               className="shrink-0 gap-1.5 bg-upgrade text-upgrade-foreground border-upgrade hover:bg-upgrade/90"
-              onClick={() => window.open("mailto:upgrade@contentengine.app?subject=Upgrade%20Content%20Engine", "_blank")}
+              onClick={() => window.open("mailto:support@clarity.app?subject=Upgrade%20CLARITY", "_blank")}
             >
               {t.sidebar.upgrade} <ArrowRight className="w-3.5 h-3.5" />
             </Button>

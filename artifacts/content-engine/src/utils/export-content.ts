@@ -385,7 +385,7 @@ export async function downloadDocx(
         : "English";
 
   const children: Paragraph[] = [
-    p("Content Engine Export", { heading: HeadingLevel.TITLE }),
+    p("CLARITY Export", { heading: HeadingLevel.TITLE }),
     new Paragraph({
       children: [
         new TextRun({ text: `${projectName}  ·  ${date}  ·  ${langDisplay}`, color: "666666", size: 22 }),
@@ -415,7 +415,7 @@ export async function downloadDocx(
   }
 
   const doc = new Document({
-    creator: "Content Engine",
+    creator: "CLARITY",
     title: `${projectName} Content Export`,
     sections: [{ properties: {}, children }],
   });

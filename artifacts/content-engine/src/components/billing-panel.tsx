@@ -217,7 +217,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                   <Button
                     variant="outline"
                     className="w-full gap-2"
-                    onClick={() => window.open("mailto:support@contentengine.app?subject=Manage%20Subscription", "_blank")}
+                    onClick={() => window.open("mailto:support@clarity.app?subject=Manage%20Subscription", "_blank")}
                   >
                     {tb.manage}
                   </Button>
