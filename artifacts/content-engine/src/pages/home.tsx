@@ -26,16 +26,6 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
 import { useQuickStart, isQuickStartDone, isHintDismissed, dismissHint } from "@/hooks/use-quick-start";
 
-const TYPE_LABELS: Record<string, string> = {
-  linkedin_post: "LinkedIn",
-  x_post: "X Post",
-  instagram_caption: "Instagram",
-  facebook_post: "Facebook",
-  presentation_outline: "Presentation",
-  content_pack: "Content Pack",
-  linkedin_angles: "LinkedIn Angles",
-};
-
 type GroupedResults = {
   language: "danish" | "english";
   byType: { type: string; label: string; items: GeneratedContentItem[] }[];
@@ -43,7 +33,8 @@ type GroupedResults = {
 
 function groupResults(
   items: GeneratedContentItem[],
-  language: GenerateContentBodyLanguage
+  language: GenerateContentBodyLanguage,
+  typeLabels: Record<string, string>
 ): GroupedResults {
   const langs: Array<"danish" | "english"> =
     language === "both"
@@ -57,7 +48,7 @@ function groupResults(
       language: lang,
       byType: typeOrder.map((type) => ({
         type,
-        label: TYPE_LABELS[type] || type,
+        label: typeLabels[type] || type,
         items: langItems.filter((i) => i.type === type),
       })),
     };
@@ -269,7 +260,7 @@ export default function Home() {
         },
       });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : "Something went wrong";
+      const message = err instanceof Error ? err.message : t.generationFailedDesc;
       const isTrialLocked = typeof err === "object" && err !== null && "code" in err
         ? (err as { code?: string }).code === "TRIAL_LOCKED"
         : message.includes("Trial");
@@ -322,7 +313,7 @@ export default function Home() {
     }
   };
 
-  const grouped = groupResults(results, lastLanguage);
+  const grouped = groupResults(results, lastLanguage, t.home.typeLabels as Record<string, string>);
   const isBoth = lastLanguage === "both";
 
   return (
