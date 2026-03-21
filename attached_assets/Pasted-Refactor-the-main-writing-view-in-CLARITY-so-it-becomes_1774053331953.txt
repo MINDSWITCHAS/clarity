@@ -1,0 +1,141 @@
+Refactor the main writing view in CLARITY so it becomes simpler, clearer, and more focused.
+
+Goal:
+Remove visible clutter, reduce confusion, and make the writing flow feel premium and obvious.
+
+Important decisions:
+- The main view should be called: "Skriv opslag"
+- The first field must be the user’s own text/idea
+- Templates and Content Pack must be removed from the visible UI
+- Their backend logic may remain if needed, but users should not see them
+- Reintroduce the length control as a clear slider
+
+-----------------------------------
+1. RENAME MAIN VIEW
+-----------------------------------
+
+Rename the main content/generator/input view to:
+
+Danish:
+- Skriv opslag
+
+English:
+- Write post
+
+Do not use "Input", "Generator", or "Content" as the visible page title.
+
+-----------------------------------
+2. NEW FIELD ORDER
+-----------------------------------
+
+The visible order in the writing view must be:
+
+1. Din tekst / idé
+2. Har du noget, vi kan tage udgangspunkt i?
+3. Hvad er dit mål med opslaget?
+4. Stil
+5. Undgå dette
+6. Længde
+7. Generér indhold
+
+The raw text/idea field must be the first and most visually prominent element.
+
+-----------------------------------
+3. FIELD DEFINITIONS
+-----------------------------------
+
+1. Din tekst / idé
+Helper text:
+"Hvis du allerede har en idé, nogle noter eller en kladde, er det det bedste sted at starte."
+
+2. Har du noget, vi kan tage udgangspunkt i?
+This should support uploads such as:
+- PDF
+- images
+- text files
+
+Helper text:
+"Upload materiale, hvis du vil tage udgangspunkt i noget, du allerede har."
+
+3. Hvad er dit mål med opslaget?
+Helper text:
+"Beskriv kort, hvad du gerne vil have frem. Hvad skal læseren forstå, føle eller gøre bagefter?"
+
+4. Stil
+Helper text:
+"Vælg hvordan opslaget skal fremstå. Det hjælper med at ramme tone og form mere præcist."
+
+5. Undgå dette
+Helper text:
+"Fortæl hvad teksten ikke må blive. Det gør det ofte lettere at ramme rigtigt første gang."
+
+6. Længde
+Reintroduce the existing length control as a clear slider.
+Options should map to the existing length logic.
+Use Danish labels such as:
+- Kortere
+- Standard
+- Længere
+
+Helper text:
+"Juster hvor kort eller udfoldet opslaget skal være."
+
+-----------------------------------
+4. REMOVE FROM VISIBLE UI
+-----------------------------------
+
+Remove these from the visible interface:
+- Templates
+- Content Pack
+- Angles / Perspectives
+- Any duplicate “input” labels
+- Any leftover internal naming
+
+Do not delete underlying logic unless necessary.
+Just remove them from the user-facing writing flow.
+
+-----------------------------------
+5. MULTILINGUAL SUPPORT
+-----------------------------------
+
+All labels, helper text, and slider labels must be added to the centralized translation map.
+Requirements:
+- Danish default
+- English fully supported
+- No mixed-language UI
+
+English equivalents:
+
+Write post
+Your text / idea
+Do you have something we can build from?
+What is your goal with this post?
+Style
+Avoid this
+Length
+Shorter
+Standard
+Longer
+
+Helper texts should also be translated properly.
+
+-----------------------------------
+6. UX REQUIREMENTS
+-----------------------------------
+
+- Keep the layout calm and premium
+- Reduce visual noise
+- Make the experience feel immediate and useful
+- The user should feel:
+  open app -> write/paste -> adjust -> generate
+
+Do not redesign the entire app.
+Do not change pricing, billing, or core generation architecture.
+Only simplify and tighten the writing flow.
+
+Deliver:
+- Updated writing view structure
+- Removed visible clutter
+- Reintroduced length slider
+- Proper helper text
+- Multilingual implementation

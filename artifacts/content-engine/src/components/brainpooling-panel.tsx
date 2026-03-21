@@ -189,9 +189,10 @@ function ChipSelector({
 // ── Main component ───────────────────────────────────────────────────────────
 interface BrainpoolingPanelProps {
   projectId: number;
+  hideTemplates?: boolean;
 }
 
-export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
+export function BrainpoolingPanel({ projectId, hideTemplates = false }: BrainpoolingPanelProps) {
   const { locale, t } = useI18n();
   const tb = t.brainpooling;
   const [data, setDataRaw] = useState<BrainpoolingData>(() => load(projectId));
@@ -298,7 +299,7 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
       </div>
 
       {/* ── Skabeloner row ── */}
-      <div>
+      {!hideTemplates && (<div>
         <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-widest mb-2">
           {tb.skabelonerLabel}
         </p>
@@ -343,11 +344,11 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
             {tb.skabelonerHelper}
           </p>
         )}
-      </div>
+      </div>)}
 
       {/* ── Nudge: shown when a template is active and not yet dismissed ── */}
       <AnimatePresence>
-        {!isSkabDinEgen && !nudgeDismissed && (
+        {!hideTemplates && !isSkabDinEgen && !nudgeDismissed && (
           <motion.div
             key="nudge"
             initial={{ opacity: 0, y: -6, scale: 0.98 }}

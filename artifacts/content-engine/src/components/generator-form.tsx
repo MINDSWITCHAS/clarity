@@ -141,6 +141,7 @@ interface FormState {
   ctaPreset: GenerateContentBodyCtaPreset | null;
   selectedOutputs: Record<string, number>;
   templateId: string | null;
+  length: "shorter" | "standard" | "longer";
 }
 
 const DEFAULT_STATE: FormState = {
@@ -148,7 +149,8 @@ const DEFAULT_STATE: FormState = {
   language: "danish",
   ctaPreset: null,
   selectedOutputs: { linkedin_post: 1 },
-  templateId: "linkedin_post",
+  templateId: null,
+  length: "standard",
 };
 
 interface GeneratorFormProps {
@@ -215,7 +217,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const limitedLeft = Math.max(0, 10 - generationsUsed);
 
   const [state, setState] = useState<FormState>(() => loadFormState(project.id, demoInputText));
-  const { inputText, language, ctaPreset, selectedOutputs, templateId } = state;
+  const { inputText, language, ctaPreset, selectedOutputs, templateId, length } = state;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [showRefInfo, setShowRefInfo] = useState(false);
@@ -275,6 +277,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const setCtaPreset = useCallback((preset: GenerateContentBodyCtaPreset | null) =>
     setState((s) => ({ ...s, ctaPreset: s.ctaPreset === preset ? null : preset })), []);
 
+  const setLength = useCallback((l: "shorter" | "standard" | "longer") =>
+    setState((s) => ({ ...s, length: l })), []);
+
   const handleToggleOutput = useCallback((typeId: string) => {
     setState((s) => {
       const next = { ...s.selectedOutputs };
@@ -328,23 +333,23 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const hasText = inputText.trim().length > 10;
   const hasOutputs = Object.keys(selectedOutputs).length > 0;
-  const isReady = hasText && hasOutputs;
+  const isReady = hasText;
   const totalOutputs = Object.values(selectedOutputs).reduce((a, b) => a + b, 0);
 
-  // Progressive-focus guidance: which step the user should act on next
-  const activeStep = !hasText ? 1 : !hasOutputs ? 4 : 5;
-
-  function stepClass(n: number, done: boolean): string {
-    if (activeStep === n) return "transition-all duration-500";
-    if (!hasText && n > 1) return "opacity-20 pointer-events-none select-none transition-all duration-500";
-    if (done) return "opacity-50 hover:opacity-70 transition-all duration-500 cursor-pointer";
-    return "opacity-65 transition-all duration-500";
+  function sectionFadeClass(): string {
+    if (!hasText) return "opacity-40 pointer-events-none select-none transition-all duration-500";
+    return "transition-all duration-500";
   }
 
   const handleSubmit = () => {
     if (!isReady) return;
+    const lengthDirective = length === "shorter"
+      ? "[Preferred length: Short — concise and tight]\n\n"
+      : length === "longer"
+      ? "[Preferred length: Long — developed and detailed]\n\n"
+      : "";
     onGenerate({
-      inputText,
+      inputText: lengthDirective + inputText,
       language,
       ctaPreset,
       outputs: Object.entries(selectedOutputs).map(([type, count]) => ({
@@ -369,99 +374,15 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             {t.form.activeBadge}
           </span>
         </div>
+        <p className="text-xs text-muted-foreground mt-0.5 font-medium">{t.form.viewTitle}</p>
       </div>
 
       <div className="flex-1 overflow-y-auto">
         <div className="p-6 max-w-2xl divide-y divide-border/30 [&>section]:py-8 [&>section:first-child]:pt-0">
 
-          {/* ── Templates ── */}
+          {/* ── Din tekst / idé ── */}
           <section>
             <div className="flex items-center gap-2 mb-3">
-              <LayoutTemplate className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
-              <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">
-                {t.form.templates}
-              </span>
-              {/* Saved feedback */}
-              <AnimatePresence>
-                {savedFeedback && templateId && (
-                  <motion.span
-                    key="saved"
-                    initial={{ opacity: 0, scale: 0.9 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.9 }}
-                    transition={{ duration: 0.2 }}
-                    className="text-[11px] font-semibold text-green-600 bg-green-50 border border-green-200 rounded-full px-2.5 py-0.5"
-                  >
-                    {t.form.templateSaved}
-                  </motion.span>
-                )}
-              </AnimatePresence>
-              {/* Reset button — always visible when template is active */}
-              {templateId && (
-                <button
-                  type="button"
-                  onClick={resetTemplate}
-                  className="text-[11px] font-medium text-muted-foreground/60 hover:text-foreground bg-muted/60 hover:bg-muted border border-border/50 rounded-full px-2.5 py-1 transition-colors"
-                >
-                  {t.form.templateReset}
-                </button>
-              )}
-            </div>
-            <div className="grid grid-cols-3 gap-2">
-              {TEMPLATES.map((tpl) => {
-                const Icon = tpl.icon;
-                const active = templateId === tpl.id;
-                const tplData = t.form.templates_data[tpl.id as keyof typeof t.form.templates_data];
-                const tplLabel = TEMPLATE_LABELS[tpl.id] || ("label" in tplData ? (tplData as { label: string }).label : tpl.id);
-                return (
-                  <button
-                    key={tpl.id}
-                    type="button"
-                    onClick={() => applyTemplate(tpl)}
-                    className={cn(
-                      "relative flex flex-col gap-1.5 p-3 rounded-2xl border text-left transition-all duration-150",
-                      active
-                        ? "border-brand/50 bg-brand/[0.07] shadow-sm"
-                        : "border-border/60 bg-card hover:border-brand/30 hover:bg-brand/[0.03] hover:shadow-sm"
-                    )}
-                  >
-                    {active && (
-                      <span className="absolute top-2 right-2 w-4 h-4 rounded-full bg-brand flex items-center justify-center">
-                        <Check className="w-2.5 h-2.5 text-brand-foreground" />
-                      </span>
-                    )}
-                    <div className={cn(
-                      "w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-colors",
-                      active ? "bg-brand/20" : "bg-muted/70"
-                    )}>
-                      <Icon className={cn("w-3.5 h-3.5", active ? "text-brand" : "text-muted-foreground")} />
-                    </div>
-                    <div className="min-w-0 pr-4">
-                      <p className={cn("text-xs font-semibold leading-tight", active ? "text-foreground" : "text-foreground/80")}>
-                        {tplLabel}
-                      </p>
-                      <p className="text-[10px] text-muted-foreground leading-snug mt-0.5">
-                        {tplData.detail}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* ── Brainpooling ── */}
-          <section>
-            <BrainpoolingPanel projectId={project.id} />
-            <p className="text-[11px] text-muted-foreground/60 mt-3 italic">
-              {t.form.brandProfileHint}
-            </p>
-          </section>
-
-          {/* ── Step 1: Source text ── */}
-          <section className={stepClass(1, hasText)}>
-            <div className="flex items-center gap-2 mb-2">
-              <StepBadge n={1} done={hasText} />
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.steps.sourceText}
               </span>
@@ -470,10 +391,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                   {t.form.demoLabel}
                 </span>
               )}
-              <InfoPopover content={t.form.steps.sourceTextHint} />
             </div>
-            <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
-              {t.form.sourceTextMicrocopy}
+            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+              {t.form.sourceTextHelper}
             </p>
 
             {/* Voice button — prominent mic button above textarea */}
@@ -527,245 +447,20 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             </p>
           </section>
 
-          {/* ── Step 2: Language ── */}
-          <section className={stepClass(2, true)}>
-            <div className="flex items-center gap-2 mb-1">
-              <StepBadge n={2} done={true} />
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
-                {t.form.steps.language}
+          {/* ── Har du noget, vi kan tage udgangspunkt i? ── */}
+          <section className={sectionFadeClass()}>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-sm font-semibold text-foreground/90">
+                {t.form.steps.referenceFiles}
               </span>
-              <InfoPopover content={t.form.steps.languageHint} />
-            </div>
-            <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
-              {t.form.steps.languageHint}
-            </p>
-            {(() => {
-              const isDanish = language === "danish" || language === "both";
-              const isEnglish = language === "english" || language === "both";
-              const toggleDanish = () => {
-                if (isDanish && isEnglish) setLanguage("english");
-                else if (!isDanish) setLanguage(isEnglish ? "both" : "danish");
-              };
-              const toggleEnglish = () => {
-                if (isEnglish && isDanish) setLanguage("danish");
-                else if (!isEnglish) setLanguage(isDanish ? "both" : "english");
-              };
-              return (
-                <div className="flex gap-2">
-                  <button
-                    onClick={toggleDanish}
-                    className={cn(
-                      "px-5 py-2 rounded-lg text-sm font-medium transition-all border",
-                      isDanish
-                        ? "bg-brand text-brand-foreground border-brand shadow-sm"
-                        : "bg-card text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    {t.form.steps.languageOptions.danish}
-                  </button>
-                  <button
-                    onClick={toggleEnglish}
-                    className={cn(
-                      "px-5 py-2 rounded-lg text-sm font-medium transition-all border",
-                      isEnglish
-                        ? "bg-brand text-brand-foreground border-brand shadow-sm"
-                        : "bg-card text-muted-foreground border-border/60 hover:bg-muted hover:text-foreground"
-                    )}
-                  >
-                    {t.form.steps.languageOptions.english}
-                  </button>
-                </div>
-              );
-            })()}
-            {language === "both" && (
-              <p className="mt-2 text-xs text-muted-foreground">
-                {t.form.steps.bothHint}
-              </p>
-            )}
-          </section>
-
-          {/* ── Step 3: CTA Style ── */}
-          <section className={stepClass(3, ctaPreset !== null)}>
-            <div className="flex items-center gap-2 mb-1">
-              <StepBadge n={3} done={ctaPreset !== null} />
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
-                {t.form.steps.closingStyle}
+              <span className="text-xs text-muted-foreground font-normal">
+                · {t.form.steps.closingStyleBadge}
               </span>
-              <span className="text-xs text-muted-foreground normal-case font-normal tracking-normal">
-                {t.form.steps.closingStyleBadge}
-              </span>
-              <InfoPopover content={t.form.steps.closingStyleInfo} />
             </div>
-            <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
-              {t.form.steps.closingStyleHint}
-            </p>
-            <div className="space-y-2 ml-0">
-              {CTA_PRESET_IDS.map((presetId) => {
-                const presetData = t.form.ctaPresets[presetId];
-                return (
-                  <button
-                    key={presetId}
-                    type="button"
-                    onClick={() => setCtaPreset(presetId)}
-                    className={cn(
-                      "w-full text-left px-4 py-3 rounded-2xl border transition-all duration-150",
-                      ctaPreset === presetId
-                        ? "border-brand/50 bg-brand/[0.07] shadow-sm"
-                        : "border-border/60 bg-card hover:border-brand/25 hover:bg-brand/[0.03]"
-                    )}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className={cn(
-                        "w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors",
-                        ctaPreset === presetId
-                          ? "border-brand bg-brand"
-                          : "border-muted-foreground/30"
-                      )}>
-                        {ctaPreset === presetId && (
-                          <div className="w-1.5 h-1.5 rounded-full bg-white" />
-                        )}
-                      </div>
-                      <span className={cn(
-                        "text-sm font-semibold",
-                        ctaPreset === presetId ? "text-foreground" : "text-muted-foreground"
-                      )}>
-                        {presetData.label}
-                      </span>
-                    </div>
-                    <p className="text-xs text-muted-foreground mt-1 ml-6 leading-relaxed">
-                      {presetData.description}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* ── Step 4: Output types ── */}
-          <section className={stepClass(4, hasOutputs)}>
-            <div className="flex items-center gap-2 mb-1">
-              <StepBadge n={4} done={hasOutputs} />
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
-                {t.form.steps.outputTypes}
-              </span>
-              <InfoPopover content={t.form.steps.outputTypesInfo} />
-            </div>
-            <p className="text-xs text-muted-foreground mb-3 ml-7 leading-relaxed">
-              {t.form.steps.outputTypesHint}
+            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+              {t.form.steps.referenceFilesHelper}
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {OUTPUT_TYPES.map((type) => {
-                const isSelected = !!selectedOutputs[type.id];
-                const count = selectedOutputs[type.id] ?? 1;
-                const Icon = type.icon;
-
-                return (
-                  <div
-                    key={type.id}
-                    onClick={() => handleToggleOutput(type.id)}
-                    className={cn(
-                      "rounded-2xl border cursor-pointer transition-all duration-150 select-none",
-                      isSelected
-                        ? "border-brand/50 bg-brand/[0.07] shadow-sm"
-                        : "border-border/60 bg-card hover:border-brand/30 hover:bg-brand/[0.03] hover:shadow-sm"
-                    )}
-                  >
-                    <div className="flex items-center gap-3 p-3.5">
-                      <div className={cn(
-                        "w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-all duration-150",
-                        isSelected ? "bg-brand border-brand text-brand-foreground shadow-sm" : "border-muted-foreground/25 bg-card"
-                      )}>
-                        {isSelected && <Check className="w-3 h-3" />}
-                      </div>
-                      <Icon className={cn("w-4 h-4 shrink-0 transition-colors", isSelected ? "text-brand" : "text-muted-foreground/60")} />
-                      <div className="min-w-0">
-                        <span className={cn("text-sm font-semibold block transition-colors", isSelected ? "text-foreground" : "text-foreground/70")}>
-                          {type.label}
-                        </span>
-                        {type.description && (
-                          <span className={cn("text-[10px] leading-none transition-colors", isSelected ? "text-brand/70" : "text-muted-foreground/50")}>
-                            {type.description}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <AnimatePresence>
-                      {isSelected && !type.noVariations && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: "auto", opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.15 }}
-                          className="overflow-hidden"
-                        >
-                          <div
-                            className="mx-3 mb-3 pt-2 border-t border-primary/10 flex items-center justify-between"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <span className="text-xs text-muted-foreground">{t.form.steps.variations}</span>
-                            <div className="flex items-center gap-1 bg-background border border-border/60 rounded-lg overflow-hidden">
-                              <button
-                                className="w-7 h-7 flex items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-30 transition-colors"
-                                onClick={(e) => handleUpdateCount(type.id, -1, e)}
-                                disabled={count <= 1}
-                              >−</button>
-                              <span className="w-6 text-center text-sm font-semibold">{count}</span>
-                              <button
-                                className="w-7 h-7 flex items-center justify-center text-muted-foreground hover:bg-muted disabled:opacity-30 transition-colors"
-                                onClick={(e) => handleUpdateCount(type.id, +1, e)}
-                                disabled={count >= 10}
-                              >+</button>
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
-
-            {!hasOutputs && (
-              <p className="mt-2 text-xs text-muted-foreground flex items-center gap-1.5">
-                <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                {t.form.selectOutputHint}
-              </p>
-            )}
-          </section>
-
-          {/* ── Step 5: Reference files ── */}
-          <section className={stepClass(5, files.length > 0)}>
-            <div className="flex items-start gap-2 mb-2">
-              <StepBadge n={5} done={files.length > 0} />
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-sm font-semibold text-foreground/90">
-                    {t.form.steps.referenceFiles}
-                  </span>
-                  <span className="text-xs text-muted-foreground font-normal">
-                    · {t.form.steps.closingStyleBadge}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setShowRefInfo((v) => !v)}
-                    className="w-4 h-4 rounded-full text-muted-foreground/50 hover:text-muted-foreground transition-colors flex items-center justify-center shrink-0"
-                    aria-label={t.form.infoLabel}
-                  >
-                    <Info className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {showRefInfo && (
-              <div className="ml-7 mb-3 px-3 py-2.5 bg-muted/50 border border-border/40 rounded-xl text-xs text-muted-foreground leading-relaxed">
-                {t.form.steps.referenceFilesHint}
-              </div>
-            )}
-
-            {/* Existing files */}
             {files.length > 0 && (
               <div className="space-y-1.5 mb-3">
                 {files.map((file) => (
@@ -795,7 +490,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               </div>
             )}
 
-            {/* Upload button */}
             <input
               ref={fileInputRef}
               type="file"
@@ -821,6 +515,43 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 </>
               )}
             </button>
+          </section>
+
+          {/* ── Hvad er dit mål / Stil / Undgå ── */}
+          <section className={sectionFadeClass()}>
+            <BrainpoolingPanel projectId={project.id} hideTemplates />
+            <p className="text-[11px] text-muted-foreground/60 mt-4 italic">
+              {t.form.brandProfileHint}
+            </p>
+          </section>
+
+          {/* ── Længde ── */}
+          <section className={sectionFadeClass()}>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+                {t.form.lengthLabel}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+              {t.form.lengthHelper}
+            </p>
+            <div className="flex gap-2">
+              {(["shorter", "standard", "longer"] as const).map((opt) => (
+                <button
+                  key={opt}
+                  type="button"
+                  onClick={() => setLength(opt)}
+                  className={cn(
+                    "flex-1 px-4 py-2.5 rounded-2xl border text-sm font-medium transition-all duration-150",
+                    length === opt
+                      ? "bg-brand text-brand-foreground border-brand shadow-sm"
+                      : "bg-card text-foreground/65 border-border/60 hover:border-brand/40 hover:text-foreground hover:bg-brand/[0.04]"
+                  )}
+                >
+                  {opt === "shorter" ? t.form.lengthShorter : opt === "standard" ? t.form.lengthStandard : t.form.lengthLonger}
+                </button>
+              ))}
+            </div>
           </section>
 
           <div className="h-2" />
