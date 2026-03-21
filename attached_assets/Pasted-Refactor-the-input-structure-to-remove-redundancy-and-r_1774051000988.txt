@@ -1,0 +1,101 @@
+Refactor the input structure to remove redundancy and reduce friction in CLARITY.
+
+Goal:
+Make the product feel simpler, faster, and more logical by separating:
+- Brand (persistent context)
+- Content (per post input)
+
+Key principle:
+Anything that does NOT change per post must live in Brand — not in the content flow.
+
+-----------------------------------
+1. CLEAN UP BRAND PROFILE
+-----------------------------------
+
+Keep only:
+
+- What you do (professional identity)
+- Target audience
+- Tone / style
+
+Remove completely:
+- "Problem we solve"
+- "Key feeling" / "feel key"
+- Any duplicate or vague fields
+
+Rename fields to feel simple and human:
+- "Hvad laver du?"
+- "Hvem skriver du til?"
+- "Hvordan lyder du?"
+
+-----------------------------------
+2. SIMPLIFY BRAINPOOLING (CONTENT)
+-----------------------------------
+
+Keep only:
+
+- What do you want to communicate
+- Style (chips + optional input)
+- Avoid this
+
+REMOVE from Brainpooling:
+- Target audience
+- Problems you solve
+
+These now come from Brand automatically.
+
+-----------------------------------
+3. UPDATE GENERATION LOGIC
+-----------------------------------
+
+When generating content:
+
+Combine:
+- Brand profile (persistent)
+- Brainpooling input (per post)
+- User input text
+
+Ensure:
+- No loss of context
+- Brand is always applied silently in background
+
+-----------------------------------
+4. UI ADJUSTMENTS
+-----------------------------------
+
+- Brainpooling should feel lighter (max 3 fields)
+- Reduce visual weight of the section
+- Make it faster to scan and fill
+
+- Add subtle note:
+  "Din målgruppe og tone hentes automatisk fra din profil"
+
+-----------------------------------
+5. MIGRATION / BACKWARDS COMPATIBILITY
+-----------------------------------
+
+- If existing users have:
+  - target audience or problems in Brainpooling
+  → map them into Brand profile
+
+- Do not delete user data
+- Auto-fill Brand where possible
+
+-----------------------------------
+6. COPY IMPROVEMENT
+-----------------------------------
+
+- Make all labels shorter and clearer
+- Remove all internal/system language
+- No duplicate meaning across fields
+
+-----------------------------------
+7. IMPORTANT
+-----------------------------------
+
+- Do not redesign the entire app
+- Only simplify structure and flow
+- Preserve current functionality
+
+End result:
+Fewer inputs, less confusion, clearer mental model, faster time to output.

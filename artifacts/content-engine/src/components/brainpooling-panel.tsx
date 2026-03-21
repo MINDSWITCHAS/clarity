@@ -273,10 +273,6 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
   const fields = tb.fields as {
     hvad_vil_du_kommunikere: string;
     hvad_vil_du_kommunikere_help: string;
-    hvem_er_din_maalgruppe: string;
-    hvem_er_din_maalgruppe_help: string;
-    problemer_du_loeser: string;
-    problemer_du_loeser_help: string;
     stil: string;
     stil_help: string;
     undgaa_dette: string;
@@ -402,7 +398,7 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
 
       {/* ── Fields ── */}
       <div className="space-y-5">
-        {/* Field 1 */}
+        {/* Field 1: What do you want to communicate */}
         <div>
           <label className="block text-sm font-semibold text-foreground mb-1">
             {fields.hvad_vil_du_kommunikere}
@@ -417,34 +413,12 @@ export function BrainpoolingPanel({ projectId }: BrainpoolingPanelProps) {
           />
         </div>
 
-        {/* Field 2 */}
-        <div>
-          <label className="block text-sm font-semibold text-foreground mb-1">
-            {fields.hvem_er_din_maalgruppe}
-          </label>
-          <p className="text-xs text-muted-foreground mb-2">{fields.hvem_er_din_maalgruppe_help}</p>
-          <Textarea
-            value={data.hvem_er_din_maalgruppe}
-            onChange={(e) => setField("hvem_er_din_maalgruppe", e.target.value)}
-            rows={5}
-            placeholder={isSkabDinEgen ? fields.hvem_er_din_maalgruppe_help : undefined}
-            className="text-sm resize-none bg-background border-border/60 focus-visible:ring-brand/20 focus-visible:border-brand/40 rounded-xl leading-relaxed"
-          />
-        </div>
-
-        {/* Field 3 */}
-        <div>
-          <label className="block text-sm font-semibold text-foreground mb-1">
-            {fields.problemer_du_loeser}
-          </label>
-          <p className="text-xs text-muted-foreground mb-2">{fields.problemer_du_loeser_help}</p>
-          <Textarea
-            value={data.problemer_du_loeser}
-            onChange={(e) => setField("problemer_du_loeser", e.target.value)}
-            rows={5}
-            placeholder={isSkabDinEgen ? fields.problemer_du_loeser_help : undefined}
-            className="text-sm resize-none bg-background border-border/60 focus-visible:ring-brand/20 focus-visible:border-brand/40 rounded-xl leading-relaxed"
-          />
+        {/* Brand auto-note */}
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 border border-border/40">
+          <span className="text-[10px] text-muted-foreground/60">✦</span>
+          <p className="text-[11px] text-muted-foreground leading-snug">
+            {(tb as { brandAutoNote?: string }).brandAutoNote}
+          </p>
         </div>
 
         {/* Field 4: Stil — chips + custom */}

@@ -40,8 +40,8 @@ const projectSchema = z.object({
   purpose: z.string().min(1),
   toneOfVoice: z.string().min(1),
   audience: z.string().min(1),
-  brandGuidelines: z.string().min(1),
-  ctaStyle: z.string().min(1),
+  brandGuidelines: z.string().optional().default(""),
+  ctaStyle: z.string().optional().default(""),
 });
 
 type ProjectFormValues = z.infer<typeof projectSchema>;
@@ -247,8 +247,6 @@ export function ProjectDialog({
     { key: "purpose" as const, minH: "min-h-[140px]" },
     { key: "toneOfVoice" as const, minH: "min-h-[130px]" },
     { key: "audience" as const, minH: "min-h-[130px]" },
-    { key: "brandGuidelines" as const, minH: "min-h-[130px]" },
-    { key: "ctaStyle" as const, minH: "min-h-[120px]" },
   ] as const;
 
   const modeButtons = [
