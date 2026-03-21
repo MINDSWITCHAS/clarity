@@ -1,6 +1,7 @@
 import {
   useGenerateContent,
   useCreateGeneration,
+  useListProjects,
   GenerateContentBodyCtaPreset,
   GeneratedContentItem,
   ContentOutputRequest,
@@ -15,7 +16,6 @@ import { ExportButton } from "@/components/export-button";
 import { UpgradeDialog } from "@/components/upgrade-dialog";
 import { OnboardingModal, useOnboarding } from "@/components/onboarding-modal";
 import { RoleChooser, useRoleSetup, ROLE_PREFILLS, type RolePrefills } from "@/components/role-chooser";
-import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, RefreshCw, AlertTriangle, CheckCircle2, RotateCcw, Pencil, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X, Plus, Menu } from "lucide-react";
@@ -23,7 +23,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useI18n } from "@/i18n/use-i18n";
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
 import { useQuickStart, isQuickStartDone, isHintDismissed, dismissHint } from "@/hooks/use-quick-start";
 
@@ -286,7 +286,7 @@ export default function Home() {
     }
   };
 
-  const handleAdjust = async (item: GeneratedContentItem, percent: number) => {
+  const handleAdjust = useCallback(async (item: GeneratedContentItem, percent: number) => {
     if (!activeProjectId || !lastInputText) return;
     const key = `${item.language}-${item.type}-${item.index}`;
     setAdjustingKey(key);
@@ -319,9 +319,13 @@ export default function Home() {
     } finally {
       setAdjustingKey(null);
     }
-  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeProjectId, lastInputText, lastCtaPreset, t.generationFailed]);
 
-  const grouped = groupResults(results, lastLanguage, t.home.typeLabels as Record<string, string>);
+  const grouped = useMemo(
+    () => groupResults(results, lastLanguage, t.home.typeLabels as Record<string, string>),
+    [results, lastLanguage, t.home.typeLabels]
+  );
   const isBoth = lastLanguage === "both";
 
   return (

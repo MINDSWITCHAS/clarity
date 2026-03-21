@@ -1,4 +1,4 @@
-import { useState, createContext, useContext } from "react";
+import { useState, createContext, useContext, useMemo, memo } from "react";
 import { GeneratedContentItem } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
@@ -21,12 +21,7 @@ import {
   Layers,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
-
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+import { cn } from "@/lib/utils";
 
 const RestrictedCtx = createContext(false);
 const useRestricted = () => useContext(RestrictedCtx);
@@ -442,7 +437,7 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t } = useI18n();
-  const { angles, shortVersion, presentation, brief } = parseLinkedInAngles(item.content);
+  const { angles, shortVersion, presentation, brief } = useMemo(() => parseLinkedInAngles(item.content), [item.content]);
   const [activeTab, setActiveTab] = useState(0);
   const { copied: copiedAll, copy: copyAll } = useCopy(item.content);
 
@@ -759,7 +754,7 @@ function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAd
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t } = useI18n();
-  const sections = parseContentPack(item.content);
+  const sections = useMemo(() => parseContentPack(item.content), [item.content]);
   const { copied: copiedAll, copy: copyAll } = useCopy(item.content);
 
   return (
@@ -853,7 +848,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
 
   const config = TYPE_CONFIG[item.type as keyof typeof TYPE_CONFIG] || TYPE_CONFIG.linkedin_post;
   const Icon = config.icon;
-  const { text, hooks, brief } = parseContent(item.content);
+  const { text, hooks, brief } = useMemo(() => parseContent(item.content), [item.content]);
   const [hooksExpanded, setHooksExpanded] = useState(true);
 
   const handleCopy = () => {
@@ -1036,7 +1031,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
 
 // ─── ResultCard (dispatcher) ──────────────────────────────────────────────────
 
-export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
+export const ResultCard = memo(function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
   const { user } = useAuth();
   const { t } = useI18n();
   const tier = user?.tier ?? "trial";
@@ -1055,4 +1050,4 @@ export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, is
       </RcI18nCtx.Provider>
     </RestrictedCtx.Provider>
   );
-}
+});

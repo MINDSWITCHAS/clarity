@@ -2,13 +2,8 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { RotateCcw, X, Pencil, ArrowRight } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/use-i18n";
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
 import { motion, AnimatePresence } from "framer-motion";
-
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+import { cn } from "@/lib/utils";
 
 // ── Data model ──────────────────────────────────────────────────────────────
 export interface BrainpoolingData {

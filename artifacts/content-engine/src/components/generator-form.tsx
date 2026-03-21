@@ -32,18 +32,13 @@ import {
   Lock,
   ArrowRight,
 } from "lucide-react";
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
 import { motion, AnimatePresence } from "framer-motion";
 import { useProjectFiles } from "@/hooks/use-project-files";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { useI18n } from "@/i18n/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { BrainpoolingPanel } from "@/components/brainpooling-panel";
-
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+import { cn } from "@/lib/utils";
 
 function InfoPopover({ content }: { content: string }) {
   const [open, setOpen] = useState(false);

@@ -1,11 +1,6 @@
 import { useState } from "react";
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
 import { Loader2, AlignLeft } from "lucide-react";
-
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+import { cn } from "@/lib/utils";
 
 const STEPS = [-60, -40, -20, 0, 20, 40, 60] as const;
 type Step = (typeof STEPS)[number];

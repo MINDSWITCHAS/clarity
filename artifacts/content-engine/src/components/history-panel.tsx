@@ -8,13 +8,8 @@ import {
 import { ResultCard } from "@/components/result-card";
 import { Button } from "@/components/ui/button";
 import { Repeat2, Clock, Trash2, RefreshCw, X, TrendingUp, MousePointerClick } from "lucide-react";
-import { clsx, type ClassValue } from "clsx";
-import { twMerge } from "tailwind-merge";
 import { useI18n } from "@/i18n/use-i18n";
-
-function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs));
-}
+import { cn } from "@/lib/utils";
 
 type TimeStrings = {
   timeJustNow: string;
