@@ -224,7 +224,7 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
                                 initial={{ opacity: 0, scale: 0.9 }}
                                 animate={{ opacity: 1, scale: 1 }}
                                 exit={{ opacity: 0 }}
-                                className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 shrink-0"
+                                className="text-[11px] font-semibold text-success flex items-center gap-1 shrink-0"
                               >
                                 <Check className="w-3 h-3" />
                                 {tp.editEmailSuccess}
@@ -276,7 +276,7 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
                 {/* Slet data */}
                 <Section icon={Trash2} label={tp.deleteData} desc={tp.deleteDataDesc} destructive>
                   {deleteDataState === "done" ? (
-                    <p className="mt-3 text-xs font-medium text-emerald-600">{tp.deleteDataSuccess}</p>
+                    <p className="mt-3 text-xs font-medium text-success">{tp.deleteDataSuccess}</p>
                   ) : (
                     <Button
                       variant="outline"
@@ -294,7 +294,7 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
                 {/* Slet konto */}
                 <Section icon={UserX} label={tp.deleteAccount} desc={tp.deleteAccountDesc} destructive>
                   {deleteAccountState === "done" ? (
-                    <p className="mt-3 text-xs font-medium text-emerald-600">{tp.deleteAccountSuccess}</p>
+                    <p className="mt-3 text-xs font-medium text-success">{tp.deleteAccountSuccess}</p>
                   ) : (
                     <Button
                       variant="outline"

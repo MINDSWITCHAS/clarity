@@ -216,7 +216,7 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
                     )}
 
                     {success && (
-                      <div className="flex items-center gap-2 text-sm text-green-700 bg-green-500/10 rounded-lg px-3 py-2.5">
+                      <div className="flex items-center gap-2 text-sm text-success bg-success-muted rounded-lg px-3 py-2.5">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
                         <span>{da ? "Adgangskoden er opdateret." : "Password updated successfully."}</span>
                       </div>

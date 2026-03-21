@@ -392,7 +392,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           {/* ── Din tekst / idé ── */}
           <section>
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+              <span className="text-sm font-semibold text-foreground">
                 {t.form.steps.sourceText}
               </span>
               {isDemo && (
@@ -556,7 +556,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           {/* ── Længde ── */}
           <section className={sectionFadeClass()}>
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+              <span className="text-sm font-semibold text-foreground">
                 {t.form.lengthLabel}
               </span>
             </div>

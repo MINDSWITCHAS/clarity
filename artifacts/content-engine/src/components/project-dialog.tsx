@@ -310,7 +310,7 @@ export function ProjectDialog({
               </div>
             )}
             {wasGenerated && (
-              <div className="mt-2.5 px-3 py-2 rounded-lg bg-green-500/10 border border-green-500/20 text-[11px] text-green-700 dark:text-green-400 font-medium flex items-center gap-1.5">
+              <div className="mt-2.5 px-3 py-2 rounded-lg bg-success-muted border border-success-border text-[11px] text-success font-medium flex items-center gap-1.5">
                 <CheckCircle2 className="w-3 h-3 shrink-0" />
                 {big.successNote}
               </div>

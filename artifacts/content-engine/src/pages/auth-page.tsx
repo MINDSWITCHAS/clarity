@@ -187,17 +187,25 @@ export default function AuthPage() {
 
       {/* ── LEFT: Brand hero — split layout (sm+) ── */}
       {showValueProp && (
-        <div className="hidden sm:flex flex-col justify-center px-10 py-12 w-[45%] bg-background border-r border-border/30">
-          <div className="flex items-center gap-2 mb-8">
-            <Zap className="w-5 h-5 text-foreground/50 shrink-0" />
-            <span className="font-semibold text-base tracking-[0.14em] uppercase text-foreground">CLARITY</span>
+        <div className="hidden sm:flex flex-col justify-between px-10 py-12 w-[45%] bg-sidebar border-r border-border/40 relative overflow-hidden">
+          {/* Subtle brand accent top bar */}
+          <div className="absolute inset-x-0 top-0 h-0.5 bg-brand" />
+          <div>
+            <div className="flex items-center gap-2 mb-10">
+              <Zap className="w-5 h-5 text-brand shrink-0" />
+              <span className="font-bold text-[13px] tracking-[0.16em] uppercase text-foreground">CLARITY</span>
+            </div>
+            <h1 className="text-[30px] font-bold text-foreground leading-[1.2] tracking-tight mb-4">
+              {vp.headline}
+            </h1>
+            <p className="text-[14px] text-muted-foreground leading-relaxed">
+              {vp.sub}
+            </p>
           </div>
-          <h1 className="text-[26px] font-bold text-foreground leading-snug tracking-tight mb-4">
-            {vp.headline}
-          </h1>
-          <p className="text-[15px] text-muted-foreground leading-relaxed">
-            {vp.sub}
-          </p>
+          <div className="mt-8 flex items-center gap-2">
+            <div className="w-1.5 h-1.5 rounded-full bg-success" />
+            <p className="text-[12px] text-muted-foreground font-medium">CLARITY · Dansk-first · AI content</p>
+          </div>
         </div>
       )}
 
@@ -208,8 +216,8 @@ export default function AuthPage() {
         {showValueProp && (
           <div className="sm:hidden w-full max-w-[320px] mb-5">
             <div className="flex items-center gap-2 mb-4">
-              <Zap className="w-4 h-4 text-foreground/50 shrink-0" />
-              <span className="font-semibold text-sm tracking-[0.14em] uppercase text-foreground">CLARITY</span>
+              <Zap className="w-4 h-4 text-brand shrink-0" />
+              <span className="font-bold text-[13px] tracking-[0.16em] uppercase text-foreground">CLARITY</span>
             </div>
             <h1 className="text-[15px] font-bold text-foreground leading-tight mb-1">{vp.headline}</h1>
             <p className="text-[12px] text-muted-foreground leading-snug">{vp.sub}</p>
@@ -219,8 +227,8 @@ export default function AuthPage() {
         {/* Non-showValueProp: logo */}
         {!showValueProp && (
           <div className="flex items-center gap-2 mb-8">
-            <Zap className="w-4.5 h-4.5 text-foreground/55 shrink-0" />
-            <span className="font-semibold text-lg tracking-[0.12em] uppercase text-foreground">CLARITY</span>
+            <Zap className="w-5 h-5 text-brand shrink-0" />
+            <span className="font-bold text-[15px] tracking-[0.16em] uppercase text-foreground">CLARITY</span>
           </div>
         )}
 

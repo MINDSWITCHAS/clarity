@@ -1,0 +1,193 @@
+You are working directly in the existing Replit codebase as a senior product designer + frontend engineer + CTO-level UX auditor.
+
+Your task is to audit and fix the visual design, layout consistency, and brand presence across the entire app.
+
+Do not just describe issues. Fix them in code.
+
+PRIMARY GOAL
+Make the app feel like a coherent, premium product with:
+- strong visual hierarchy
+- consistent alignment and spacing
+- clear brand presence across ALL screens (not just entry screens)
+- minimal unnecessary scrolling
+- clean, intentional UI (not random or default-looking)
+
+CRITICAL CONTEXT
+Current issues:
+- The app feels too black/white and lifeless
+- Brand identity (e.g. the “C” / visual style) is not consistently visible
+- Elements are misaligned and feel randomly placed
+- Some UI requires unnecessary scrolling
+- Popups/modals do not feel like part of the same product
+- Typography, spacing, and sizing are inconsistent
+- Overall feel is not premium
+
+Treat this as a high-priority product-quality issue.
+
+WORKING RULES
+- Work directly in the current codebase
+- Do not just list problems — fix them
+- Reuse the existing design system if present, but improve it
+- Do not introduce chaotic new styles
+- Keep the UI calm, premium, and structured
+- Reduce randomness — increase intentional layout
+- Avoid overdesign — but remove “default app” feeling
+- Keep it fast and web-friendly (no heavy unnecessary elements)
+
+YOU MUST AUDIT AND FIX THESE AREAS
+
+1) GLOBAL LAYOUT & ALIGNMENT
+- Audit all major screens:
+  - dashboard
+  - onboarding / “Opret profil”
+  - content generation views
+  - modals / popups
+- Fix alignment issues:
+  - elements must align to a clear grid
+  - avoid random left/right floating elements
+- Ensure consistent margins and padding
+- Center key content areas where appropriate
+- Avoid UI elements “floating” without structure
+
+2) REDUCE UNNECESSARY SCROLLING
+- Identify screens where users must scroll without real need
+- Refactor layout so key actions and content are visible above the fold where possible
+- Adjust spacing, grouping, and component sizing to reduce vertical waste
+- Do NOT cram — keep it breathable but efficient
+
+3) VISUAL HIERARCHY
+- Ensure clear distinction between:
+  - primary actions (CTA)
+  - secondary actions
+  - passive elements
+- Fix button sizing inconsistencies
+- Ensure headings, subheadings, and body text follow a consistent scale
+- Remove visual noise and unclear emphasis
+
+4) BRAND PRESENCE (CRITICAL)
+- The app must feel like ONE product everywhere
+
+You must:
+- Identify the existing brand element (e.g. the “C” or similar visual identity)
+- Apply it consistently across:
+  - main screens
+  - onboarding
+  - dashboard
+  - modals / popups
+  - empty states
+- This does NOT mean adding a giant logo everywhere
+- It means subtle, consistent brand presence:
+  - background elements
+  - accents
+  - shapes
+  - color usage
+- Ensure modals and popups do NOT feel like generic system components — they must feel branded
+
+5) COLOR CONSISTENCY
+- Audit all colors used
+- Remove accidental/unused/random colors
+- Ensure:
+  - primary color is used consistently for CTAs
+  - text colors are consistent (no random shades)
+  - contrast is readable and premium
+- Fix cases where color signals wrong meaning (e.g. red used where it feels like error)
+
+6) TYPOGRAPHY
+- Ensure consistent:
+  - font sizes
+  - weights
+  - line heights
+- Fix:
+  - oversized elements
+  - tiny unreadable text
+- Make typography feel intentional and premium
+
+7) COMPONENT CONSISTENCY
+- Audit repeated components:
+  - buttons
+  - cards
+  - inputs
+  - modals
+- Standardize:
+  - border radius
+  - spacing
+  - shadow usage
+  - hover/active states
+- Remove inconsistent variants unless necessary
+
+8) MODALS / POPUPS
+- These must feel like part of the product, not external overlays
+
+Fix:
+- layout
+- spacing
+- alignment
+- typography
+- brand presence
+
+Ensure:
+- clear title
+- clear primary action
+- no clutter
+- consistent padding and width
+
+9) INTERACTION POLISH
+- Fix awkward interactions:
+  - oversized buttons
+  - strange hover states
+  - unclear click targets
+- Ensure clickable areas are large enough
+- Ensure UI feedback feels intentional
+
+10) REMOVE “DEFAULT APP” FEEL
+- Identify areas that look like:
+  - raw component libraries
+  - default Tailwind / basic UI kits
+- Refine them so they feel custom and productized
+
+11) CONSISTENCY PASS
+- After fixes, do a final sweep:
+  - alignment
+  - spacing
+  - colors
+  - typography
+  - brand presence
+- Ensure the app feels cohesive end-to-end
+
+CONSTRAINTS
+- Do NOT redesign the product from scratch
+- Do NOT introduce heavy graphics that slow performance
+- Do NOT break existing functionality
+- Do NOT overcomplicate layout
+
+QUALITY BAR
+Ask for every screen:
+- Does this feel intentional?
+- Does this feel like a real paid product?
+- Does this feel consistent with the rest of the app?
+- Is anything visually “off” or random?
+
+If yes → fix it.
+
+DELIVERABLE FORMAT
+
+When finished, respond with:
+
+1. Key visual problems found
+- short bullet list
+
+2. Fixes implemented
+- file-by-file summary
+- what changed
+- why it changed
+
+3. Brand system applied
+- how brand is now expressed across the app
+
+4. Remaining weak areas
+- only what truly needs manual design decision
+
+5. What to visually recheck
+- short bullet list
+
+Do the work now. Do not just describe a plan.

@@ -53,13 +53,13 @@ export function PromoCodeInput({
       ? tp.validEarlyAccess
       : tp.alreadyActive.replace("{discount}", String(existingDiscount));
     return (
-      <div className="flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200/70 rounded-lg">
-        <div className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-          <Check className="w-3 h-3 text-green-600" />
+      <div className="flex items-center gap-2 px-3 py-2 bg-success-muted border border-success-border rounded-lg">
+        <div className="w-5 h-5 rounded-full bg-success-muted border border-success-border flex items-center justify-center shrink-0">
+          <Check className="w-3 h-3 text-success" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold text-green-800 uppercase tracking-wider">{existingCode}</p>
-          <p className="text-[11px] text-green-700">{existingLabel}</p>
+          <p className="text-[11px] font-semibold text-success uppercase tracking-wider">{existingCode}</p>
+          <p className="text-[11px] text-success/80">{existingLabel}</p>
         </div>
       </div>
     );
@@ -112,11 +112,11 @@ export function PromoCodeInput({
       </p>
 
       {state.status === "success" ? (
-        <div className="flex items-center gap-2 px-3 py-2 bg-green-50 border border-green-200/70 rounded-lg">
-          <div className="w-5 h-5 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-            <Check className="w-3 h-3 text-green-600" />
+        <div className="flex items-center gap-2 px-3 py-2 bg-success-muted border border-success-border rounded-lg">
+          <div className="w-5 h-5 rounded-full bg-success-muted border border-success-border flex items-center justify-center shrink-0">
+            <Check className="w-3 h-3 text-success" />
           </div>
-          <p className="text-[12px] font-semibold text-green-800">
+          <p className="text-[12px] font-semibold text-success">
             {getSuccessMessage(state)}
           </p>
         </div>

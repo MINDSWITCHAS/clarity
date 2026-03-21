@@ -106,9 +106,9 @@ export function UpgradeDialog({
           {/* Promo unlocked state */}
           {promoUnlocked ? (
             <div className="p-7 space-y-4">
-              <div className="flex items-center gap-3 px-4 py-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl">
-                <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
-                  <Zap className="w-4.5 h-4.5 text-emerald-600" />
+              <div className="flex items-center gap-3 px-4 py-3.5 bg-success-muted border border-success-border rounded-2xl">
+                <div className="w-9 h-9 rounded-xl bg-success-muted flex items-center justify-center shrink-0">
+                  <Zap className="w-4.5 h-4.5 text-success" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-foreground">{t.promo.valid100}</p>
@@ -240,7 +240,7 @@ export function UpgradeDialog({
                   <p className="text-xs text-muted-foreground mt-1.5">
                     {tb.priceAnnualFull}
                     {" · "}
-                    <span className="text-emerald-600 font-semibold">{tb.annualSavings}</span>
+                    <span className="text-success font-semibold">{tb.annualSavings}</span>
                   </p>
                 </button>
               </div>

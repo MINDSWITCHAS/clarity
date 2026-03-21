@@ -128,7 +128,7 @@ export function RoleChooser({ open, onClose, onRolePicked }: RoleChooserProps) {
   const { t } = useI18n();
   const ts = t.setup;
   const { storeRole } = useRoleSetup();
-  const [selected, setSelected] = useState<RoleKey | null>(null);
+  const [selected, setSelected] = useState<RoleKey>("own");
 
   const handleSkip = () => {
     storeRole("own");
@@ -278,13 +278,7 @@ export function RoleChooser({ open, onClose, onRolePicked }: RoleChooserProps) {
             <Button
               size="sm"
               onClick={handleContinue}
-              disabled={!selected}
-              className={cn(
-                "gap-1.5 text-xs h-8 transition-all",
-                selected
-                  ? "bg-brand hover:bg-brand/90 text-brand-foreground border-0"
-                  : ""
-              )}
+              className="gap-1.5 text-xs h-8 bg-brand hover:bg-brand/90 text-brand-foreground border-0 transition-all"
             >
               {ts.continue}
               <ArrowRight className="w-3.5 h-3.5" />

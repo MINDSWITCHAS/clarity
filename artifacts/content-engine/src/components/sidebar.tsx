@@ -129,9 +129,10 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   return (
     <aside className="w-56 bg-sidebar border-r border-border/60 flex flex-col h-screen shrink-0">
       {/* Logo */}
-      <div className="px-4 py-3 border-b border-border/50 flex items-center gap-2">
-        <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
-        <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground flex-1">CLARITY</span>
+      <div className="px-4 py-3 border-b border-border/50 flex items-center gap-2 relative">
+        <div className="absolute inset-x-0 top-0 h-0.5 bg-brand" />
+        <Zap className="w-4 h-4 text-brand shrink-0" />
+        <span className="font-bold text-[13px] tracking-[0.14em] uppercase text-foreground flex-1">CLARITY</span>
         <div className="flex gap-1">
           {(["da", "en"] as Locale[]).map((l) => (
             <button
@@ -280,9 +281,9 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           )}
         >
           {isPro || isPromo
-            ? <Crown className="w-4 h-4 shrink-0 text-green-600" />
+            ? <Crown className="w-4 h-4 shrink-0 text-success" />
             : isLocked
-            ? <AlertTriangle className="w-4 h-4 shrink-0 text-red-500" />
+            ? <AlertTriangle className="w-4 h-4 shrink-0 text-destructive" />
             : <Zap className="w-4 h-4 shrink-0 text-foreground/60" />
           }
           <span className="flex-1 text-left text-sm text-foreground truncate">

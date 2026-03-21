@@ -406,11 +406,9 @@ export default function Home() {
             </AnimatePresence>
 
             {/* ── Persistent save signal ───────────────────────────────────── */}
-            <div className="shrink-0 px-5 py-1.5 border-b border-border/40 flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
-                <Save className="w-3 h-3" />
-                {t.saveSignal}
-              </span>
+            <div className="shrink-0 px-5 py-1 border-b border-border/30 flex items-center gap-1.5">
+              <Save className="w-2.5 h-2.5 text-muted-foreground/35 shrink-0" />
+              <span className="text-[10px] text-muted-foreground/35 font-medium">{t.saveSignal}</span>
             </div>
 
             <AnimatePresence mode="wait">
@@ -505,7 +503,7 @@ export default function Home() {
                       {t.home.qualitySignals.map((signal) => (
                         <span
                           key={signal}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/60 rounded-full px-2.5 py-0.5"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-success bg-success-muted border border-success-border rounded-full px-2.5 py-0.5"
                         >
                           <CheckCircle2 className="w-3 h-3" />
                           {signal}
@@ -548,25 +546,25 @@ export default function Home() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -8 }}
                           transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-                          className="relative bg-gradient-to-r from-emerald-50 to-emerald-50/60 border border-emerald-200/70 rounded-2xl px-5 py-4 overflow-hidden"
+                          className="relative bg-success-muted border border-success-border rounded-2xl px-5 py-4 overflow-hidden"
                         >
                           {/* Dismiss */}
                           <button
                             type="button"
                             onClick={() => setShowAhaBanner(false)}
-                            className="absolute top-3 right-3 w-6 h-6 flex items-center justify-center text-emerald-400 hover:text-emerald-700 transition-colors rounded"
+                            className="absolute top-3 right-3 w-6 h-6 flex items-center justify-center text-success/50 hover:text-success transition-colors rounded"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
 
                           {/* Top row: signals */}
                           <div className="flex items-center gap-3 mb-3">
-                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-success">
                               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                               {t.feedback.effectSignal}
                             </span>
-                            <span className="w-px h-3 bg-emerald-200" />
-                            <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600/80">
+                            <span className="w-px h-3 bg-success-border" />
+                            <span className="inline-flex items-center gap-1 text-[11px] text-success/70">
                               <Zap className="w-3 h-3 shrink-0" />
                               {t.feedback.timeSignal}
                             </span>
@@ -575,8 +573,8 @@ export default function Home() {
                           {/* Headline + options */}
                           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                             <div className="flex items-center gap-2 min-w-0">
-                              <Wand2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                              <p className="text-sm font-semibold text-emerald-900">
+                              <Wand2 className="w-4 h-4 text-success shrink-0" />
+                              <p className="text-sm font-semibold text-foreground">
                                 {t.feedback.headline}
                               </p>
                             </div>
@@ -586,7 +584,7 @@ export default function Home() {
                                   key={opt}
                                   type="button"
                                   onClick={() => { setShowAhaBanner(false); setShowResults(false); }}
-                                  className="text-xs font-semibold text-emerald-700 bg-white border border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50 rounded-full px-3 py-1 transition-all"
+                                  className="text-xs font-semibold text-success bg-card border border-success-border hover:border-success hover:bg-success-muted rounded-full px-3 py-1 transition-all"
                                 >
                                   {opt}
                                 </button>
@@ -695,8 +693,8 @@ export default function Home() {
                             onClick={() => { setResults([]); setShowResults(false); setShowAhaBanner(false); }}
                             className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
-                              <RefreshCw className="w-4 h-4 text-emerald-600" />
+                            <div className="w-8 h-8 rounded-lg bg-success-muted flex items-center justify-center">
+                              <RefreshCw className="w-4 h-4 text-success" />
                             </div>
                             <div>
                               <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{t.nextStep.option2}</p>
@@ -710,8 +708,8 @@ export default function Home() {
                             onClick={() => { setResults([]); setShowResults(false); setShowAhaBanner(false); }}
                             className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center">
-                              <LayoutGrid className="w-4 h-4 text-violet-600" />
+                            <div className="w-8 h-8 rounded-lg bg-highlight-muted flex items-center justify-center">
+                              <LayoutGrid className="w-4 h-4 text-highlight" />
                             </div>
                             <div>
                               <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{t.nextStep.option3}</p>

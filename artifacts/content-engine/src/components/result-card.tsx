@@ -394,7 +394,7 @@ function AccordionSection({
                 onClick={copy}
                 className={cn(
                   "flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded transition-all",
-                  copied ? "text-green-600" : "text-muted-foreground hover:text-foreground"
+                  copied ? "text-success" : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {copied ? <CheckCircle2 className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -478,7 +478,7 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
             onClick={copyAll}
             className={cn(
               "h-7 gap-1.5 shrink-0 text-xs transition-all",
-              copiedAll ? "bg-green-600 text-white hover:bg-green-700 border-transparent" : ""
+              copiedAll ? "bg-success text-success-foreground hover:bg-success/90 border-transparent" : ""
             )}
           >
             {copiedAll ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -802,7 +802,7 @@ function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAd
             onClick={copyAll}
             className={cn(
               "h-7 gap-1.5 shrink-0 text-xs transition-all",
-              copiedAll ? "bg-green-600 text-white hover:bg-green-700 border-transparent" : ""
+              copiedAll ? "bg-success text-success-foreground hover:bg-success/90 border-transparent" : ""
             )}
           >
             {copiedAll ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -909,7 +909,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
             className={cn(
               "h-7 gap-1.5 shrink-0 transition-all",
               copied
-                ? "bg-green-600 text-white hover:bg-green-700"
+                ? "bg-success text-success-foreground hover:bg-success/90"
                 : "opacity-0 group-hover:opacity-100 focus:opacity-100 text-muted-foreground"
             )}
           >
@@ -989,7 +989,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
                   onClick={(e) => { e.stopPropagation(); handleCopyBrief(); }}
                   className={cn(
                     "flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded transition-all",
-                    copiedBrief ? "text-green-600" : "text-muted-foreground hover:text-foreground"
+                    copiedBrief ? "text-success" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {copiedBrief ? <CheckCircle2 className="w-3 h-3" /> : <Copy className="w-3 h-3" />}

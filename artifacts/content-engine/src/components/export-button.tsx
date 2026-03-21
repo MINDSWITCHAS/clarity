@@ -51,7 +51,7 @@ export function ExportButton({ items, projectName, language }: ExportButtonProps
           disabled={isExporting}
         >
           {done ? (
-            <CheckCircle2 className="w-3.5 h-3.5 text-green-600" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-success" />
           ) : (
             <Download className="w-3.5 h-3.5" />
           )}
