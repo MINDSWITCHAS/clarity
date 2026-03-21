@@ -46,12 +46,12 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
     : tb.trialActive;
 
   const planColor = isPro || isPromo
-    ? "text-green-700 bg-green-50 border-green-200"
+    ? "text-success bg-success-muted border-success-border"
     : isLocked
-    ? "text-red-700 bg-red-50 border-red-200"
+    ? "text-destructive bg-destructive/8 border-destructive/20"
     : isLimited
-    ? "text-amber-700 bg-amber-50 border-amber-200"
-    : "text-blue-700 bg-blue-50 border-blue-200";
+    ? "text-upgrade bg-upgrade-muted border-upgrade-border"
+    : "text-brand bg-brand-muted border-brand-border";
 
   const handleOpenPortal = async () => {
     setIsOpeningPortal(true);
@@ -211,8 +211,8 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                         </p>
                         {tb.features.list.map((f) => (
                           <div key={f} className="flex items-center gap-2">
-                            <div className="w-3.5 h-3.5 rounded-full bg-green-100 flex items-center justify-center shrink-0">
-                              <Check className="w-2 h-2 text-green-600" />
+                            <div className="w-3.5 h-3.5 rounded-full bg-success-muted flex items-center justify-center shrink-0">
+                              <Check className="w-2 h-2 text-success" />
                             </div>
                             <span className="text-[12.5px] text-foreground/80 leading-tight">{f}</span>
                           </div>
@@ -244,7 +244,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                         type="button"
                         onClick={() => handleCheckout("annual")}
                         disabled={isCheckingOut !== null}
-                        className="w-full flex items-center justify-between px-4 py-3.5 bg-brand text-brand-foreground rounded-2xl hover:bg-brand/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors [box-shadow:0_2px_10px_rgba(37,99,235,0.25)]"
+                        className="w-full flex items-center justify-between px-4 py-3.5 bg-brand text-brand-foreground rounded-lg hover:bg-brand/90 disabled:opacity-60 disabled:cursor-not-allowed transition-colors [box-shadow:0_2px_10px_rgba(76,111,255,0.25)]"
                       >
                         <div className="text-left">
                           <div className="flex items-center gap-2">
@@ -265,7 +265,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                         type="button"
                         onClick={() => handleCheckout("monthly")}
                         disabled={isCheckingOut !== null}
-                        className="w-full flex items-center justify-between px-4 py-3 bg-muted/60 hover:bg-muted disabled:opacity-60 disabled:cursor-not-allowed rounded-2xl border border-border/60 hover:border-border transition-all"
+                        className="w-full flex items-center justify-between px-4 py-3 bg-muted/60 hover:bg-muted disabled:opacity-60 disabled:cursor-not-allowed rounded-lg border border-border/60 hover:border-border transition-all"
                       >
                         <div className="text-left">
                           <p className="text-sm font-semibold">{tb.monthly}</p>
@@ -286,7 +286,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                       <p className="text-center text-[10px] text-muted-foreground/60">{tb.checkout.note}</p>
 
                       {/* Student / unemployed */}
-                      <div className="border border-[#0077B5]/20 bg-[#0077B5]/[0.04] rounded-xl p-3 space-y-2.5">
+                      <div className="border border-border/60 bg-muted/40 rounded-lg p-3 space-y-2.5">
                         <div>
                           <p className="text-[12.5px] font-bold text-foreground">{tb.studentLabel}</p>
                           <p className="text-[11.5px] text-muted-foreground leading-relaxed mt-0.5">

@@ -264,7 +264,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           <button
             type="button"
             onClick={() => setBillingOpen(true)}
-            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 mb-1.5 bg-brand text-brand-foreground rounded-xl text-xs font-bold hover:bg-brand/90 transition-colors shadow-sm [box-shadow:0_2px_8px_rgba(37,99,235,0.22)]"
+            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 mb-1.5 bg-brand text-brand-foreground rounded-lg text-xs font-bold hover:bg-brand/90 transition-colors [box-shadow:0_2px_8px_rgba(76,111,255,0.22)]"
           >
             <Zap className="w-3 h-3" />
             {t.billing.startSubscription}
@@ -355,7 +355,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                   </span>
                 </div>
                 <span className="text-[13px] text-foreground/70 flex-1 font-medium leading-tight">
-                  {locale === "da" ? "Konto" : "Account"}
+                  {t.sidebar.account}
                 </span>
                 <ChevronUp className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               </button>
@@ -364,21 +364,21 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-[11px] font-semibold text-foreground truncate">{user.email}</span>
-                  <span className="text-[11px] text-muted-foreground capitalize">{user.tier === "pro" ? (locale === "da" ? "Pro-plan" : "Pro plan") : user.tier === "promo" ? "Promo" : (locale === "da" ? "Prøveperiode" : "Trial")}</span>
+                  <span className="text-[11px] text-muted-foreground capitalize">{planBadge.label}</span>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setProfileOpen(true)}>
                 <User className="text-muted-foreground" />
-                {locale === "da" ? "Min konto" : "My account"}
+                {t.sidebar.account}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setBillingOpen(true)}>
                 <CreditCard className="text-muted-foreground" />
-                {locale === "da" ? "Abonnement" : "Billing"}
+                {t.billing.title}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setPrivacyOpen(true)}>
                 <Shield className="text-muted-foreground" />
-                {locale === "da" ? "Fortrolighed" : "Privacy"}
+                {t.privacy.title}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">

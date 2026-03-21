@@ -1,0 +1,248 @@
+Do a full visual consistency pass across the entire CLARITY app.
+
+Goal:
+Make the whole app feel like one product, not a collection of different screens, modals, labels, icons, and spacing rules.
+
+This is not a small tweak task.
+This is a systematic UI cleanup based on one shared design language.
+
+Core requirement:
+Apply the existing CLARITY brand style guide consistently across the entire app, including:
+- colors
+- typography
+- icon style
+- border radius
+- spacing
+- modal layout
+- card layout
+- button hierarchy
+- alignment
+- visual rhythm
+- background treatment
+- the graphic background line / brand layer that was defined in the style guide
+
+The current problem:
+The app still feels inconsistent.
+Different views use different:
+- icon sizes
+- icon styles
+- font sizes
+- spacing
+- alignment
+- modal proportions
+- button placement
+- background treatment
+- language handling
+
+That must be fixed globally.
+
+-----------------------------------
+1. DESIGN SYSTEM ENFORCEMENT
+-----------------------------------
+
+Use one unified design system everywhere.
+
+Enforce consistency for:
+- primary font
+- heading sizes
+- body text sizes
+- line height
+- icon size and stroke style
+- card border radius
+- input radius
+- button radius
+- shadows
+- border color
+- background color
+- modal padding
+- section spacing
+- label spacing
+
+Do not allow any component to visually drift.
+
+If components currently use different local styles, refactor them to use shared tokens / shared components.
+
+-----------------------------------
+2. BRAND BACKGROUND LAYER
+-----------------------------------
+
+The CLARITY brand background treatment must be implemented consistently across the app.
+
+Important:
+Do NOT use random soft waves, circles, or decorative fluff.
+
+Use the approved CLARITY background direction:
+- calm
+- structured
+- subtle
+- premium
+- not noisy
+- not too visible
+- not decorative for decoration’s sake
+
+Use the graphic line / brand layer from the style guide as a subtle background system throughout the app.
+
+It should appear consistently in key surfaces such as:
+- main app background
+- major modal backgrounds
+- onboarding / settings / account contexts where appropriate
+
+Keep it subtle.
+It should support the product, not dominate it.
+
+-----------------------------------
+3. MODAL / POPUP CLEANUP
+-----------------------------------
+
+All modals and popups must follow one shared layout system.
+
+Fix:
+- inconsistent widths
+- poor centering
+- bad internal alignment
+- too much height
+- unnecessary scrolling
+- uneven columns
+- weak hierarchy
+
+Requirements:
+- modals should be centered
+- use max-width intelligently
+- avoid giant empty vertical space
+- avoid internal scrolling unless absolutely necessary
+- when space is available, use width instead of forcing vertical stacking
+- columns must align properly
+
+Specific examples to fix:
+- Plan & Billing
+- GDPR / Your Rights
+- My Account
+- all upgrade or account-related popups
+
+-----------------------------------
+4. PLAN & BILLING SPECIFIC FIXES
+-----------------------------------
+
+The Plan & Billing modal is unclear and visually inconsistent.
+
+Fix these issues:
+- align the two columns properly
+- align top cards properly
+- make card heights and padding feel consistent
+- make status clearer
+- remove confusion around “Limited Trial” if user is already upgraded or has promo benefits
+- make plan state obvious:
+  - free
+  - limited
+  - active paid plan
+  - promo-extended
+- use clearer wording than “use”
+- replace unclear terms with clearer language like:
+  - generations
+  - posts
+  - content generations
+Choose one consistent term and use it everywhere
+
+Also:
+- “Secure payment via Stripe” should not float awkwardly in the middle
+- student / unemployed message should be styled consistently with the rest of the modal
+- no random different iconography or card treatment
+
+-----------------------------------
+5. LANGUAGE / LOCALIZATION CLEANUP
+-----------------------------------
+
+Fix localization globally.
+
+Requirements:
+- Danish must be the default language
+- the visible UI must only show one language at a time
+- no mixed Danish and English in the same view
+- all helper texts, labels, headings, modals, banners, and settings must respect the active language
+- “How to use CLARITY” and similar screens must not mix languages
+- all text must come from the translation system, not hardcoded component strings
+
+Also fix:
+- the dev/test environment banner currently blocks language switching
+- move it so it does not interfere with core navigation or controls
+- it should not sit in the way of the language toggle
+
+-----------------------------------
+6. INFORMATION ARCHITECTURE CLEANUP
+-----------------------------------
+
+Move misplaced items to better locations.
+
+Example:
+- “Style guide” / “switch mode” / similar meta controls should not sit awkwardly in random screen corners or bottoms
+- place them in a logical place, such as Brand / Settings / Design-related area if relevant
+
+Review all floating, secondary, and utility elements and move them into logical homes.
+
+No random UI leftovers.
+
+-----------------------------------
+7. ICON CONSISTENCY
+-----------------------------------
+
+Standardize all icons across the app.
+
+Requirements:
+- same icon family
+- same stroke weight
+- same visual size system
+- same spacing to labels
+- no random tiny icons
+- no inconsistent icon containers
+
+If needed, replace inconsistent icons across the product.
+
+-----------------------------------
+8. ACCOUNT / SETTINGS / GDPR CLEANUP
+-----------------------------------
+
+Make these screens feel intentional and usable.
+
+Fix:
+- narrow layouts that cause unnecessary scrolling
+- bullet-only content with weak hierarchy
+- poor readability
+- wasted horizontal space
+
+Use the available width better.
+These areas should feel like part of the same premium product.
+
+-----------------------------------
+9. GLOBAL ALIGNMENT PASS
+-----------------------------------
+
+Do a full audit of:
+- margins
+- gutters
+- section spacing
+- horizontal alignment
+- title alignment
+- CTA placement
+- right-edge overflow
+- card stacking
+
+Nothing should sit awkwardly outside the visual grid.
+Nothing important should hug the far right edge without matching margin logic.
+
+-----------------------------------
+10. DELIVERABLE
+-----------------------------------
+
+Deliver a full consistency pass, not isolated fixes.
+
+Expected result:
+- one coherent visual system
+- one coherent language system
+- one coherent modal system
+- one coherent icon system
+- one coherent spacing/alignment system
+- the CLARITY brand style guide is visibly and consistently applied across the app
+
+Do not redesign the product from scratch.
+Do not add gimmicks.
+Tighten, unify, and professionalize what already exists.
