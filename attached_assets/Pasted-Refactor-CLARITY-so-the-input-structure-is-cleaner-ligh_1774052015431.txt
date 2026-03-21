@@ -1,0 +1,159 @@
+Refactor CLARITY so the input structure is cleaner, lighter, and more logical.
+
+Goal:
+Reduce unnecessary fields, remove overlap, and create a clear separation between:
+- Brand = persistent identity
+- Content = per-post direction
+- Input = the raw idea/text
+
+Important:
+Do not redesign the entire app.
+Do not break existing functionality.
+Clean up structure, labels, placement, and generation logic.
+
+-----------------------------------
+1. BRAND SECTION
+-----------------------------------
+
+Brand should contain only long-term identity fields that do not change for every post.
+
+Keep under Brand:
+- What do you do
+- Who do you write to
+- How do you sound
+
+Use Danish labels:
+- Hvad laver du?
+- Hvem skriver du til?
+- Hvordan lyder du?
+
+Optional future field:
+- Hvad er vigtigt for dig?
+
+Remove from Brand completely:
+- Problem you solve
+- Key feeling / feel key
+- Avoid this
+- Templates
+
+If there are currently broken or duplicate “who do you write to” fields, fix that and keep only one correct version.
+
+-----------------------------------
+2. CONTENT WINDOW
+-----------------------------------
+
+Content is for the specific post the user wants to create right now.
+
+Keep under Content:
+- What do you want to communicate
+- Style
+- Avoid this
+
+Use Danish labels:
+- Hvad vil du kommunikere?
+- Stil
+- Undgå dette
+
+Remove from Content:
+- Who is your target audience
+- Problems you solve
+
+Those should no longer appear in the content flow.
+
+-----------------------------------
+3. INPUT AREA
+-----------------------------------
+
+Keep one simple raw input field for the actual idea, notes, or starting text.
+
+Use a short Danish label such as:
+- Dit input
+or
+- Din tekst / idé
+
+Keep it simple and premium.
+
+-----------------------------------
+4. TEMPLATES
+-----------------------------------
+
+Templates should live in the Content view, above the content fields.
+
+Rules:
+- Templates are not part of Brand
+- Templates help shape the current post
+- Templates can autofill content-related fields
+- Templates must not overwrite the user’s core Brand identity unless explicitly intended
+
+-----------------------------------
+5. GENERATION LOGIC
+-----------------------------------
+
+Generation should combine:
+- Brand context
+- Content context
+- Raw input
+
+Meaning:
+- Brand = background identity
+- Content = current communication goal
+- Input = source material
+
+Brand should apply automatically in the background.
+The user should not have to restate audience or identity for every post.
+
+-----------------------------------
+6. UI CLEANUP
+-----------------------------------
+
+Requirements:
+- Fewer visible fields
+- No duplicate meaning
+- No internal/system wording
+- No leftover English labels in Danish mode
+- Remove all stray labels like “feel key” and “problem we solve”
+- Keep the UI calm, premium, and fast to scan
+
+Add subtle helper copy in the Content area:
+"Din målgruppe og tone hentes automatisk fra din profil"
+
+-----------------------------------
+7. DATA / MIGRATION
+-----------------------------------
+
+Do not delete existing user data.
+
+If users already have data in old overlapping fields:
+- map audience into Brand
+- map useful tone info into Brand
+- preserve avoid/style where relevant
+
+-----------------------------------
+8. END RESULT
+-----------------------------------
+
+The final structure should be:
+
+BRAND
+- Hvad laver du?
+- Hvem skriver du til?
+- Hvordan lyder du?
+
+CONTENT
+- Hvad vil du kommunikere?
+- Stil
+- Undgå dette
+
+INPUT
+- Din tekst / idé
+
+TEMPLATES
+- In Content view only
+- Above the content fields
+
+Deliver:
+- Updated field structure
+- Updated UI placement
+- Updated labels
+- Clean generation logic
+- Removal of redundant fields
