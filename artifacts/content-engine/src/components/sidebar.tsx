@@ -6,15 +6,7 @@ import { HelpDialog } from "./help-dialog";
 import { SettingsPanel } from "./settings-panel";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, Settings, ChevronUp, X as CloseX, Crown, AlertTriangle } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, Settings, X as CloseX, Crown, AlertTriangle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import {
   AlertDialog,
@@ -125,6 +117,13 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
     ? { label: t.billing.locked, color: "bg-destructive/10 text-destructive border-destructive/20" }
     : { label: t.billing.trialActive, color: "bg-brand-muted text-brand border-brand-border" };
 
+  const handleOpenNewProfile = () => {
+    setTemplatePrefill(null);
+    setEditingProject(null);
+    setDuplicateSource(null);
+    setIsProjectDialogOpen(true);
+  };
+
   const handleEdit = (project: Project, e: React.MouseEvent) => {
     e.stopPropagation();
     setEditingProject(project);
@@ -172,7 +171,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
       "transition-transform duration-300 ease-in-out",
       mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0",
     )}>
-      {/* Logo */}
+      {/* ── Logo ─────────────────────────────────────────────────────────── */}
       <div className="px-4 py-3 border-b border-border/50 flex items-center gap-2 relative">
         <div className="absolute inset-x-0 top-0 h-0.5 bg-brand" />
         <Zap className="w-4 h-4 text-brand shrink-0" />
@@ -193,7 +192,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
               {LOCALE_LABELS[l]}
             </button>
           ))}
-          {/* Close button — mobile only */}
           <button
             type="button"
             onClick={onMobileClose}
@@ -205,34 +203,27 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         </div>
       </div>
 
-      {/* Profile list section header */}
-      <div className="px-3 pt-3 pb-1 border-b border-border/40">
+      {/* ── Profiles section header + create button ───────────────────── */}
+      <div className="px-3 pt-3 pb-1 border-b border-border/40 flex items-center justify-between">
         <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-1">
           {t.sidebar.brands}
         </p>
+        <button
+          type="button"
+          title={t.sidebar.newProfile}
+          onClick={handleOpenNewProfile}
+          className="p-1 rounded-md text-muted-foreground hover:text-brand hover:bg-brand/8 transition-colors"
+        >
+          <Plus className="w-3.5 h-3.5" />
+        </button>
       </div>
 
+      {/* ── Scrollable area ──────────────────────────────────────────────── */}
       <ScrollArea className="flex-1 px-3">
-        {/* Start own profile */}
-        <div className="pt-2.5 pb-2">
-          <button
-            type="button"
-            onClick={() => {
-              setTemplatePrefill(null);
-              setEditingProject(null);
-              setDuplicateSource(null);
-              setIsProjectDialogOpen(true);
-            }}
-            className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg border border-dashed border-brand/30 text-brand/80 hover:text-brand hover:border-brand/60 hover:bg-brand/5 transition-colors text-[13px] font-medium"
-          >
-            <Plus className="w-3.5 h-3.5 shrink-0" />
-            {t.sidebar.startOwnProfile}
-          </button>
-        </div>
 
-        {/* Template shortcuts */}
-        <div className="pb-3">
-          <p className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest px-1 mb-1.5">
+        {/* Templates — create from a starting point */}
+        <div className="pt-2.5 pb-3">
+          <p className="text-[9px] font-bold text-muted-foreground/50 uppercase tracking-widest px-1 mb-1.5">
             {t.sidebar.templates}
           </p>
           <div className="space-y-0.5">
@@ -246,18 +237,19 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                   setDuplicateSource(null);
                   setIsProjectDialogOpen(true);
                 }}
-                className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors hover:bg-accent group"
+                className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors hover:bg-accent group"
               >
+                <Plus className="w-3 h-3 text-muted-foreground/40 group-hover:text-muted-foreground shrink-0" />
                 <span className="text-[12px] font-medium text-foreground/70 group-hover:text-foreground leading-tight truncate">{tpl.label}</span>
-                <span className="text-[9px] text-muted-foreground/40 italic shrink-0">{t.sidebar.templateHint}</span>
               </button>
             ))}
           </div>
         </div>
 
-        {/* Divider before user profiles */}
+        {/* Divider — separates creation shortcuts from saved profiles */}
         <div className="border-t border-border/40 mb-2" />
 
+        {/* Saved profiles */}
         {isLoading ? (
           <div className="space-y-1.5 py-1">
             {[1, 2, 3].map((i) => (
@@ -340,44 +332,10 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         )}
       </ScrollArea>
 
-      {/* Bottom nav */}
+      {/* ── Bottom nav ───────────────────────────────────────────────────── */}
       <div className="px-3 py-3 border-t border-border/50 space-y-0.5">
-        {/* Always-visible upgrade CTA for non-pro users */}
-        {!isPro && !isPromo && (
-          <button
-            type="button"
-            onClick={() => setSettingsOpen(true)}
-            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 mb-1.5 bg-brand text-brand-foreground rounded-lg text-xs font-bold hover:bg-brand/90 transition-colors [box-shadow:0_2px_8px_rgba(76,111,255,0.22)]"
-          >
-            <Zap className="w-3 h-3" />
-            {t.billing.startSubscription}
-          </button>
-        )}
 
-        {/* Plan badge + billing */}
-        <button
-          type="button"
-          onClick={() => setSettingsOpen(true)}
-          className={cn(
-            "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg transition-colors mb-0.5",
-            "hover:bg-accent hover:text-foreground"
-          )}
-        >
-          {isPro || isPromo
-            ? <Crown className="w-4 h-4 shrink-0 text-success" />
-            : isLocked
-            ? <AlertTriangle className="w-4 h-4 shrink-0 text-destructive" />
-            : <Zap className="w-4 h-4 shrink-0 text-foreground/60" />
-          }
-          <span className="flex-1 text-left text-sm text-foreground truncate">
-            {planBadge.label}
-          </span>
-          <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wide", planBadge.color)}>
-            {isPro || isPromo ? "✓" : (isLocked ? "!" : "→")}
-          </span>
-        </button>
-
-        {/* History */}
+        {/* Content actions */}
         <button
           type="button"
           onClick={onShowHistory}
@@ -392,7 +350,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           {t.sidebar.history}
         </button>
 
-        {/* How to use */}
         <button
           type="button"
           onClick={() => setHelpOpen(true)}
@@ -402,41 +359,56 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           {t.sidebar.howToUse}
         </button>
 
-        {/* User menu */}
+        {/* Divider — separates content actions from account/system */}
+        <div className="border-t border-border/40 my-1" />
+
+        {/* Plan — single entry point to billing & upgrade */}
+        <button
+          type="button"
+          onClick={() => setSettingsOpen(true)}
+          className={cn(
+            "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg transition-colors",
+            isPro || isPromo
+              ? "hover:bg-accent"
+              : isLocked
+              ? "hover:bg-destructive/5"
+              : "hover:bg-brand/5"
+          )}
+        >
+          {isPro || isPromo
+            ? <Crown className="w-4 h-4 shrink-0 text-success" />
+            : isLocked
+            ? <AlertTriangle className="w-4 h-4 shrink-0 text-destructive" />
+            : <Zap className="w-4 h-4 shrink-0 text-brand" />
+          }
+          <span className={cn(
+            "flex-1 text-left text-sm truncate font-medium",
+            isPro || isPromo ? "text-foreground/80" : isLocked ? "text-destructive" : "text-foreground/80"
+          )}>
+            {planBadge.label}
+          </span>
+          <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wide shrink-0", planBadge.color)}>
+            {isPro || isPromo ? "✓" : (isLocked ? "!" : "→")}
+          </span>
+        </button>
+
+        {/* Account / Settings — direct, no dropdown */}
         {user && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="w-full flex items-center gap-2 px-2 py-1.5 mt-1 rounded-lg bg-muted/40 hover:bg-accent transition-colors text-left"
-              >
-                <div className="w-6 h-6 rounded-full bg-brand-muted flex items-center justify-center shrink-0">
-                  <span className="text-[10px] font-bold text-brand uppercase">
-                    {user.email[0]}
-                  </span>
-                </div>
-                <span className="text-[13px] text-foreground/70 flex-1 font-medium leading-tight">
-                  {t.sidebar.account}
-                </span>
-                <ChevronUp className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="start" className="w-52 mb-1">
-              <DropdownMenuLabel className="font-normal">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[11px] font-semibold text-foreground truncate">{user.email}</span>
-                  <span className={cn("text-[10px] font-semibold px-1.5 py-0.5 rounded-full border w-fit mt-0.5", planBadge.color)}>
-                    {planBadge.label}
-                  </span>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
-                <Settings className="text-muted-foreground" />
-                {locale === "da" ? "Indstillinger" : "Settings"}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="w-full flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-accent transition-colors text-left"
+          >
+            <div className="w-6 h-6 rounded-full bg-brand-muted flex items-center justify-center shrink-0">
+              <span className="text-[10px] font-bold text-brand uppercase">
+                {user.email[0]}
+              </span>
+            </div>
+            <span className="text-[12px] text-foreground/60 flex-1 font-medium leading-tight truncate">
+              {user.email}
+            </span>
+            <Settings className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+          </button>
         )}
       </div>
 
