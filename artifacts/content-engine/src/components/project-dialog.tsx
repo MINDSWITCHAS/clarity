@@ -126,8 +126,6 @@ export function ProjectDialog({
   // Audience chip state
   const [audienceSelectedChips, setAudienceSelectedChips] = useState<string[]>([]);
   const [audienceCustomText, setAudienceCustomText] = useState("");
-  const [audienceInputVal, setAudienceInputVal] = useState("");
-  const audienceInputRef = useRef<HTMLInputElement>(null);
 
   const buildAudienceValue = useCallback((chips: string[], custom: string) => {
     const parts = [...chips, ...(custom.trim() ? [custom.trim()] : [])];
@@ -142,22 +140,9 @@ export function ProjectDialog({
     });
   }, [form, buildAudienceValue, audienceCustomText]);
 
-  const addAudienceCustom = useCallback((val: string) => {
-    setAudienceCustomText((prev) => {
-      const existing = prev ? prev.split(",").map(v => v.trim()).filter(Boolean) : [];
-      const newVals = val.split(",").map(v => v.trim()).filter(Boolean);
-      const merged = [...existing, ...newVals].join(", ");
-      form.setValue("audience", buildAudienceValue(audienceSelectedChips, merged), { shouldDirty: true });
-      return merged;
-    });
-  }, [form, buildAudienceValue, audienceSelectedChips]);
-
-  const removeAudienceCustomChip = useCallback((chip: string) => {
-    setAudienceCustomText((prev) => {
-      const rest = prev.split(",").map(v => v.trim()).filter(v => v && v !== chip).join(", ");
-      form.setValue("audience", buildAudienceValue(audienceSelectedChips, rest), { shouldDirty: true });
-      return rest;
-    });
+  const setAudienceCustom = useCallback((val: string) => {
+    setAudienceCustomText(val);
+    form.setValue("audience", buildAudienceValue(audienceSelectedChips, val), { shouldDirty: true });
   }, [form, buildAudienceValue, audienceSelectedChips]);
 
   useEffect(() => {
@@ -182,10 +167,9 @@ export function ProjectDialog({
               ctaStyle: initialValues?.ctaStyle ?? "",
             }
       );
-      // Reset audience chip state — existing text goes to custom, no chips pre-selected
+      // Reset audience chip state — existing text goes to custom textarea, no chips pre-selected
       setAudienceSelectedChips([]);
       setAudienceCustomText(existingAudience);
-      setAudienceInputVal("");
       // Reset generation state on open
       setGenMode("manual");
       setCvFile(null);
@@ -529,8 +513,7 @@ export function ProjectDialog({
               {fieldDefs.map((f) => {
                 const fieldT = pd.fields[f.key];
                 if (f.key === "audience") {
-                  const pdExt = pd as typeof pd & { audienceChips: readonly string[]; audienceAddPlaceholder: string; audienceAddLabel: string };
-                  const allCustomChips = audienceCustomText.split(",").map(v => v.trim()).filter(Boolean);
+                  const pdExt = pd as typeof pd & { audienceChips: readonly string[]; audienceAddPlaceholder: string };
                   return (
                     <div key={f.key} className="space-y-1.5">
                       <div className="flex items-baseline gap-2">
@@ -561,53 +544,15 @@ export function ProjectDialog({
                               </button>
                             );
                           })}
-                          {/* Custom chips */}
-                          {allCustomChips.map((chip) => (
-                            <span
-                              key={chip}
-                              className="text-xs px-2.5 py-1 rounded-full border bg-brand/10 text-brand border-brand/30 font-medium flex items-center gap-1"
-                            >
-                              {chip}
-                              <button
-                                type="button"
-                                onClick={() => removeAudienceCustomChip(chip)}
-                                className="hover:text-destructive transition-colors"
-                              >
-                                <X className="w-2.5 h-2.5" />
-                              </button>
-                            </span>
-                          ))}
                         </div>
-                        {/* Add custom */}
-                        <div className="flex gap-2">
-                          <input
-                            ref={audienceInputRef}
-                            type="text"
-                            value={audienceInputVal}
-                            onChange={(e) => setAudienceInputVal(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" && audienceInputVal.trim()) {
-                                e.preventDefault();
-                                addAudienceCustom(audienceInputVal.trim());
-                                setAudienceInputVal("");
-                              }
-                            }}
-                            placeholder={pdExt.audienceAddPlaceholder}
-                            className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-border/60 bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-brand/30 focus:border-brand/40 transition-colors"
-                          />
-                          {audienceInputVal.trim() && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                addAudienceCustom(audienceInputVal.trim());
-                                setAudienceInputVal("");
-                              }}
-                              className="text-xs px-2.5 py-1.5 rounded-lg bg-brand/10 text-brand border border-brand/20 hover:bg-brand/15 transition-colors font-medium"
-                            >
-                              {pdExt.audienceAddLabel}
-                            </button>
-                          )}
-                        </div>
+                        {/* Free-form audience textarea */}
+                        <Textarea
+                          value={audienceCustomText}
+                          onChange={(e) => setAudienceCustom(e.target.value)}
+                          placeholder={pdExt.audienceAddPlaceholder}
+                          className={`text-sm resize-none bg-background border-border/60 focus-visible:ring-brand/20 focus-visible:border-brand/40 rounded-xl leading-relaxed ${f.minH}`}
+                          rows={3}
+                        />
                       </div>
                       {form.formState.errors.audience && (
                         <p className="text-xs text-destructive">
