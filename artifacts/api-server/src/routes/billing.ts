@@ -9,6 +9,14 @@ const router: IRouter = Router();
 function getStripe(): Stripe {
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
+  const prefix = key.slice(0, 12);
+  const isTest = key.startsWith("sk_test_");
+  const isLive = key.startsWith("sk_live_");
+  if (!isTest && !isLive) {
+    console.warn(`[Stripe] WARNING: Key prefix "${prefix}..." does not look like a valid Stripe key`);
+  } else {
+    console.log(`[Stripe] Mode: ${isTest ? "TEST ✓" : "LIVE ⚠️"} (key: ${prefix}...)`);
+  }
   return new Stripe(key, { apiVersion: "2026-02-25.clover" });
 }
 
