@@ -3,12 +3,10 @@ import { useListProjects, Project } from "@workspace/api-client-react";
 import { useProjectMutations } from "@/hooks/use-project-mutations";
 import { ProjectDialog, type ProjectInitialValues } from "./project-dialog";
 import { HelpDialog } from "./help-dialog";
-import { BillingPanel } from "./billing-panel";
-import { PrivacyPanel } from "./privacy-panel";
-import { ProfilePanel } from "./profile-panel";
+import { SettingsPanel } from "./settings-panel";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut, Crown, AlertTriangle, Shield, User, CreditCard, ChevronUp, X as CloseX } from "lucide-react";
+import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, Settings, ChevronUp, X as CloseX, Crown, AlertTriangle } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -94,7 +92,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const { data: projects, isLoading } = useListProjects();
   const { deleteProject, isDeleting, createProject } = useProjectMutations();
   const { locale, setLocale, t } = useI18n();
-  const { user, logout, refreshUsage } = useAuth();
+  const { user } = useAuth();
 
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
@@ -114,9 +112,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   ], [t, locale]);
 
   const [helpOpen, setHelpOpen] = useState(false);
-  const [billingOpen, setBillingOpen] = useState(false);
-  const [privacyOpen, setPrivacyOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const tier = user?.tier ?? "trial";
   const isPro = tier === "pro";
@@ -355,7 +351,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         {!isPro && !isPromo && (
           <button
             type="button"
-            onClick={() => setBillingOpen(true)}
+            onClick={() => setSettingsOpen(true)}
             className="w-full flex items-center justify-center gap-1.5 px-3 py-2 mb-1.5 bg-brand text-brand-foreground rounded-lg text-xs font-bold hover:bg-brand/90 transition-colors [box-shadow:0_2px_8px_rgba(76,111,255,0.22)]"
           >
             <Zap className="w-3 h-3" />
@@ -366,7 +362,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         {/* Plan badge + billing */}
         <button
           type="button"
-          onClick={() => setBillingOpen(true)}
+          onClick={() => setSettingsOpen(true)}
           className={cn(
             "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg transition-colors mb-0.5",
             "hover:bg-accent hover:text-foreground"
@@ -434,46 +430,24 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-[11px] font-semibold text-foreground truncate">{user.email}</span>
-                  <span className="text-[11px] text-muted-foreground capitalize">{planBadge.label}</span>
+                  <span className={cn("text-[10px] font-semibold px-1.5 py-0.5 rounded-full border w-fit mt-0.5", planBadge.color)}>
+                    {planBadge.label}
+                  </span>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setProfileOpen(true)}>
-                <User className="text-muted-foreground" />
-                {t.sidebar.account}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setBillingOpen(true)}>
-                <CreditCard className="text-muted-foreground" />
-                {t.billing.title}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setPrivacyOpen(true)}>
-                <Shield className="text-muted-foreground" />
-                {t.privacy.title}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">
-                <LogOut className="text-destructive" />
-                {locale === "da" ? "Log ud" : "Sign out"}
+              <DropdownMenuItem onClick={() => setSettingsOpen(true)}>
+                <Settings className="text-muted-foreground" />
+                {locale === "da" ? "Indstillinger" : "Settings"}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         )}
       </div>
 
-      <ProfilePanel open={profileOpen} onClose={() => setProfileOpen(false)} />
-
       <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
 
-      <BillingPanel
-        open={billingOpen}
-        onClose={() => setBillingOpen(false)}
-        onPromoSuccess={async () => { await refreshUsage(); }}
-      />
-
-      <PrivacyPanel
-        open={privacyOpen}
-        onClose={() => setPrivacyOpen(false)}
-      />
+      <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
 
       <ProjectDialog
         open={isProjectDialogOpen}
