@@ -195,14 +195,6 @@ export default function AuthPage() {
           <p className="text-[13px] text-muted-foreground leading-relaxed mb-7 max-w-[230px]">
             {vp.sub}
           </p>
-          {mode === "login" && (
-            <Button
-              className="h-9 px-5 font-semibold w-fit text-sm"
-              onClick={() => { setMode("signup"); setError(""); setIsNotVerified(false); }}
-            >
-              {vp.cta}
-            </Button>
-          )}
         </div>
       )}
 
@@ -490,28 +482,26 @@ export default function AuthPage() {
                   </div>
                 )}
 
-                <Button type="submit" className="w-full h-10 font-semibold" disabled={isLoading}>
-                  {isLoading
-                    ? mode === "login" ? ta.signingIn : ta.creatingAccount
-                    : mode === "login" ? ta.signIn : ta.createAccount}
-                </Button>
+                <div className="flex gap-2 pt-1">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="flex-1 h-10 font-medium"
+                    onClick={switchMode}
+                    disabled={isLoading}
+                  >
+                    {mode === "login" ? vp.cta : ta.signIn}
+                  </Button>
+                  <Button type="submit" className="flex-1 h-10 font-semibold" disabled={isLoading}>
+                    {isLoading
+                      ? mode === "login" ? ta.signingIn : ta.creatingAccount
+                      : mode === "login" ? ta.signIn : ta.createAccount}
+                  </Button>
+                </div>
               </form>
             </>
           )}
         </div>
-
-          {(mode === "login" || mode === "signup") && (
-            <p className="text-center text-sm text-muted-foreground mt-4">
-              {mode === "login" ? ta.noAccount : ta.haveAccount}{" "}
-              <button
-                type="button"
-                onClick={switchMode}
-                className="font-semibold text-foreground hover:text-primary transition-colors"
-              >
-                {mode === "login" ? vp.cta : ta.signIn}
-              </button>
-            </p>
-          )}
         </div>
       </div>
     </div>
