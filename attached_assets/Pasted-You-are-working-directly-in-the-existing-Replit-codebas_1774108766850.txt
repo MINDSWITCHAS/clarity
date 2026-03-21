@@ -1,0 +1,208 @@
+You are working directly in the existing Replit codebase as a senior product designer + frontend engineer + UX architect.
+
+Your task is to redesign and clean up the dashboard structure so it becomes clear, calm, branded, and conversion-friendly.
+
+Do not just comment on problems. Implement the improvements in code.
+
+PRIMARY GOAL
+Make the dashboard feel like a real premium product by fixing:
+- weak structure
+- too much empty space without purpose
+- unclear next step
+- poor hierarchy
+- weak brand feel
+- confusing separation between profiles, setup, and generation
+
+CRITICAL CONTEXT
+Current issues include:
+- the dashboard feels too empty and too generic
+- the center area does not guide the user strongly enough
+- the product does not feel branded enough
+- there is too much dead space
+- users should understand what to do next immediately
+- profile editing and content generation need clearer separation
+- unnecessary elements should be removed from the wrong context
+
+Treat this as a product-level UX and structure issue, not just styling.
+
+WORKING RULES
+- Work directly in the current codebase
+- Keep the app Danish-first
+- Use short, premium, natural Danish copy
+- Reuse existing design system/components where possible
+- Do not create visual chaos
+- Improve structure, hierarchy, and flow
+- Keep the UI centered around action and clarity
+- Reduce unnecessary scrolling
+- The app must feel branded across the whole dashboard, not only on entry screens
+
+YOU MUST IMPLEMENT THIS
+
+1) RESTRUCTURE THE DASHBOARD INTO CLEAR MODES
+The dashboard must clearly separate:
+- profile selection / profile editing
+- content generation
+- history or secondary actions
+
+Do not let these blur together.
+
+If the user is in profile setup/editing:
+- remove generation-focused CTA from that view
+- make the screen clearly about editing and saving profile information
+
+If the user is in generation mode:
+- make the generation workflow obvious and focused
+
+2) FIX THE EMPTY / DEFAULT DASHBOARD STATE
+When nothing meaningful is selected yet, the dashboard must guide the user properly.
+
+Replace dead/generic space with a structured starting state that explains:
+- what to do first
+- where to click
+- why it matters
+
+The empty/default state should feel intentional, branded, and useful.
+
+3) IMPROVE PRIMARY DASHBOARD HIERARCHY
+The user should instantly understand:
+- where they are
+- what is selected
+- what the next step is
+- what the primary action is
+
+Fix:
+- weak or unclear headers
+- random content blocks
+- unclear center focus
+- overly passive layout
+
+4) BRAND PRESENCE ACROSS THE DASHBOARD
+The dashboard must feel like CLARITY everywhere.
+
+Apply subtle but visible brand presence across:
+- main content area
+- empty/default states
+- profile-related views
+- cards/panels where relevant
+
+This does NOT mean making it loud.
+It means:
+- subtle brand graphics or shapes
+- consistent accent usage
+- product feeling, not generic SaaS shell
+
+If the “C” or similar brand language exists, use it consistently and tastefully.
+
+5) REDUCE DEAD SPACE
+There is currently too much empty space without purpose.
+
+Fix by:
+- tightening layout structure
+- centering important content better
+- improving content grouping
+- giving the main area stronger purpose
+
+Do not overfill the screen.
+Do not create clutter.
+Use the space intentionally.
+
+6) IMPROVE PROFILE AREA RELATION TO DASHBOARD
+The left sidebar profile system must feel integrated with the main dashboard.
+
+When a profile is selected:
+- the main panel must clearly reflect that selected profile
+- the user should understand whether they are editing setup or generating content
+
+Make the transition between sidebar selection and main content feel deliberate.
+
+7) IMPROVE DEFAULT “START HERE” GUIDANCE
+In the main area, the first-time or no-selection experience should guide users better.
+
+It should explain, in short premium Danish:
+- choose or create a profile
+- add source material
+- choose language/output
+- generate content
+
+But do this in a cleaner and more structured way than now.
+
+8) MAKE THE MAIN ACTION CLEAR
+Each main state should have ONE obvious primary action.
+
+Examples:
+- if no profile selected → “Opret profil” or choose a profile
+- if profile selected but incomplete → continue setup
+- if generation is ready → generate content
+
+Do not let several actions compete equally.
+
+9) CLEAN UP PANELS / CARDS / BOXES
+Audit any current dashboard cards or helper boxes.
+
+Fix:
+- alignment
+- spacing
+- padding
+- width
+- typography
+- visual weight
+
+The dashboard should feel composed and premium, not like random blocks placed on a canvas.
+
+10) IMPROVE RESPONSIVENESS
+Check dashboard structure on smaller screens.
+
+Fix:
+- awkward overflow
+- cramped spacing
+- unusable sidebar behavior
+- unclear CTA placement
+
+Important actions must remain visible and understandable.
+
+11) CONSISTENCY OF TERMINOLOGY
+Use consistent terminology across the dashboard:
+- Profil
+- Opret profil
+- Brainpooling
+- Generér indhold
+- Avoid old/conflicting terms like Brand or Rolle where they no longer fit
+
+12) FINAL PRODUCT PASS
+After restructuring:
+- make sure the dashboard feels intentional
+- make sure it feels branded
+- make sure it tells the user what to do next
+- make sure profile mode and generation mode are clearly separated
+- remove generic, lifeless, or confusing UI
+
+QUALITY BAR
+Ask:
+- Does the dashboard immediately tell the user what to do?
+- Does it feel premium?
+- Does it feel branded?
+- Does it reduce confusion?
+- Does it make the next action obvious?
+
+If not → fix it.
+
+DELIVERABLE FORMAT
+
+1. Dashboard structure problems found
+- short bullet list
+
+2. Fixes implemented
+- file-by-file summary
+- what changed
+- why it changed
+
+3. New dashboard structure
+- how the main states now work
+
+4. Remaining weak spots
+- only real product decisions
+
+5. What to test
+- short checklist
+
+Do the work now. Do not just describe a plan.

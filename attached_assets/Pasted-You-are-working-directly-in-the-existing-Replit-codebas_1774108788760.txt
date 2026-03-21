@@ -1,0 +1,188 @@
+You are working directly in the existing Replit codebase as a senior product designer + pricing strategist + frontend engineer.
+
+Your task is to fix and improve the entire pricing / upgrade experience so it becomes clear, trustworthy, and conversion-focused.
+
+Do not just describe issues. Implement improvements in code.
+
+PRIMARY GOAL
+Make users clearly understand:
+- what they get
+- why it is valuable
+- why they should upgrade now
+
+The pricing must feel:
+- simple
+- transparent
+- premium
+- worth paying for
+
+CRITICAL CONTEXT
+Current risks:
+- unclear difference between free and paid
+- weak value communication
+- upgrade feels optional instead of obvious
+- pricing may feel generic or unfinished
+- CTA may not convert well enough
+
+Treat this as a revenue-critical system.
+
+WORKING RULES
+- Default language: Danish
+- Copy must be short, clear, premium
+- No vague or fluffy text
+- No mixed Danish/English
+- Focus on clarity over cleverness
+- Reuse existing components but improve them
+- Do not overcomplicate pricing structure
+
+YOU MUST IMPLEMENT THIS
+
+1) CLARIFY PLAN STRUCTURE
+- Clearly define:
+  - Free (or limited)
+  - Paid (Pro)
+
+- If multiple plans exist:
+  - simplify if possible
+  - avoid confusion
+
+- One plan should clearly be the “obvious choice”
+
+2) MAKE VALUE DIFFERENCE OBVIOUS
+Users must instantly understand:
+
+FREE:
+- what they can do
+- what is limited
+
+PAID:
+- what they unlock
+- why it matters
+
+Do NOT list vague features.
+Make benefits clear.
+
+Example direction:
+Instead of:
+“Flere outputs”
+
+Use:
+“Generér flere opslag uden begrænsning”
+
+3) REWRITE FEATURE LISTS (DANISH)
+- Replace generic bullet points
+- Use outcome-focused language
+- Keep them short
+
+Each point should answer:
+“What do I actually get?”
+
+4) UPGRADE CTA (CRITICAL)
+Fix upgrade buttons:
+
+- Must be clear and strong:
+  Example:
+  “Opgrader til fuld adgang”
+
+- Avoid:
+  - “Upgrade”
+  - “Go Pro” (unless fully localized)
+
+- Add subtle support text if needed:
+  e.g. “Få adgang til alle funktioner”
+
+5) CREATE TRUST
+Add subtle trust signals:
+
+- simple, calm reassurance
+- no aggressive sales tone
+
+Examples:
+- “Du kan altid ændre senere”
+- “Ingen binding” (if true)
+
+6) PRICING LAYOUT
+Improve structure:
+
+- clear hierarchy:
+  - plan name
+  - price
+  - key benefits
+  - CTA
+
+- highlight the main plan visually (but not aggressively)
+
+- fix spacing, alignment, and balance
+
+7) CONNECT PRICING TO PRODUCT
+Tie pricing to real usage:
+
+- Brainpooling → better content
+- profiles → more relevant output
+- generation → faster workflow
+
+Make it feel like:
+“This saves me time and effort”
+
+8) LIMITATION UX (IMPORTANT)
+When a user hits a limit:
+
+- show a clear, calm message
+- explain what is locked
+- show upgrade CTA
+
+Do NOT:
+- block silently
+- confuse the user
+
+Example direction:
+“Du har nået grænsen for gratis brug. Opgrader for at fortsætte.”
+
+9) REMOVE CONFUSION
+- Remove duplicate pricing references
+- Remove unclear wording
+- Ensure only ONE upgrade path
+
+10) MOBILE
+- Pricing must be readable and clean on mobile
+- CTA must be easy to tap
+- No cramped feature lists
+
+11) FINAL SWEEP
+- Ensure consistent wording across:
+  - pricing page
+  - upgrade modals
+  - limit messages
+
+- Ensure tone is consistent:
+  premium, calm, clear
+
+QUALITY BAR
+Ask:
+- Do I instantly understand what I get?
+- Do I understand why it’s worth paying for?
+- Does this feel trustworthy?
+- Would I hesitate?
+
+If yes → fix it.
+
+DELIVERABLE FORMAT
+
+1. Pricing problems found  
+- short bullets  
+
+2. Fixes implemented  
+- file-by-file  
+- what changed  
+- why  
+
+3. New pricing structure  
+- how plans are presented now  
+
+4. Remaining weak spots  
+- only real decisions  
+
+5. What to test  
+- short checklist  
+
+Do the work now. Do not just describe a plan.

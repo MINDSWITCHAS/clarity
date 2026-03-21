@@ -1,12 +1,11 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useListProjects, Project } from "@workspace/api-client-react";
 import { useProjectMutations } from "@/hooks/use-project-mutations";
-import { ProjectDialog } from "./project-dialog";
+import { ProjectDialog, type ProjectInitialValues } from "./project-dialog";
 import { HelpDialog } from "./help-dialog";
 import { BillingPanel } from "./billing-panel";
 import { PrivacyPanel } from "./privacy-panel";
 import { ProfilePanel } from "./profile-panel";
-import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut, Crown, AlertTriangle, Shield, User, CreditCard, ChevronUp } from "lucide-react";
@@ -55,6 +54,40 @@ function voiceChip(project: Project): string {
 
 const LOCALE_LABELS: Record<Locale, string> = { en: "Engelsk", da: "Dansk" };
 
+const JOBSEEKER_PREFILL: Record<"da" | "en", ProjectInitialValues> = {
+  da: {
+    purpose: "Jeg omsætter min erfaring, kompetencer og arbejdshistorik til overbevisende og struktureret kommunikation — og skaber de rette karrieremuligheder.",
+    toneOfVoice: "Selvsikker, klar og professionel. Ægte og specifik — ikke generisk.",
+    audience: "Recruiters, hiring managers og virksomheder inden for mit felt.",
+    brandGuidelines: "Omdan erfaring til klar, overbevisende kommunikation. Vær specifik om kompetencer, resultater og værdiskabelse. Undgå fraser som 'teamplayer' og 'passioneret'. Fremhæv konkrete resultater.",
+    ctaStyle: "Afslut med et klart næste skridt — connect på LinkedIn, ring for at aftale en samtale, eller 'Lad os tage en snak'.",
+  },
+  en: {
+    purpose: "I transform my experience, skills, and work history into compelling, structured communication that creates the right career opportunities.",
+    toneOfVoice: "Confident, clear, and professional. Genuine and specific — not generic.",
+    audience: "Recruiters, hiring managers, and companies in my field.",
+    brandGuidelines: "Turn experience into clear, compelling communication. Be specific about skills, impact, and value. Avoid phrases like 'team player' and 'passionate'. Highlight concrete results.",
+    ctaStyle: "Close with a clear next step — connect on LinkedIn, call to arrange a meeting, or 'Let's have a conversation'.",
+  },
+};
+
+const CREATIVE_PREFILL: Record<"da" | "en", ProjectInitialValues> = {
+  da: {
+    purpose: "Vi omsætter idéer, kampagner og marketing-indsigter til engagerende indhold, der skaber opmærksomhed og konverterer.",
+    toneOfVoice: "Kreativ, energisk og brandbevidst. Balancerer inspiration med klar og skarp kommunikation.",
+    audience: "Marketing-fagfolk, brand managers, kreative direktører og forbrugere.",
+    brandGuidelines: "Omdan idéer til klart, mindeværdigt indhold. Led med konceptet, ikke eksekveringen. Undgå fladt corporate marketing-sprog. Vær modig og specifik.",
+    ctaStyle: "Afslut med en engagerende invitation — følg med for mere, download, del eller besøg linket.",
+  },
+  en: {
+    purpose: "We transform ideas, campaigns, and marketing insights into engaging content that creates attention and converts.",
+    toneOfVoice: "Creative, energetic, and brand-aware. Balances inspiration with clear, sharp communication.",
+    audience: "Marketing professionals, brand managers, creative directors, and consumers.",
+    brandGuidelines: "Turn ideas into clear, memorable content. Lead with the concept, not the execution. Avoid bland corporate marketing speak. Be bold and specific.",
+    ctaStyle: "Close with an engaging invitation — follow for more, download, share, or visit the link.",
+  },
+};
+
 export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills }: SidebarProps) {
   const { data: projects, isLoading } = useListProjects();
   const { deleteProject, isDeleting, createProject } = useProjectMutations();
@@ -65,6 +98,19 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [duplicateSource, setDuplicateSource] = useState<Project | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
+  const [templatePrefill, setTemplatePrefill] = useState<ProjectInitialValues | null>(null);
+
+  const loc = locale as "da" | "en";
+  const rp = t.form.rolePrefillData as Record<string, ProjectInitialValues>;
+  const sidebarTemplates = useMemo(() => [
+    { id: "consultant", label: t.sidebar.templateConsultant, data: rp.consultant },
+    { id: "b2b",        label: t.sidebar.templateB2B,        data: rp.founder },
+    { id: "webshop",    label: t.sidebar.templateRetail,     data: rp.webshop },
+    { id: "jobseeker",  label: t.sidebar.templateJobseeker,  data: JOBSEEKER_PREFILL[loc] },
+    { id: "creative",   label: t.sidebar.templateCreative,   data: CREATIVE_PREFILL[loc] },
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  ], [t, locale]);
+
   const [helpOpen, setHelpOpen] = useState(false);
   const [billingOpen, setBillingOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
@@ -152,31 +198,59 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         </div>
       </div>
 
-      {/* New brand */}
-      <div className="px-3 py-3 border-b border-border/50">
-        <Button
-          onClick={() => {
-            setEditingProject(null);
-            setDuplicateSource(null);
-            setIsProjectDialogOpen(true);
-          }}
-          variant="outline"
-          className="w-full justify-start gap-2 h-8 text-xs font-medium"
-          size="sm"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          {t.sidebar.newProfile}
-        </Button>
-      </div>
-
-      {/* Brand list */}
-      <div className="px-3 pt-3 pb-1">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-1.5">
+      {/* Profile list section header */}
+      <div className="px-3 pt-3 pb-1 border-b border-border/40">
+        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-1">
           {t.sidebar.brands}
         </p>
       </div>
 
       <ScrollArea className="flex-1 px-3">
+        {/* Start own profile */}
+        <div className="pt-2.5 pb-2">
+          <button
+            type="button"
+            onClick={() => {
+              setTemplatePrefill(null);
+              setEditingProject(null);
+              setDuplicateSource(null);
+              setIsProjectDialogOpen(true);
+            }}
+            className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg border border-dashed border-brand/30 text-brand/80 hover:text-brand hover:border-brand/60 hover:bg-brand/5 transition-colors text-[13px] font-medium"
+          >
+            <Plus className="w-3.5 h-3.5 shrink-0" />
+            {t.sidebar.startOwnProfile}
+          </button>
+        </div>
+
+        {/* Template shortcuts */}
+        <div className="pb-3">
+          <p className="text-[9px] font-bold text-muted-foreground/60 uppercase tracking-widest px-1 mb-1.5">
+            {t.sidebar.templates}
+          </p>
+          <div className="space-y-0.5">
+            {sidebarTemplates.map((tpl) => (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => {
+                  setTemplatePrefill(tpl.data);
+                  setEditingProject(null);
+                  setDuplicateSource(null);
+                  setIsProjectDialogOpen(true);
+                }}
+                className="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-left transition-colors hover:bg-accent group"
+              >
+                <span className="text-[12px] font-medium text-foreground/70 group-hover:text-foreground leading-tight truncate">{tpl.label}</span>
+                <span className="text-[9px] text-muted-foreground/40 italic shrink-0">{t.sidebar.templateHint}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Divider before user profiles */}
+        <div className="border-t border-border/40 mb-2" />
+
         {isLoading ? (
           <div className="space-y-1.5 py-1">
             {[1, 2, 3].map((i) => (
@@ -184,12 +258,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
             ))}
           </div>
         ) : !projects?.length ? (
-          <div className="px-1 py-5 text-center">
-            <p className="text-xs font-medium text-foreground/40 mb-1">{t.sidebar.noBrands}</p>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">{t.sidebar.noBrandsHint}</p>
+          <div className="px-1 py-4 text-center">
+            <p className="text-[11px] text-muted-foreground/60 leading-relaxed">{t.sidebar.noBrandsHint}</p>
           </div>
         ) : (
-          <div className="space-y-0.5 py-1">
+          <div className="space-y-0.5 pb-2">
             {projects.map((project) => {
               const isActive = activeProjectId === project.id;
               const chip = voiceChip(project);
@@ -322,16 +395,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           {t.sidebar.howToUse}
         </button>
 
-        {/* Privacy & data */}
-        <button
-          type="button"
-          onClick={() => setPrivacyOpen(true)}
-          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-foreground/70 hover:text-foreground hover:bg-accent transition-colors text-sm font-medium"
-        >
-          <Shield className="w-4 h-4 shrink-0" />
-          {t.sidebar.privacyAndData}
-        </button>
-
         {/* User menu */}
         {user && (
           <DropdownMenu>
@@ -403,10 +466,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           if (!open) {
             setEditingProject(null);
             setDuplicateSource(null);
+            setTemplatePrefill(null);
           }
         }}
         project={editingProject}
-        initialValues={!editingProject ? rolePrefills : undefined}
+        initialValues={!editingProject ? (templatePrefill ?? rolePrefills) : undefined}
       />
 
       <AlertDialog

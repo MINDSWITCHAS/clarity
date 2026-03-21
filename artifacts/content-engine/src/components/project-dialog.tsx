@@ -114,6 +114,11 @@ export function ProjectDialog({
     },
   });
 
+  // Auto-save state (edit mode only)
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const savedIndicatorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   // Brand identity generation state
   const [genMode, setGenMode] = useState<GenMode>("manual");
   const [cvFile, setCvFile] = useState<File | null>(null);
@@ -177,8 +182,35 @@ export function ProjectDialog({
       setGenStatus("idle");
       setGenError(null);
       setWasGenerated(false);
+      setSaveStatus("idle");
     }
   }, [open, project, initialValues, form]);
+
+  // Auto-save on field changes (edit mode only)
+  useEffect(() => {
+    if (!isEditing || !project || !open) return;
+    const { unsubscribe } = form.watch((values) => {
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      if (savedIndicatorTimerRef.current) clearTimeout(savedIndicatorTimerRef.current);
+      setSaveStatus("saving");
+      saveTimerRef.current = setTimeout(async () => {
+        const isValid = await form.trigger();
+        if (!isValid) { setSaveStatus("idle"); return; }
+        try {
+          await updateProject({ id: project.id, data: form.getValues() });
+          setSaveStatus("saved");
+          savedIndicatorTimerRef.current = setTimeout(() => setSaveStatus("idle"), 3000);
+        } catch {
+          setSaveStatus("idle");
+        }
+      }, 1400);
+    });
+    return () => {
+      unsubscribe();
+      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+      if (savedIndicatorTimerRef.current) clearTimeout(savedIndicatorTimerRef.current);
+    };
+  }, [isEditing, project, open, form, updateProject]);
 
   const handleGenerate = async () => {
     setGenStatus("loading");
@@ -296,9 +328,19 @@ export function ProjectDialog({
               <div className="w-6 h-6 rounded-md bg-brand-muted flex items-center justify-center shrink-0">
                 <Brain className="w-3.5 h-3.5 text-brand" />
               </div>
-              <DialogTitle className="text-base font-semibold">
+              <DialogTitle className="text-base font-semibold flex-1">
                 {isEditing ? pd.editTitle : pd.createTitle}
               </DialogTitle>
+              {isEditing && saveStatus !== "idle" && (
+                <div className={`flex items-center gap-1 text-[11px] font-medium shrink-0 ${saveStatus === "saved" ? "text-success" : "text-muted-foreground"}`}>
+                  {saveStatus === "saving" ? (
+                    <Loader2 className="w-3 h-3 animate-spin" />
+                  ) : (
+                    <CheckCircle2 className="w-3 h-3" />
+                  )}
+                  {saveStatus === "saving" ? pd.saving : pd.autosaveSaved}
+                </div>
+              )}
             </div>
             <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
               {pd.headerDesc}
@@ -589,25 +631,49 @@ export function ProjectDialog({
           </div>
 
           <DialogFooter className="px-6 py-4 border-t bg-muted/30 shrink-0 flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              className="bg-card hover:bg-muted"
-            >
-              {pd.cancel}
-            </Button>
-            <Button
-              type="submit"
-              disabled={isPending || isGenerating}
-              className="bg-primary text-primary-foreground shadow-sm"
-            >
-              {isPending
-                ? pd.saving
-                : isEditing
-                  ? pd.save
-                  : pd.create}
-            </Button>
+            {isEditing ? (
+              <>
+                <div className="flex-1 flex items-center gap-1.5">
+                  {saveStatus === "saving" && (
+                    <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                      <Loader2 className="w-3 h-3 animate-spin" />
+                      {pd.saving}
+                    </span>
+                  )}
+                  {saveStatus === "saved" && (
+                    <span className="text-[11px] text-success flex items-center gap-1">
+                      <CheckCircle2 className="w-3 h-3" />
+                      {pd.autosaveSaved}
+                    </span>
+                  )}
+                </div>
+                <Button
+                  type="button"
+                  onClick={() => onOpenChange(false)}
+                  className="bg-primary text-primary-foreground shadow-sm"
+                >
+                  {pd.closeBtn}
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onOpenChange(false)}
+                  className="bg-card hover:bg-muted"
+                >
+                  {pd.cancel}
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isPending || isGenerating}
+                  className="bg-primary text-primary-foreground shadow-sm"
+                >
+                  {isPending ? pd.saving : pd.create}
+                </Button>
+              </>
+            )}
           </DialogFooter>
         </form>
       </DialogContent>

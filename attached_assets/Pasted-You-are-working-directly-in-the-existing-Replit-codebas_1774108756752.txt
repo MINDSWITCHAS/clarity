@@ -1,0 +1,158 @@
+You are working directly in the existing Replit codebase as a senior product designer + frontend engineer.
+
+Your task is to restructure the “Profiler” system and related UI/UX to make it logical, editable, and persistent.
+
+Do not describe. Implement changes in code.
+
+PRIMARY GOAL
+Turn “Profiler” into a clear, editable, auto-saving system where:
+- users can create, select, edit, copy, and delete profiles
+- templates live inside profiles (not as a separate confusing concept)
+- everything auto-saves
+- no work is lost
+- the UI feels structured and intentional
+
+CRITICAL CHANGES
+
+1) PROFILER LIST STRUCTURE (LEFT SIDEBAR)
+
+Under “Profiler”:
+
+- First item must be:
+  “+ Start min egen profil”
+
+- Below that:
+  Show profile cards/list items such as:
+  - Konsulent skabelon (kan tilpasses)
+  - B2B virksomhed skabelon (kan tilpasses)
+  - Detailhandel skabelon (kan tilpasses)
+  - Ledig / jobsøgende skabelon (kan tilpasses)
+  - Kreativ / marketing skabelon (kan tilpasses)
+
+IMPORTANT:
+- Remove “Coach”
+- These are now actual profiles, not abstract templates
+- When clicked, they open as editable profiles
+
+2) PROFILE BEHAVIOR
+
+When user clicks a profile:
+- It opens that profile in edit mode
+- All Brainpooling fields and settings are visible and editable
+- Prefilled if created from template
+- Empty if created from “Start min egen profil”
+
+3) REMOVE WRONG CTA
+
+- Remove any “Generér indhold” CTA from inside profile editing view
+- Profile editing is ONLY for setup, not generation
+
+4) AUTO-SAVE SYSTEM (CRITICAL)
+
+Implement auto-save behavior:
+
+- Any change in:
+  - text fields
+  - toggles
+  - selections
+
+→ is saved automatically
+
+UI FEEDBACK:
+- Show clear save state indicator near top (next to “aktiv” or similar)
+- States:
+  - “Gemmer…”
+  - “Gemt” (with green indicator)
+
+- Also give subtle local feedback near changed fields if possible
+
+User must feel:
+“I don’t lose anything”
+
+5) PROFILE ACTIONS
+
+Each profile must support:
+
+- Rediger (default state)
+- Kopiér
+- Slet
+
+Implement:
+- simple action menu (3 dots or similar)
+- confirmation for delete
+- copy creates a duplicate profile with similar name
+
+6) SWITCHING PROFILES
+
+- User must be able to switch profiles freely
+- No data loss
+- No forced save
+- Everything already auto-saved
+
+7) REMOVE CONFUSING DUPLICATION
+
+- “Privatliv og data” must NOT appear in sidebar AND account
+- Keep it ONLY inside account settings
+- Remove duplicate entry from sidebar
+
+8) CLEAN UP SIDEBAR
+
+- Make sidebar structured and intentional:
+  - CLARITY + language toggle
+  - Opret profil / Start profil
+  - Profiler list
+  - Divider
+  - Account-related items (no duplicates)
+
+- Fix alignment, spacing, and hierarchy
+
+9) PROFILE EDITING UI
+
+- Make editing layout clean and centered
+- No unnecessary scrolling
+- Clear sections:
+  - Brainpooling
+  - Stil / tone
+  - etc.
+
+- Add consistent spacing and hierarchy
+
+10) CONSISTENCY
+
+- Naming must match:
+  - “Profil”
+  - NOT “Brand”
+  - NOT “Rolle”
+
+- Remove old terminology across this flow
+
+QUALITY BAR
+
+Ask:
+- Is it obvious what a profile is?
+- Can I safely edit without losing work?
+- Can I switch without thinking?
+- Does this feel structured and premium?
+
+If not → fix it.
+
+DELIVERABLE FORMAT
+
+1. Structural issues found  
+- short bullets  
+
+2. Fixes implemented  
+- file-by-file  
+- what changed  
+- why  
+
+3. New profile system behavior  
+- how it now works  
+
+4. Remaining edge cases  
+- only real issues  
+
+5. What to test  
+- short checklist  
+
+Do the work now. Do not just describe a plan.
