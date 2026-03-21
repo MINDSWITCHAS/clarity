@@ -849,7 +849,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
   const config = TYPE_CONFIG[item.type as keyof typeof TYPE_CONFIG] || TYPE_CONFIG.linkedin_post;
   const Icon = config.icon;
   const { text, hooks, brief } = useMemo(() => parseContent(item.content), [item.content]);
-  const [hooksExpanded, setHooksExpanded] = useState(true);
+  const [hooksExpanded, setHooksExpanded] = useState(false);
 
   const handleCopy = () => {
     if (isRestricted) return;
@@ -914,9 +914,19 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
         )}
       </div>
 
+      {/* Content */}
+      <div className="p-4 flex-1 relative">
+        <p className={cn("whitespace-pre-wrap text-sm leading-relaxed text-foreground/80", isRestricted && "blur-sm select-none")}>{text}</p>
+        {isRestricted && (
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-card/30 to-card/80 pointer-events-none" />
+        )}
+      </div>
+
+      {isRestricted && <RestrictedOverlay />}
+
       {/* Hook options */}
       {hooks && hooks.length > 0 && (
-        <div className="border-b border-border/40">
+        <div className="border-t border-border/40">
           <button
             type="button"
             onClick={() => setHooksExpanded((v) => !v)}
@@ -952,16 +962,6 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
           </AnimatePresence>
         </div>
       )}
-
-      {/* Content */}
-      <div className="p-4 flex-1 relative">
-        <p className={cn("whitespace-pre-wrap text-sm leading-relaxed text-foreground/80", isRestricted && "blur-sm select-none")}>{text}</p>
-        {isRestricted && (
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-card/30 to-card/80 pointer-events-none" />
-        )}
-      </div>
-
-      {isRestricted && <RestrictedOverlay />}
 
       {/* Visual brief */}
       {brief && (
