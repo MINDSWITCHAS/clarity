@@ -304,7 +304,7 @@ export default function Home() {
           ...(lastCtaPreset ? { ctaPreset: lastCtaPreset } : {}),
         }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) throw new Error("adjust_failed");
       const data = await res.json() as { content: string; type: string; language: string };
       setResults((prev) =>
         prev.map((r) =>
@@ -313,14 +313,13 @@ export default function Home() {
             : r
         )
       );
-    } catch (err) {
-      const message = err instanceof Error ? err.message : "Unknown error";
-      toast({ title: t.generationFailed, description: message, variant: "destructive" });
+    } catch {
+      toast({ title: t.adjustFailed, description: t.adjustFailedDesc, variant: "destructive" });
     } finally {
       setAdjustingKey(null);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeProjectId, lastInputText, lastCtaPreset, t.generationFailed]);
+  }, [activeProjectId, lastInputText, lastCtaPreset, t.adjustFailed, t.adjustFailedDesc]);
 
   const grouped = useMemo(
     () => groupResults(results, lastLanguage, t.home.typeLabels as Record<string, string>),

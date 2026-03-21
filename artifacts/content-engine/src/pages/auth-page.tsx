@@ -65,11 +65,11 @@ export default function AuthPage() {
             setMode("verified");
           } else {
             const body = await r.json().catch(() => ({}));
-            setVerifyError((body as { error?: string }).error ?? "Verification failed. Try requesting a new link.");
+            setVerifyError((body as { error?: string }).error ?? ta.verifyFailed);
             setMode("login");
           }
         } catch {
-          setVerifyError("Could not complete verification. Please try again.");
+          setVerifyError(ta.networkError);
           setMode("login");
         } finally {
           setIsLoading(false);
@@ -97,7 +97,8 @@ export default function AuthPage() {
       if (e.code === "EMAIL_NOT_VERIFIED") {
         setIsNotVerified(true);
       }
-      setError(e.message ?? ta.error);
+      const isNetworkErr = err instanceof TypeError || !!(e.message?.toLowerCase().includes("fetch"));
+      setError(isNetworkErr ? ta.networkError : (e.message ?? ta.error));
     } finally {
       setIsLoading(false);
     }
@@ -121,7 +122,7 @@ export default function AuthPage() {
         setForgotDone(true);
       }
     } catch {
-      setError(ta.error);
+      setError(ta.networkError);
     } finally {
       setIsLoading(false);
     }
@@ -148,7 +149,7 @@ export default function AuthPage() {
       await refreshUsage();
       setTimeout(() => window.location.reload(), 800);
     } catch {
-      setResetErr(ta.error);
+      setResetErr(ta.networkError);
     } finally {
       setIsLoading(false);
     }

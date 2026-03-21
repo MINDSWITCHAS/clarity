@@ -157,7 +157,7 @@ export function SettingsPanel({ open, onClose }: SettingsPanelProps) {
       setEmailSuccess(true);
       setTimeout(() => setEmailSuccess(false), 3000);
     } catch {
-      setEmailError(tp.editEmailInvalid);
+      setEmailError(tp.emailNetwork);
     } finally {
       setEmailSaving(false);
     }
@@ -168,11 +168,11 @@ export function SettingsPanel({ open, onClose }: SettingsPanelProps) {
     setPwError(null);
     setPwSuccess(false);
     if (!currentPw || !newPw) {
-      setPwError(da ? "Udfyld begge felter." : "Please fill in both fields.");
+      setPwError(tp.pwBothRequired);
       return;
     }
     if (newPw.length < 8) {
-      setPwError(da ? "Ny adgangskode skal være mindst 8 tegn." : "New password must be at least 8 characters.");
+      setPwError(tp.pwTooShort);
       return;
     }
     setPwSaving(true);
@@ -185,7 +185,7 @@ export function SettingsPanel({ open, onClose }: SettingsPanelProps) {
       });
       const data = await res.json() as { ok?: boolean; error?: string };
       if (!res.ok) {
-        setPwError(data.error ?? (da ? "Noget gik galt." : "Something went wrong."));
+        setPwError(data.error ?? tp.pwWrong);
         return;
       }
       setPwSuccess(true);
@@ -194,7 +194,7 @@ export function SettingsPanel({ open, onClose }: SettingsPanelProps) {
       setPwOpen(false);
       setTimeout(() => setPwSuccess(false), 4000);
     } catch {
-      setPwError(da ? "Forbindelsesfejl. Prøv igen." : "Connection error. Try again.");
+      setPwError(tp.pwNetwork);
     } finally {
       setPwSaving(false);
     }
