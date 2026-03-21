@@ -21,6 +21,11 @@ const queryClient = new QueryClient({
 function AppRoutes() {
   const { user, isLoading } = useAuth();
 
+  // Always show reset/verify flows even when logged in
+  const searchParams = new URLSearchParams(window.location.search);
+  const hasResetToken = searchParams.has("reset");
+  const hasVerifyToken = searchParams.has("verify");
+
   if (isLoading) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
@@ -29,7 +34,7 @@ function AppRoutes() {
     );
   }
 
-  if (!user) {
+  if (!user || hasResetToken || hasVerifyToken) {
     return <AuthPage />;
   }
 
