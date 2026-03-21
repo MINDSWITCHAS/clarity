@@ -66,7 +66,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
         setPortalError(data.error ?? (locale === "da" ? "Noget gik galt. Prøv igen." : "Something went wrong."));
         return;
       }
-      if (data.url) window.location.href = data.url;
+      if (data.url) window.open(data.url, "_blank", "noopener,noreferrer");
     } catch {
       setPortalError(locale === "da" ? "Kunne ikke åbne abonnementsportal." : "Could not open subscription portal.");
     } finally {
