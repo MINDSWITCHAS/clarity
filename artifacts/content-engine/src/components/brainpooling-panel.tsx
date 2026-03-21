@@ -286,7 +286,7 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-bold text-foreground">{tb.title}</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">{tb.subtitle}</p>
+          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tb.subtitle}</p>
         </div>
         <button
           type="button"
@@ -297,6 +297,11 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
           {tb.reset}
         </button>
       </div>
+
+      {/* ── Intro note — explains what Brainpooling does ── */}
+      <p className="text-[11.5px] text-muted-foreground/70 leading-relaxed -mt-1">
+        {tb.intro}
+      </p>
 
       {/* ── Skabeloner row ── */}
       {!hideTemplates && (<div>
