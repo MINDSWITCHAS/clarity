@@ -306,8 +306,8 @@ export default function AuthPage() {
           {/* ── RESET MODE ── */}
           {mode === "reset" && (
             <>
-              <h1 className="text-lg font-bold mb-1">{ta.resetTitle}</h1>
-              <p className="text-sm text-muted-foreground mb-6">{ta.resetSubtitle}</p>
+              <h1 className="text-xl font-bold mb-1">{ta.resetTitle}</h1>
+              <p className="text-[15px] text-muted-foreground mb-6">{ta.resetSubtitle}</p>
 
               {resetDone ? (
                 <div className="flex items-start gap-2 text-sm text-green-700 bg-green-500/10 rounded-lg px-3 py-3">
@@ -374,8 +374,8 @@ export default function AuthPage() {
                 {ta.backToLogin}
               </button>
 
-              <h1 className="text-lg font-bold mb-1">{ta.forgotTitle}</h1>
-              <p className="text-sm text-muted-foreground mb-6">{ta.forgotSubtitle}</p>
+              <h1 className="text-xl font-bold mb-1">{ta.forgotTitle}</h1>
+              <p className="text-[15px] text-muted-foreground mb-6">{ta.forgotSubtitle}</p>
 
               {forgotDone ? (
                 <div className="flex items-start gap-2 text-sm text-green-700 bg-green-500/10 border border-green-500/20 rounded-lg px-3 py-3 leading-relaxed">
@@ -418,10 +418,10 @@ export default function AuthPage() {
           {/* ── LOGIN / SIGNUP MODE ── */}
           {(mode === "login" || mode === "signup") && (
             <>
-              <h1 className="text-base font-bold mb-0.5">
+              <h1 className="text-xl font-bold mb-1">
                 {mode === "login" ? ta.loginTitle : ta.signupTitle}
               </h1>
-              <p className="text-[13px] text-muted-foreground mb-4">
+              <p className="text-[15px] text-muted-foreground mb-5">
                 {mode === "login" ? ta.loginSubtitle : ta.signupSubtitle}
               </p>
 
