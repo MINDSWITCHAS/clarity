@@ -442,7 +442,7 @@ export default function AuthPage() {
                       {ta.passwordLabel}
                     </Label>
                     {mode === "login" && (
-                      <button type="button" onClick={goForgot} className="text-[10px] text-muted-foreground hover:text-foreground transition-colors">
+                      <button type="button" onClick={goForgot} className="text-[10px] text-muted-foreground hover:text-foreground transition-colors px-1.5 py-0.5 rounded hover:ring-1 hover:ring-brand hover:ring-offset-1">
                         {ta.forgotPassword}
                       </button>
                     )}
