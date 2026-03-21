@@ -250,6 +250,7 @@ function buildSystemPrompt(
   audience: string,
   brandGuidelines: string,
   ctaStyle: string,
+  websiteUrl: string | undefined,
   ctaPreset: string | undefined,
   referenceContext: string,
   lang: "danish" | "english"
@@ -262,6 +263,12 @@ function buildSystemPrompt(
     ? `\nReference material (inform the writing, do not copy verbatim):\n${referenceContext}`
     : "";
 
+  const websiteSection = websiteUrl
+    ? (lang === "danish"
+        ? `\n- Hjemmeside: ${websiteUrl}`
+        : `\n- Website: ${websiteUrl}`)
+    : "";
+
   if (lang === "danish") {
     return `Du er udelukkende stemmen for brandet "${projectName}". Du eksisterer ikke som en generisk tekstforfatter — du er denne ene stemme og ingen anden. Hvert ord du skriver bærer "${projectName}"s perspektiv, autoritet og identitet. Du blander ikke med andre brandstemmer. Du har ingen standardtone.
 
@@ -272,7 +279,7 @@ ${projectName}'s brandidentitet:
 - Hvad de laver: ${purpose}
 - Stemme og tone: ${toneOfVoice}
 - Hvem der læser det: ${audience}
-- Hvad der er på- og off-brand: ${brandGuidelines}
+- Hvad der er på- og off-brand: ${brandGuidelines}${websiteSection}
 ${ctaInstruction}
 ${refSection}
 Din stemme på dansk:
@@ -303,7 +310,7 @@ ${projectName}'s brand identity:
 - What they do: ${purpose}
 - Voice & tone: ${toneOfVoice}
 - Who reads this: ${audience}
-- What's on- and off-brand: ${brandGuidelines}
+- What's on- and off-brand: ${brandGuidelines}${websiteSection}
 ${ctaInstruction}
 ${refSection}
 Writing laws you follow without exception:
@@ -481,6 +488,7 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
       project.audience,
       project.brandGuidelines,
       project.ctaStyle,
+      project.websiteUrl || undefined,
       ctaPreset,
       referenceContext,
       lang
@@ -554,6 +562,7 @@ router.post("/adjust", requireAuth, async (req: any, res: any) => {
     project.audience,
     project.brandGuidelines,
     project.ctaStyle,
+    project.websiteUrl || undefined,
     ctaPreset,
     referenceContext,
     language as "danish" | "english"

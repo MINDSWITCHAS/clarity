@@ -42,6 +42,7 @@ const projectSchema = z.object({
   audience: z.string().min(1),
   brandGuidelines: z.string().optional().default(""),
   ctaStyle: z.string().optional().default(""),
+  websiteUrl: z.string().optional().default(""),
 });
 
 type ProjectFormValues = z.infer<typeof projectSchema>;
@@ -111,6 +112,7 @@ export function ProjectDialog({
       audience: "",
       brandGuidelines: "",
       ctaStyle: "",
+      websiteUrl: "",
     },
   });
 
@@ -162,6 +164,7 @@ export function ProjectDialog({
               audience: project.audience,
               brandGuidelines: project.brandGuidelines,
               ctaStyle: project.ctaStyle,
+              websiteUrl: project.websiteUrl ?? "",
             }
           : {
               name: "",
@@ -170,6 +173,7 @@ export function ProjectDialog({
               audience: existingAudience,
               brandGuidelines: initialValues?.brandGuidelines ?? "",
               ctaStyle: initialValues?.ctaStyle ?? "",
+              websiteUrl: "",
             }
       );
       // Reset audience chip state — existing text goes to custom textarea, no chips pre-selected
@@ -536,6 +540,24 @@ export function ProjectDialog({
                   {form.formState.errors.name.message || pd.brandNameDuplicate}
                 </p>
               )}
+            </div>
+
+            {/* Website URL */}
+            <div className="space-y-1.5">
+              <div className="flex items-baseline gap-2">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {pd.websiteUrlLabel}
+                </Label>
+                <span className="text-[10px] text-muted-foreground/50 normal-case tracking-normal font-normal">
+                  {pd.websiteUrlHint}
+                </span>
+              </div>
+              <Input
+                type="url"
+                placeholder={pd.websiteUrlPlaceholder}
+                {...form.register("websiteUrl")}
+                className="bg-background placeholder:text-muted-foreground/40"
+              />
             </div>
 
             {/* Divider */}

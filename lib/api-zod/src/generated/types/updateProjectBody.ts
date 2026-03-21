@@ -13,4 +13,5 @@ export interface UpdateProjectBody {
   audience?: string;
   brandGuidelines?: string;
   ctaStyle?: string;
+  websiteUrl?: string;
 }
