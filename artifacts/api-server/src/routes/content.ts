@@ -136,14 +136,12 @@ Output rules:
 
   linkedin_post: `Write a LinkedIn post.
 
-FIRST — generate 3–5 distinct hook options. Output them in this exact format before the post:
+FIRST — generate exactly 3 distinct hook options. Output them in this exact format before the post:
 
 HOOKS:
 • [hook 1 — counterintuitive claim, max 14 words]
 • [hook 2 — names something people feel but haven't said out loud]
 • [hook 3 — starts mid-scene or mid-consequence, not at the beginning]
-• [hook 4 — delivers a contrast: what people assume vs what's actually true]
-• [hook 5 — the uncomfortable observation most people are too careful to write]
 
 ---
 
