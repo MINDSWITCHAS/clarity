@@ -180,31 +180,58 @@ export default function AuthPage() {
   const vp = ta.valueProp;
 
   return (
-    <div className={`min-h-screen bg-background flex flex-col items-center px-6 ${showValueProp ? "justify-start pt-6 pb-10" : "justify-center py-6"}`}>
-      <div className="w-full max-w-sm">
-        <div className={`flex items-center gap-2 justify-center ${showValueProp ? "mb-5" : "mb-8"}`}>
-          <Zap className="w-4.5 h-4.5 text-foreground/55 shrink-0" />
-          <span className="font-semibold text-lg tracking-[0.12em] uppercase text-foreground">CLARITY</span>
-        </div>
+    <div className={`min-h-screen bg-background ${showValueProp ? "flex flex-col md:flex-row" : "flex items-center justify-center p-6"}`}>
 
-        {/* ── Value proposition ── */}
-        {showValueProp && (
-          <div className="mb-4 text-center">
-            <h1 className="text-[18px] font-bold text-foreground leading-tight tracking-tight mb-1.5">
-              {vp.headline}
-            </h1>
-            <ul className="flex flex-col gap-1 mb-3 text-left max-w-[260px] mx-auto">
-              {vp.bullets.map((b, i) => (
-                <li key={i} className="flex items-center gap-2">
-                  <Check className="w-3 h-3 text-brand shrink-0" strokeWidth={2.5} />
-                  <span className="text-[12px] text-foreground/65 leading-snug">{b}</span>
-                </li>
-              ))}
-            </ul>
+      {/* ── LEFT: Brand hero — desktop only ── */}
+      {showValueProp && (
+        <div className="hidden md:flex flex-col justify-center px-12 py-12 w-1/2 min-h-screen border-r border-border/20">
+          <div className="flex items-center gap-2 mb-12">
+            <Zap className="w-4 h-4 text-foreground/50 shrink-0" />
+            <span className="font-semibold text-sm tracking-[0.14em] uppercase text-foreground">CLARITY</span>
+          </div>
+          <h1 className="text-[26px] font-bold text-foreground leading-tight tracking-tight mb-3 max-w-[320px]">
+            {vp.headline}
+          </h1>
+          <p className="text-[13px] text-muted-foreground leading-relaxed mb-8 max-w-[290px]">
+            {vp.sub}
+          </p>
+          {mode === "login" && (
+            <Button
+              className="h-10 px-6 font-semibold w-fit"
+              onClick={() => { setMode("signup"); setError(""); setIsNotVerified(false); }}
+            >
+              {vp.cta}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {/* ── RIGHT: Auth forms ── */}
+      <div className={`flex flex-col justify-center items-center px-6 py-8 ${showValueProp ? "flex-1 md:min-h-screen" : "w-full"}`}>
+
+        {/* Mobile logo (hidden on desktop when split layout is active) */}
+        {showValueProp ? (
+          <div className="md:hidden flex items-center gap-2 mb-5">
+            <Zap className="w-4 h-4 text-foreground/50 shrink-0" />
+            <span className="font-semibold text-sm tracking-[0.14em] uppercase text-foreground">CLARITY</span>
+          </div>
+        ) : (
+          <div className="flex items-center gap-2 mb-8">
+            <Zap className="w-4.5 h-4.5 text-foreground/55 shrink-0" />
+            <span className="font-semibold text-lg tracking-[0.12em] uppercase text-foreground">CLARITY</span>
           </div>
         )}
 
-        <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-md">
+        {/* Mobile-only compact headline */}
+        {showValueProp && (
+          <div className="md:hidden w-full max-w-[340px] mb-4">
+            <h1 className="text-[16px] font-bold text-foreground leading-tight mb-1">{vp.headline}</h1>
+            <p className="text-[12px] text-muted-foreground leading-snug">{vp.sub}</p>
+          </div>
+        )}
+
+        <div className="w-full max-w-[340px]">
+          <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-md">
 
           {/* ── VERIFYING (auto) ── */}
           {mode === "verifying" && (
@@ -474,18 +501,19 @@ export default function AuthPage() {
           )}
         </div>
 
-        {(mode === "login" || mode === "signup") && (
-          <p className="text-center text-sm text-muted-foreground mt-5">
-            {mode === "login" ? ta.noAccount : ta.haveAccount}{" "}
-            <button
-              type="button"
-              onClick={switchMode}
-              className="font-semibold text-foreground hover:text-primary transition-colors"
-            >
-              {mode === "login" ? vp.cta : ta.signIn}
-            </button>
-          </p>
-        )}
+          {(mode === "login" || mode === "signup") && (
+            <p className="text-center text-sm text-muted-foreground mt-4">
+              {mode === "login" ? ta.noAccount : ta.haveAccount}{" "}
+              <button
+                type="button"
+                onClick={switchMode}
+                className="font-semibold text-foreground hover:text-primary transition-colors"
+              >
+                {mode === "login" ? vp.cta : ta.signIn}
+              </button>
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );

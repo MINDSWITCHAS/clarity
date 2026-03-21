@@ -35,14 +35,14 @@ export const translations = {
       resetSuccess: "Your password has been updated. You are now signed in.",
       resetTokenInvalid: "This reset link has expired or already been used. Request a new one.",
       valueProp: {
-        headline: "Write sharper. Faster. Every time.",
-        sub: "CLARITY helps you turn your thoughts into clear, professional content.",
+        headline: "Turn thoughts into clear, on-brand content. Every time.",
+        sub: "CLARITY helps you structure your thoughts and turn them into clear, professional content.",
         bullets: [
           "Structure before words",
           "Consistent tone and direction",
           "Ready for LinkedIn, content and communication",
         ],
-        cta: "Try for free",
+        cta: "Try free",
       },
     },
     sidebar: {
@@ -706,8 +706,8 @@ export const translations = {
       resetSuccess: "Din adgangskode er opdateret. Du er nu logget ind.",
       resetTokenInvalid: "Dette nulstillingslink er udløbet eller allerede brugt. Anmod om et nyt.",
       valueProp: {
-        headline: "Skriv skarpere. Hurtigere. Hver gang.",
-        sub: "CLARITY hjælper dig med at omsætte dine tanker til klart, professionelt indhold.",
+        headline: "Omsæt dine tanker til klart og on-brand indhold. Hver gang.",
+        sub: "CLARITY hjælper dig med at strukturere dine tanker og omsætte dem til klart, professionelt indhold.",
         bullets: [
           "Struktur før tekst",
           "Konsistent tone og retning",
