@@ -267,16 +267,16 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           onClick={() => setBillingOpen(true)}
           className={cn(
             "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg transition-colors mb-0.5",
-            "hover:bg-muted"
+            "hover:bg-accent hover:text-foreground"
           )}
         >
           {isPro || isPromo
             ? <Crown className="w-4 h-4 shrink-0 text-green-600" />
             : isLocked
             ? <AlertTriangle className="w-4 h-4 shrink-0 text-red-500" />
-            : <Zap className="w-4 h-4 shrink-0 text-muted-foreground" />
+            : <Zap className="w-4 h-4 shrink-0 text-foreground/60" />
           }
-          <span className="flex-1 text-left text-sm text-foreground/70 truncate">
+          <span className="flex-1 text-left text-sm text-foreground truncate">
             {planBadge.label}
           </span>
           <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wide", planBadge.color)}>
@@ -292,7 +292,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
             "w-full flex items-center gap-2 px-2.5 py-2 rounded-lg transition-colors text-sm font-medium",
             historyActive
               ? "bg-brand-muted text-brand"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted"
+              : "text-foreground/70 hover:text-foreground hover:bg-accent"
           )}
         >
           <Clock className="w-4 h-4 shrink-0" />
@@ -303,7 +303,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         <button
           type="button"
           onClick={() => setHelpOpen(true)}
-          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-sm font-medium"
+          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-foreground/70 hover:text-foreground hover:bg-accent transition-colors text-sm font-medium"
         >
           <HelpCircle className="w-4 h-4 shrink-0" />
           {t.sidebar.howToUse}
@@ -313,7 +313,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         <button
           type="button"
           onClick={() => setPrivacyOpen(true)}
-          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors text-sm font-medium"
+          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-foreground/70 hover:text-foreground hover:bg-accent transition-colors text-sm font-medium"
         >
           <Shield className="w-4 h-4 shrink-0" />
           {t.sidebar.privacyAndData}
@@ -324,7 +324,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           <button
             type="button"
             onClick={onRoleChange}
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-muted-foreground/60 hover:text-muted-foreground hover:bg-muted transition-colors text-[11px] font-medium"
+            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-foreground/50 hover:text-foreground/70 hover:bg-accent transition-colors text-[11px] font-medium"
           >
             <span className="text-[10px]">✦</span>
             {t.setup.changeRole}
