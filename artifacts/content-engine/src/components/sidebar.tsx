@@ -45,7 +45,7 @@ function voiceChip(project: Project): string {
   return first.length > 42 ? first.slice(0, 42) + "…" : first;
 }
 
-const LOCALE_LABELS: Record<Locale, string> = { en: "EN", da: "DA" };
+const LOCALE_LABELS: Record<Locale, string> = { en: "Engelsk", da: "Dansk" };
 
 export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills, onRoleChange }: SidebarProps) {
   const { data: projects, isLoading } = useListProjects();
@@ -120,9 +120,26 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   return (
     <aside className="w-56 bg-sidebar border-r border-border/60 flex flex-col h-screen shrink-0">
       {/* Logo */}
-      <div className="px-4 py-4 border-b border-border/50 flex items-center gap-2">
+      <div className="px-4 py-3 border-b border-border/50 flex items-center gap-2">
         <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
-        <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
+        <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground flex-1">CLARITY</span>
+        <div className="flex gap-1">
+          {(["da", "en"] as Locale[]).map((l) => (
+            <button
+              key={l}
+              type="button"
+              onClick={() => setLocale(l)}
+              className={cn(
+                "px-1.5 py-0.5 rounded text-[10px] font-semibold transition-all duration-150",
+                locale === l
+                  ? "bg-brand/15 text-brand"
+                  : "text-foreground/40 hover:text-foreground/70"
+              )}
+            >
+              {LOCALE_LABELS[l]}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* New brand */}
@@ -232,25 +249,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
 
       {/* Bottom nav */}
       <div className="px-3 py-3 border-t border-border/50 space-y-0.5">
-        {/* Language toggle */}
-        <div className="flex gap-1.5 mb-1.5">
-          {(["en", "da"] as Locale[]).map((l) => (
-            <button
-              key={l}
-              type="button"
-              onClick={() => setLocale(l)}
-              className={cn(
-                "flex-1 py-1.5 rounded-lg text-xs font-bold border-2 transition-all duration-150",
-                locale === l
-                  ? "border-brand text-brand bg-brand/10 shadow-sm"
-                  : "border-foreground/25 text-foreground/50 bg-transparent hover:text-foreground/70"
-              )}
-            >
-              {LOCALE_LABELS[l]}
-            </button>
-          ))}
-        </div>
-
         {/* Always-visible upgrade CTA for non-pro users */}
         {!isPro && !isPromo && (
           <button
