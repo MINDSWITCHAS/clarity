@@ -354,8 +354,8 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                     {user.email[0]}
                   </span>
                 </div>
-                <span className="text-[13px] text-foreground/70 truncate flex-1 font-medium leading-tight">
-                  {user.email}
+                <span className="text-[13px] text-foreground/70 flex-1 font-medium leading-tight">
+                  {locale === "da" ? "Konto" : "Account"}
                 </span>
                 <ChevronUp className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               </button>
