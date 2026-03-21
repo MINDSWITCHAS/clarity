@@ -7,7 +7,7 @@ function getResend(): Resend {
 }
 
 function getFrom(): string {
-  return process.env.EMAIL_FROM ?? "CLARITY <no-reply@clarity.app>";
+  return process.env.EMAIL_FROM ?? "CLARITY <onboarding@resend.dev>";
 }
 
 function getAppUrl(): string {
