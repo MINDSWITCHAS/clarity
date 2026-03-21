@@ -24,6 +24,8 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
   const { user, refreshUsage } = useAuth();
   const [isCheckingOut, setIsCheckingOut] = useState<"monthly" | "annual" | null>(null);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [isOpeningPortal, setIsOpeningPortal] = useState(false);
+  const [portalError, setPortalError] = useState<string | null>(null);
 
   if (!user) return null;
 
@@ -50,6 +52,29 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
     : isLimited
     ? "text-amber-700 bg-amber-50 border-amber-200"
     : "text-blue-700 bg-blue-50 border-blue-200";
+
+  const handleOpenPortal = async () => {
+    setIsOpeningPortal(true);
+    setPortalError(null);
+    try {
+      const r = await fetch("/api/billing/portal", {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        setPortalError(data.error ?? (locale === "da" ? "Noget gik galt. Prøv igen." : "Something went wrong. Please try again."));
+        return;
+      }
+      if (data.url) {
+        window.location.href = data.url;
+      }
+    } catch {
+      setPortalError(locale === "da" ? "Kunne ikke åbne abonnementsportal." : "Could not open subscription portal.");
+    } finally {
+      setIsOpeningPortal(false);
+    }
+  };
 
   const handleCheckout = async (plan: "monthly" | "annual") => {
     setIsCheckingOut(plan);
@@ -210,16 +235,35 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                 </div>
               )}
 
-              {/* Pro: manage */}
+              {/* Pro: manage via Stripe portal */}
               {isPro && (
-                <div>
+                <div className="space-y-2">
                   <Button
                     variant="outline"
                     className="w-full gap-2"
-                    onClick={() => window.open("mailto:support@clarity.app?subject=Manage%20Subscription", "_blank")}
+                    disabled={isOpeningPortal}
+                    onClick={handleOpenPortal}
                   >
-                    {tb.manage}
+                    {isOpeningPortal
+                      ? <span className="w-3.5 h-3.5 border-2 border-muted-foreground/20 border-t-muted-foreground/60 rounded-full animate-spin shrink-0" />
+                      : null
+                    }
+                    {isOpeningPortal
+                      ? (locale === "da" ? "Åbner portal…" : "Opening portal…")
+                      : tb.manage
+                    }
                   </Button>
+                  {portalError && (
+                    <div className="flex items-start gap-2 px-3 py-2.5 bg-destructive/8 border border-destructive/20 rounded-xl">
+                      <AlertCircle className="w-3.5 h-3.5 text-destructive shrink-0 mt-0.5" />
+                      <p className="text-[11px] text-destructive leading-snug">{portalError}</p>
+                    </div>
+                  )}
+                  <p className="text-center text-[10px] text-muted-foreground/60">
+                    {locale === "da"
+                      ? "Skift kort, se fakturaer eller opsig abonnement via Stripe."
+                      : "Change card, view invoices or cancel via Stripe."}
+                  </p>
                 </div>
               )}
 

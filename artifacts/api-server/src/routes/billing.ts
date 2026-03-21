@@ -117,6 +117,42 @@ router.post("/billing/checkout", requireAuth, async (req, res): Promise<void> =>
   }
 });
 
+// ── Customer Portal ────────────────────────────────────────────────────────────
+
+router.post("/billing/portal", requireAuth, async (req, res): Promise<void> => {
+  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  if (!stripeKey) {
+    res.status(503).json({ error: "Payment service is not configured." });
+    return;
+  }
+
+  try {
+    const stripe = getStripe();
+    const appUrl = getAppUrl();
+
+    const [user] = await db
+      .select({ stripeCustomerId: usersTable.stripeCustomerId })
+      .from(usersTable)
+      .where(eq(usersTable.id, req.user.id));
+
+    if (!user?.stripeCustomerId) {
+      res.status(400).json({ error: "No active subscription found." });
+      return;
+    }
+
+    const session = await stripe.billingPortal.sessions.create({
+      customer: user.stripeCustomerId,
+      return_url: `${appUrl}/`,
+    });
+
+    res.json({ url: session.url });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Failed to open billing portal";
+    console.error("Stripe portal error:", err);
+    res.status(500).json({ error: msg });
+  }
+});
+
 // ── Admin: set subscription (for manual overrides / testing) ───────────────────
 
 router.post("/billing/admin/set-pro", requireAuth, async (req, res): Promise<void> => {
