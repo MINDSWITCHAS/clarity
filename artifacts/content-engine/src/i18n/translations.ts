@@ -156,7 +156,7 @@ export const translations = {
       voiceLabel: "Voice",
       audienceLabel: "Audience",
       steps: {
-        sourceText: "Source text",
+        sourceText: "Your text / idea",
         sourceTextPlaceholder: "Paste your input here — transcript, article, interview, or notes",
         sourceTextHint: "The AI extracts the key ideas and shapes them into polished content matching your brand voice.",
         language: "Language",
@@ -211,6 +211,7 @@ export const translations = {
       templateReset: "Reset",
       contextAudienceLabel: "Target audience",
       contextProblemLabel: "Problem we solve",
+      brandProfileHint: "Your audience and tone are automatically pulled from your brand profile",
       demoLabel: "Starter example",
       demoNote: "Edit or replace with your own content",
       addSourceText: "Add source text (min 10 characters)",
@@ -814,7 +815,7 @@ export const translations = {
       voiceLabel: "Stemme",
       audienceLabel: "Målgruppe",
       steps: {
-        sourceText: "Kildetekst",
+        sourceText: "Din tekst / idé",
         sourceTextPlaceholder: "Skriv det hele ned, som det falder dig ind",
         sourceTextHint: "Tænk ikke på struktur. Skriv det hele ned, som det falder dig ind – noter, idéer eller halve sætninger. Vi rydder op og gør det skarpt for dig.",
         language: "Vælg sprog",
@@ -869,6 +870,7 @@ export const translations = {
       templateReset: "Nulstil",
       contextAudienceLabel: "Målgruppe",
       contextProblemLabel: "Problem vi løser",
+      brandProfileHint: "Din målgruppe og tone hentes automatisk fra din profil",
       demoLabel: "Starteksempel",
       demoNote: "Rediger eller erstat med dit eget indhold",
       addSourceText: "Tilføj kildetekst (min. 10 tegn)",
