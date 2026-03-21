@@ -180,41 +180,36 @@ export default function AuthPage() {
   const vp = ta.valueProp;
 
   return (
-    <div className={`min-h-screen bg-background flex flex-col items-center px-6 ${showValueProp ? "justify-start pt-14 pb-12" : "justify-center py-6"}`}>
+    <div className={`min-h-screen bg-background flex flex-col items-center px-6 ${showValueProp ? "justify-start pt-6 pb-10" : "justify-center py-6"}`}>
       <div className="w-full max-w-sm">
-        <div className={`flex items-center gap-2 justify-center ${showValueProp ? "mb-10" : "mb-8"}`}>
+        <div className={`flex items-center gap-2 justify-center ${showValueProp ? "mb-5" : "mb-8"}`}>
           <Zap className="w-4.5 h-4.5 text-foreground/55 shrink-0" />
           <span className="font-semibold text-lg tracking-[0.12em] uppercase text-foreground">CLARITY</span>
         </div>
 
         {/* ── Value proposition ── */}
         {showValueProp && (
-          <div className="mb-8 text-center">
-            <h1 className="text-[22px] font-bold text-foreground leading-tight tracking-tight mb-3">
+          <div className="mb-4 text-center">
+            <h1 className="text-[18px] font-bold text-foreground leading-tight tracking-tight mb-1.5">
               {vp.headline}
             </h1>
-            <p className="text-sm text-muted-foreground leading-relaxed mb-5 px-1">
-              {vp.sub}
-            </p>
-            <ul className="flex flex-col gap-2 mb-6 text-left max-w-[260px] mx-auto">
+            <ul className="flex flex-col gap-1 mb-3 text-left max-w-[260px] mx-auto">
               {vp.bullets.map((b, i) => (
-                <li key={i} className="flex items-start gap-2.5">
-                  <span className="mt-0.5 w-4 h-4 rounded-full bg-brand/10 border border-brand/20 flex items-center justify-center shrink-0">
-                    <Check className="w-2.5 h-2.5 text-brand" strokeWidth={2.5} />
-                  </span>
-                  <span className="text-[13px] text-foreground/80 leading-snug">{b}</span>
+                <li key={i} className="flex items-center gap-2">
+                  <Check className="w-3 h-3 text-brand shrink-0" strokeWidth={2.5} />
+                  <span className="text-[12px] text-foreground/65 leading-snug">{b}</span>
                 </li>
               ))}
             </ul>
             {mode === "login" && (
               <Button
-                className="w-full h-10 font-semibold"
+                className="w-full h-9 font-semibold text-sm"
                 onClick={() => { setMode("signup"); setError(""); setIsNotVerified(false); }}
               >
                 {vp.cta}
               </Button>
             )}
-            <div className="relative my-6">
+            <div className="relative my-4">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t border-border/50" />
               </div>
@@ -227,7 +222,7 @@ export default function AuthPage() {
           </div>
         )}
 
-        <div className="bg-card border border-border/50 rounded-2xl p-7 shadow-md">
+        <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-md">
 
           {/* ── VERIFYING (auto) ── */}
           {mode === "verifying" && (
@@ -410,10 +405,10 @@ export default function AuthPage() {
           {/* ── LOGIN / SIGNUP MODE ── */}
           {(mode === "login" || mode === "signup") && (
             <>
-              <h1 className="text-lg font-bold mb-1">
+              <h1 className="text-base font-bold mb-0.5">
                 {mode === "login" ? ta.loginTitle : ta.signupTitle}
               </h1>
-              <p className="text-sm text-muted-foreground mb-6">
+              <p className="text-[13px] text-muted-foreground mb-4">
                 {mode === "login" ? ta.loginSubtitle : ta.signupSubtitle}
               </p>
 
