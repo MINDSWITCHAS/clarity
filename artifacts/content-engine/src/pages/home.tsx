@@ -18,7 +18,7 @@ import { RoleChooser, useRoleSetup, ROLE_PREFILLS, type RolePrefills } from "@/c
 import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, RefreshCw, AlertTriangle, CheckCircle2, RotateCcw, Pencil, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X, Plus } from "lucide-react";
+import { ArrowLeft, RefreshCw, AlertTriangle, CheckCircle2, RotateCcw, Pencil, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X, Plus, Menu } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -150,6 +150,8 @@ export default function Home() {
   const [emptyCreateOpen, setEmptyCreateOpen] = useState(false);
   // Edit active project from the profile context bar
   const [editActiveOpen, setEditActiveOpen] = useState(false);
+  // Mobile sidebar overlay
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Upgrade dialog state
   const [upgradeOpen, setUpgradeOpen] = useState(false);
@@ -324,15 +326,47 @@ export default function Home() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
+      {/* Mobile sidebar backdrop */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 z-30 bg-black/40 md:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
       <Sidebar
         activeProjectId={activeProjectId}
-        onSelectProject={handleSelectProject}
-        onShowHistory={handleShowHistory}
+        onSelectProject={(id) => { handleSelectProject(id); setSidebarOpen(false); }}
+        onShowHistory={() => { handleShowHistory(); setSidebarOpen(false); }}
         historyActive={showHistory}
         rolePrefills={localeRolePrefills}
+        mobileOpen={sidebarOpen}
+        onMobileClose={() => setSidebarOpen(false)}
       />
 
-      <main className="flex-1 overflow-hidden flex flex-col">
+      <main className="flex-1 overflow-hidden flex flex-col min-w-0">
+        {/* Mobile top bar */}
+        <div className="md:hidden shrink-0 flex items-center justify-between px-4 py-3 bg-card border-b border-border/50 z-10">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="p-2 rounded-lg text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
+            aria-label="Åbn menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <div className="flex items-center gap-1.5">
+            <Zap className="w-3.5 h-3.5 text-brand" />
+            <span className="font-bold text-[13px] tracking-[0.14em] uppercase">CLARITY</span>
+          </div>
+          {activeProject ? (
+            <span className="text-[11px] text-muted-foreground font-medium truncate max-w-[90px] text-right">
+              {activeProject.name}
+            </span>
+          ) : (
+            <div className="w-9" />
+          )}
+        </div>
         {showHistory ? (
           <HistoryPanel
             onClose={() => setShowHistory(false)}
@@ -433,8 +467,8 @@ export default function Home() {
               )}
             </AnimatePresence>
 
-            {/* ── Active profile context bar ────────────────────────────────── */}
-            <div className="shrink-0 px-5 py-1.5 border-b border-border/30 flex items-center gap-2.5 bg-card/30">
+            {/* ── Active profile context bar — hidden on mobile (top bar handles it) ── */}
+            <div className="hidden md:flex shrink-0 px-5 py-1.5 border-b border-border/30 items-center gap-2.5 bg-card/30">
               <div className="w-4 h-4 rounded bg-brand-muted flex items-center justify-center shrink-0">
                 <Zap className="w-2.5 h-2.5 text-brand" />
               </div>
@@ -481,7 +515,7 @@ export default function Home() {
                 {/* Results header */}
                 <div className="border-b border-border/50 bg-card/80 shrink-0">
                   {/* Top row: title + actions */}
-                  <div className="px-6 py-3.5 flex items-center justify-between gap-4">
+                  <div className="px-4 sm:px-6 py-3 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
                     <div className="min-w-0">
                       <p className="text-base font-bold text-foreground leading-tight">{t.home.resultsTitle}</p>
                       <p className="text-xs text-muted-foreground mt-0.5">
@@ -493,7 +527,7 @@ export default function Home() {
                           : t.home.languageEnglish}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-2 flex-wrap">
                       {(isLimited || isLocked) && (
                         <button
                           type="button"

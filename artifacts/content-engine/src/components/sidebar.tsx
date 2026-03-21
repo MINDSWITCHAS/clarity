@@ -8,7 +8,7 @@ import { PrivacyPanel } from "./privacy-panel";
 import { ProfilePanel } from "./profile-panel";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut, Crown, AlertTriangle, Shield, User, CreditCard, ChevronUp } from "lucide-react";
+import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut, Crown, AlertTriangle, Shield, User, CreditCard, ChevronUp, X as CloseX } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,6 +43,8 @@ interface SidebarProps {
   onShowHistory: () => void;
   historyActive?: boolean;
   rolePrefills?: import("./role-chooser").RolePrefills | null;
+  mobileOpen?: boolean;
+  onMobileClose?: () => void;
 }
 
 function voiceChip(project: Project): string {
@@ -88,7 +90,7 @@ const CREATIVE_PREFILL: Record<"da" | "en", ProjectInitialValues> = {
   },
 };
 
-export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills }: SidebarProps) {
+export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills, mobileOpen = false, onMobileClose }: SidebarProps) {
   const { data: projects, isLoading } = useListProjects();
   const { deleteProject, isDeleting, createProject } = useProjectMutations();
   const { locale, setLocale, t } = useI18n();
@@ -173,13 +175,18 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   };
 
   return (
-    <aside className="w-56 bg-sidebar border-r border-border/60 flex flex-col h-screen shrink-0">
+    <aside className={cn(
+      "bg-sidebar border-r border-border/60 flex flex-col h-screen shrink-0",
+      "fixed inset-y-0 left-0 z-40 w-72 md:relative md:z-auto md:w-56",
+      "transition-transform duration-300 ease-in-out",
+      mobileOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full md:translate-x-0",
+    )}>
       {/* Logo */}
       <div className="px-4 py-3 border-b border-border/50 flex items-center gap-2 relative">
         <div className="absolute inset-x-0 top-0 h-0.5 bg-brand" />
         <Zap className="w-4 h-4 text-brand shrink-0" />
         <span className="font-bold text-[13px] tracking-[0.14em] uppercase text-foreground flex-1">CLARITY</span>
-        <div className="flex gap-1">
+        <div className="flex gap-1 items-center">
           {(["da", "en"] as Locale[]).map((l) => (
             <button
               key={l}
@@ -195,6 +202,15 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
               {LOCALE_LABELS[l]}
             </button>
           ))}
+          {/* Close button — mobile only */}
+          <button
+            type="button"
+            onClick={onMobileClose}
+            aria-label="Luk menu"
+            className="md:hidden ml-1 p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+          >
+            <CloseX className="w-4 h-4" />
+          </button>
         </div>
       </div>
 
@@ -287,26 +303,26 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                         title={t.sidebar.edit}
                         onClick={(e) => handleEdit(project, e)}
                         className={cn(
-                          "p-1.5 rounded-md transition-colors",
+                          "p-2 md:p-1.5 rounded-md transition-colors",
                           isActive
                             ? "text-brand/60 hover:text-brand hover:bg-brand/10"
                             : "text-muted-foreground/50 hover:text-foreground hover:bg-muted"
                         )}
                       >
-                        <Pencil className="w-3 h-3" />
+                        <Pencil className="w-3.5 h-3.5 md:w-3 md:h-3" />
                       </button>
                       <button
                         type="button"
                         title={t.sidebar.duplicate}
                         onClick={(e) => handleDuplicate(project, e)}
                         className={cn(
-                          "p-1.5 rounded-md transition-colors",
+                          "p-2 md:p-1.5 rounded-md transition-colors",
                           isActive
                             ? "text-brand/60 hover:text-brand hover:bg-brand/10"
                             : "text-muted-foreground/50 hover:text-foreground hover:bg-muted"
                         )}
                       >
-                        <Copy className="w-3 h-3" />
+                        <Copy className="w-3.5 h-3.5 md:w-3 md:h-3" />
                       </button>
                       <button
                         type="button"
@@ -315,9 +331,9 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                           e.stopPropagation();
                           setProjectToDelete(project.id);
                         }}
-                        className="p-1.5 rounded-md text-muted-foreground/40 hover:text-destructive hover:bg-destructive/5 transition-colors"
+                        className="p-2 md:p-1.5 rounded-md text-muted-foreground/40 hover:text-destructive hover:bg-destructive/5 transition-colors"
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 className="w-3.5 h-3.5 md:w-3 md:h-3" />
                       </button>
                     </div>
                   </div>

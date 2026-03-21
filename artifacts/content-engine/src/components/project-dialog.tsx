@@ -305,9 +305,9 @@ export function ProjectDialog({
   const isGenerating = genStatus === "loading";
 
   const fieldDefs = [
-    { key: "purpose" as const, minH: "min-h-[140px]" },
-    { key: "toneOfVoice" as const, minH: "min-h-[130px]" },
-    { key: "audience" as const, minH: "min-h-[130px]" },
+    { key: "purpose" as const, minH: "min-h-[90px] sm:min-h-[140px]" },
+    { key: "toneOfVoice" as const, minH: "min-h-[80px] sm:min-h-[130px]" },
+    { key: "audience" as const, minH: "min-h-[80px] sm:min-h-[130px]" },
   ] as const;
 
   const modeButtons = [
@@ -321,9 +321,9 @@ export function ProjectDialog({
       <DialogContent className="sm:max-w-[660px] bg-card border-none shadow-2xl p-0 overflow-hidden">
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="flex flex-col max-h-[92vh]"
+          className="flex flex-col max-h-[100dvh] sm:max-h-[92vh]"
         >
-          <DialogHeader className="px-6 py-4 border-b bg-muted/30 shrink-0">
+          <DialogHeader className="px-4 sm:px-6 py-3 sm:py-4 border-b bg-muted/30 shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="w-6 h-6 rounded-md bg-brand-muted flex items-center justify-center shrink-0">
                 <Brain className="w-3.5 h-3.5 text-brand" />
@@ -359,7 +359,7 @@ export function ProjectDialog({
             )}
           </DialogHeader>
 
-          <div className="px-6 py-5 overflow-y-auto space-y-6">
+          <div className="px-4 sm:px-6 py-4 sm:py-5 overflow-y-auto space-y-6">
             {/* Brand Identity Generation Section — only for new brands */}
             {!isEditing && (
               <div className="space-y-3">
@@ -630,7 +630,7 @@ export function ProjectDialog({
             </div>
           </div>
 
-          <DialogFooter className="px-6 py-4 border-t bg-muted/30 shrink-0 flex gap-2">
+          <DialogFooter className="px-4 sm:px-6 py-3 sm:py-4 border-t bg-muted/30 shrink-0 flex gap-2">
             {isEditing ? (
               <>
                 <div className="flex-1 flex items-center gap-1.5">
