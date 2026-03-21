@@ -243,6 +243,8 @@ router.post("/auth/forgot-password", async (req, res): Promise<void> => {
       await sendPasswordResetEmail(emailLower, plainToken);
     } catch (err) {
       console.error("Failed to send password reset email:", err);
+      res.status(500).json({ error: "Email delivery failed. Please try again in a moment." });
+      return;
     }
   }
 

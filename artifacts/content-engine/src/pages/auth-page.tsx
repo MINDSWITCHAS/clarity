@@ -106,13 +106,18 @@ export default function AuthPage() {
     setError("");
     setIsLoading(true);
     try {
-      await fetch("/api/auth/forgot-password", {
+      const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim().toLowerCase() }),
       });
-      setForgotDone(true);
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({})) as { error?: string };
+        setError(body.error ?? ta.error);
+      } else {
+        setForgotDone(true);
+      }
     } catch {
       setError(ta.error);
     } finally {
