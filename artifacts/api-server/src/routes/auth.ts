@@ -308,6 +308,45 @@ router.post("/auth/reset-password", async (req, res): Promise<void> => {
   res.json({ ok: true });
 });
 
+// ── Change password (authenticated) ───────────────────────────────────────────
+
+router.post("/auth/change-password", requireAuth, async (req, res): Promise<void> => {
+  const { currentPassword, newPassword } = req.body ?? {};
+
+  if (!currentPassword || typeof currentPassword !== "string") {
+    res.status(400).json({ error: "Nuværende adgangskode mangler." });
+    return;
+  }
+  if (!newPassword || typeof newPassword !== "string" || newPassword.length < 8) {
+    res.status(400).json({ error: "Ny adgangskode skal være mindst 8 tegn." });
+    return;
+  }
+
+  const [user] = await db
+    .select()
+    .from(usersTable)
+    .where(eq(usersTable.id, req.user.id));
+
+  if (!user) {
+    res.status(404).json({ error: "Bruger ikke fundet." });
+    return;
+  }
+
+  const valid = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!valid) {
+    res.status(400).json({ error: "Den nuværende adgangskode er forkert." });
+    return;
+  }
+
+  const newHash = await bcrypt.hash(newPassword, 12);
+  await db
+    .update(usersTable)
+    .set({ passwordHash: newHash })
+    .where(eq(usersTable.id, user.id));
+
+  res.json({ ok: true });
+});
+
 // ── Me ────────────────────────────────────────────────────────────────────────
 
 router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {

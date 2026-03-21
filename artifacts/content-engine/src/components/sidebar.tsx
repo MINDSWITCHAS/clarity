@@ -5,6 +5,7 @@ import { ProjectDialog } from "./project-dialog";
 import { HelpDialog } from "./help-dialog";
 import { BillingPanel } from "./billing-panel";
 import { PrivacyPanel } from "./privacy-panel";
+import { ProfilePanel } from "./profile-panel";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -60,6 +61,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const [helpOpen, setHelpOpen] = useState(false);
   const [billingOpen, setBillingOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
 
   const tier = user?.tier ?? "trial";
   const isPro = tier === "pro";
@@ -333,26 +335,34 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
 
         {/* User info */}
         {user && (
-          <div className="flex items-center gap-2 px-2 py-1.5 mt-1 rounded-lg bg-muted/40 hover:bg-muted transition-colors">
-            <div className="w-6 h-6 rounded-full bg-brand-muted flex items-center justify-center shrink-0">
-              <span className="text-[10px] font-bold text-brand uppercase">
-                {user.email[0]}
+          <div className="flex items-center gap-1 mt-1">
+            <button
+              type="button"
+              onClick={() => setProfileOpen(true)}
+              className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-muted/40 hover:bg-accent transition-colors flex-1 min-w-0 text-left"
+            >
+              <div className="w-6 h-6 rounded-full bg-brand-muted flex items-center justify-center shrink-0">
+                <span className="text-[10px] font-bold text-brand uppercase">
+                  {user.email[0]}
+                </span>
+              </div>
+              <span className="text-[13px] text-foreground/70 truncate flex-1 font-medium leading-tight">
+                {user.email}
               </span>
-            </div>
-            <span className="text-[13px] text-foreground/60 truncate flex-1 font-medium leading-tight">
-              {user.email}
-            </span>
+            </button>
             <button
               type="button"
               onClick={logout}
-              title="Sign out"
-              className="shrink-0 text-muted-foreground hover:text-foreground transition-colors p-0.5 rounded"
+              title="Log ud"
+              className="shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
             >
               <LogOut className="w-4 h-4" />
             </button>
           </div>
         )}
       </div>
+
+      <ProfilePanel open={profileOpen} onClose={() => setProfileOpen(false)} />
 
       <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
 
