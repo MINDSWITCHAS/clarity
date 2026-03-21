@@ -135,13 +135,23 @@ router.post("/billing/portal", requireAuth, async (req, res): Promise<void> => {
       .from(usersTable)
       .where(eq(usersTable.id, req.user.id));
 
-    if (!user?.stripeCustomerId) {
-      res.status(400).json({ error: "No active subscription found." });
-      return;
+    let customerId = user?.stripeCustomerId;
+
+    // If no Stripe customer exists yet, create one so the portal can open
+    if (!customerId) {
+      const customer = await stripe.customers.create({
+        email: req.user.email,
+        metadata: { userId: String(req.user.id) },
+      });
+      customerId = customer.id;
+      await db
+        .update(usersTable)
+        .set({ stripeCustomerId: customerId })
+        .where(eq(usersTable.id, req.user.id));
     }
 
     const session = await stripe.billingPortal.sessions.create({
-      customer: user.stripeCustomerId,
+      customer: customerId,
       return_url: `${appUrl}/`,
     });
 
