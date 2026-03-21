@@ -171,11 +171,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                     "group relative flex flex-col gap-0.5 px-2.5 py-2.5 rounded-lg cursor-pointer transition-colors",
                     isActive
                       ? "bg-brand-muted text-brand"
-                      : "text-foreground/80 hover:bg-muted hover:text-foreground"
+                      : "text-foreground hover:bg-accent hover:text-foreground"
                   )}
                 >
                   <div className="flex items-center justify-between gap-1 min-w-0">
-                    <span className="text-xs font-semibold truncate flex-1 leading-tight">
+                    <span className="text-sm font-semibold truncate flex-1 leading-tight">
                       {project.name}
                     </span>
                     <div className="flex items-center gap-0.5 shrink-0">
@@ -219,7 +219,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                     </div>
                   </div>
                   {chip && (
-                    <span className="text-[10px] text-muted-foreground truncate leading-tight">
+                    <span className="text-[11px] text-muted-foreground truncate leading-tight">
                       {chip}
                     </span>
                   )}
