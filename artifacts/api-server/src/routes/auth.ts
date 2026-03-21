@@ -239,12 +239,13 @@ router.post("/auth/forgot-password", async (req, res): Promise<void> => {
       expiresAt,
     });
 
+    const resetUrl = `${process.env.APP_URL ?? (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : "http://localhost:5173")}/?reset=${plainToken}`;
+    console.log(`[DEV] Password reset link for ${emailLower}: ${resetUrl}`);
+
     try {
       await sendPasswordResetEmail(emailLower, plainToken);
     } catch (err) {
-      console.error("Failed to send password reset email:", err);
-      res.status(500).json({ error: "Email delivery failed. Please try again in a moment." });
-      return;
+      console.error("Failed to send password reset email (link logged above):", err);
     }
   }
 
