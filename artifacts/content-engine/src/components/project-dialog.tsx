@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -123,8 +123,46 @@ export function ProjectDialog({
   const [wasGenerated, setWasGenerated] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Audience chip state
+  const [audienceSelectedChips, setAudienceSelectedChips] = useState<string[]>([]);
+  const [audienceCustomText, setAudienceCustomText] = useState("");
+  const [audienceInputVal, setAudienceInputVal] = useState("");
+  const audienceInputRef = useRef<HTMLInputElement>(null);
+
+  const buildAudienceValue = useCallback((chips: string[], custom: string) => {
+    const parts = [...chips, ...(custom.trim() ? [custom.trim()] : [])];
+    return parts.join(", ");
+  }, []);
+
+  const toggleAudienceChip = useCallback((chip: string) => {
+    setAudienceSelectedChips((prev) => {
+      const next = prev.includes(chip) ? prev.filter(c => c !== chip) : [...prev, chip];
+      form.setValue("audience", buildAudienceValue(next, audienceCustomText), { shouldDirty: true });
+      return next;
+    });
+  }, [form, buildAudienceValue, audienceCustomText]);
+
+  const addAudienceCustom = useCallback((val: string) => {
+    setAudienceCustomText((prev) => {
+      const existing = prev ? prev.split(",").map(v => v.trim()).filter(Boolean) : [];
+      const newVals = val.split(",").map(v => v.trim()).filter(Boolean);
+      const merged = [...existing, ...newVals].join(", ");
+      form.setValue("audience", buildAudienceValue(audienceSelectedChips, merged), { shouldDirty: true });
+      return merged;
+    });
+  }, [form, buildAudienceValue, audienceSelectedChips]);
+
+  const removeAudienceCustomChip = useCallback((chip: string) => {
+    setAudienceCustomText((prev) => {
+      const rest = prev.split(",").map(v => v.trim()).filter(v => v && v !== chip).join(", ");
+      form.setValue("audience", buildAudienceValue(audienceSelectedChips, rest), { shouldDirty: true });
+      return rest;
+    });
+  }, [form, buildAudienceValue, audienceSelectedChips]);
+
   useEffect(() => {
     if (open) {
+      const existingAudience = project?.audience ?? initialValues?.audience ?? "";
       form.reset(
         project
           ? {
@@ -139,11 +177,15 @@ export function ProjectDialog({
               name: "",
               purpose: initialValues?.purpose ?? "",
               toneOfVoice: initialValues?.toneOfVoice ?? "",
-              audience: initialValues?.audience ?? "",
+              audience: existingAudience,
               brandGuidelines: initialValues?.brandGuidelines ?? "",
               ctaStyle: initialValues?.ctaStyle ?? "",
             }
       );
+      // Reset audience chip state — existing text goes to custom, no chips pre-selected
+      setAudienceSelectedChips([]);
+      setAudienceCustomText(existingAudience);
+      setAudienceInputVal("");
       // Reset generation state on open
       setGenMode("manual");
       setCvFile(null);
@@ -199,6 +241,9 @@ export function ProjectDialog({
 
       form.setValue("purpose", data.purpose, { shouldDirty: true });
       form.setValue("toneOfVoice", data.toneOfVoice, { shouldDirty: true });
+      // Audience from AI goes into custom text, chips reset
+      setAudienceSelectedChips([]);
+      setAudienceCustomText(data.audience);
       form.setValue("audience", data.audience, { shouldDirty: true });
       form.setValue("brandGuidelines", data.brandGuidelines, { shouldDirty: true });
       form.setValue("ctaStyle", data.ctaStyle, { shouldDirty: true });
@@ -483,6 +528,95 @@ export function ProjectDialog({
             <div className={`space-y-6 transition-opacity duration-200 ${isGenerating ? "opacity-40 pointer-events-none" : ""}`}>
               {fieldDefs.map((f) => {
                 const fieldT = pd.fields[f.key];
+                if (f.key === "audience") {
+                  const pdExt = pd as typeof pd & { audienceChips: readonly string[]; audienceAddPlaceholder: string; audienceAddLabel: string };
+                  const allCustomChips = audienceCustomText.split(",").map(v => v.trim()).filter(Boolean);
+                  return (
+                    <div key={f.key} className="space-y-1.5">
+                      <div className="flex items-baseline gap-2">
+                        <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          {fieldT.label}
+                        </Label>
+                        <span className="text-[10px] text-muted-foreground/50 normal-case tracking-normal font-normal">
+                          {fieldT.hint}
+                        </span>
+                      </div>
+                      <div className="space-y-2.5">
+                        {/* Predefined chips */}
+                        <div className="flex flex-wrap gap-1.5">
+                          {(pdExt.audienceChips as readonly string[]).map((chip) => {
+                            const active = audienceSelectedChips.includes(chip);
+                            return (
+                              <button
+                                key={chip}
+                                type="button"
+                                onClick={() => toggleAudienceChip(chip)}
+                                className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
+                                  active
+                                    ? "bg-brand text-brand-foreground border-brand font-medium"
+                                    : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                                }`}
+                              >
+                                {chip}
+                              </button>
+                            );
+                          })}
+                          {/* Custom chips */}
+                          {allCustomChips.map((chip) => (
+                            <span
+                              key={chip}
+                              className="text-xs px-2.5 py-1 rounded-full border bg-brand/10 text-brand border-brand/30 font-medium flex items-center gap-1"
+                            >
+                              {chip}
+                              <button
+                                type="button"
+                                onClick={() => removeAudienceCustomChip(chip)}
+                                className="hover:text-destructive transition-colors"
+                              >
+                                <X className="w-2.5 h-2.5" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                        {/* Add custom */}
+                        <div className="flex gap-2">
+                          <input
+                            ref={audienceInputRef}
+                            type="text"
+                            value={audienceInputVal}
+                            onChange={(e) => setAudienceInputVal(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" && audienceInputVal.trim()) {
+                                e.preventDefault();
+                                addAudienceCustom(audienceInputVal.trim());
+                                setAudienceInputVal("");
+                              }
+                            }}
+                            placeholder={pdExt.audienceAddPlaceholder}
+                            className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-border/60 bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-brand/30 focus:border-brand/40 transition-colors"
+                          />
+                          {audienceInputVal.trim() && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                addAudienceCustom(audienceInputVal.trim());
+                                setAudienceInputVal("");
+                              }}
+                              className="text-xs px-2.5 py-1.5 rounded-lg bg-brand/10 text-brand border border-brand/20 hover:bg-brand/15 transition-colors font-medium"
+                            >
+                              {pdExt.audienceAddLabel}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      {form.formState.errors.audience && (
+                        <p className="text-xs text-destructive">
+                          {form.formState.errors.audience.message}
+                        </p>
+                      )}
+                    </div>
+                  );
+                }
                 return (
                   <div key={f.key} className="space-y-1.5">
                     <div className="flex items-baseline gap-2">

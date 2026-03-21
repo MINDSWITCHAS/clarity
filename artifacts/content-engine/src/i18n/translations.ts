@@ -547,6 +547,9 @@ export const translations = {
       save: "Save changes",
       create: "Create brand",
       saving: "Saving…",
+      audienceChips: ["Leaders", "Decision-makers", "B2B companies", "Senior executives", "HR teams", "Marketing teams", "Entrepreneurs", "Consumers", "Job seekers", "Small businesses", "Networks", "Students"],
+      audienceAddPlaceholder: "Add your own…",
+      audienceAddLabel: "Add",
       fields: {
         purpose: {
           label: "What do you do?",
@@ -1202,6 +1205,9 @@ export const translations = {
       save: "Gem ændringer",
       create: "Opret brand",
       saving: "Gemmer…",
+      audienceChips: ["Ledere", "Beslutningstagere", "B2B-virksomheder", "Topledere", "HR-teams", "Marketingteams", "Iværksættere", "Forbrugere", "Jobsøgende", "Mindre virksomheder", "Netværk", "Studerende"],
+      audienceAddPlaceholder: "Tilføj din egen…",
+      audienceAddLabel: "Tilføj",
       fields: {
         purpose: {
           label: "Hvad laver du?",
