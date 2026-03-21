@@ -9,7 +9,15 @@ import { ProfilePanel } from "./profile-panel";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut, Crown, AlertTriangle, Shield } from "lucide-react";
+import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut, Crown, AlertTriangle, Shield, User, CreditCard, ChevronUp } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
 import {
   AlertDialog,
@@ -333,32 +341,52 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           </button>
         )}
 
-        {/* User info */}
+        {/* User menu */}
         {user && (
-          <div className="flex items-center gap-1 mt-1">
-            <button
-              type="button"
-              onClick={() => setProfileOpen(true)}
-              className="flex items-center gap-2 px-2 py-1.5 rounded-lg bg-muted/40 hover:bg-accent transition-colors flex-1 min-w-0 text-left"
-            >
-              <div className="w-6 h-6 rounded-full bg-brand-muted flex items-center justify-center shrink-0">
-                <span className="text-[10px] font-bold text-brand uppercase">
-                  {user.email[0]}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                className="w-full flex items-center gap-2 px-2 py-1.5 mt-1 rounded-lg bg-muted/40 hover:bg-accent transition-colors text-left"
+              >
+                <div className="w-6 h-6 rounded-full bg-brand-muted flex items-center justify-center shrink-0">
+                  <span className="text-[10px] font-bold text-brand uppercase">
+                    {user.email[0]}
+                  </span>
+                </div>
+                <span className="text-[13px] text-foreground/70 truncate flex-1 font-medium leading-tight">
+                  {user.email}
                 </span>
-              </div>
-              <span className="text-[13px] text-foreground/70 truncate flex-1 font-medium leading-tight">
-                {user.email}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={logout}
-              title="Log ud"
-              className="shrink-0 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
-            >
-              <LogOut className="w-4 h-4" />
-            </button>
-          </div>
+                <ChevronUp className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent side="top" align="start" className="w-52 mb-1">
+              <DropdownMenuLabel className="font-normal">
+                <div className="flex flex-col gap-0.5">
+                  <span className="text-[11px] font-semibold text-foreground truncate">{user.email}</span>
+                  <span className="text-[11px] text-muted-foreground capitalize">{user.tier === "pro" ? (locale === "da" ? "Pro-plan" : "Pro plan") : user.tier === "promo" ? "Promo" : (locale === "da" ? "Prøveperiode" : "Trial")}</span>
+                </div>
+              </DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setProfileOpen(true)}>
+                <User className="text-muted-foreground" />
+                {locale === "da" ? "Min konto" : "My account"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setBillingOpen(true)}>
+                <CreditCard className="text-muted-foreground" />
+                {locale === "da" ? "Abonnement" : "Billing"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setPrivacyOpen(true)}>
+                <Shield className="text-muted-foreground" />
+                {locale === "da" ? "Fortrolighed" : "Privacy"}
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">
+                <LogOut className="text-destructive" />
+                {locale === "da" ? "Log ud" : "Sign out"}
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )}
       </div>
 
