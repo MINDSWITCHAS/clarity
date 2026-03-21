@@ -4,7 +4,7 @@ import { useI18n } from "@/i18n/use-i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Zap, AlertCircle, CheckCircle2, ArrowLeft, Mail, Check, Tag } from "lucide-react";
+import { Zap, AlertCircle, CheckCircle2, ArrowLeft, Mail, Check, Tag, Eye, EyeOff } from "lucide-react";
 import { PromoCodeInput } from "@/components/promo-code-input";
 
 type AuthMode = "login" | "signup" | "forgot" | "reset" | "verify-sent" | "verifying" | "verified";
@@ -44,6 +44,8 @@ export default function AuthPage() {
   const [resetErr, setResetErr] = useState("");
   const [resendSent, setResendSent] = useState(false);
   const [promoApplied, setPromoApplied] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
   const [isNotVerified, setIsNotVerified] = useState(false);
   const [verifyError, setVerifyError] = useState("");
 
@@ -318,17 +320,27 @@ export default function AuthPage() {
                     <Label htmlFor="new-password" className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
                       {ta.newPasswordLabel}
                     </Label>
-                    <Input
-                      id="new-password"
-                      type="password"
-                      autoComplete="new-password"
-                      placeholder={ta.newPasswordPlaceholder}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      required
-                      minLength={8}
-                      className="h-10"
-                    />
+                    <div className="relative">
+                      <Input
+                        id="new-password"
+                        type={showNewPassword ? "text" : "password"}
+                        autoComplete="new-password"
+                        placeholder={ta.newPasswordPlaceholder}
+                        value={newPassword}
+                        onChange={(e) => setNewPassword(e.target.value)}
+                        required
+                        minLength={8}
+                        className="h-10 pr-10"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowNewPassword((v) => !v)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                        tabIndex={-1}
+                      >
+                        {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
                   </div>
 
                   {resetErr && (
@@ -448,17 +460,27 @@ export default function AuthPage() {
                       </button>
                     )}
                   </div>
-                  <Input
-                    id="password"
-                    type="password"
-                    autoComplete={mode === "login" ? "current-password" : "new-password"}
-                    placeholder={mode === "signup" ? ta.passwordPlaceholder : ""}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    minLength={mode === "signup" ? 8 : undefined}
-                    className="h-10"
-                  />
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? "text" : "password"}
+                      autoComplete={mode === "login" ? "current-password" : "new-password"}
+                      placeholder={mode === "signup" ? ta.passwordPlaceholder : ""}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      required
+                      minLength={mode === "signup" ? 8 : undefined}
+                      className="h-10 pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                      tabIndex={-1}
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
                 </div>
 
                 {error && (
