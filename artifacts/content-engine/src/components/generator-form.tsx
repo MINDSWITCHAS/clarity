@@ -163,6 +163,7 @@ interface GeneratorFormProps {
   }) => void;
   isGenerating: boolean;
   demoInputText?: string;
+  onUpgrade?: () => void;
 }
 
 function loadFormState(projectId: number, demoInputText?: string): FormState {
@@ -208,7 +209,7 @@ function getRolePlaceholder(rolePlaceholders: Record<string, string>, fallback: 
   return fallback;
 }
 
-export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText }: GeneratorFormProps) {
+export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText, onUpgrade }: GeneratorFormProps) {
   const { t } = useI18n();
   const { user } = useAuth();
   const tier = user?.tier ?? "trial";
@@ -602,10 +603,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </div>
           <button
             type="button"
-            onClick={() => window.open("mailto:support@clarity.app?subject=Upgrade%20CLARITY", "_blank")}
+            onClick={() => onUpgrade?.()}
             className="text-xs font-semibold text-upgrade hover:text-upgrade/80 flex items-center gap-1 shrink-0 transition-colors"
           >
-            {t.sidebar.upgrade} <ArrowRight className="w-3 h-3" />
+            {t.billing.upgradeToPro} <ArrowRight className="w-3 h-3" />
           </button>
         </div>
       )}
@@ -626,9 +627,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             <Button
               size="sm"
               className="shrink-0 gap-1.5 bg-upgrade text-upgrade-foreground border-upgrade hover:bg-upgrade/90"
-              onClick={() => window.open("mailto:support@clarity.app?subject=Upgrade%20CLARITY", "_blank")}
+              onClick={() => onUpgrade?.()}
             >
-              {t.sidebar.upgrade} <ArrowRight className="w-3.5 h-3.5" />
+              {t.billing.upgradeToPro} <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </div>
         </div>

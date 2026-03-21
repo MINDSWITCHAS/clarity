@@ -418,6 +418,7 @@ export default function Home() {
                   onGenerate={handleGenerate}
                   isGenerating={generateMutation.isPending}
                   demoInputText={localeDemoText}
+                  onUpgrade={() => { setUpgradeMode("limited"); setUpgradeOpen(true); }}
                 />
               </motion.div>
             ) : (

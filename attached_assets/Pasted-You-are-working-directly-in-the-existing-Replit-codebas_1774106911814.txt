@@ -1,0 +1,190 @@
+You are working directly in the existing Replit codebase as a senior UX writer + product designer + frontend engineer.
+
+Your task is to improve onboarding clarity and in-product guidance, with special focus on Brainpooling and related setup flows.
+
+Do not just comment on problems. Fix them in code.
+
+PRIMARY GOAL
+Make the app easier to understand for first-time users by adding clear, premium, short onboarding help throughout the most important setup flows.
+
+The guidance must:
+- explain what the user is doing
+- explain why it matters
+- reduce hesitation
+- feel premium and calm
+- never feel noisy, childish, or overexplained
+
+CRITICAL PRODUCT CONTEXT
+This is a Danish-first product.
+The feature area called “Brainpooling” is important, but currently too implicit.
+Users need more help understanding:
+- what they should write
+- why they are writing it
+- what the app does with it
+- how templates/profile types relate to setup
+- that everything can be changed later
+
+IMPORTANT RULES
+- Default UI language remains Danish
+- All copy in this task must be Danish in Danish mode
+- Keep copy short, natural, premium, and useful
+- No robotic wording
+- No half-English
+- Do not clutter the interface
+- Add guidance where it reduces confusion, not everywhere blindly
+- Make guidance easy to tap/click
+- Guidance must feel like part of the product design, not an afterthought
+
+YOU MUST IMPLEMENT THIS
+
+1) AUDIT THE KEY SETUP FLOWS
+Review and improve guidance in:
+- Opret profil
+- Profiltype selection
+- Brainpooling
+- Template/prefill moments
+- Any modal or step where the user is asked to choose or describe something important
+
+2) ADD A CONSISTENT GUIDANCE PATTERN
+Implement one consistent pattern for help across the app areas you touch.
+
+Use a calm and premium help style such as:
+- short helper text under section titles
+- info boxes where needed
+- short explanatory labels above or below fields
+- optional info triggers if already supported in the design system
+
+The pattern must be:
+- visually consistent
+- easy to scan
+- easy to tap
+- not tiny
+- not visually random
+
+3) IMPROVE “OPRET PROFIL” GUIDANCE
+In the profile creation flow, make it obvious:
+- what a profile is
+- what a profile type does
+- that templates are just starting points
+- that everything can be changed later
+
+Add short explanatory copy where needed.
+
+Example tone:
+- simple
+- direct
+- reassuring
+- premium
+
+4) IMPROVE PROFILTYPE GUIDANCE
+When users choose between:
+- Start min egen profil
+- skabeloner
+
+make the difference extremely clear.
+
+Users should instantly understand:
+- “Start min egen profil” = start from scratch
+- templates = prefilled starting point
+- nothing is locked
+- everything can be edited later
+
+If needed, improve descriptions for each option card.
+
+5) IMPROVE BRAINPOOLING GUIDANCE (HIGH PRIORITY)
+Audit the Brainpooling section carefully.
+
+The user must understand what each field is for and how to answer it.
+
+Current Brainpooling fields:
+- Hvad vil du kommunikere
+- Hvem er din målgruppe
+- Problemer du løser
+- Stil
+- Undgå dette
+
+For each field:
+- add or improve helper text
+- make the prompt clearer
+- help the user write useful input faster
+
+The guidance should help without becoming long-form documentation.
+
+6) ADD A SHORT INTRO TO BRAINPOOLING
+At the start of Brainpooling, add a short explanation in Danish.
+
+It should explain that this step helps the app understand the user’s angle, audience, and tone, so the output becomes more relevant and more on-brand.
+
+Keep it short and premium.
+
+7) ADD REASSURANCE COPY WHERE NEEDED
+Users should feel safe choosing a direction.
+Add short reassurance copy where relevant, such as:
+- you can always change this later
+- this is just a starting point
+- your profile can be adjusted over time
+
+Do not repeat this too often.
+Place it strategically.
+
+8) MAKE INFO ELEMENTS USABLE
+If there are info icons / helper triggers / expandable boxes:
+- make them large enough to tap easily
+- ensure they are visually visible enough
+- do not make them feel cramped or hidden
+
+If the current UI has very small help affordances, improve them.
+
+9) KEEP THE UI CLEAN
+Do not flood the interface with too much text.
+Use hierarchy:
+- title
+- short intro
+- field label
+- very short helper line if needed
+
+Remove or rewrite any awkward help text already present.
+
+10) COPY QUALITY BAR
+All new or revised copy must be:
+- Danish
+- natural
+- concise
+- premium
+- non-generic
+- useful to a first-time user
+
+Avoid:
+- internal wording
+- vague phrases
+- clunky “startup” copy
+- academic or overexplained text
+
+11) FINAL SWEEP
+After implementing:
+- check consistency across all touched flows
+- make sure guidance feels intentional
+- make sure repeated patterns match visually and verbally
+- remove duplicated or conflicting helper text
+
+DELIVERABLE FORMAT
+When finished, respond with:
+
+1. Guidance problems found
+- short bullet list
+
+2. Fixes implemented
+- file-by-file summary
+- what changed
+- why it changed
+
+3. New guidance pattern used
+- how info/help now works across the touched flows
+
+4. Remaining weak spots
+- only what truly needs founder/product input
+
+5. What to manually test
+- short checklist
+
+Do the work now. Do not just describe a plan.
