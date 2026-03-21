@@ -44,7 +44,6 @@ interface SidebarProps {
   onShowHistory: () => void;
   historyActive?: boolean;
   rolePrefills?: import("./role-chooser").RolePrefills | null;
-  onRoleChange?: () => void;
 }
 
 function voiceChip(project: Project): string {
@@ -56,7 +55,7 @@ function voiceChip(project: Project): string {
 
 const LOCALE_LABELS: Record<Locale, string> = { en: "Engelsk", da: "Dansk" };
 
-export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills, onRoleChange }: SidebarProps) {
+export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills }: SidebarProps) {
   const { data: projects, isLoading } = useListProjects();
   const { deleteProject, isDeleting, createProject } = useProjectMutations();
   const { locale, setLocale, t } = useI18n();
@@ -165,7 +164,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           size="sm"
         >
           <Plus className="w-3.5 h-3.5" />
-          {t.sidebar.newBrand}
+          {t.sidebar.newProfile}
         </Button>
       </div>
 
@@ -328,18 +327,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           <Shield className="w-4 h-4 shrink-0" />
           {t.sidebar.privacyAndData}
         </button>
-
-        {/* Change role (discreet) */}
-        {onRoleChange && (
-          <button
-            type="button"
-            onClick={onRoleChange}
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-foreground/50 hover:text-foreground/70 hover:bg-accent transition-colors text-[11px] font-medium"
-          >
-            <span className="text-[10px]">✦</span>
-            {t.setup.changeRole}
-          </button>
-        )}
 
         {/* User menu */}
         {user && (

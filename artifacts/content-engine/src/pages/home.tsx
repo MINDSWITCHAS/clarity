@@ -333,7 +333,6 @@ export default function Home() {
         onShowHistory={handleShowHistory}
         historyActive={showHistory}
         rolePrefills={localeRolePrefills}
-        onRoleChange={() => setShowRoleChooser(true)}
       />
 
       <main className="flex-1 overflow-hidden flex flex-col">
