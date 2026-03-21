@@ -9,6 +9,7 @@ import promoRouter from "./promo";
 import billingRouter from "./billing";
 import accountRouter from "./account";
 import brandIdentityRouter from "./brand-identity";
+import transcribeRouter from "./transcribe";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(promoRouter);
 router.use(billingRouter);
 router.use(accountRouter);
 router.use(brandIdentityRouter);
+router.use(transcribeRouter);
 
 export default router;

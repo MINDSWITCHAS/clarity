@@ -1,0 +1,79 @@
+Fix the voice recording (microphone) feature in CLARITY so it works reliably.
+
+Goal:
+Ensure users can record speech, convert it to text, and insert it into the "Din tekst / idé" field.
+
+-----------------------------------
+1. DEBUG CURRENT ISSUE
+-----------------------------------
+
+- Verify microphone permission handling (browser + HTTPS requirement)
+- Ensure getUserMedia is properly implemented
+- Check that recording actually starts and stops correctly
+- Confirm audio is captured and not empty
+- Ensure errors are handled (no silent failures)
+
+-----------------------------------
+2. RECORDING FUNCTIONALITY
+-----------------------------------
+
+Requirements:
+- Click microphone → start recording
+- Click again → stop recording
+- Show clear visual state (recording vs idle)
+
+-----------------------------------
+3. SPEECH-TO-TEXT
+-----------------------------------
+
+After recording:
+- Convert audio to text using available API (e.g. Web Speech API or backend transcription)
+- Insert transcribed text directly into:
+  "Din tekst / idé"
+
+If text already exists:
+- Append instead of overwrite
+
+-----------------------------------
+4. ERROR HANDLING
+-----------------------------------
+
+Handle:
+- No microphone permission
+- Unsupported browser
+- Empty recording
+
+Show simple user messages (Danish):
+
+- "Tillad adgang til mikrofonen for at optage"
+- "Optagelse fejlede – prøv igen"
+
+-----------------------------------
+5. UI FEEDBACK
+-----------------------------------
+
+- Show recording indicator (e.g. red dot or pulse)
+- Show "Optager..." while recording
+- Show loading state while transcribing
+
+-----------------------------------
+6. CLEANUP (MINOR FIX)
+-----------------------------------
+
+In "Undgå dette":
+- Remove option: "for kedeligt"
+- Keep: "for internt lingo" (unchanged)
+
+-----------------------------------
+IMPORTANT
+-----------------------------------
+
+- Do not redesign UI
+- Do not change CTA button
+- Only fix recording + small cleanup
+- Keep everything simple and reliable
+
+Deliver:
+- Working microphone recording
+- Speech-to-text insertion
+- Proper error handling

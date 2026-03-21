@@ -258,15 +258,24 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     return () => { if (saveTimerRef.current) clearTimeout(saveTimerRef.current); };
   }, [templateId, selectedOutputs, ctaPreset, language]);
 
+  const [speechError, setSpeechError] = useState<string | null>(null);
+
   const appendTranscript = useCallback((text: string) => {
+    setSpeechError(null);
     setState((s) => ({
       ...s,
       inputText: s.inputText ? s.inputText + " " + text : text,
     }));
   }, []);
 
-  const { isListening, isSupported: speechSupported, toggle: toggleSpeech } =
-    useSpeechRecognition(appendTranscript);
+  const handleSpeechError = useCallback((err: import("@/hooks/use-speech-recognition").SpeechError) => {
+    if (err === "permission-denied") setSpeechError(t.form.speechErrorPermission);
+    else if (err === "empty-recording") setSpeechError(t.form.speechErrorEmpty);
+    else if (err === "transcription-failed") setSpeechError(t.form.speechErrorFailed);
+  }, [t.form.speechErrorPermission, t.form.speechErrorEmpty, t.form.speechErrorFailed]);
+
+  const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech } =
+    useSpeechRecognition({ onTranscript: appendTranscript, onError: handleSpeechError });
 
   const setInputText = useCallback((text: string) =>
     setState((s) => ({ ...s, inputText: text })), []);
@@ -398,29 +407,48 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
             {/* Voice button — prominent mic button above textarea */}
             {speechSupported && (
-              <button
-                type="button"
-                onClick={toggleSpeech}
-                className={cn(
-                  "group flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-2xl text-sm font-semibold border-2 transition-all duration-200 mb-3 shadow-sm",
-                  isListening
-                    ? "bg-red-500 text-white border-red-400 shadow-red-100 shadow-md animate-pulse"
-                    : "bg-card text-foreground/70 border-border/70 hover:border-brand hover:text-brand hover:bg-brand/[0.04] hover:shadow-brand/10 hover:shadow-md"
+              <div className="mb-3">
+                <button
+                  type="button"
+                  onClick={() => { setSpeechError(null); toggleSpeech(); }}
+                  disabled={isTranscribing}
+                  className={cn(
+                    "group flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-2xl text-sm font-semibold border-2 transition-all duration-200 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed",
+                    isListening
+                      ? "bg-red-500 text-white border-red-400 shadow-red-100 shadow-md animate-pulse"
+                      : isTranscribing
+                      ? "bg-brand/10 text-brand border-brand/40"
+                      : "bg-card text-foreground/70 border-border/70 hover:border-brand hover:text-brand hover:bg-brand/[0.04] hover:shadow-brand/10 hover:shadow-md"
+                  )}
+                >
+                  {isListening ? (
+                    <>
+                      <MicOff className="w-5 h-5" />
+                      <span>{t.form.stopRecording}</span>
+                      <span className="text-xs font-normal opacity-75">· {t.form.recording}</span>
+                    </>
+                  ) : isTranscribing ? (
+                    <>
+                      <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                      </svg>
+                      <span>{t.form.transcribing}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Mic className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                      <span>{t.form.recordVoice}</span>
+                    </>
+                  )}
+                </button>
+                {speechError && (
+                  <p className="mt-1.5 text-xs text-destructive flex items-center gap-1.5">
+                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                    {speechError}
+                  </p>
                 )}
-              >
-                {isListening ? (
-                  <>
-                    <MicOff className="w-5 h-5" />
-                    <span>{t.form.stopRecording}</span>
-                    <span className="text-xs font-normal opacity-75">· {t.form.recording}</span>
-                  </>
-                ) : (
-                  <>
-                    <Mic className="w-5 h-5 group-hover:scale-110 transition-transform" />
-                    <span>{t.form.recordVoice}</span>
-                  </>
-                )}
-              </button>
+              </div>
             )}
 
             <Textarea
