@@ -18,7 +18,7 @@ import { RoleChooser, useRoleSetup, ROLE_PREFILLS, type RolePrefills } from "@/c
 import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, Save, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X, Plus } from "lucide-react";
+import { ArrowLeft, RefreshCw, AlertTriangle, CheckCircle2, RotateCcw, Pencil, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X, Plus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -148,6 +148,8 @@ export default function Home() {
 
   // Empty state — create first project dialog
   const [emptyCreateOpen, setEmptyCreateOpen] = useState(false);
+  // Edit active project from the profile context bar
+  const [editActiveOpen, setEditActiveOpen] = useState(false);
 
   // Upgrade dialog state
   const [upgradeOpen, setUpgradeOpen] = useState(false);
@@ -344,32 +346,53 @@ export default function Home() {
             </div>
           </div>
         ) : !activeProject ? (
-          <div className="flex-1 flex items-center justify-center p-12">
+          <div className="flex-1 flex items-center justify-center p-8">
             {!projects?.length ? (
-              /* No profiles at all — create first one */
-              <div className="max-w-xs text-center space-y-5">
-                <div className="w-14 h-14 rounded-2xl bg-brand-muted flex items-center justify-center mx-auto">
-                  <Sparkles className="w-6 h-6 text-brand" />
-                </div>
-                <div className="space-y-2">
-                  <h2 className="text-lg font-bold">{t.home.empty.noProjectsTitle}</h2>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+              /* ── No profiles — branded step-by-step guide ── */
+              <div className="max-w-sm w-full">
+                {/* Brand mark + heading */}
+                <div className="text-center space-y-4 mb-8">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-brand/[0.08] rounded-full mb-1">
+                    <Zap className="w-3 h-3 text-brand" />
+                    <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-brand">CLARITY</span>
+                  </div>
+                  <h2 className="text-xl font-bold">{t.home.empty.noProjectsTitle}</h2>
+                  <p className="text-sm text-muted-foreground leading-relaxed max-w-xs mx-auto">
                     {t.home.empty.noProjectsDesc}
                   </p>
                 </div>
-                <Button
-                  onClick={() => setEmptyCreateOpen(true)}
-                  className="gap-2 h-9 px-5 text-sm font-semibold"
-                >
-                  <Plus className="w-4 h-4" />
-                  {t.home.empty.noProjectsCta}
-                </Button>
+
+                {/* Step cards */}
+                <div className="space-y-2 mb-7">
+                  {(t.home.empty.steps as string[]).map((step, i) => (
+                    <div key={i} className="flex items-start gap-3 px-4 py-3 rounded-xl bg-muted/40 border border-border/50">
+                      <span className="w-5 h-5 rounded-full bg-brand text-brand-foreground text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                        {i + 1}
+                      </span>
+                      <p className="text-sm text-foreground/70 leading-snug">{step}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* CTA */}
+                <div className="flex flex-col items-center gap-2.5">
+                  <Button
+                    onClick={() => setEmptyCreateOpen(true)}
+                    className="gap-2 h-9 px-5 text-sm font-semibold w-full"
+                  >
+                    <Plus className="w-4 h-4" />
+                    {t.home.empty.noProjectsCta}
+                  </Button>
+                  <p className="text-[11px] text-muted-foreground/55 text-center">
+                    {t.home.empty.noProjectsOrTemplate}
+                  </p>
+                </div>
               </div>
             ) : (
-              /* Profiles exist, none selected */
-              <div className="max-w-xs text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-muted/60 flex items-center justify-center mx-auto">
-                  <LayoutGrid className="w-5 h-5 text-muted-foreground/50" />
+              /* ── Profiles exist, none selected ── */
+              <div className="max-w-xs text-center space-y-4">
+                <div className="w-12 h-12 rounded-2xl border-2 border-dashed border-border flex items-center justify-center mx-auto">
+                  <ArrowLeft className="w-5 h-5 text-muted-foreground/40" />
                 </div>
                 <div className="space-y-1.5">
                   <h2 className="text-base font-bold">{t.home.empty.selectTitle}</h2>
@@ -410,10 +433,21 @@ export default function Home() {
               )}
             </AnimatePresence>
 
-            {/* ── Persistent save signal ───────────────────────────────────── */}
-            <div className="shrink-0 px-5 py-1 border-b border-border/30 flex items-center gap-1.5">
-              <Save className="w-2.5 h-2.5 text-muted-foreground/35 shrink-0" />
-              <span className="text-[10px] text-muted-foreground/35 font-medium">{t.saveSignal}</span>
+            {/* ── Active profile context bar ────────────────────────────────── */}
+            <div className="shrink-0 px-5 py-1.5 border-b border-border/30 flex items-center gap-2.5 bg-card/30">
+              <div className="w-4 h-4 rounded bg-brand-muted flex items-center justify-center shrink-0">
+                <Zap className="w-2.5 h-2.5 text-brand" />
+              </div>
+              <span className="text-[11px] text-muted-foreground/50 font-medium shrink-0">{t.home.activeProfile}:</span>
+              <span className="text-[11px] text-foreground/80 font-semibold truncate flex-1">{activeProject.name}</span>
+              <button
+                type="button"
+                onClick={() => setEditActiveOpen(true)}
+                className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/45 hover:text-brand transition-colors shrink-0"
+              >
+                <Pencil className="w-2.5 h-2.5" />
+                {t.home.editProfile}
+              </button>
             </div>
 
             <AnimatePresence mode="wait">
@@ -753,6 +787,15 @@ export default function Home() {
 
       {/* Empty-state create first project */}
       <ProjectDialog open={emptyCreateOpen} onOpenChange={setEmptyCreateOpen} />
+
+      {/* Edit active project from profile context bar */}
+      {activeProject && (
+        <ProjectDialog
+          open={editActiveOpen}
+          onOpenChange={setEditActiveOpen}
+          project={activeProject}
+        />
+      )}
 
       {/* Onboarding */}
       <OnboardingModal open={onboarding.show} onClose={handleOnboardingClose} />
