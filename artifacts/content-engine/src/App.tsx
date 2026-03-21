@@ -48,11 +48,40 @@ function AppRoutes() {
   );
 }
 
+const IS_DEV = import.meta.env.DEV;
+
+function DevBanner() {
+  if (!IS_DEV) return null;
+  return (
+    <div
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        zIndex: 9999,
+        background: "#f59e0b",
+        color: "#1c1917",
+        fontSize: "12px",
+        fontWeight: 600,
+        letterSpacing: "0.05em",
+        textAlign: "center",
+        padding: "4px 0",
+        pointerEvents: "none",
+        userSelect: "none",
+      }}
+    >
+      ⚠️ TEST MILJØ — Dev-database · Stripe testkort aktiv · Ikke produktion
+    </div>
+  );
+}
+
 function App() {
   return (
     <I18nProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider delayDuration={300}>
+          <DevBanner />
           <AuthProvider>
             <AppRoutes />
           </AuthProvider>
