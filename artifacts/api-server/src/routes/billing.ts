@@ -85,6 +85,7 @@ router.post("/billing/checkout", requireAuth, async (req, res): Promise<void> =>
 
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       mode: "subscription",
+      payment_method_types: ["card"],
       line_items: [{ price: priceId, quantity: 1 }],
       success_url: `${appUrl}/?billing=success`,
       cancel_url: `${appUrl}/?billing=cancel`,
