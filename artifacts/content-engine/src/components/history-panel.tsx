@@ -7,7 +7,7 @@ import {
 } from "@workspace/api-client-react";
 import { ResultCard } from "@/components/result-card";
 import { Button } from "@/components/ui/button";
-import { Repeat2, Clock, Trash2, RefreshCw, X, TrendingUp } from "lucide-react";
+import { Repeat2, Clock, Trash2, RefreshCw, X, TrendingUp, MousePointerClick } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useI18n } from "@/i18n/use-i18n";
@@ -16,28 +16,26 @@ function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const TYPE_LABELS: Record<string, string> = {
-  linkedin_post: "LinkedIn",
-  x_post: "X",
-  instagram_caption: "Instagram",
-  facebook_post: "Facebook",
-  presentation_outline: "Slides",
-  content_pack: "Pack",
-  linkedin_angles: "3 Vinkler",
+type TimeStrings = {
+  timeJustNow: string;
+  timeMinsAgo: string;
+  timeHoursAgo: string;
+  timeYesterday: string;
+  timeDaysAgo: string;
 };
 
-function formatRelativeTime(dateStr: string): string {
+function formatRelativeTime(dateStr: string, ts: TimeStrings, locale: string): string {
   const date = new Date(dateStr);
   const diff = Date.now() - date.getTime();
   const mins = Math.floor(diff / 60_000);
   const hours = Math.floor(diff / 3_600_000);
   const days = Math.floor(diff / 86_400_000);
-  if (mins < 1) return "Lige nu";
-  if (mins < 60) return `${mins} min siden`;
-  if (hours < 24) return `${hours}t siden`;
-  if (days === 1) return "I går";
-  if (days < 7) return `${days}d siden`;
-  return date.toLocaleDateString("da-DK", { day: "numeric", month: "short" });
+  if (mins < 1) return ts.timeJustNow;
+  if (mins < 60) return ts.timeMinsAgo.replace("{n}", String(mins));
+  if (hours < 24) return ts.timeHoursAgo.replace("{n}", String(hours));
+  if (days === 1) return ts.timeYesterday;
+  if (days < 7) return ts.timeDaysAgo.replace("{n}", String(days));
+  return date.toLocaleDateString(locale === "da" ? "da-DK" : "en-GB", { day: "numeric", month: "short" });
 }
 
 function getOutputTypes(outputs: GeneratedContentItem[]): string[] {
@@ -80,7 +78,7 @@ function GroupedResults({ items, language }: GroupedResultsProps) {
                     {typeOrder.length > 1 && (
                       <div className="flex items-center gap-2 mb-2">
                         <span className="text-xs font-semibold text-muted-foreground">
-                          {TYPE_LABELS[type] ?? type}
+                          {(t.home.typeLabels as Record<string, string>)[type] ?? type}
                         </span>
                         <div className="flex-1 h-px bg-border/30" />
                       </div>
@@ -119,7 +117,7 @@ interface HistoryPanelProps {
 }
 
 export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { data: generations, isLoading, refetch } = useListGenerations();
   const deleteGeneration = useDeleteGeneration();
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -181,12 +179,22 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
               ))}
             </div>
           ) : !generations?.length ? (
-            <div className="p-8 text-center">
-              <Clock className="w-8 h-8 text-muted-foreground/20 mx-auto mb-3" />
-              <p className="text-sm font-medium text-foreground/50">{t.history.empty}</p>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                {t.history.emptyHint}
-              </p>
+            <div className="p-8 text-center space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-muted/60 flex items-center justify-center mx-auto">
+                <Clock className="w-5 h-5 text-muted-foreground/30" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-foreground/50 mb-1">{t.history.empty}</p>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {t.history.emptyHint}
+                </p>
+              </div>
+              <button
+                onClick={onClose}
+                className="text-xs font-semibold text-brand hover:text-brand/80 transition-colors"
+              >
+                {t.history.emptyCta} →
+              </button>
             </div>
           ) : (
             <div className="p-2 space-y-1">
@@ -217,7 +225,7 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
                       </span>
                       <div className="flex items-center gap-1 shrink-0">
                         <span className="text-[10px] text-muted-foreground/60">
-                          {formatRelativeTime(gen.createdAt)}
+                          {formatRelativeTime(gen.createdAt, t.history, locale)}
                         </span>
                         <button
                           onClick={(e) => handleDelete(gen.id, e)}
@@ -237,7 +245,7 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
                           key={type}
                           className="text-[10px] bg-muted text-muted-foreground px-1.5 py-0.5 rounded font-medium"
                         >
-                          {TYPE_LABELS[type] ?? type}
+                          {(t.home.typeLabels as Record<string, string>)[type] ?? type}
                         </span>
                       ))}
                       {gen.language !== "english" && (
@@ -257,9 +265,11 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
           {!selected ? (
             <div className="flex-1 flex items-center justify-center p-12">
-              <div className="text-center space-y-2">
-                <Clock className="w-10 h-10 text-muted-foreground/20 mx-auto" />
-                <p className="text-sm font-medium text-foreground/40">
+              <div className="text-center space-y-3">
+                <div className="w-10 h-10 rounded-xl bg-muted/50 flex items-center justify-center mx-auto">
+                  <MousePointerClick className="w-5 h-5 text-muted-foreground/30" />
+                </div>
+                <p className="text-sm font-medium text-foreground/35">
                   {t.history.selectPrompt}
                 </p>
               </div>
@@ -271,7 +281,7 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
                 <div className="min-w-0">
                   <p className="text-sm font-semibold truncate">{selected.projectName}</p>
                   <p className="text-xs text-muted-foreground mt-px">
-                    {formatRelativeTime(selected.createdAt)}
+                    {formatRelativeTime(selected.createdAt, t.history, locale)}
                     {" · "}
                     {selected.language === "both"
                       ? `${t.home.languageDanish} + ${t.home.languageEnglish}`

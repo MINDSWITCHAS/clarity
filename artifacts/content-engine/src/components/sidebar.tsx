@@ -184,7 +184,10 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
             ))}
           </div>
         ) : !projects?.length ? (
-          <p className="text-xs text-muted-foreground px-1 py-2">{t.sidebar.noBrands}</p>
+          <div className="px-1 py-5 text-center">
+            <p className="text-xs font-medium text-foreground/40 mb-1">{t.sidebar.noBrands}</p>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">{t.sidebar.noBrandsHint}</p>
+          </div>
         ) : (
           <div className="space-y-0.5 py-1">
             {projects.map((project) => {

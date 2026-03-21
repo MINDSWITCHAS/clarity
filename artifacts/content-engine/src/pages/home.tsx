@@ -7,6 +7,7 @@ import {
   GenerateContentBodyLanguage,
 } from "@workspace/api-client-react";
 import { Sidebar } from "@/components/sidebar";
+import { ProjectDialog } from "@/components/project-dialog";
 import { GeneratorForm } from "@/components/generator-form";
 import { ResultCard } from "@/components/result-card";
 import { HistoryPanel } from "@/components/history-panel";
@@ -17,7 +18,7 @@ import { RoleChooser, useRoleSetup, ROLE_PREFILLS, type RolePrefills } from "@/c
 import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, Save, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X } from "lucide-react";
+import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, Save, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X, Plus } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -144,6 +145,9 @@ export default function Home() {
     return { ...rolePrefills, ...pd };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rolePrefills, t]);
+
+  // Empty state — create first project dialog
+  const [emptyCreateOpen, setEmptyCreateOpen] = useState(false);
 
   // Upgrade dialog state
   const [upgradeOpen, setUpgradeOpen] = useState(false);
@@ -341,30 +345,40 @@ export default function Home() {
           </div>
         ) : !activeProject ? (
           <div className="flex-1 flex items-center justify-center p-12">
-            <div className="max-w-sm text-center space-y-5">
-              <div className="w-14 h-14 rounded-2xl bg-brand-muted flex items-center justify-center mx-auto">
-                <Sparkles className="w-6 h-6 text-brand" />
+            {!projects?.length ? (
+              /* No profiles at all — create first one */
+              <div className="max-w-xs text-center space-y-5">
+                <div className="w-14 h-14 rounded-2xl bg-brand-muted flex items-center justify-center mx-auto">
+                  <Sparkles className="w-6 h-6 text-brand" />
+                </div>
+                <div className="space-y-2">
+                  <h2 className="text-lg font-bold">{t.home.empty.noProjectsTitle}</h2>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {t.home.empty.noProjectsDesc}
+                  </p>
+                </div>
+                <Button
+                  onClick={() => setEmptyCreateOpen(true)}
+                  className="gap-2 h-9 px-5 text-sm font-semibold"
+                >
+                  <Plus className="w-4 h-4" />
+                  {t.home.empty.noProjectsCta}
+                </Button>
               </div>
-              <div className="space-y-1.5">
-                <h2 className="text-lg font-bold">{t.home.empty.title}</h2>
-                <p className="text-sm text-muted-foreground leading-relaxed">
-                  {t.home.empty.description}
-                </p>
+            ) : (
+              /* Profiles exist, none selected */
+              <div className="max-w-xs text-center space-y-3">
+                <div className="w-12 h-12 rounded-2xl bg-muted/60 flex items-center justify-center mx-auto">
+                  <LayoutGrid className="w-5 h-5 text-muted-foreground/50" />
+                </div>
+                <div className="space-y-1.5">
+                  <h2 className="text-base font-bold">{t.home.empty.selectTitle}</h2>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {t.home.empty.selectDesc}
+                  </p>
+                </div>
               </div>
-              <div className="text-left bg-card border border-border/60 rounded-xl p-4 space-y-2.5">
-                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                  {t.home.empty.howItWorks}
-                </p>
-                {t.home.empty.steps.map((step, i) => (
-                  <div key={i} className="flex items-start gap-2.5">
-                    <span className="w-5 h-5 rounded-full bg-muted text-muted-foreground text-[11px] font-bold flex items-center justify-center shrink-0 mt-px">
-                      {i + 1}
-                    </span>
-                    <span className="text-sm text-foreground/70">{step}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            )}
           </div>
         ) : (
           <>
@@ -736,6 +750,9 @@ export default function Home() {
           }}
         />
       )}
+
+      {/* Empty-state create first project */}
+      <ProjectDialog open={emptyCreateOpen} onOpenChange={setEmptyCreateOpen} />
 
       {/* Onboarding */}
       <OnboardingModal open={onboarding.show} onClose={handleOnboardingClose} />
