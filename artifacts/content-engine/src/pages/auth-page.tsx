@@ -189,13 +189,13 @@ export default function AuthPage() {
       {showValueProp && (
         <div className="hidden sm:flex flex-col justify-center px-10 py-12 w-[45%] bg-background border-r border-border/30">
           <div className="flex items-center gap-2 mb-8">
-            <Zap className="w-4 h-4 text-foreground/50 shrink-0" />
-            <span className="font-semibold text-sm tracking-[0.14em] uppercase text-foreground">CLARITY</span>
+            <Zap className="w-5 h-5 text-foreground/50 shrink-0" />
+            <span className="font-semibold text-base tracking-[0.14em] uppercase text-foreground">CLARITY</span>
           </div>
-          <h1 className="text-[21px] font-bold text-foreground leading-snug tracking-tight mb-3">
+          <h1 className="text-[26px] font-bold text-foreground leading-snug tracking-tight mb-4">
             {vp.headline}
           </h1>
-          <p className="text-[13px] text-muted-foreground leading-relaxed">
+          <p className="text-[15px] text-muted-foreground leading-relaxed">
             {vp.sub}
           </p>
         </div>
