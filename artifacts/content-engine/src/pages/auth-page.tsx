@@ -180,24 +180,24 @@ export default function AuthPage() {
   const vp = ta.valueProp;
 
   return (
-    <div className={`min-h-screen bg-background ${showValueProp ? "flex flex-col md:flex-row" : "flex items-center justify-center p-6"}`}>
+    <div className={`min-h-screen bg-background ${showValueProp ? "flex flex-col sm:flex-row" : "flex items-center justify-center p-6"}`}>
 
-      {/* ── LEFT: Brand hero — desktop only ── */}
+      {/* ── LEFT: Brand hero — split layout (sm+) ── */}
       {showValueProp && (
-        <div className="hidden md:flex flex-col justify-center px-12 py-12 w-1/2 min-h-screen border-r border-border/20">
-          <div className="flex items-center gap-2 mb-12">
+        <div className="hidden sm:flex flex-col justify-center items-start px-16 py-0 w-1/2 min-h-screen border-r border-border/20">
+          <div className="flex items-center gap-2 mb-8">
             <Zap className="w-4 h-4 text-foreground/50 shrink-0" />
             <span className="font-semibold text-sm tracking-[0.14em] uppercase text-foreground">CLARITY</span>
           </div>
-          <h1 className="text-[26px] font-bold text-foreground leading-tight tracking-tight mb-3 max-w-[320px]">
+          <h1 className="text-[22px] font-bold text-foreground leading-snug tracking-tight mb-3 max-w-[240px]">
             {vp.headline}
           </h1>
-          <p className="text-[13px] text-muted-foreground leading-relaxed mb-8 max-w-[290px]">
+          <p className="text-[13px] text-muted-foreground leading-relaxed mb-7 max-w-[230px]">
             {vp.sub}
           </p>
           {mode === "login" && (
             <Button
-              className="h-10 px-6 font-semibold w-fit"
+              className="h-9 px-5 font-semibold w-fit text-sm"
               onClick={() => { setMode("signup"); setError(""); setIsNotVerified(false); }}
             >
               {vp.cta}
@@ -207,30 +207,29 @@ export default function AuthPage() {
       )}
 
       {/* ── RIGHT: Auth forms ── */}
-      <div className={`flex flex-col justify-center items-center px-6 py-8 ${showValueProp ? "flex-1 md:min-h-screen" : "w-full"}`}>
+      <div className={`flex flex-col justify-center items-center px-6 ${showValueProp ? "flex-1 min-h-screen" : "w-full"}`}>
 
-        {/* Mobile logo (hidden on desktop when split layout is active) */}
-        {showValueProp ? (
-          <div className="md:hidden flex items-center gap-2 mb-5">
-            <Zap className="w-4 h-4 text-foreground/50 shrink-0" />
-            <span className="font-semibold text-sm tracking-[0.14em] uppercase text-foreground">CLARITY</span>
+        {/* Mobile: logo + compact headline above card */}
+        {showValueProp && (
+          <div className="sm:hidden w-full max-w-[320px] mb-5">
+            <div className="flex items-center gap-2 mb-4">
+              <Zap className="w-4 h-4 text-foreground/50 shrink-0" />
+              <span className="font-semibold text-sm tracking-[0.14em] uppercase text-foreground">CLARITY</span>
+            </div>
+            <h1 className="text-[15px] font-bold text-foreground leading-tight mb-1">{vp.headline}</h1>
+            <p className="text-[12px] text-muted-foreground leading-snug">{vp.sub}</p>
           </div>
-        ) : (
+        )}
+
+        {/* Non-showValueProp: logo */}
+        {!showValueProp && (
           <div className="flex items-center gap-2 mb-8">
             <Zap className="w-4.5 h-4.5 text-foreground/55 shrink-0" />
             <span className="font-semibold text-lg tracking-[0.12em] uppercase text-foreground">CLARITY</span>
           </div>
         )}
 
-        {/* Mobile-only compact headline */}
-        {showValueProp && (
-          <div className="md:hidden w-full max-w-[340px] mb-4">
-            <h1 className="text-[16px] font-bold text-foreground leading-tight mb-1">{vp.headline}</h1>
-            <p className="text-[12px] text-muted-foreground leading-snug">{vp.sub}</p>
-          </div>
-        )}
-
-        <div className="w-full max-w-[340px]">
+        <div className="w-full max-w-[320px]">
           <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-md">
 
           {/* ── VERIFYING (auto) ── */}
