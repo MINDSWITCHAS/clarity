@@ -180,26 +180,27 @@ export default function AuthPage() {
   const vp = ta.valueProp;
 
   return (
-    <div className={`min-h-screen bg-background ${showValueProp ? "flex flex-col sm:flex-row" : "flex items-center justify-center p-6"}`}>
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
+      <div className={`w-full ${showValueProp ? "max-w-3xl flex flex-col sm:flex-row rounded-2xl overflow-hidden shadow-lg border border-border/40 bg-card" : "max-w-sm"}`}>
 
       {/* ── LEFT: Brand hero — split layout (sm+) ── */}
       {showValueProp && (
-        <div className="hidden sm:flex flex-col justify-center items-start px-16 py-0 w-1/2 min-h-screen border-r border-border/20">
+        <div className="hidden sm:flex flex-col justify-center px-10 py-12 w-[45%] bg-background border-r border-border/30">
           <div className="flex items-center gap-2 mb-8">
             <Zap className="w-4 h-4 text-foreground/50 shrink-0" />
             <span className="font-semibold text-sm tracking-[0.14em] uppercase text-foreground">CLARITY</span>
           </div>
-          <h1 className="text-[22px] font-bold text-foreground leading-snug tracking-tight mb-3 max-w-[240px]">
+          <h1 className="text-[21px] font-bold text-foreground leading-snug tracking-tight mb-3">
             {vp.headline}
           </h1>
-          <p className="text-[13px] text-muted-foreground leading-relaxed mb-7 max-w-[230px]">
+          <p className="text-[13px] text-muted-foreground leading-relaxed">
             {vp.sub}
           </p>
         </div>
       )}
 
       {/* ── RIGHT: Auth forms ── */}
-      <div className={`flex flex-col justify-center items-center px-6 ${showValueProp ? "flex-1 min-h-screen" : "w-full"}`}>
+      <div className={`flex flex-col justify-center items-center px-8 py-10 ${showValueProp ? "flex-1" : "w-full"}`}>
 
         {/* Mobile: logo + compact headline above card */}
         {showValueProp && (
@@ -222,7 +223,7 @@ export default function AuthPage() {
         )}
 
         <div className="w-full max-w-[320px]">
-          <div className="bg-card border border-border/50 rounded-2xl p-5 shadow-md">
+          <div className={showValueProp ? "p-2" : "bg-card border border-border/50 rounded-2xl p-5 shadow-md"}>
 
           {/* ── VERIFYING (auto) ── */}
           {mode === "verifying" && (
@@ -503,6 +504,7 @@ export default function AuthPage() {
           )}
         </div>
         </div>
+      </div>
       </div>
     </div>
   );
