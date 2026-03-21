@@ -1,0 +1,124 @@
+Refactor the Content view in CLARITY to make it faster, clearer, and easier to start using immediately.
+
+Goal:
+Users should be able to open the app and instantly begin by pasting or writing something.
+The Content flow should feel obvious, light, and premium.
+All helper copy must support multilingual translation properly (Danish and English) using the existing translation system.
+
+-----------------------------------
+1. NEW FIELD ORDER IN CONTENT VIEW
+-----------------------------------
+
+Reorder the fields so the flow becomes:
+
+1. Raw input
+2. Template
+3. What do you want to communicate
+4. Style
+5. Avoid this
+6. Generate Content CTA
+
+This means the first thing users see and can act on is the raw input field.
+
+Use Danish labels:
+
+- Har du noget, vi kan tage udgangspunkt i?
+- Skabelon
+- Hvad vil du kommunikere?
+- Stil
+- Undgå dette
+
+Use proper English equivalents in the translation map.
+
+-----------------------------------
+2. HELPER TEXT UNDER EACH FIELD
+-----------------------------------
+
+Add short explanatory helper text under every field.
+The tone should be clear, calm, premium, and useful.
+Do not sound technical or generic.
+
+Use this helper copy as the base content and add it to the multilingual system.
+
+DANISH:
+
+1. Har du noget, vi kan tage udgangspunkt i?
+"Hvis du allerede har en idé, nogle noter eller en kladde, er det det bedste sted at starte."
+
+2. Skabelon
+"Vælg den type opslag, du vil forme. Skabelonen hjælper med struktur, vinkel og retning."
+
+3. Hvad vil du kommunikere?
+"Beskriv kort, hvad du gerne vil have frem. Hvad skal læseren forstå, føle eller gøre bagefter?"
+
+4. Stil
+"Vælg hvordan opslaget skal fremstå. Det hjælper med at ramme tone og form mere præcist."
+
+5. Undgå dette
+"Fortæl hvad teksten ikke må blive. Det gør det ofte lettere at ramme rigtigt første gang."
+
+ENGLISH:
+
+1. Do you have something we can build from?
+"If you already have an idea, some notes, or a draft, this is the best place to start."
+
+2. Template
+"Choose the type of post you want to shape. The template helps with structure, angle, and direction."
+
+3. What do you want to communicate?
+"Briefly describe what you want to bring forward. What should the reader understand, feel, or do afterwards?"
+
+4. Style
+"Choose how the post should come across. This helps shape tone and form more precisely."
+
+5. Avoid this
+"Describe what the text should not become. This often makes it easier to get it right the first time."
+
+-----------------------------------
+3. TEMPLATE EXPLANATION
+-----------------------------------
+
+Make the template field easier to understand.
+
+Add an info box or helper note near the template selector.
+
+DANISH:
+"Skabeloner ændrer ikke dit brand. De hjælper med at forme den konkrete type opslag, fx struktur, vinkel og form."
+
+ENGLISH:
+"Templates do not change your brand. They help shape the specific type of post, including structure, angle, and format."
+
+-----------------------------------
+4. INPUT-FIRST UX
+-----------------------------------
+
+Design behavior:
+- The raw input field should be the most visually primary field
+- It should appear first in the layout
+- It should feel inviting and usable immediately
+- Remove any sense that the user must think too much before starting
+
+Goal:
+Open app → paste/write something → continue naturally.
+
+-----------------------------------
+5. MULTILINGUAL REQUIREMENT
+-----------------------------------
+
+Do not hardcode helper copy directly in components.
+
+Add all labels, helper text, and info-box content to the centralized translation map so:
+- Danish is default
+- English is fully supported
+- No mixed-language UI appears
+
+-----------------------------------
+6. IMPORTANT
+-----------------------------------
+
+Do not redesign the full app.
+Do not change pricing, generation logic, or brand logic.
+Only improve field order, helper copy, template explanation, and multilingual support.
+
+End result:
+A faster, more intuitive Content view that starts with action instead of friction.
