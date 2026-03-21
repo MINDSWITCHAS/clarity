@@ -91,6 +91,7 @@ function ChipSelector({
   customValue,
   onToggle,
   onCustomChange,
+  onCustomSet,
   placeholder,
   addChipLabel,
 }: {
@@ -99,6 +100,7 @@ function ChipSelector({
   customValue: string;
   onToggle: (chip: string) => void;
   onCustomChange: (val: string) => void;
+  onCustomSet: (val: string) => void;
   placeholder: string;
   addChipLabel: string;
 }) {
@@ -145,7 +147,7 @@ function ChipSelector({
               type="button"
               onClick={() => {
                 const rest = customValue.split(",").map(v => v.trim()).filter(v => v && v !== chip).join(", ");
-                onCustomChange(rest);
+                onCustomSet(rest);
               }}
               className="hover:text-destructive transition-colors"
             >
@@ -258,6 +260,14 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
       const existing = prev[field] ? prev[field].split(",").map(v => v.trim()).filter(Boolean) : [];
       const newVal = [...existing, ...val.split(",").map(v => v.trim()).filter(Boolean)].join(", ");
       const updated = { ...prev, [field]: newVal, skabelon_key: "custom" };
+      save(projectId, updated);
+      return updated;
+    });
+  }, [projectId]);
+
+  const setCustomValue = useCallback((field: "stil_custom" | "undgaa_dette_custom", val: string) => {
+    setDataRaw((prev) => {
+      const updated = { ...prev, [field]: val, skabelon_key: "custom" };
       save(projectId, updated);
       return updated;
     });
@@ -434,6 +444,7 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
             customValue={data.stil_custom}
             onToggle={(chip) => toggleChip("stil_chips", chip)}
             onCustomChange={(val) => addCustomChips("stil_custom", val)}
+            onCustomSet={(val) => setCustomValue("stil_custom", val)}
             placeholder={tb.addStilPlaceholder}
             addChipLabel={tb.addChip}
           />
@@ -451,6 +462,7 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
             customValue={data.undgaa_dette_custom}
             onToggle={(chip) => toggleChip("undgaa_dette_chips", chip)}
             onCustomChange={(val) => addCustomChips("undgaa_dette_custom", val)}
+            onCustomSet={(val) => setCustomValue("undgaa_dette_custom", val)}
             placeholder={tb.addUndgaaPlaceholder}
             addChipLabel={tb.addChip}
           />
