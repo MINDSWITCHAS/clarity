@@ -335,7 +335,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
 
         {/* User info */}
         {user && (
-          <div className="flex items-center gap-2 px-2 py-1.5 mt-1 rounded-lg bg-muted/40">
+          <div className="flex items-center gap-2 px-2 py-1.5 mt-1 rounded-lg bg-muted/40 hover:bg-muted transition-colors">
             <div className="w-6 h-6 rounded-full bg-brand-muted flex items-center justify-center shrink-0">
               <span className="text-[10px] font-bold text-brand uppercase">
                 {user.email[0]}
