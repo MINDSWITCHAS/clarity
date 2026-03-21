@@ -1,0 +1,49 @@
+section	category	name	value	notes
+meta	product	name	CLARITY	Locked product name
+meta	design_direction	ratio	60% structured / 40% warmth	Professional and human
+meta	style_rule	core	If in doubt, remove it	Clarity over decoration
+color	background	bg_primary	#F7F5F2	Warm light beige main background
+color	background	bg_secondary	#FFFFFF	Card and surface background
+color	text	text_primary	#1D1D1F	Primary text
+color	text	text_secondary	#6B6B6B	Secondary text
+color	border	border	#E5E2DD	Default border
+color	accent	accent	#4C6FFF	Primary action color
+color	accent	accent_hover	#3B5BDB	Hover state for primary actions
+color	status	success	#2E7D32	Success state
+color	status	error	#C62828	Error state
+ui	principle	surfaces	Flader > effekter	Use sections and cards instead of visual fluff
+ui	principle	typography	Typografi = identitet	Clear, open, modern, trustworthy
+ui	principle	background	Store rolige flader	No circles, waves, curtains, or fluffy lines
+ui	principle	layout	Grid + alignment + luft	Spacing and alignment should carry quality
+ui	principle	accent_usage	One clear accent color	Do not introduce multiple competing accents
+button	primary	background	var(--accent)	Primary CTA background
+button	primary	text_color	#FFFFFF	Primary CTA text
+button	primary	padding	12px 18px	Primary CTA padding
+button	primary	border_radius	8px	Lightly rounded, not pill
+button	primary	font_weight	500	Medium weight
+button	primary	transition	0.15s ease	Hover transition
+button	primary	hover_background	var(--accent-hover)	Primary CTA hover
+input	base	border	1px solid var(--border)	Default input border
+input	base	background	var(--bg-secondary)	Default input background
+input	base	padding	12px	Default input padding
+input	base	border_radius	8px	Input corner radius
+input	focus	border_color	var(--accent)	Focus state
+input	focus	outline	none	No browser outline
+card	base	background	var(--bg-secondary)	Card background
+card	base	border	1px solid var(--border)	Card border
+card	base	border_radius	12px	Card radius
+card	base	padding	20px	Card padding
+background	do	treatment	Very subtle color variation	Keep background calm
+background	do	brand_mark	Optional faint CLARITY / C watermark	Very subtle only
+background	dont	remove_1	No waves	Not CLARITY
+background	dont	remove_2	No circles	Not CLARITY
+background	dont	remove_3	No curtain-like soft shapes	Not CLARITY
+background	dont	remove_4	No fluffy line art	Not CLARITY
+copy	headline_en	selected	Turn ideas into content that works	Locked EN headline
+copy	headline_da	selected	Gør idéer til indhold, der virker	Locked DA headline
+brand	positioning	da	Et dansk værktøj til små virksomheder, der vil sikre klar og relevant kommunikation.	Current positioning line
+ux	decision	input_order	Input first	User should start with text/idea immediately
+ux	decision	main_view_name_da	Skriv opslag	Visible writing view name
+ux	decision	templates_visibility	Hidden under advanced	Not in primary flow
+ux	decision	content_pack_visibility	Hidden from primary UI	Keep logic if needed, do not show prominently
+ux	decision	length_control	Visible slider	Shorter / Standard / Longer

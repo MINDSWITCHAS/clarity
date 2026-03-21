@@ -71,54 +71,54 @@
   --font-sans: "DM Sans", sans-serif;
   --font-display: "Outfit", sans-serif;
 
-  --radius: 1rem;
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 3px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  --radius: 0.75rem;       /* 12px — card radius */
+  --radius-sm: 0.5rem;     /* 8px  — button/input radius */
+  --radius-md: 0.625rem;   /* 10px — medium */
+  --radius-lg: 0.75rem;    /* 12px — card */
+  --radius-xl: 1rem;       /* 16px — large surfaces */
+  --radius-2xl: 1.25rem;   /* 20px — modals */
 }
 
 :root {
-  /* ── Backgrounds — Clean light (Notion / Linear light style) ── */
-  --background: 220 22% 95%;        /* very light blue-tinted white */
-  --foreground: 222 47% 8%;         /* near-black */
+  /* ── Backgrounds — Warm calm (Design manual: #F7F5F2) ── */
+  --background: 36 24% 96%;          /* #F7F5F2 warm light beige */
+  --foreground: 240 4% 11%;          /* #1D1D1F near-black */
 
-  --card: 0 0% 100%;
-  --card-foreground: 222 47% 5%;
-  --card-border: 220 13% 84%;
+  --card: 0 0% 100%;                 /* #FFFFFF */
+  --card-foreground: 240 4% 11%;
+  --card-border: 36 13% 88%;         /* #E5E2DD warm border */
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 5%;
-  --popover-border: 220 13% 84%;
+  --popover-foreground: 240 4% 11%;
+  --popover-border: 36 13% 88%;
 
-  /* ── Primary — blue CTAs, active states, links ── */
-  --primary: 221 83% 55%;
+  /* ── Primary — #4C6FFF blue CTAs ── */
+  --primary: 228 100% 64%;           /* #4C6FFF */
   --primary-foreground: 0 0% 100%;
-  --primary-border: 221 83% 45%;
+  --primary-border: 228 68% 54%;     /* #3B5BDB hover */
 
   /* ── Secondary ── */
-  --secondary: 220 14% 92%;
-  --secondary-foreground: 222 47% 5%;
-  --secondary-border: 220 13% 82%;
+  --secondary: 36 14% 92%;
+  --secondary-foreground: 240 4% 11%;
+  --secondary-border: 36 13% 85%;
 
-  --muted: 220 14% 93%;
-  --muted-foreground: 220 20% 22%;   /* very dark gray — high contrast secondary text */
-  --muted-border: 220 13% 84%;
+  --muted: 36 14% 93%;
+  --muted-foreground: 0 0% 42%;      /* #6B6B6B secondary text */
+  --muted-border: 36 13% 88%;
 
   /* ── Accent ── */
-  --accent: 220 14% 91%;
-  --accent-foreground: 222 47% 5%;
-  --accent-border: 220 13% 80%;
+  --accent: 36 14% 91%;
+  --accent-foreground: 240 4% 11%;
+  --accent-border: 36 13% 85%;
 
-  /* ── Sidebar — slightly darker than background ── */
-  --sidebar: 220 18% 92%;
+  /* ── Sidebar — warm-tinted surface ── */
+  --sidebar: 36 18% 93%;
 
-  /* ── Brand = Primary blue ── */
-  --brand: 221 83% 55%;
+  /* ── Brand = #4C6FFF ── */
+  --brand: 228 100% 64%;
   --brand-foreground: 0 0% 100%;
-  --brand-muted: 221 80% 94%;
-  --brand-border: 221 70% 80%;
+  --brand-muted: 228 100% 95%;
+  --brand-border: 228 80% 80%;
 
   /* ── Upgrade = Amber (paywall only) ── */
   --upgrade: 38 92% 48%;
@@ -127,27 +127,27 @@
   --upgrade-border: 38 80% 78%;
 
   /* ── Highlight = Indigo ── */
-  --highlight: 239 84% 60%;
+  --highlight: 228 100% 64%;
   --highlight-foreground: 0 0% 100%;
-  --highlight-muted: 239 80% 94%;
-  --highlight-border: 239 70% 80%;
+  --highlight-muted: 228 100% 95%;
+  --highlight-border: 228 80% 80%;
 
-  /* ── Success ── */
-  --success: 160 60% 35%;
+  /* ── Success — #2E7D32 ── */
+  --success: 123 46% 33%;
   --success-foreground: 0 0% 100%;
-  --success-muted: 160 55% 91%;
-  --success-border: 160 50% 72%;
+  --success-muted: 123 40% 92%;
+  --success-border: 123 40% 68%;
 
-  /* ── Destructive ── */
-  --destructive: 0 72% 51%;
+  /* ── Destructive — #C62828 ── */
+  --destructive: 0 66% 47%;
   --destructive-foreground: 0 0% 100%;
-  --destructive-border: 0 72% 42%;
+  --destructive-border: 0 66% 38%;
 
-  --border: 220 13% 88%;
-  --input: 220 13% 91%;
-  --ring: 221 83% 55%;
+  --border: 36 13% 88%;              /* #E5E2DD */
+  --input: 36 13% 91%;
+  --ring: 228 100% 64%;              /* #4C6FFF */
 
-  --radius: 1rem;
+  --radius: 0.75rem;                 /* 12px — card radius per design manual */
 
   --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.07), 0 1px 2px -1px rgb(0 0 0 / 0.05);
   --shadow: 0 2px 5px 0 rgb(0 0 0 / 0.09), 0 1px 3px -1px rgb(0 0 0 / 0.07);
@@ -170,8 +170,6 @@
     font-size: 15px;
     line-height: 1.6;
     background-color: hsl(var(--background));
-    background-image: radial-gradient(hsl(220 20% 88% / 0.55) 1px, transparent 1px);
-    background-size: 24px 24px;
   }
 
   p, span, label, li, td, th {
