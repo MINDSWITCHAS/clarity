@@ -201,24 +201,6 @@ export default function AuthPage() {
                 </li>
               ))}
             </ul>
-            {mode === "login" && (
-              <Button
-                className="w-full h-9 font-semibold text-sm"
-                onClick={() => { setMode("signup"); setError(""); setIsNotVerified(false); }}
-              >
-                {vp.cta}
-              </Button>
-            )}
-            <div className="relative my-4">
-              <div className="absolute inset-0 flex items-center">
-                <span className="w-full border-t border-border/50" />
-              </div>
-              <div className="relative flex justify-center">
-                <span className="bg-background px-3 text-[11px] font-medium text-muted-foreground/50 uppercase tracking-wider">
-                  eller
-                </span>
-              </div>
-            </div>
           </div>
         )}
 
@@ -500,7 +482,7 @@ export default function AuthPage() {
               onClick={switchMode}
               className="font-semibold text-foreground hover:text-primary transition-colors"
             >
-              {mode === "login" ? ta.signUp : ta.signIn}
+              {mode === "login" ? vp.cta : ta.signIn}
             </button>
           </p>
         )}
