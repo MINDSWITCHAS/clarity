@@ -1,0 +1,140 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to fix and standardize the info/help icon across the entire app.
+
+This is a global UI consistency issue and must be solved once and reused everywhere.
+
+==================================================
+GOAL
+==================================================
+
+All info/help icons in the app must:
+
+- look identical everywhere
+- be clearly recognizable as an info/help trigger
+- be easy to see and click
+- feel intentional and premium
+
+==================================================
+CURRENT PROBLEM
+==================================================
+
+Right now:
+- there are multiple icon styles (single ring vs double ring)
+- the icon is too small
+- the "i" is not clearly visible
+- it does not look clearly clickable
+- visual inconsistency across sections
+
+This creates confusion and weak UX.
+
+==================================================
+SINGLE SOURCE OF TRUTH
+==================================================
+
+Create ONE reusable info icon component and use it everywhere.
+
+Remove all variations.
+
+Do NOT allow multiple styles.
+
+==================================================
+ICON DESIGN REQUIREMENTS
+==================================================
+
+The info icon must be:
+
+- a clear "i" inside a circle
+- ONLY one circle (no double ring)
+- visually balanced and centered
+- large enough to be readable
+- clearly visible even at a glance
+
+Size:
+- increase size slightly compared to current
+- must not feel tiny or hidden
+
+Color:
+- use a subtle but visible accent color (e.g. soft blue)
+- must stand out from neutral text
+- must still feel premium (not loud)
+
+==================================================
+INTERACTION REQUIREMENTS
+==================================================
+
+The icon must clearly feel clickable:
+
+- cursor: pointer
+- visible hover state
+- visible focus state
+- accessible
+
+Hover behavior:
+- slightly stronger color OR
+- subtle background highlight OR
+- slight stroke emphasis
+
+Do NOT:
+- change layout on hover
+- make it flashy or animated heavily
+
+==================================================
+PLACEMENT RULE
+==================================================
+
+- always placed next to section headings
+- consistent spacing from text
+- vertically aligned with heading text
+- never floating randomly
+
+==================================================
+CONSISTENCY RULE
+==================================================
+
+Apply this icon everywhere:
+
+- Ny rolle
+- Kildemateriale
+- Konkurrenter
+- Inspiration
+- Designmanual
+- all similar sections
+
+Remove:
+- old icon variants
+- double-ring icons
+- inconsistent sizes
+- inconsistent colors
+
+==================================================
+ACCESSIBILITY
+==================================================
+
+- must be keyboard accessible
+- must have visible focus state
+- must have proper label (e.g. aria-label: "Læs mere")
+
+==================================================
+TECHNICAL REQUIREMENTS
+==================================================
+
+- create a reusable component (e.g. InfoIcon / HelpIcon)
+- replace all existing usages with this component
+- do not duplicate styles per screen
+- keep implementation simple and maintainable
+
+==================================================
+SUCCESS CRITERIA
+==================================================
+
+- only ONE info icon style exists in the app
+- icon is clearly visible and readable
+- the “i” is easy to see
+- icon feels clickable
+- no double-ring variants remain
+- consistent placement across all sections
+- UX feels more intentional and premium
+
+Make the fix directly in the existing codebase.
+Do not leave any legacy variants behind.

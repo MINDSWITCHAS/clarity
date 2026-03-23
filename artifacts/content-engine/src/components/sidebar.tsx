@@ -207,40 +207,44 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
               return (
                 /*
                   TILE LAYOUT RULES (non-negotiable):
-                  - w-full + box-border: tile fills sidebar, never wider
-                  - overflow-hidden: no child can bleed outside the tile
-                  - border-l-2 always present (transparent when inactive) → no width jump on select
-                  - flex items-center: single-row for text + actions
+                  - w-full: tile fills sidebar column width exactly
+                  - max-w-full: never allowed to exceed sidebar width
+                  - box-border: padding/border counted inside stated width
+                  - border (1px all sides, always present): transparent when inactive,
+                    brand-colored on hover/active — zero layout shift guaranteed
+                  - overflow-hidden: no child may bleed outside rounded corners
+                  - flex items-center: single row — text column left, actions right
                 */
                 <div
                   key={project.id}
                   onClick={() => onSelectProject(project.id)}
                   className={cn(
-                    "group w-full box-border flex items-center gap-1.5",
-                    "pl-2 pr-1.5 py-2 rounded-lg cursor-pointer",
-                    "overflow-hidden border-l-2",
+                    "group w-full max-w-full box-border flex items-center gap-1.5",
+                    "pl-2.5 pr-1.5 py-2 rounded-lg cursor-pointer",
+                    "overflow-hidden border transition-colors duration-150",
                     isActive
                       ? "bg-brand-muted text-brand border-brand shadow-sm"
-                      : "text-foreground border-transparent hover:border-brand/50 ui-row-hover"
+                      : "text-foreground border-transparent hover:border-brand/30 hover:bg-brand/[0.06] hover:text-brand"
                   )}
                 >
                   {/*
                     TEXT COLUMN:
-                    - flex-1: takes all remaining space after actions
-                    - min-w-0: critical — without this, flex-1 won't shrink past content size
-                    - overflow-hidden: clips any overflowing text (belt-and-suspenders with truncate)
+                    - flex-1: takes all remaining space after the actions column
+                    - min-w-0: CRITICAL — lets flex-1 shrink below intrinsic content size
+                    - overflow-hidden: ensures text cannot bleed past column bounds
+                    Name and subtext both use truncate (whitespace-nowrap + overflow-hidden
+                    + text-overflow-ellipsis) so they always stay inside the column.
                   */}
                   <div className="flex-1 min-w-0 overflow-hidden flex flex-col gap-0.5">
-                    {/* Role name: whitespace-nowrap + overflow-hidden + text-overflow-ellipsis */}
                     <p className={cn(
-                      "text-sm leading-tight truncate whitespace-nowrap",
+                      "text-sm leading-tight truncate",
                       isActive ? "font-semibold" : "font-medium"
                     )}>
                       {project.name}
                     </p>
                     {chip && (
                       <p className={cn(
-                        "text-[11px] leading-tight truncate whitespace-nowrap",
+                        "text-[11px] leading-tight truncate",
                         isActive ? "text-brand/60" : "text-muted-foreground"
                       )}>
                         {chip}
@@ -250,9 +254,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
 
                   {/*
                     ACTIONS COLUMN:
-                    - shrink-0: this column can NEVER be compressed by long text
-                    - flex items-center: buttons stay vertically centred
-                    - Fixed implied width: 3 × (p-1 + w-3 icon) ≈ 60px — always reserved
+                    - shrink-0: NEVER compressed by long text — protected at all times
+                    - flex items-center gap-0.5: three icon buttons always side by side
+                    - Space for 3 × (p-1 + 14px icon) is always reserved, even when icons
+                      are dimmed; hover does NOT change column width or cause layout jump.
+                    - group-hover: card hover makes icons more prominent without layout shift
                   */}
                   <div className="shrink-0 flex items-center gap-0.5">
                     <button
@@ -260,10 +266,10 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       title={t.sidebar.edit}
                       onClick={(e) => handleEdit(project, e)}
                       className={cn(
-                        "p-1 rounded-md transition-colors",
+                        "p-1 rounded-md transition-colors duration-100",
                         isActive
-                          ? "text-brand/80 hover:text-brand hover:bg-brand/15"
-                          : "text-foreground/40 hover:text-foreground hover:bg-black/6"
+                          ? "text-brand/70 hover:text-brand hover:bg-brand/15"
+                          : "text-foreground/35 group-hover:text-brand/60 hover:text-brand hover:bg-brand/10"
                       )}
                     >
                       <Pencil className="w-3.5 h-3.5 shrink-0" />
@@ -273,10 +279,10 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       title={t.sidebar.duplicate}
                       onClick={(e) => handleDuplicate(project, e)}
                       className={cn(
-                        "p-1 rounded-md transition-colors",
+                        "p-1 rounded-md transition-colors duration-100",
                         isActive
-                          ? "text-brand/80 hover:text-brand hover:bg-brand/15"
-                          : "text-foreground/40 hover:text-foreground hover:bg-black/6"
+                          ? "text-brand/70 hover:text-brand hover:bg-brand/15"
+                          : "text-foreground/35 group-hover:text-brand/60 hover:text-brand hover:bg-brand/10"
                       )}
                     >
                       <Copy className="w-3.5 h-3.5 shrink-0" />
@@ -286,10 +292,10 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       title={t.sidebar.deleteLabel}
                       onClick={(e) => { e.stopPropagation(); setProjectToDelete(project.id); }}
                       className={cn(
-                        "p-1 rounded-md transition-colors",
+                        "p-1 rounded-md transition-colors duration-100",
                         isActive
                           ? "text-brand/60 hover:text-destructive hover:bg-destructive/10"
-                          : "text-foreground/35 hover:text-destructive hover:bg-destructive/8"
+                          : "text-foreground/35 group-hover:text-foreground/55 hover:text-destructive hover:bg-destructive/10"
                       )}
                     >
                       <Trash2 className="w-3.5 h-3.5 shrink-0" />
