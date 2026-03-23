@@ -66,8 +66,26 @@ async function generateDraft(
       : `You are a content assistant for the brand "${project.name}". Purpose: ${project.purpose}. Tone: ${project.toneOfVoice}. Audience: ${project.audience}.`;
 
     const instruction = language === "danish"
-      ? `Ud fra det uploadede materiale skal du skrive et kort content-udkast på 3-5 sætninger. Fang kernebudskabet og omformuler det i brandets stemme og tone — kopiér ikke bare indholdet. Skriv kun selve udkastet. Ingen etiketter. Ingen forklaring. Ingen "Her er dit udkast:".`
-      : `Based on the uploaded material, write a short content draft of 3-5 sentences. Capture the core message and rewrite it in the brand's voice and tone — do not just copy the content. Output only the draft itself. No labels. No explanation. No "Here is your draft:".`;
+      ? `Ud fra det uploadede materiale skal du skrive et kort content-udkast på 3-5 sætninger.
+
+Regler — følg dem strengt:
+1. Udtræk KUN emnet, kernebudskabet eller vinklen fra kildematerialet.
+2. Skriv det udelukkende i stemmen og tonen for "${project.name}" — ikke i stemmen for det firma eller brand der optræder i materialet.
+3. Nævn IKKE firmanavne, brandnavne, produktnavne eller egennavne fra kildematerialet. Skriv i stedet "et firma", "en virksomhed", "en klient" eller udelad det helt.
+4. Kopiér ingen formuleringer, slogans eller konkret tekst fra kildematerialet.
+5. Resultatet skal lyde som om "${project.name}" siger det — ikke som om det er oversat eller parafraseret fra en andens materiale.
+
+Skriv kun selve udkastet. Ingen etiketter. Ingen forklaring.`
+      : `Based on the uploaded material, write a short content draft of 3-5 sentences.
+
+Rules — follow them strictly:
+1. Extract ONLY the topic, core message, or angle from the source material.
+2. Write it entirely in the voice and tone of "${project.name}" — not in the voice of the company or brand appearing in the material.
+3. Do NOT mention company names, brand names, product names, or proper names from the source material. Write "a company", "an organisation", "a client", or omit entirely.
+4. Do not copy any phrases, slogans, or specific wording from the source material.
+5. The result must sound like "${project.name}" is saying it — not like it was translated or paraphrased from someone else's material.
+
+Output only the draft itself. No labels. No explanation.`;
 
     let messages: Parameters<typeof openai.chat.completions.create>[0]["messages"];
 
