@@ -9,7 +9,6 @@ import { ProfilePanel } from "./profile-panel";
 import { InfoModal } from "./info-modal";
 import { DANISH_TEMPLATES } from "./role-chooser";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut, Crown, AlertTriangle, Shield, User, CreditCard, ChevronUp } from "lucide-react";
 import {
@@ -205,17 +204,20 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         Each tile is a fixed-width row: text-column(flex-1 min-w-0) + actions(shrink-0).
         Long names truncate inside the text column and can never push actions out.
       */}
-      <ScrollArea className="flex-1 min-w-0 px-3">
+      {/* Native overflow-y scroll — avoids Radix ScrollArea's display:table wrapper
+          that causes children to compute w-full against table intrinsic width instead
+          of the viewport width, breaking card containment. */}
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden w-full">
         {isLoading ? (
-          <div className="space-y-1.5 py-1">
+          <div className="space-y-1.5 py-1 px-3">
             {[1, 2, 3].map((i) => (
               <Skeleton key={i} className="h-12 w-full rounded-lg" />
             ))}
           </div>
         ) : !projects?.length ? (
-          <p className="text-xs text-muted-foreground px-1 py-2">{t.sidebar.noBrands}</p>
+          <p className="text-xs text-muted-foreground px-4 py-2">{t.sidebar.noBrands}</p>
         ) : (
-          <div className="w-full space-y-0.5 py-1">
+          <div className="space-y-0.5 py-1 px-3">
             {projects.map((project) => {
               const isActive = activeProjectId === project.id;
               const chip = voiceChip(project);
@@ -296,11 +298,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         )}
 
         {/* ── Skabeloner ── */}
-        <div className="mt-4 mb-1">
+        <div className="mt-4 mb-3 px-3">
           <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-1.5">
             {t.sidebar.templates}
           </p>
-          <div className="w-full space-y-0.5">
+          <div className="space-y-0.5">
             {DANISH_TEMPLATES.map((tpl) => (
               <button
                 key={tpl.key}
@@ -312,7 +314,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                   setIsProjectDialogOpen(true);
                 }}
                 className={cn(
-                  "group w-full max-w-full box-border flex items-center gap-2",
+                  "group w-full box-border flex items-center gap-2",
                   "pl-2.5 pr-2.5 py-2 rounded-lg cursor-pointer text-left",
                   "overflow-hidden border border-transparent transition-colors duration-150",
                   "text-foreground/60 hover:border-border/60 hover:bg-muted/50 hover:text-foreground"
@@ -328,7 +330,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
             ))}
           </div>
         </div>
-      </ScrollArea>
+      </div>{/* end native scroll container */}
 
       {/* Bottom nav */}
       <div className="px-3 py-3 border-t border-border/50 space-y-0.5">
