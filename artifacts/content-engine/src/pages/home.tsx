@@ -554,7 +554,7 @@ export default function Home() {
 
                 {/* Results */}
                 <div className="flex-1 overflow-y-auto">
-                  <div className="p-6 space-y-2 max-w-5xl mx-auto pb-2">
+                  <div className="px-1.5 py-3 space-y-2 pb-2">
 
                     {/* Aha banner — activation signal */}
                     <AnimatePresence>
