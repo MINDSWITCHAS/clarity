@@ -371,8 +371,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             </div>
             <p className="text-xs text-muted-foreground mt-0.5 font-medium">{t.form.viewTitle}</p>
           </div>
-          <div className="flex items-center gap-1 shrink-0 mt-0.5">
-            <span className="text-[11px] text-muted-foreground/70 font-medium">
+          <div className="flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-full border border-border/60 bg-muted/40">
+            <span className="text-[11px] text-foreground/55 font-medium leading-none">
               {t.infoModals.activityLevel.label}
             </span>
             <InfoModal
