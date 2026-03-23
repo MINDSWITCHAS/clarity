@@ -1,14 +1,12 @@
 import {
   useGenerateContent,
   useCreateGeneration,
-  useListProjects,
   GenerateContentBodyCtaPreset,
   GeneratedContentItem,
   ContentOutputRequest,
   GenerateContentBodyLanguage,
 } from "@workspace/api-client-react";
 import { Sidebar } from "@/components/sidebar";
-import { ProjectDialog } from "@/components/project-dialog";
 import { GeneratorForm } from "@/components/generator-form";
 import { ResultCard } from "@/components/result-card";
 import { HistoryPanel } from "@/components/history-panel";
@@ -16,16 +14,27 @@ import { ExportButton } from "@/components/export-button";
 import { UpgradeDialog } from "@/components/upgrade-dialog";
 import { OnboardingModal, useOnboarding } from "@/components/onboarding-modal";
 import { RoleChooser, useRoleSetup, ROLE_PREFILLS, type RolePrefills } from "@/components/role-chooser";
+import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, RefreshCw, AlertTriangle, CheckCircle2, RotateCcw, Pencil, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X, Plus, Menu } from "lucide-react";
+import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, Save, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useI18n } from "@/i18n/use-i18n";
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
 import { useQuickStart, isQuickStartDone, isHintDismissed, dismissHint } from "@/hooks/use-quick-start";
+
+const TYPE_LABELS: Record<string, string> = {
+  linkedin_post: "LinkedIn",
+  x_post: "X Post",
+  instagram_caption: "Instagram",
+  facebook_post: "Facebook",
+  presentation_outline: "Presentation",
+  content_pack: "Content Pack",
+  linkedin_angles: "LinkedIn Angles",
+};
 
 type GroupedResults = {
   language: "danish" | "english";
@@ -34,8 +43,7 @@ type GroupedResults = {
 
 function groupResults(
   items: GeneratedContentItem[],
-  language: GenerateContentBodyLanguage,
-  typeLabels: Record<string, string>
+  language: GenerateContentBodyLanguage
 ): GroupedResults {
   const langs: Array<"danish" | "english"> =
     language === "both"
@@ -49,7 +57,7 @@ function groupResults(
       language: lang,
       byType: typeOrder.map((type) => ({
         type,
-        label: typeLabels[type] || type,
+        label: TYPE_LABELS[type] || type,
         items: langItems.filter((i) => i.type === type),
       })),
     };
@@ -145,13 +153,6 @@ export default function Home() {
     return { ...rolePrefills, ...pd };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rolePrefills, t]);
-
-  // Empty state — create first project dialog
-  const [emptyCreateOpen, setEmptyCreateOpen] = useState(false);
-  // Edit active project from the profile context bar
-  const [editActiveOpen, setEditActiveOpen] = useState(false);
-  // Mobile sidebar overlay
-  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Upgrade dialog state
   const [upgradeOpen, setUpgradeOpen] = useState(false);
@@ -268,7 +269,7 @@ export default function Home() {
         },
       });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : t.generationFailedDesc;
+      const message = err instanceof Error ? err.message : "Something went wrong";
       const isTrialLocked = typeof err === "object" && err !== null && "code" in err
         ? (err as { code?: string }).code === "TRIAL_LOCKED"
         : message.includes("Trial");
@@ -286,7 +287,7 @@ export default function Home() {
     }
   };
 
-  const handleAdjust = useCallback(async (item: GeneratedContentItem, percent: number) => {
+  const handleAdjust = async (item: GeneratedContentItem, percent: number) => {
     if (!activeProjectId || !lastInputText) return;
     const key = `${item.language}-${item.type}-${item.index}`;
     setAdjustingKey(key);
@@ -304,7 +305,7 @@ export default function Home() {
           ...(lastCtaPreset ? { ctaPreset: lastCtaPreset } : {}),
         }),
       });
-      if (!res.ok) throw new Error("adjust_failed");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json() as { content: string; type: string; language: string };
       setResults((prev) =>
         prev.map((r) =>
@@ -313,63 +314,29 @@ export default function Home() {
             : r
         )
       );
-    } catch {
-      toast({ title: t.adjustFailed, description: t.adjustFailedDesc, variant: "destructive" });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Unknown error";
+      toast({ title: t.generationFailed, description: message, variant: "destructive" });
     } finally {
       setAdjustingKey(null);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeProjectId, lastInputText, lastCtaPreset, t.adjustFailed, t.adjustFailedDesc]);
+  };
 
-  const grouped = useMemo(
-    () => groupResults(results, lastLanguage, t.home.typeLabels as Record<string, string>),
-    [results, lastLanguage, t.home.typeLabels]
-  );
+  const grouped = groupResults(results, lastLanguage);
   const isBoth = lastLanguage === "both";
 
   return (
     <div className="flex h-screen overflow-hidden bg-background">
-      {/* Mobile sidebar backdrop */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/40 md:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
       <Sidebar
         activeProjectId={activeProjectId}
-        onSelectProject={(id) => { handleSelectProject(id); setSidebarOpen(false); }}
-        onShowHistory={() => { handleShowHistory(); setSidebarOpen(false); }}
+        onSelectProject={handleSelectProject}
+        onShowHistory={handleShowHistory}
         historyActive={showHistory}
         rolePrefills={localeRolePrefills}
-        mobileOpen={sidebarOpen}
-        onMobileClose={() => setSidebarOpen(false)}
+        onRoleChange={() => setShowRoleChooser(true)}
       />
 
-      <main className="flex-1 overflow-hidden flex flex-col min-w-0">
-        {/* Mobile top bar */}
-        <div className="md:hidden shrink-0 flex items-center justify-between px-4 py-3 bg-card border-b border-border/50 z-10">
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            className="p-2 rounded-lg text-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
-            aria-label="Åbn menu"
-          >
-            <Menu className="w-5 h-5" />
-          </button>
-          <div className="flex items-center gap-1.5">
-            <Zap className="w-3.5 h-3.5 text-brand" />
-            <span className="font-bold text-[13px] tracking-[0.14em] uppercase">CLARITY</span>
-          </div>
-          {activeProject ? (
-            <span className="text-[11px] text-muted-foreground font-medium truncate max-w-[90px] text-right">
-              {activeProject.name}
-            </span>
-          ) : (
-            <div className="w-9" />
-          )}
-        </div>
+      <main className="flex-1 overflow-hidden flex flex-col">
         {showHistory ? (
           <HistoryPanel
             onClose={() => setShowHistory(false)}
@@ -383,62 +350,31 @@ export default function Home() {
             </div>
           </div>
         ) : !activeProject ? (
-          <div className="flex-1 flex items-center justify-center p-8">
-            {!projects?.length ? (
-              /* ── No profiles — branded step-by-step guide ── */
-              <div className="max-w-sm w-full">
-                {/* Brand mark + heading */}
-                <div className="text-center space-y-4 mb-8">
-                  <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-brand/[0.08] rounded-full mb-1">
-                    <Zap className="w-3 h-3 text-brand" />
-                    <span className="text-[10px] font-bold tracking-[0.14em] uppercase text-brand">CLARITY</span>
+          <div className="flex-1 flex items-center justify-center p-12">
+            <div className="max-w-sm text-center space-y-5">
+              <div className="w-14 h-14 rounded-2xl bg-brand-muted flex items-center justify-center mx-auto">
+                <Sparkles className="w-6 h-6 text-brand" />
+              </div>
+              <div className="space-y-1.5">
+                <h2 className="text-lg font-bold">{t.home.empty.title}</h2>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  {t.home.empty.description}
+                </p>
+              </div>
+              <div className="text-left bg-card border border-border/60 rounded-xl p-4 space-y-2.5">
+                <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  {t.home.empty.howItWorks}
+                </p>
+                {t.home.empty.steps.map((step, i) => (
+                  <div key={i} className="flex items-start gap-2.5">
+                    <span className="w-5 h-5 rounded-full bg-muted text-muted-foreground text-[11px] font-bold flex items-center justify-center shrink-0 mt-px">
+                      {i + 1}
+                    </span>
+                    <span className="text-sm text-foreground/70">{step}</span>
                   </div>
-                  <h2 className="text-xl font-bold">{t.home.empty.noProjectsTitle}</h2>
-                  <p className="text-sm text-muted-foreground leading-relaxed max-w-xs mx-auto">
-                    {t.home.empty.noProjectsDesc}
-                  </p>
-                </div>
-
-                {/* Step cards */}
-                <div className="space-y-2 mb-7">
-                  {(t.home.empty.steps as string[]).map((step, i) => (
-                    <div key={i} className="flex items-start gap-3 px-4 py-3 rounded-xl bg-muted/40 border border-border/50">
-                      <span className="w-5 h-5 rounded-full bg-brand text-brand-foreground text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                        {i + 1}
-                      </span>
-                      <p className="text-sm text-foreground/70 leading-snug">{step}</p>
-                    </div>
-                  ))}
-                </div>
-
-                {/* CTA */}
-                <div className="flex flex-col items-center gap-2.5">
-                  <Button
-                    onClick={() => setEmptyCreateOpen(true)}
-                    className="gap-2 h-9 px-5 text-sm font-semibold w-full"
-                  >
-                    <Plus className="w-4 h-4" />
-                    {t.home.empty.noProjectsCta}
-                  </Button>
-                  <p className="text-[11px] text-muted-foreground/55 text-center">
-                    {t.home.empty.noProjectsOrTemplate}
-                  </p>
-                </div>
+                ))}
               </div>
-            ) : (
-              /* ── Profiles exist, none selected ── */
-              <div className="max-w-xs text-center space-y-4">
-                <div className="w-12 h-12 rounded-2xl border-2 border-dashed border-border flex items-center justify-center mx-auto">
-                  <ArrowLeft className="w-5 h-5 text-muted-foreground/40" />
-                </div>
-                <div className="space-y-1.5">
-                  <h2 className="text-base font-bold">{t.home.empty.selectTitle}</h2>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {t.home.empty.selectDesc}
-                  </p>
-                </div>
-              </div>
-            )}
+            </div>
           </div>
         ) : (
           <>
@@ -470,21 +406,12 @@ export default function Home() {
               )}
             </AnimatePresence>
 
-            {/* ── Active profile context bar — hidden on mobile (top bar handles it) ── */}
-            <div className="hidden md:flex shrink-0 px-5 py-1.5 border-b border-border/30 items-center gap-2.5 bg-card/30">
-              <div className="w-4 h-4 rounded bg-brand-muted flex items-center justify-center shrink-0">
-                <Zap className="w-2.5 h-2.5 text-brand" />
-              </div>
-              <span className="text-[11px] text-muted-foreground/50 font-medium shrink-0">{t.home.activeProfile}:</span>
-              <span className="text-[11px] text-foreground/80 font-semibold truncate flex-1">{activeProject.name}</span>
-              <button
-                type="button"
-                onClick={() => setEditActiveOpen(true)}
-                className="flex items-center gap-1 text-[10px] font-medium text-muted-foreground/45 hover:text-brand transition-colors shrink-0"
-              >
-                <Pencil className="w-2.5 h-2.5" />
-                {t.home.editProfile}
-              </button>
+            {/* ── Persistent save signal ───────────────────────────────────── */}
+            <div className="shrink-0 px-5 py-1.5 border-b border-border/40 flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
+                <Save className="w-3 h-3" />
+                {t.saveSignal}
+              </span>
             </div>
 
             <AnimatePresence mode="wait">
@@ -503,7 +430,6 @@ export default function Home() {
                   onGenerate={handleGenerate}
                   isGenerating={generateMutation.isPending}
                   demoInputText={localeDemoText}
-                  onUpgrade={() => { setUpgradeMode("limited"); setUpgradeOpen(true); }}
                 />
               </motion.div>
             ) : (
@@ -518,7 +444,7 @@ export default function Home() {
                 {/* Results header */}
                 <div className="border-b border-border/50 bg-card/80 shrink-0">
                   {/* Top row: title + actions */}
-                  <div className="px-4 sm:px-6 py-3 sm:py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-4">
+                  <div className="px-6 py-3.5 flex items-center justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-base font-bold text-foreground leading-tight">{t.home.resultsTitle}</p>
                       <p className="text-xs text-muted-foreground mt-0.5">
@@ -530,7 +456,7 @@ export default function Home() {
                           : t.home.languageEnglish}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-center gap-2 shrink-0">
                       {(isLimited || isLocked) && (
                         <button
                           type="button"
@@ -580,7 +506,7 @@ export default function Home() {
                       {t.home.qualitySignals.map((signal) => (
                         <span
                           key={signal}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-success bg-success-muted border border-success-border rounded-full px-2.5 py-0.5"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/60 rounded-full px-2.5 py-0.5"
                         >
                           <CheckCircle2 className="w-3 h-3" />
                           {signal}
@@ -623,25 +549,25 @@ export default function Home() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -8 }}
                           transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-                          className="relative bg-success-muted border border-success-border rounded-2xl px-5 py-4 overflow-hidden"
+                          className="relative bg-gradient-to-r from-emerald-50 to-emerald-50/60 border border-emerald-200/70 rounded-2xl px-5 py-4 overflow-hidden"
                         >
                           {/* Dismiss */}
                           <button
                             type="button"
                             onClick={() => setShowAhaBanner(false)}
-                            className="absolute top-3 right-3 w-6 h-6 flex items-center justify-center text-success/50 hover:text-success transition-colors rounded"
+                            className="absolute top-3 right-3 w-6 h-6 flex items-center justify-center text-emerald-400 hover:text-emerald-700 transition-colors rounded"
                           >
                             <X className="w-3.5 h-3.5" />
                           </button>
 
                           {/* Top row: signals */}
                           <div className="flex items-center gap-3 mb-3">
-                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-success">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
                               <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                               {t.feedback.effectSignal}
                             </span>
-                            <span className="w-px h-3 bg-success-border" />
-                            <span className="inline-flex items-center gap-1 text-[11px] text-success/70">
+                            <span className="w-px h-3 bg-emerald-200" />
+                            <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600/80">
                               <Zap className="w-3 h-3 shrink-0" />
                               {t.feedback.timeSignal}
                             </span>
@@ -650,8 +576,8 @@ export default function Home() {
                           {/* Headline + options */}
                           <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                             <div className="flex items-center gap-2 min-w-0">
-                              <Wand2 className="w-4 h-4 text-success shrink-0" />
-                              <p className="text-sm font-semibold text-foreground">
+                              <Wand2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                              <p className="text-sm font-semibold text-emerald-900">
                                 {t.feedback.headline}
                               </p>
                             </div>
@@ -661,7 +587,7 @@ export default function Home() {
                                   key={opt}
                                   type="button"
                                   onClick={() => { setShowAhaBanner(false); setShowResults(false); }}
-                                  className="text-xs font-semibold text-success bg-card border border-success-border hover:border-success hover:bg-success-muted rounded-full px-3 py-1 transition-all"
+                                  className="text-xs font-semibold text-emerald-700 bg-white border border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50 rounded-full px-3 py-1 transition-all"
                                 >
                                   {opt}
                                 </button>
@@ -770,8 +696,8 @@ export default function Home() {
                             onClick={() => { setResults([]); setShowResults(false); setShowAhaBanner(false); }}
                             className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-success-muted flex items-center justify-center">
-                              <RefreshCw className="w-4 h-4 text-success" />
+                            <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
+                              <RefreshCw className="w-4 h-4 text-emerald-600" />
                             </div>
                             <div>
                               <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{t.nextStep.option2}</p>
@@ -785,8 +711,8 @@ export default function Home() {
                             onClick={() => { setResults([]); setShowResults(false); setShowAhaBanner(false); }}
                             className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-highlight-muted flex items-center justify-center">
-                              <LayoutGrid className="w-4 h-4 text-highlight" />
+                            <div className="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center">
+                              <LayoutGrid className="w-4 h-4 text-violet-600" />
                             </div>
                             <div>
                               <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{t.nextStep.option3}</p>
@@ -819,18 +745,6 @@ export default function Home() {
             await refreshUsage();
             if (unlocked) setUpgradeOpen(false);
           }}
-        />
-      )}
-
-      {/* Empty-state create first project */}
-      <ProjectDialog open={emptyCreateOpen} onOpenChange={setEmptyCreateOpen} />
-
-      {/* Edit active project from profile context bar */}
-      {activeProject && (
-        <ProjectDialog
-          open={editActiveOpen}
-          onOpenChange={setEditActiveOpen}
-          project={activeProject}
         />
       )}
 

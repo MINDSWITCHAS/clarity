@@ -2,8 +2,13 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { RotateCcw, X, Pencil, ArrowRight } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/use-i18n";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 
 // ── Data model ──────────────────────────────────────────────────────────────
 export interface BrainpoolingData {
@@ -91,7 +96,6 @@ function ChipSelector({
   customValue,
   onToggle,
   onCustomChange,
-  onCustomSet,
   placeholder,
   addChipLabel,
 }: {
@@ -100,7 +104,6 @@ function ChipSelector({
   customValue: string;
   onToggle: (chip: string) => void;
   onCustomChange: (val: string) => void;
-  onCustomSet: (val: string) => void;
   placeholder: string;
   addChipLabel: string;
 }) {
@@ -147,7 +150,7 @@ function ChipSelector({
               type="button"
               onClick={() => {
                 const rest = customValue.split(",").map(v => v.trim()).filter(v => v && v !== chip).join(", ");
-                onCustomSet(rest);
+                onCustomChange(rest);
               }}
               className="hover:text-destructive transition-colors"
             >
@@ -265,14 +268,6 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
     });
   }, [projectId]);
 
-  const setCustomValue = useCallback((field: "stil_custom" | "undgaa_dette_custom", val: string) => {
-    setDataRaw((prev) => {
-      const updated = { ...prev, [field]: val, skabelon_key: "custom" };
-      save(projectId, updated);
-      return updated;
-    });
-  }, [projectId]);
-
   const activeSkabelon = SKABELONER_META.find(s => s.key === data.skabelon_key) ?? null;
   const isSkabDinEgen = data.skabelon_key === "skab_din_egen" || data.skabelon_key === "custom";
 
@@ -291,7 +286,7 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
       <div className="flex items-center justify-between">
         <div>
           <h3 className="text-sm font-bold text-foreground">{tb.title}</h3>
-          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{tb.subtitle}</p>
+          <p className="text-xs text-muted-foreground mt-0.5">{tb.subtitle}</p>
         </div>
         <button
           type="button"
@@ -302,11 +297,6 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
           {tb.reset}
         </button>
       </div>
-
-      {/* ── Intro note — explains what Brainpooling does ── */}
-      <p className="text-[11.5px] text-muted-foreground/70 leading-relaxed -mt-1">
-        {tb.intro}
-      </p>
 
       {/* ── Skabeloner row ── */}
       {!hideTemplates && (<div>
@@ -444,7 +434,6 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
             customValue={data.stil_custom}
             onToggle={(chip) => toggleChip("stil_chips", chip)}
             onCustomChange={(val) => addCustomChips("stil_custom", val)}
-            onCustomSet={(val) => setCustomValue("stil_custom", val)}
             placeholder={tb.addStilPlaceholder}
             addChipLabel={tb.addChip}
           />
@@ -462,7 +451,6 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
             customValue={data.undgaa_dette_custom}
             onToggle={(chip) => toggleChip("undgaa_dette_chips", chip)}
             onCustomChange={(val) => addCustomChips("undgaa_dette_custom", val)}
-            onCustomSet={(val) => setCustomValue("undgaa_dette_custom", val)}
             placeholder={tb.addUndgaaPlaceholder}
             addChipLabel={tb.addChip}
           />

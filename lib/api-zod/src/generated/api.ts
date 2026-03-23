@@ -26,7 +26,6 @@ export const ListProjectsResponseItem = zod.object({
   audience: zod.string(),
   brandGuidelines: zod.string(),
   ctaStyle: zod.string(),
-  websiteUrl: zod.string().optional().default(""),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -42,7 +41,6 @@ export const CreateProjectBody = zod.object({
   audience: zod.string(),
   brandGuidelines: zod.string(),
   ctaStyle: zod.string(),
-  websiteUrl: zod.string().optional().default(""),
 });
 
 /**
@@ -60,7 +58,6 @@ export const GetProjectResponse = zod.object({
   audience: zod.string(),
   brandGuidelines: zod.string(),
   ctaStyle: zod.string(),
-  websiteUrl: zod.string().optional().default(""),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -79,7 +76,6 @@ export const UpdateProjectBody = zod.object({
   audience: zod.string().optional(),
   brandGuidelines: zod.string().optional(),
   ctaStyle: zod.string().optional(),
-  websiteUrl: zod.string().optional(),
 });
 
 export const UpdateProjectResponse = zod.object({
@@ -90,7 +86,6 @@ export const UpdateProjectResponse = zod.object({
   audience: zod.string(),
   brandGuidelines: zod.string(),
   ctaStyle: zod.string(),
-  websiteUrl: zod.string().optional().default(""),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });

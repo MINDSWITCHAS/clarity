@@ -54,26 +54,24 @@ function DevBanner() {
   if (!IS_DEV) return null;
   return (
     <div
-      title="TEST MILJØ — Dev-database · Stripe testkort aktiv · Ikke produktion"
       style={{
         position: "fixed",
-        bottom: 12,
-        left: 12,
+        top: 0,
+        left: 0,
+        right: 0,
         zIndex: 9999,
         background: "#f59e0b",
         color: "#1c1917",
-        fontSize: "11px",
-        fontWeight: 700,
-        letterSpacing: "0.08em",
-        padding: "3px 8px",
-        borderRadius: "4px",
+        fontSize: "12px",
+        fontWeight: 600,
+        letterSpacing: "0.05em",
+        textAlign: "center",
+        padding: "4px 0",
         pointerEvents: "none",
         userSelect: "none",
-        opacity: 0.85,
-        textTransform: "uppercase",
       }}
     >
-      TEST
+      ⚠️ TEST MILJØ — Dev-database · Stripe testkort aktiv · Ikke produktion
     </div>
   );
 }

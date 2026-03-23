@@ -21,7 +21,6 @@ export interface Project {
   audience: string;
   brandGuidelines: string;
   ctaStyle: string;
-  websiteUrl?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -33,7 +32,6 @@ export interface CreateProjectBody {
   audience: string;
   brandGuidelines: string;
   ctaStyle: string;
-  websiteUrl?: string;
 }
 
 export interface UpdateProjectBody {
@@ -43,7 +41,6 @@ export interface UpdateProjectBody {
   audience?: string;
   brandGuidelines?: string;
   ctaStyle?: string;
-  websiteUrl?: string;
 }
 
 export type ContentOutputType =

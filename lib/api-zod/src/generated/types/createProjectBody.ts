@@ -13,5 +13,4 @@ export interface CreateProjectBody {
   audience: string;
   brandGuidelines: string;
   ctaStyle: string;
-  websiteUrl?: string;
 }

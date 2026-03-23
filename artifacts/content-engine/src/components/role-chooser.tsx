@@ -3,9 +3,14 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/use-i18n";
-import { cn } from "@/lib/utils";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
 
-export type RoleKey = "own" | "recruiter" | "consultant" | "founder" | "webshop" | "other";
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
+
+export type RoleKey = "recruiter" | "consultant" | "coach" | "founder" | "webshop" | "other";
 
 export interface RolePrefills {
   purpose: string;
@@ -18,15 +23,6 @@ export interface RolePrefills {
 }
 
 export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
-  own: {
-    purpose: "",
-    toneOfVoice: "",
-    audience: "",
-    brandGuidelines: "",
-    ctaStyle: "",
-    inputPlaceholder: "",
-    demoInputText: "",
-  },
   recruiter: {
     purpose: "We help attract, engage, and convert candidates through clear, professional job communication and employer branding content.",
     toneOfVoice: "Professional, clear, structured, and trustworthy. Avoid hype. Focus on clarity and genuine role fit.",
@@ -44,6 +40,15 @@ export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
     ctaStyle: "Close with a low-friction invitation — 'If this sounds familiar, let's talk' or a thought-provoking question that invites dialogue.",
     inputPlaceholder: "Paste case study notes, client results, project insights, or a consulting observation…",
     demoInputText: "Many companies invest in growth before fixing the structural issues that limit scalability. In our recent client work, we saw that unclear ownership, fragmented reporting, and weak commercial prioritization slowed growth more than market conditions did. The biggest gains came from simplification and sharper decision structures.",
+  },
+  coach: {
+    purpose: "We help individuals gain clarity and make progress through structured reflection, frameworks, and actionable insights.",
+    toneOfVoice: "Calm, clear, reflective, and supportive — but not soft. Honest and direct without being harsh.",
+    audience: "Professionals seeking growth, direction, and clarity in their career or personal development.",
+    brandGuidelines: "Turn complex thinking into structured clarity and actionable direction. No generic positivity. Real frameworks and specific lessons. Avoid filler motivation — every piece should give the reader something they can use today.",
+    ctaStyle: "End with a reflection question or a direct invitation to connect, comment, or book a call.",
+    inputPlaceholder: "Paste session notes, key frameworks, client wins, reflection prompts, or content ideas…",
+    demoInputText: "A lot of professionals are not actually stuck because they lack ability. They are stuck because they are carrying too many thoughts without structure. When everything feels equally important, action becomes harder. Progress often starts when we reduce noise, define the real question, and choose one clear direction.",
   },
   founder: {
     purpose: "We communicate vision, strategy, and business thinking in a structured and credible way that builds trust with investors, team, and market.",
@@ -74,15 +79,16 @@ export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
   },
 };
 
-const TEMPLATE_ICONS: Record<Exclude<RoleKey, "own">, string> = {
+const ROLE_ICONS: Record<RoleKey, string> = {
   recruiter: "🎯",
   consultant: "💡",
+  coach: "🌱",
   founder: "🚀",
   webshop: "🛒",
   other: "🤝",
 };
 
-const TEMPLATE_ORDER: Exclude<RoleKey, "own">[] = ["consultant", "other", "webshop", "recruiter", "founder"];
+const ROLE_ORDER: RoleKey[] = ["recruiter", "consultant", "coach", "founder", "webshop", "other"];
 
 const LS_KEY = "ce-role-chosen";
 const LS_ROLE = "ce-user-role";
@@ -123,15 +129,15 @@ export function RoleChooser({ open, onClose, onRolePicked }: RoleChooserProps) {
   const { t } = useI18n();
   const ts = t.setup;
   const { storeRole } = useRoleSetup();
-  const [selected, setSelected] = useState<RoleKey>("own");
+  const [selected, setSelected] = useState<RoleKey | null>(null);
 
   const handleSkip = () => {
-    storeRole("own");
+    storeRole("other");
     onClose();
   };
 
   const handleContinue = () => {
-    const role = selected ?? "own";
+    const role = selected ?? "other";
     storeRole(role);
     onRolePicked(role, ROLE_PREFILLS[role]);
     onClose();
@@ -156,14 +162,14 @@ export function RoleChooser({ open, onClose, onRolePicked }: RoleChooserProps) {
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.97 }}
           transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-          className="relative z-10 bg-card rounded-2xl border border-border shadow-2xl w-full max-w-lg overflow-hidden"
+          className="relative z-10 bg-card rounded-2xl border border-border shadow-2xl w-full max-w-md overflow-hidden"
         >
           {/* Header */}
           <div className="px-6 pt-6 pb-4 border-b border-border/50">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-base font-bold text-foreground">{ts.title}</h2>
-                <p className="text-sm text-muted-foreground mt-1 leading-relaxed max-w-sm">{ts.subtitle}</p>
+                <p className="text-sm text-muted-foreground mt-0.5">{ts.subtitle}</p>
               </div>
               <button
                 type="button"
@@ -175,90 +181,42 @@ export function RoleChooser({ open, onClose, onRolePicked }: RoleChooserProps) {
             </div>
           </div>
 
-          <div className="p-4 space-y-3">
-            {/* Custom "own" option — full-width, distinct */}
-            <div>
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-0.5 mb-2">
-                {ts.customSection}
-              </p>
-              <button
-                type="button"
-                onClick={() => setSelected("own")}
-                className={cn(
-                  "w-full text-left p-4 rounded-xl border transition-all duration-150",
-                  selected === "own"
-                    ? "bg-brand-muted border-brand-border ring-1 ring-brand/30"
-                    : "bg-card border-border hover:border-brand-border hover:bg-brand-muted/40"
-                )}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-muted/60 flex items-center justify-center shrink-0 text-base">
-                      ✦
-                    </div>
-                    <div className="min-w-0">
-                      <p className={cn(
-                        "text-sm font-semibold leading-tight transition-colors",
-                        selected === "own" ? "text-brand" : "text-foreground"
-                      )}>
-                        {ts.roles.own.label}
-                      </p>
-                      <p className="text-xs text-muted-foreground mt-0.5 leading-tight">
-                        {ts.roles.own.tagline}
-                      </p>
-                    </div>
-                  </div>
-                  {selected === "own" && (
-                    <span className="w-5 h-5 rounded-full bg-brand flex items-center justify-center shrink-0">
-                      <Check className="w-3 h-3 text-brand-foreground" />
-                    </span>
+          {/* Role grid */}
+          <div className="p-4 grid grid-cols-2 gap-2.5">
+            {ROLE_ORDER.map((role) => {
+              const isActive = selected === role;
+              const label = ts.roles[role].label;
+              const tagline = ts.roles[role].tagline;
+              return (
+                <button
+                  key={role}
+                  type="button"
+                  onClick={() => setSelected(role)}
+                  className={cn(
+                    "relative text-left p-3.5 rounded-xl border transition-all duration-150 group",
+                    isActive
+                      ? "bg-brand-muted border-brand-border ring-1 ring-brand/30"
+                      : "bg-card border-border hover:border-brand-border hover:bg-brand-muted/50"
                   )}
-                </div>
-              </button>
-            </div>
-
-            {/* Templates section */}
-            <div>
-              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-0.5 mb-2">
-                {ts.templateSection}
-              </p>
-              <div className="grid grid-cols-2 gap-2">
-                {TEMPLATE_ORDER.map((role) => {
-                  const isActive = selected === role;
-                  const label = ts.roles[role].label;
-                  const tagline = ts.roles[role].tagline;
-                  return (
-                    <button
-                      key={role}
-                      type="button"
-                      onClick={() => setSelected(role)}
-                      className={cn(
-                        "relative text-left p-3 rounded-xl border transition-all duration-150",
-                        isActive
-                          ? "bg-brand-muted border-brand-border ring-1 ring-brand/30"
-                          : "bg-card border-border hover:border-brand-border hover:bg-brand-muted/40"
-                      )}
-                    >
-                      <div className="flex items-start justify-between gap-1 mb-2">
-                        <span className="text-base leading-none">{TEMPLATE_ICONS[role]}</span>
-                        {isActive && (
-                          <span className="w-4 h-4 rounded-full bg-brand flex items-center justify-center shrink-0">
-                            <Check className="w-2.5 h-2.5 text-brand-foreground" />
-                          </span>
-                        )}
-                      </div>
-                      <p className={cn(
-                        "text-xs font-semibold leading-snug transition-colors",
-                        isActive ? "text-brand" : "text-foreground"
-                      )}>
-                        {label}
-                      </p>
-                      <p className="text-[10.5px] text-muted-foreground mt-0.5 leading-tight">{tagline}</p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+                >
+                  <div className="flex items-start justify-between gap-1">
+                    <span className="text-lg leading-none">{ROLE_ICONS[role]}</span>
+                    {isActive && (
+                      <span className="w-4 h-4 rounded-full bg-brand flex items-center justify-center shrink-0">
+                        <Check className="w-2.5 h-2.5 text-brand-foreground" />
+                      </span>
+                    )}
+                  </div>
+                  <p className={cn(
+                    "text-sm font-semibold mt-2 transition-colors",
+                    isActive ? "text-brand" : "text-foreground"
+                  )}>
+                    {label}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">{tagline}</p>
+                </button>
+              );
+            })}
           </div>
 
           {/* Footer */}
@@ -273,7 +231,13 @@ export function RoleChooser({ open, onClose, onRolePicked }: RoleChooserProps) {
             <Button
               size="sm"
               onClick={handleContinue}
-              className="gap-1.5 text-xs h-8 bg-brand hover:bg-brand/90 text-brand-foreground border-0 transition-all"
+              disabled={!selected}
+              className={cn(
+                "gap-1.5 text-xs h-8 transition-all",
+                selected
+                  ? "bg-brand hover:bg-brand/90 text-brand-foreground border-0"
+                  : ""
+              )}
             >
               {ts.continue}
               <ArrowRight className="w-3.5 h-3.5" />

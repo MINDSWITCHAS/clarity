@@ -3,7 +3,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, ArrowLeft, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/use-i18n";
-import { cn } from "@/lib/utils";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 
 const LS_KEY = "ce-onboarding-done";
 
@@ -79,13 +84,10 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
         transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
         className="relative z-10 bg-card rounded-2xl border border-border shadow-2xl w-full max-w-sm overflow-hidden"
       >
-        {/* Brand accent top bar */}
-        <div className="absolute inset-x-0 top-0 h-0.5 bg-brand rounded-t-2xl" />
-
         {/* Header */}
         <div className="px-6 pt-6 pb-0 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-brand shrink-0" />
+            <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
             <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               {to.stepOf.replace("{current}", String(step + 1)).replace("{total}", String(total))}
             </span>

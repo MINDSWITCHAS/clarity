@@ -65,11 +65,11 @@ export default function AuthPage() {
             setMode("verified");
           } else {
             const body = await r.json().catch(() => ({}));
-            setVerifyError((body as { error?: string }).error ?? ta.verifyFailed);
+            setVerifyError((body as { error?: string }).error ?? "Verification failed. Try requesting a new link.");
             setMode("login");
           }
         } catch {
-          setVerifyError(ta.networkError);
+          setVerifyError("Could not complete verification. Please try again.");
           setMode("login");
         } finally {
           setIsLoading(false);
@@ -97,8 +97,7 @@ export default function AuthPage() {
       if (e.code === "EMAIL_NOT_VERIFIED") {
         setIsNotVerified(true);
       }
-      const isNetworkErr = err instanceof TypeError || !!(e.message?.toLowerCase().includes("fetch"));
-      setError(isNetworkErr ? ta.networkError : (e.message ?? ta.error));
+      setError(e.message ?? ta.error);
     } finally {
       setIsLoading(false);
     }
@@ -122,7 +121,7 @@ export default function AuthPage() {
         setForgotDone(true);
       }
     } catch {
-      setError(ta.networkError);
+      setError(ta.error);
     } finally {
       setIsLoading(false);
     }
@@ -149,7 +148,7 @@ export default function AuthPage() {
       await refreshUsage();
       setTimeout(() => window.location.reload(), 800);
     } catch {
-      setResetErr(ta.networkError);
+      setResetErr(ta.error);
     } finally {
       setIsLoading(false);
     }
@@ -188,25 +187,17 @@ export default function AuthPage() {
 
       {/* ── LEFT: Brand hero — split layout (sm+) ── */}
       {showValueProp && (
-        <div className="hidden sm:flex flex-col justify-between px-10 py-12 w-[45%] bg-sidebar border-r border-border/40 relative overflow-hidden">
-          {/* Subtle brand accent top bar */}
-          <div className="absolute inset-x-0 top-0 h-0.5 bg-brand" />
-          <div>
-            <div className="flex items-center gap-2 mb-10">
-              <Zap className="w-5 h-5 text-brand shrink-0" />
-              <span className="font-bold text-[13px] tracking-[0.16em] uppercase text-foreground">CLARITY</span>
-            </div>
-            <h1 className="text-[30px] font-bold text-foreground leading-[1.2] tracking-tight mb-4">
-              {vp.headline}
-            </h1>
-            <p className="text-[14px] text-muted-foreground leading-relaxed">
-              {vp.sub}
-            </p>
+        <div className="hidden sm:flex flex-col justify-center px-10 py-12 w-[45%] bg-background border-r border-border/30">
+          <div className="flex items-center gap-2 mb-8">
+            <Zap className="w-5 h-5 text-foreground/50 shrink-0" />
+            <span className="font-semibold text-base tracking-[0.14em] uppercase text-foreground">CLARITY</span>
           </div>
-          <div className="mt-8 flex items-center gap-2">
-            <div className="w-1.5 h-1.5 rounded-full bg-success" />
-            <p className="text-[12px] text-muted-foreground font-medium">CLARITY · Dansk-first · AI content</p>
-          </div>
+          <h1 className="text-[26px] font-bold text-foreground leading-snug tracking-tight mb-4">
+            {vp.headline}
+          </h1>
+          <p className="text-[15px] text-muted-foreground leading-relaxed">
+            {vp.sub}
+          </p>
         </div>
       )}
 
@@ -217,8 +208,8 @@ export default function AuthPage() {
         {showValueProp && (
           <div className="sm:hidden w-full max-w-[320px] mb-5">
             <div className="flex items-center gap-2 mb-4">
-              <Zap className="w-4 h-4 text-brand shrink-0" />
-              <span className="font-bold text-[13px] tracking-[0.16em] uppercase text-foreground">CLARITY</span>
+              <Zap className="w-4 h-4 text-foreground/50 shrink-0" />
+              <span className="font-semibold text-sm tracking-[0.14em] uppercase text-foreground">CLARITY</span>
             </div>
             <h1 className="text-[15px] font-bold text-foreground leading-tight mb-1">{vp.headline}</h1>
             <p className="text-[12px] text-muted-foreground leading-snug">{vp.sub}</p>
@@ -228,8 +219,8 @@ export default function AuthPage() {
         {/* Non-showValueProp: logo */}
         {!showValueProp && (
           <div className="flex items-center gap-2 mb-8">
-            <Zap className="w-5 h-5 text-brand shrink-0" />
-            <span className="font-bold text-[15px] tracking-[0.16em] uppercase text-foreground">CLARITY</span>
+            <Zap className="w-4.5 h-4.5 text-foreground/55 shrink-0" />
+            <span className="font-semibold text-lg tracking-[0.12em] uppercase text-foreground">CLARITY</span>
           </div>
         )}
 
@@ -240,18 +231,18 @@ export default function AuthPage() {
           {mode === "verifying" && (
             <div className="flex flex-col items-center gap-3 py-4">
               <span className="w-5 h-5 border-2 border-brand/30 border-t-brand rounded-full animate-spin" />
-              <p className="text-sm text-muted-foreground">{ta.verifyingEmail}</p>
+              <p className="text-sm text-muted-foreground">Bekræfter din email…</p>
             </div>
           )}
 
           {/* ── VERIFIED ── */}
           {mode === "verified" && (
             <div className="space-y-4">
-              <div className="flex items-start gap-3 text-sm bg-success-muted border border-success-border rounded-xl px-4 py-3.5">
-                <CheckCircle2 className="w-4 h-4 text-success shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 text-sm bg-green-500/10 border border-green-500/20 rounded-xl px-4 py-3.5">
+                <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-success mb-0.5">{ta.emailVerifiedTitle}</p>
-                  <p className="text-success/80">{ta.emailVerifiedBody}</p>
+                  <p className="font-semibold text-green-700 mb-0.5">Email bekræftet</p>
+                  <p className="text-green-700/80">Din konto er aktiv. Du er nu logget ind.</p>
                 </div>
               </div>
 
@@ -266,14 +257,14 @@ export default function AuthPage() {
                 </div>
               )}
               {promoApplied && (
-                <div className="flex items-center gap-2 px-4 py-3 bg-success-muted border border-success-border rounded-xl">
-                  <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
-                  <p className="text-[12px] font-semibold text-success">{ta.promoActivated}</p>
+                <div className="flex items-center gap-2 px-4 py-3 bg-green-50 border border-green-200/60 rounded-xl">
+                  <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
+                  <p className="text-[12px] font-semibold text-green-800">Kode aktiveret!</p>
                 </div>
               )}
 
               <Button className="w-full h-10 font-semibold" onClick={() => window.location.reload()}>
-                {ta.goToApp}
+                Gå til app
               </Button>
             </div>
           )}
@@ -284,21 +275,21 @@ export default function AuthPage() {
               <div className="flex items-start gap-3 px-4 py-4 bg-brand/[0.06] border border-brand/20 rounded-2xl">
                 <Mail className="w-4.5 h-4.5 text-brand shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-foreground mb-1">{ta.checkInboxTitle}</p>
+                  <p className="text-sm font-semibold text-foreground mb-1">Tjek din inbox</p>
                   <p className="text-[13px] text-muted-foreground leading-relaxed">
-                    {ta.verifyEmailSentBody.split("{email}")[0]}<strong>{email}</strong>{ta.verifyEmailSentBody.split("{email}")[1]}
+                    Vi har sendt et bekræftelseslink til <strong>{email}</strong>. Klik på linket for at aktivere din konto.
                   </p>
                 </div>
               </div>
               <p className="text-center text-xs text-muted-foreground">
-                {ta.notReceived}{" "}
+                Ikke modtaget?{" "}
                 <button
                   type="button"
                   disabled={resendSent}
                   onClick={handleResendVerification}
                   className="font-semibold text-foreground hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {resendSent ? ta.resendSentLabel : ta.resendAgain}
+                  {resendSent ? "Sendt ✓" : "Send igen"}
                 </button>
               </p>
               <button
@@ -307,7 +298,7 @@ export default function AuthPage() {
                 className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mx-auto"
               >
                 <ArrowLeft className="w-3 h-3" />
-                {ta.backToLogin}
+                Tilbage til login
               </button>
             </div>
           )}
@@ -319,7 +310,7 @@ export default function AuthPage() {
               <p className="text-[15px] text-muted-foreground mb-6">{ta.resetSubtitle}</p>
 
               {resetDone ? (
-                <div className="flex items-start gap-2 text-sm text-success bg-success-muted border border-success-border rounded-lg px-3 py-3">
+                <div className="flex items-start gap-2 text-sm text-green-700 bg-green-500/10 rounded-lg px-3 py-3">
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{ta.resetSuccess}</span>
                 </div>
@@ -387,7 +378,7 @@ export default function AuthPage() {
               <p className="text-[15px] text-muted-foreground mb-6">{ta.forgotSubtitle}</p>
 
               {forgotDone ? (
-                <div className="flex items-start gap-2 text-sm text-success bg-success-muted border border-success-border rounded-lg px-3 py-3 leading-relaxed">
+                <div className="flex items-start gap-2 text-sm text-green-700 bg-green-500/10 border border-green-500/20 rounded-lg px-3 py-3 leading-relaxed">
                   <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{ta.forgotSuccess}</span>
                 </div>
@@ -500,14 +491,14 @@ export default function AuthPage() {
                     </div>
                     {isNotVerified && email && (
                       <div className="flex items-center justify-between px-3 py-2 bg-muted/50 border border-border/50 rounded-lg">
-                        <p className="text-[11px] text-muted-foreground">{ta.notReceived}</p>
+                        <p className="text-[11px] text-muted-foreground">Ikke modtaget?</p>
                         <button
                           type="button"
                           disabled={resendSent}
                           onClick={handleResendVerification}
                           className="text-[11px] font-semibold text-brand hover:text-brand/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {resendSent ? ta.resendSentLabel : ta.resendVerificationLink}
+                          {resendSent ? "Sendt ✓" : "Send bekræftelsesmail igen"}
                         </button>
                       </div>
                     )}

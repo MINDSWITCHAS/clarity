@@ -1,4 +1,4 @@
-import { useState, createContext, useContext, useMemo, memo } from "react";
+import { useState, createContext, useContext } from "react";
 import { GeneratedContentItem } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
@@ -21,7 +21,12 @@ import {
   Layers,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 
 const RestrictedCtx = createContext(false);
 const useRestricted = () => useContext(RestrictedCtx);
@@ -389,7 +394,7 @@ function AccordionSection({
                 onClick={copy}
                 className={cn(
                   "flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded transition-all",
-                  copied ? "text-success" : "text-muted-foreground hover:text-foreground"
+                  copied ? "text-green-600" : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {copied ? <CheckCircle2 className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -437,7 +442,7 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t } = useI18n();
-  const { angles, shortVersion, presentation, brief } = useMemo(() => parseLinkedInAngles(item.content), [item.content]);
+  const { angles, shortVersion, presentation, brief } = parseLinkedInAngles(item.content);
   const [activeTab, setActiveTab] = useState(0);
   const { copied: copiedAll, copy: copyAll } = useCopy(item.content);
 
@@ -473,7 +478,7 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
             onClick={copyAll}
             className={cn(
               "h-7 gap-1.5 shrink-0 text-xs transition-all",
-              copiedAll ? "bg-success text-success-foreground hover:bg-success/90 border-transparent" : ""
+              copiedAll ? "bg-green-600 text-white hover:bg-green-700 border-transparent" : ""
             )}
           >
             {copiedAll ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -754,7 +759,7 @@ function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAd
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t } = useI18n();
-  const sections = useMemo(() => parseContentPack(item.content), [item.content]);
+  const sections = parseContentPack(item.content);
   const { copied: copiedAll, copy: copyAll } = useCopy(item.content);
 
   return (
@@ -797,7 +802,7 @@ function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAd
             onClick={copyAll}
             className={cn(
               "h-7 gap-1.5 shrink-0 text-xs transition-all",
-              copiedAll ? "bg-success text-success-foreground hover:bg-success/90 border-transparent" : ""
+              copiedAll ? "bg-green-600 text-white hover:bg-green-700 border-transparent" : ""
             )}
           >
             {copiedAll ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
@@ -848,8 +853,8 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
 
   const config = TYPE_CONFIG[item.type as keyof typeof TYPE_CONFIG] || TYPE_CONFIG.linkedin_post;
   const Icon = config.icon;
-  const { text, hooks, brief } = useMemo(() => parseContent(item.content), [item.content]);
-  const [hooksExpanded, setHooksExpanded] = useState(false);
+  const { text, hooks, brief } = parseContent(item.content);
+  const [hooksExpanded, setHooksExpanded] = useState(true);
 
   const handleCopy = () => {
     if (isRestricted) return;
@@ -904,7 +909,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
             className={cn(
               "h-7 gap-1.5 shrink-0 transition-all",
               copied
-                ? "bg-success text-success-foreground hover:bg-success/90"
+                ? "bg-green-600 text-white hover:bg-green-700"
                 : "opacity-0 group-hover:opacity-100 focus:opacity-100 text-muted-foreground"
             )}
           >
@@ -914,19 +919,9 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
         )}
       </div>
 
-      {/* Content */}
-      <div className="p-4 flex-1 relative">
-        <p className={cn("whitespace-pre-wrap text-sm leading-relaxed text-foreground/80", isRestricted && "blur-sm select-none")}>{text}</p>
-        {isRestricted && (
-          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-card/30 to-card/80 pointer-events-none" />
-        )}
-      </div>
-
-      {isRestricted && <RestrictedOverlay />}
-
       {/* Hook options */}
       {hooks && hooks.length > 0 && (
-        <div className="border-t border-border/40">
+        <div className="border-b border-border/40">
           <button
             type="button"
             onClick={() => setHooksExpanded((v) => !v)}
@@ -953,7 +948,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
                 className="overflow-hidden"
               >
                 <div className="px-3 py-2 space-y-1 bg-upgrade-muted/20">
-                  {hooks.slice(0, 3).map((hook, i) => (
+                  {hooks.map((hook, i) => (
                     <HookRow key={i} index={i} text={hook} />
                   ))}
                 </div>
@@ -962,6 +957,16 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
           </AnimatePresence>
         </div>
       )}
+
+      {/* Content */}
+      <div className="p-4 flex-1 relative">
+        <p className={cn("whitespace-pre-wrap text-sm leading-relaxed text-foreground/80", isRestricted && "blur-sm select-none")}>{text}</p>
+        {isRestricted && (
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-card/30 to-card/80 pointer-events-none" />
+        )}
+      </div>
+
+      {isRestricted && <RestrictedOverlay />}
 
       {/* Visual brief */}
       {brief && (
@@ -984,7 +989,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
                   onClick={(e) => { e.stopPropagation(); handleCopyBrief(); }}
                   className={cn(
                     "flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded transition-all",
-                    copiedBrief ? "text-success" : "text-muted-foreground hover:text-foreground"
+                    copiedBrief ? "text-green-600" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {copiedBrief ? <CheckCircle2 className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -1031,7 +1036,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
 
 // ─── ResultCard (dispatcher) ──────────────────────────────────────────────────
 
-export const ResultCard = memo(function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
+export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
   const { user } = useAuth();
   const { t } = useI18n();
   const tier = user?.tier ?? "trial";
@@ -1050,4 +1055,4 @@ export const ResultCard = memo(function ResultCard({ item, delay = 0, showLangua
       </RcI18nCtx.Provider>
     </RestrictedCtx.Provider>
   );
-});
+}

@@ -4,7 +4,12 @@ import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 import { useI18n } from "@/i18n/use-i18n";
 import { PromoCodeInput } from "@/components/promo-code-input";
-import { cn } from "@/lib/utils";
+import { clsx, type ClassValue } from "clsx";
+import { twMerge } from "tailwind-merge";
+
+function cn(...inputs: ClassValue[]) {
+  return twMerge(clsx(inputs));
+}
 
 export type UpgradeMode = "entering-limited" | "limited" | "locked";
 type BillingPlan = "monthly" | "annual";
@@ -30,7 +35,7 @@ export function UpgradeDialog({
   onClose,
   onPromoSuccess,
 }: UpgradeDialogProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const tb = t.billing;
   const isLocked = mode === "locked";
   const [selectedPlan, setSelectedPlan] = useState<BillingPlan>("annual");
@@ -57,14 +62,14 @@ export function UpgradeDialog({
       });
       const data = await r.json();
       if (!r.ok) {
-        setCheckoutError(data.error ?? tb.errorGeneral);
+        setCheckoutError(data.error ?? "Something went wrong. Please try again.");
         return;
       }
       if (data.url) {
         window.location.href = data.url;
       }
     } catch {
-      setCheckoutError(tb.errorCheckout);
+      setCheckoutError("Could not connect to payment service. Please try again.");
     } finally {
       setIsCheckingOut(false);
     }
@@ -101,13 +106,13 @@ export function UpgradeDialog({
           {/* Promo unlocked state */}
           {promoUnlocked ? (
             <div className="p-7 space-y-4">
-              <div className="flex items-center gap-3 px-4 py-3.5 bg-success-muted border border-success-border rounded-2xl">
-                <div className="w-9 h-9 rounded-xl bg-success-muted flex items-center justify-center shrink-0">
-                  <Zap className="w-4.5 h-4.5 text-success" />
+              <div className="flex items-center gap-3 px-4 py-3.5 bg-emerald-50 border border-emerald-200 rounded-2xl">
+                <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center shrink-0">
+                  <Zap className="w-4.5 h-4.5 text-emerald-600" />
                 </div>
                 <div>
                   <p className="text-sm font-semibold text-foreground">{t.promo.valid100}</p>
-                  <p className="text-xs text-muted-foreground mt-0.5">{tb.promoActiveNote}</p>
+                  <p className="text-xs text-muted-foreground mt-0.5">Fuld adgang er aktiv på din konto</p>
                 </div>
               </div>
               <Button className="w-full h-11" onClick={onClose}>{tb.close}</Button>
@@ -235,7 +240,7 @@ export function UpgradeDialog({
                   <p className="text-xs text-muted-foreground mt-1.5">
                     {tb.priceAnnualFull}
                     {" · "}
-                    <span className="text-success font-semibold">{tb.annualSavings}</span>
+                    <span className="text-emerald-600 font-semibold">{tb.annualSavings}</span>
                   </p>
                 </button>
               </div>
@@ -248,8 +253,8 @@ export function UpgradeDialog({
                 <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
                   {(tb.features.list as string[]).map((f) => (
                     <div key={f} className="flex items-center gap-2">
-                      <div className="w-4 h-4 rounded-full bg-success-muted flex items-center justify-center shrink-0">
-                        <Check className="w-2.5 h-2.5 text-success" />
+                      <div className="w-4 h-4 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
+                        <Check className="w-2.5 h-2.5 text-emerald-600" />
                       </div>
                       <span className="text-xs text-foreground/80 font-medium leading-tight">{f}</span>
                     </div>
@@ -271,7 +276,7 @@ export function UpgradeDialog({
                   disabled={isCheckingOut}
                 >
                   {isCheckingOut
-                    ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-brand-foreground/30 border-t-brand-foreground rounded-full animate-spin" />{tb.loadingCheckout}</span>
+                    ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-brand-foreground/30 border-t-brand-foreground rounded-full animate-spin" />{locale === "da" ? "Henter betaling…" : "Loading checkout…"}</span>
                     : <><span>{tb.ctaPrimary}</span><ArrowRight className="w-4 h-4" /></>
                   }
                 </Button>

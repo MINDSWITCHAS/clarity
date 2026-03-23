@@ -42,7 +42,6 @@ const projectSchema = z.object({
   audience: z.string().min(1),
   brandGuidelines: z.string().optional().default(""),
   ctaStyle: z.string().optional().default(""),
-  websiteUrl: z.string().optional().default(""),
 });
 
 type ProjectFormValues = z.infer<typeof projectSchema>;
@@ -71,10 +70,10 @@ function InfoPopover({ content }: { content: string }) {
       <PopoverTrigger asChild>
         <button
           type="button"
-          className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground transition-colors shrink-0"
+          className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-muted text-muted-foreground hover:bg-muted/80 transition-colors shrink-0"
           aria-label="Info"
         >
-          <Info className="w-3 h-3" />
+          <Info className="w-2.5 h-2.5" />
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -112,14 +111,8 @@ export function ProjectDialog({
       audience: "",
       brandGuidelines: "",
       ctaStyle: "",
-      websiteUrl: "",
     },
   });
-
-  // Auto-save state (edit mode only)
-  const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const savedIndicatorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Brand identity generation state
   const [genMode, setGenMode] = useState<GenMode>("manual");
@@ -164,7 +157,6 @@ export function ProjectDialog({
               audience: project.audience,
               brandGuidelines: project.brandGuidelines,
               ctaStyle: project.ctaStyle,
-              websiteUrl: project.websiteUrl ?? "",
             }
           : {
               name: "",
@@ -173,7 +165,6 @@ export function ProjectDialog({
               audience: existingAudience,
               brandGuidelines: initialValues?.brandGuidelines ?? "",
               ctaStyle: initialValues?.ctaStyle ?? "",
-              websiteUrl: "",
             }
       );
       // Reset audience chip state — existing text goes to custom textarea, no chips pre-selected
@@ -186,35 +177,8 @@ export function ProjectDialog({
       setGenStatus("idle");
       setGenError(null);
       setWasGenerated(false);
-      setSaveStatus("idle");
     }
   }, [open, project, initialValues, form]);
-
-  // Auto-save on field changes (edit mode only)
-  useEffect(() => {
-    if (!isEditing || !project || !open) return;
-    const { unsubscribe } = form.watch((values) => {
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-      if (savedIndicatorTimerRef.current) clearTimeout(savedIndicatorTimerRef.current);
-      setSaveStatus("saving");
-      saveTimerRef.current = setTimeout(async () => {
-        const isValid = await form.trigger();
-        if (!isValid) { setSaveStatus("idle"); return; }
-        try {
-          await updateProject({ id: project.id, data: form.getValues() });
-          setSaveStatus("saved");
-          savedIndicatorTimerRef.current = setTimeout(() => setSaveStatus("idle"), 3000);
-        } catch {
-          setSaveStatus("idle");
-        }
-      }, 1400);
-    });
-    return () => {
-      unsubscribe();
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-      if (savedIndicatorTimerRef.current) clearTimeout(savedIndicatorTimerRef.current);
-    };
-  }, [isEditing, project, open, form, updateProject]);
 
   const handleGenerate = async () => {
     setGenStatus("loading");
@@ -309,9 +273,9 @@ export function ProjectDialog({
   const isGenerating = genStatus === "loading";
 
   const fieldDefs = [
-    { key: "purpose" as const, minH: "min-h-[90px] sm:min-h-[140px]" },
-    { key: "toneOfVoice" as const, minH: "min-h-[80px] sm:min-h-[130px]" },
-    { key: "audience" as const, minH: "min-h-[80px] sm:min-h-[130px]" },
+    { key: "purpose" as const, minH: "min-h-[140px]" },
+    { key: "toneOfVoice" as const, minH: "min-h-[130px]" },
+    { key: "audience" as const, minH: "min-h-[130px]" },
   ] as const;
 
   const modeButtons = [
@@ -325,26 +289,16 @@ export function ProjectDialog({
       <DialogContent className="sm:max-w-[660px] bg-card border-none shadow-2xl p-0 overflow-hidden">
         <form
           onSubmit={form.handleSubmit(onSubmit)}
-          className="flex flex-col max-h-[100dvh] sm:max-h-[92vh]"
+          className="flex flex-col max-h-[92vh]"
         >
-          <DialogHeader className="px-4 sm:px-6 py-3 sm:py-4 border-b bg-muted/30 shrink-0">
+          <DialogHeader className="px-6 py-4 border-b bg-muted/30 shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="w-6 h-6 rounded-md bg-brand-muted flex items-center justify-center shrink-0">
                 <Brain className="w-3.5 h-3.5 text-brand" />
               </div>
-              <DialogTitle className="text-base font-semibold flex-1">
+              <DialogTitle className="text-base font-semibold">
                 {isEditing ? pd.editTitle : pd.createTitle}
               </DialogTitle>
-              {isEditing && saveStatus !== "idle" && (
-                <div className={`flex items-center gap-1 text-[11px] font-medium shrink-0 ${saveStatus === "saved" ? "text-success" : "text-muted-foreground"}`}>
-                  {saveStatus === "saving" ? (
-                    <Loader2 className="w-3 h-3 animate-spin" />
-                  ) : (
-                    <CheckCircle2 className="w-3 h-3" />
-                  )}
-                  {saveStatus === "saving" ? pd.saving : pd.autosaveSaved}
-                </div>
-              )}
             </div>
             <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
               {pd.headerDesc}
@@ -356,14 +310,14 @@ export function ProjectDialog({
               </div>
             )}
             {wasGenerated && (
-              <div className="mt-2.5 px-3 py-2 rounded-lg bg-success-muted border border-success-border text-[11px] text-success font-medium flex items-center gap-1.5">
+              <div className="mt-2.5 px-3 py-2 rounded-lg bg-green-500/10 border border-green-500/20 text-[11px] text-green-700 dark:text-green-400 font-medium flex items-center gap-1.5">
                 <CheckCircle2 className="w-3 h-3 shrink-0" />
                 {big.successNote}
               </div>
             )}
           </DialogHeader>
 
-          <div className="px-4 sm:px-6 py-4 sm:py-5 overflow-y-auto space-y-6">
+          <div className="px-6 py-5 overflow-y-auto space-y-6">
             {/* Brand Identity Generation Section — only for new brands */}
             {!isEditing && (
               <div className="space-y-3">
@@ -542,24 +496,6 @@ export function ProjectDialog({
               )}
             </div>
 
-            {/* Website URL */}
-            <div className="space-y-1.5">
-              <div className="flex items-baseline gap-2">
-                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  {pd.websiteUrlLabel}
-                </Label>
-                <span className="text-[10px] text-muted-foreground/50 normal-case tracking-normal font-normal">
-                  {pd.websiteUrlHint}
-                </span>
-              </div>
-              <Input
-                type="url"
-                placeholder={pd.websiteUrlPlaceholder}
-                {...form.register("websiteUrl")}
-                className="bg-background placeholder:text-muted-foreground/40"
-              />
-            </div>
-
             {/* Divider */}
             <div className="relative">
               <div className="absolute inset-0 flex items-center">
@@ -652,50 +588,26 @@ export function ProjectDialog({
             </div>
           </div>
 
-          <DialogFooter className="px-4 sm:px-6 py-3 sm:py-4 border-t bg-muted/30 shrink-0 flex gap-2">
-            {isEditing ? (
-              <>
-                <div className="flex-1 flex items-center gap-1.5">
-                  {saveStatus === "saving" && (
-                    <span className="text-[11px] text-muted-foreground flex items-center gap-1">
-                      <Loader2 className="w-3 h-3 animate-spin" />
-                      {pd.saving}
-                    </span>
-                  )}
-                  {saveStatus === "saved" && (
-                    <span className="text-[11px] text-success flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3" />
-                      {pd.autosaveSaved}
-                    </span>
-                  )}
-                </div>
-                <Button
-                  type="button"
-                  onClick={() => onOpenChange(false)}
-                  className="bg-primary text-primary-foreground shadow-sm"
-                >
-                  {pd.closeBtn}
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => onOpenChange(false)}
-                  className="bg-card hover:bg-muted"
-                >
-                  {pd.cancel}
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={isPending || isGenerating}
-                  className="bg-primary text-primary-foreground shadow-sm"
-                >
-                  {isPending ? pd.saving : pd.create}
-                </Button>
-              </>
-            )}
+          <DialogFooter className="px-6 py-4 border-t bg-muted/30 shrink-0 flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              className="bg-card hover:bg-muted"
+            >
+              {pd.cancel}
+            </Button>
+            <Button
+              type="submit"
+              disabled={isPending || isGenerating}
+              className="bg-primary text-primary-foreground shadow-sm"
+            >
+              {isPending
+                ? pd.saving
+                : isEditing
+                  ? pd.save
+                  : pd.create}
+            </Button>
           </DialogFooter>
         </form>
       </DialogContent>
