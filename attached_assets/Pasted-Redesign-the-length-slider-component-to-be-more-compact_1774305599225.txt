@@ -1,0 +1,67 @@
+Redesign the length slider component to be more compact, structured, and visually guided.
+
+Layout:
+- Reduce the total width of the slider to approximately 50% of the container
+- Center the entire component horizontally
+- Avoid full-width stretching — it should feel contained and intentional
+
+Slider track:
+- Increase thickness of the slider track to improve visibility
+- Add a subtle border (stroke) around the track to define its shape
+- Use rounded corners and match the existing design system
+
+Segmented zones:
+- Divide the slider track into 3 clearly defined horizontal zones:
+  1. Short
+  2. Standard
+  3. Long
+
+- These zones should sit seamlessly next to each other (no gaps)
+- Each zone should have a very subtle background tint:
+
+  - Short: slightly warm / desaturated red tone
+  - Standard: neutral or slightly green tone (this is the ideal zone)
+  - Long: slightly warm / desaturated red tone
+
+- The colors must be very soft — do NOT make them loud or distracting
+- The purpose is guidance, not decoration
+
+Labels:
+- Place “Short”, “Standard”, and “Long” centered within each zone (below or inside the track)
+- Ensure labels are subtle but readable
+
+Slider handle:
+- Keep the handle clean and minimal
+- Ensure strong contrast with the track
+- Smooth interaction
+
+Character count:
+- Move the character count away from the right edge
+- Instead, attach it to the slider handle OR position it directly above the handle
+- The value should update live as the slider moves
+- Make it clearly visible and centered relative to the handle
+
+Example:
+"~1300 characters" displayed above the slider thumb
+
+Behavior:
+- The slider should move freely across all three zones
+- No snapping unless intentionally added later
+- The zones are visual guides, not hard limits
+
+Spacing:
+- Add balanced vertical spacing between:
+  - Label (LENGTH)
+  - Slider
+  - Character count
+
+Infobox:
+- Ensure the info icon next to LENGTH works correctly
+- Use the same modal system as other infoboxes
+
+Goal:
+Create a visually guided slider that:
+- Feels compact and intentional
+- Clearly communicates short vs standard vs long
+- Gives immediate feedback through character count
+- Matches the overall design language
