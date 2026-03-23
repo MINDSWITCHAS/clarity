@@ -466,7 +466,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </section>
 
           {/* ── Din tekst / idé ── */}
-          <section className={sectionFadeClass()}>
+          <section>
             <div className="flex items-center gap-2 mb-3">
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.steps.sourceText}
