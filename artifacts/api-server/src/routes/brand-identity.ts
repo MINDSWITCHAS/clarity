@@ -97,7 +97,7 @@ Generate JSON with exactly these 5 fields:
 
 1. "purpose" — What this brand/person does. 2–4 lines. Clear value proposition, who they help and what they achieve. No generic language. No CV bullet points.
 2. "toneOfVoice" — How this brand sounds. 3–6 short lines describing voice, style, and communication behavior concretely — not just adjectives, but how it actually behaves in writing.
-3. "audience" — Primary target segment. MAXIMUM 3 words. A concise label, not a sentence (e.g. "Beslutningstagere", "C-level executives", "HR-ledere", "B2B-virksomheder", "Iværksættere"). If multiple clear segments exist, list up to 3 separated by commas — each segment still 1–3 words. No full sentences. No descriptions. Labels only.
+3. "audience" — STRICTLY a short label. MAXIMUM 3 words per segment. No sentences, no explanations, no dashes, no bullet points, no descriptions. ONLY comma-separated labels like "Beslutningstagere, C-level executives" or "HR-ledere, B2B-virksomheder". Up to 3 segments. Each segment max 3 words. NOTHING else. If you write a sentence, you have failed this task.
 4. "brandGuidelines" — What problems this brand solves. 4–8 concrete problem types. Include writing rules: what to always do, what to avoid, what is off-brand.
 5. "ctaStyle" — How content closes. A default closing style: specific invitation, reflection, or call to next step. One clear approach, not multiple options.
 

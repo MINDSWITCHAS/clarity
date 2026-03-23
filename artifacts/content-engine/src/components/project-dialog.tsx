@@ -222,8 +222,14 @@ export function ProjectDialog({
   const [inspirations, setInspirations] = useState(["", ""]);
 
   const buildAudienceValue = useCallback((selected: string[], custom: string[]) => {
-    return [...selected, ...custom].join(", ");
+    // Merge selected + custom, de-duplicate, drop any invalid chips
+    const combined = [...selected, ...custom].filter((c, i, arr) => arr.indexOf(c) === i);
+    return combined.join(", ");
   }, []);
+
+  // Only allow chips that are short labels (max 30 chars, max 4 words)
+  const isValidAudienceChip = (chip: string) =>
+    chip.length > 0 && chip.length <= 30 && chip.trim().split(/\s+/).length <= 4;
 
   const toggleAudienceChip = useCallback((chip: string) => {
     setAudienceSelectedChips((prev) => {
@@ -292,11 +298,13 @@ export function ProjectDialog({
       {
         const pdExt = pd as typeof pd & { audienceChips: readonly string[] };
         const predefined = pdExt.audienceChips as readonly string[];
-        const parts = existingAudience.split(",").map((s: string) => s.trim()).filter(Boolean);
+        const parts = existingAudience.split(",").map((s: string) => s.trim()).filter(isValidAudienceChip);
         const preSelected = parts.filter((p: string) => predefined.includes(p));
         const custom = parts.filter((p: string) => !predefined.includes(p));
+        // De-duplicate custom chips
+        const uniqueCustom = [...new Set(custom)];
         setAudienceSelectedChips(preSelected);
-        setAudienceCustomChips(custom);
+        setAudienceCustomChips(uniqueCustom);
         setAudienceAddInput("");
         setShowAudienceInput(false);
       }
@@ -396,14 +404,15 @@ export function ProjectDialog({
 
       form.setValue("purpose", data.purpose, { shouldDirty: true });
       form.setValue("toneOfVoice", data.toneOfVoice, { shouldDirty: true });
-      // Audience from AI goes into a custom chip, predefined chips reset
-      // Split AI-returned audience on commas → individual chips (each should be 1–3 words)
-      const aiChips = data.audience
-        ? data.audience.split(",").map((s: string) => s.trim()).filter(Boolean)
+      // Audience from AI goes into custom chips, predefined chips reset
+      // Split on commas, filter to only valid short labels (max 30 chars / 4 words), de-duplicate
+      const aiChipsRaw = data.audience
+        ? data.audience.split(",").map((s: string) => s.trim()).filter(isValidAudienceChip)
         : [];
+      const aiChips = [...new Set(aiChipsRaw)];
       setAudienceSelectedChips([]);
       setAudienceCustomChips(aiChips);
-      form.setValue("audience", data.audience, { shouldDirty: true, shouldValidate: true });
+      form.setValue("audience", aiChips.join(", "), { shouldDirty: true, shouldValidate: true });
       form.setValue("brandGuidelines", data.brandGuidelines, { shouldDirty: true });
       form.setValue("ctaStyle", data.ctaStyle, { shouldDirty: true });
 
