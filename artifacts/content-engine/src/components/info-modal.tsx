@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Dialog, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { X } from "lucide-react";
 import { useI18n } from "@/i18n/use-i18n";
 
@@ -85,29 +86,34 @@ export function InfoModal({ title, body, secondary, className }: InfoModalProps)
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-[480px] w-full p-0 overflow-hidden bg-card border border-border/60 shadow-2xl rounded-2xl gap-0 [&>button:last-child]:hidden">
-          <div className="px-6 pt-5 pb-4 border-b border-border/40 flex items-center justify-between gap-4 pr-5">
-            <DialogTitle className="text-[15px] font-bold text-foreground leading-tight">
-              {title}
-            </DialogTitle>
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="text-muted-foreground/35 hover:text-muted-foreground transition-colors shrink-0"
-            >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
+        <DialogPortal>
+          {/* Lightweight overlay — avoids stacking two full bg-black/80 backdrops
+              when InfoModal is opened inside ProjectDialog or another dialog */}
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/30 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
+          <DialogPrimitive.Content className="fixed left-[50%] top-[50%] z-50 translate-x-[-50%] translate-y-[-50%] w-full max-w-[480px] p-0 overflow-hidden bg-card border border-border/60 shadow-xl rounded-2xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]">
+            <div className="px-6 pt-5 pb-4 border-b border-border/40 flex items-center justify-between gap-4">
+              <DialogTitle className="text-[15px] font-bold text-foreground leading-tight">
+                {title}
+              </DialogTitle>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                className="text-muted-foreground/35 hover:text-muted-foreground transition-colors shrink-0"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-          <div className="px-6 py-5 space-y-2.5">
-            {renderBody(body)}
-            {secondary && (
-              <p className="text-[12px] text-muted-foreground leading-relaxed border-t border-border/30 pt-3 mt-1">
-                {secondary}
-              </p>
-            )}
-          </div>
-        </DialogContent>
+            <div className="px-6 py-5 space-y-2.5">
+              {renderBody(body)}
+              {secondary && (
+                <p className="text-[12px] text-muted-foreground leading-relaxed border-t border-border/30 pt-3 mt-1">
+                  {secondary}
+                </p>
+              )}
+            </div>
+          </DialogPrimitive.Content>
+        </DialogPortal>
       </Dialog>
     </>
   );
