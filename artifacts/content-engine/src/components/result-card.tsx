@@ -961,8 +961,8 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
                 transition={{ duration: 0.18 }}
                 className="overflow-hidden"
               >
-                <div className="px-3 py-2 space-y-1 bg-upgrade-muted/20">
-                  {hooks.map((hook, i) => (
+                <div className="px-3 py-2 grid grid-cols-2 gap-1.5 bg-upgrade-muted/20">
+                  {hooks.slice(0, 4).map((hook, i) => (
                     <HookRow key={i} index={i} text={hook} />
                   ))}
                 </div>
