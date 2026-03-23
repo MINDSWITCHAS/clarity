@@ -346,7 +346,7 @@ export const translations = {
       microcopy: "Build on it — don't start over",
     },
     channelSelector: {
-      label: "Publish to",
+      label: "Channel",
       comingSoon: "Soon",
       channels: {
         linkedin: "LinkedIn",
@@ -1248,7 +1248,7 @@ export const translations = {
       microcopy: "Byg videre – start ikke forfra",
     },
     channelSelector: {
-      label: "Udgiv til",
+      label: "Medie",
       comingSoon: "Snart",
       channels: {
         linkedin: "LinkedIn",

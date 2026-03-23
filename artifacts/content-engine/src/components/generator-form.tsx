@@ -15,6 +15,8 @@ import {
   Instagram,
   Presentation,
   Facebook,
+  Crown,
+  Mail,
   Check,
   AlertCircle,
   Mic,
@@ -40,6 +42,7 @@ import { useI18n } from "@/i18n/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { BrainpoolingPanel } from "@/components/brainpooling-panel";
 import { InfoModal } from "@/components/info-modal";
+import { ChannelPriorityModal } from "@/components/channel-priority-modal";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -232,6 +235,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   }, [templateId, selectedOutputs, ctaPreset, language]);
 
   const [speechError, setSpeechError] = useState<string | null>(null);
+  const [selectedChannel, setSelectedChannel] = useState<string>("linkedin");
+  const [channelModalOpen, setChannelModalOpen] = useState(false);
 
   const appendTranscript = useCallback((text: string) => {
     setSpeechError(null);
@@ -612,6 +617,62 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               );
             })()}
           </section>
+
+          {/* Channel / Medie selector */}
+          {(() => {
+            const cs = t.channelSelector;
+            const channels = [
+              { id: "linkedin",   Icon: Linkedin,  label: cs.channels.linkedin },
+              { id: "x",          Icon: Twitter,   label: cs.channels.x },
+              { id: "instagram",  Icon: Instagram, label: cs.channels.instagram },
+              { id: "facebook",   Icon: Facebook,  label: cs.channels.facebook },
+              { id: "vip",        Icon: Crown,     label: cs.channels.vip },
+              { id: "newsletter", Icon: Mail,      label: cs.channels.newsletter },
+            ];
+            const comingSoon = new Set(["x", "instagram", "facebook", "vip", "newsletter"]);
+            return (
+              <section className="px-6 py-3 border-b border-border/50">
+                <label className="block text-sm font-semibold text-foreground/80 uppercase tracking-widest mb-2.5">
+                  {cs.label}
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {channels.map(({ id, Icon, label }) => {
+                    const active = selectedChannel === id;
+                    const soon = comingSoon.has(id);
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => {
+                          if (soon) {
+                            setChannelModalOpen(true);
+                          } else {
+                            setSelectedChannel(id);
+                          }
+                        }}
+                        className={cn(
+                          "flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border transition-all font-medium",
+                          active
+                            ? "bg-brand text-brand-foreground border-brand"
+                            : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                        )}
+                      >
+                        <Icon className="w-3 h-3 shrink-0" />
+                        {label}
+                        {soon && (
+                          <span className="ml-0.5 text-[9px] font-semibold uppercase tracking-wide opacity-60">
+                            {cs.comingSoon}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })()}
+
+          <ChannelPriorityModal open={channelModalOpen} onClose={() => setChannelModalOpen(false)} />
 
           <div className="h-2" />
         </div>

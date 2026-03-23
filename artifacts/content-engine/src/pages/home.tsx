@@ -17,8 +17,7 @@ import { RoleChooser, useRoleSetup, ROLE_PREFILLS, type RolePrefills } from "@/c
 import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X, Linkedin, Twitter, Instagram, Facebook, Crown, Mail } from "lucide-react";
-import { ChannelPriorityModal } from "@/components/channel-priority-modal";
+import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -90,8 +89,6 @@ export default function Home() {
   const [adjustingKey, setAdjustingKey] = useState<string | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
-  const [selectedChannel, setSelectedChannel] = useState<string>("linkedin");
-  const [channelModalOpen, setChannelModalOpen] = useState(false);
   const [formReuseKey, setFormReuseKey] = useState(0);
   const { toast } = useToast();
 
@@ -674,70 +671,6 @@ export default function Home() {
                         </div>
                       </div>
                     ))}
-
-                    {/* Channel selector */}
-                    {(() => {
-                      const cs = t.channelSelector;
-                      const channels = [
-                        { id: "linkedin",   Icon: Linkedin,  label: cs.channels.linkedin },
-                        { id: "x",          Icon: Twitter,   label: cs.channels.x },
-                        { id: "instagram",  Icon: Instagram, label: cs.channels.instagram },
-                        { id: "facebook",   Icon: Facebook,  label: cs.channels.facebook },
-                        { id: "vip",        Icon: Crown,     label: cs.channels.vip },
-                        { id: "newsletter", Icon: Mail,      label: cs.channels.newsletter },
-                      ];
-                      return (
-                        <motion.div
-                          initial={{ opacity: 0, y: 10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.35, delay: 0.2, ease: [0.23, 1, 0.32, 1] }}
-                          className="border border-border/50 rounded-2xl bg-card px-5 py-4"
-                        >
-                          <div className="flex items-center gap-3 flex-wrap">
-                            <span className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/60 shrink-0">
-                              {cs.label}
-                            </span>
-                            <div className="flex items-center gap-2 flex-wrap">
-                              {channels.map(({ id, Icon, label }) => {
-                                const isActive = selectedChannel === id;
-                                const isLinkedIn = id === "linkedin";
-                                return (
-                                  <button
-                                    key={id}
-                                    type="button"
-                                    onClick={() => {
-                                      if (isLinkedIn) {
-                                        setSelectedChannel("linkedin");
-                                      } else {
-                                        setChannelModalOpen(true);
-                                      }
-                                    }}
-                                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-150 ${
-                                      isActive
-                                        ? "bg-brand text-white border-brand shadow-sm"
-                                        : "bg-background text-foreground/60 border-border/60 hover:border-brand/40 hover:text-brand"
-                                    }`}
-                                  >
-                                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                                    {label}
-                                    {!isLinkedIn && (
-                                      <span className="text-[9px] font-bold uppercase tracking-wide opacity-60 ml-0.5">
-                                        {cs.comingSoon}
-                                      </span>
-                                    )}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </motion.div>
-                      );
-                    })()}
-
-                    <ChannelPriorityModal
-                      open={channelModalOpen}
-                      onClose={() => setChannelModalOpen(false)}
-                    />
 
                     {/* Next step panel */}
                     <motion.div
