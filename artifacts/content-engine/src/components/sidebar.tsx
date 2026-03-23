@@ -363,18 +363,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           {t.sidebar.privacyAndData}
         </button>
 
-        {/* Change role (discreet) */}
-        {onRoleChange && (
-          <button
-            type="button"
-            onClick={onRoleChange}
-            className="ui-nav-item w-full flex items-center gap-2 px-2.5 py-1.5 text-foreground/50 text-[11px] font-medium"
-          >
-            <span className="text-[10px]">✦</span>
-            {t.setup.changeRole}
-          </button>
-        )}
-
         {/* User menu */}
         {user && (
           <DropdownMenu>
