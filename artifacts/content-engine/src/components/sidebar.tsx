@@ -205,7 +205,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                     <span className="text-sm font-semibold truncate flex-1 leading-tight">
                       {project.name}
                     </span>
-                    <div className="flex items-center gap-0.5 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+                    <div className="flex items-center gap-0.5 shrink-0">
                       <button
                         type="button"
                         title={t.sidebar.edit}
@@ -213,8 +213,8 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                         className={cn(
                           "p-1.5 rounded-md transition-colors",
                           isActive
-                            ? "text-brand/70 hover:text-brand hover:bg-brand/10"
-                            : "text-foreground/50 hover:text-foreground hover:bg-muted"
+                            ? "text-brand hover:bg-brand/10"
+                            : "text-foreground/60 hover:text-foreground hover:bg-muted"
                         )}
                       >
                         <Pencil className="w-3 h-3" />
@@ -226,8 +226,8 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                         className={cn(
                           "p-1.5 rounded-md transition-colors",
                           isActive
-                            ? "text-brand/70 hover:text-brand hover:bg-brand/10"
-                            : "text-foreground/50 hover:text-foreground hover:bg-muted"
+                            ? "text-brand hover:bg-brand/10"
+                            : "text-foreground/60 hover:text-foreground hover:bg-muted"
                         )}
                       >
                         <Copy className="w-3 h-3" />
@@ -239,7 +239,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                           e.stopPropagation();
                           setProjectToDelete(project.id);
                         }}
-                        className="p-1.5 rounded-md text-foreground/50 hover:text-destructive hover:bg-destructive/8 transition-colors"
+                        className="p-1.5 rounded-md text-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>
