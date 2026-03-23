@@ -400,21 +400,6 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
 
       {/* ── Fields ── */}
       <div className="space-y-5">
-        {/* Field 1: What do you want to communicate */}
-        <div>
-          <label className="block text-sm font-semibold text-foreground mb-1">
-            {fields.hvad_vil_du_kommunikere}
-          </label>
-          <p className="text-xs text-muted-foreground mb-2">{fields.hvad_vil_du_kommunikere_help}</p>
-          <Textarea
-            value={data.hvad_vil_du_kommunikere}
-            onChange={(e) => setField("hvad_vil_du_kommunikere", e.target.value)}
-            rows={5}
-            placeholder={isSkabDinEgen ? fields.hvad_vil_du_kommunikere_help : undefined}
-            className="text-sm resize-none bg-background border-border/60 focus-visible:ring-brand/20 focus-visible:border-brand/40 rounded-xl leading-relaxed"
-          />
-        </div>
-
         {/* Brand auto-note */}
         <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 border border-border/40">
           <span className="text-[10px] text-muted-foreground/60">✦</span>
