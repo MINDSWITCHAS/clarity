@@ -713,7 +713,7 @@ export const translations = {
       addStilPlaceholder: "Add your own style…",
       addUndgaaPlaceholder: "Add your own…",
       stilChips: ["Clear", "Structured", "Calm", "Analytical", "Direct", "Credible", "Inspiring", "Professional", "Personal", "Sharp", "Challenging", "Activating"],
-      undgaaChips: ["Too long", "Clichés", "Repetition", "Too technical", "Too generic", "Buzzy words", "Overexplained", "Too aggressive", "Impersonal", "Too complex", "Internal jargon"],
+      undgaaChips: ["Too generic", "Clichés", "Buzzwords", "Too complex / technical", "Too much internal jargon", "Too salesy", "Impersonal", "Too fluffy", "Too abstract"],
       fields: {
         hvad_vil_du_kommunikere: "What do you want to communicate?",
         hvad_vil_du_kommunikere_help: "Briefly describe what you want to say, share, or put focus on.",
@@ -1615,7 +1615,7 @@ export const translations = {
       addStilPlaceholder: "Tilføj din egen stil…",
       addUndgaaPlaceholder: "Tilføj dit eget…",
       stilChips: ["Klar", "Struktureret", "Rolig", "Analytisk", "Direkte", "Troværdig", "Inspirerende", "Professionel", "Personlig", "Skarp", "Udfordrende", "Igangsættende"],
-      undgaaChips: ["For langt", "Klichéer", "Gentagelser", "For teknisk", "For generisk", "Buzzy words", "Overforklaret", "For aggressiv", "Upersonligt", "For kompleks", "For intern jargon"],
+      undgaaChips: ["For generisk", "Klichéer", "Buzzwords", "For komplekst / teknisk", "For meget intern lingo", "For salgsagtig", "Upersonligt", "For fluffy", "For abstrakt"],
       fields: {
         hvad_vil_du_kommunikere: "Hvad vil du kommunikere",
         hvad_vil_du_kommunikere_help: "Beskriv kort, hvad du vil sige, dele eller sætte fokus på.",
