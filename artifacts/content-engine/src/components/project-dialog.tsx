@@ -44,10 +44,10 @@ import { InfoModal } from "./info-modal";
 import { AutosaveBadge } from "./autosave-badge";
 
 const projectSchema = z.object({
-  name: z.string().min(1),
-  purpose: z.string().min(1),
-  toneOfVoice: z.string().min(1),
-  audience: z.string().min(1),
+  name: z.string().min(1, "Rollenavn er påkrævet"),
+  purpose: z.string().min(1, "Faglig identitet er påkrævet"),
+  toneOfVoice: z.string().min(1, "Tone og stil er påkrævet"),
+  audience: z.string().min(1, "Vælg mindst ét segment"),
   brandGuidelines: z.string().optional().default(""),
   ctaStyle: z.string().optional().default(""),
 });
@@ -172,7 +172,7 @@ export function ProjectDialog({
   const toggleAudienceChip = useCallback((chip: string) => {
     setAudienceSelectedChips((prev) => {
       const next = prev.includes(chip) ? prev.filter(c => c !== chip) : [...prev, chip];
-      form.setValue("audience", buildAudienceValue(next, audienceCustomChips), { shouldDirty: true });
+      form.setValue("audience", buildAudienceValue(next, audienceCustomChips), { shouldDirty: true, shouldValidate: true });
       return next;
     });
   }, [form, buildAudienceValue, audienceCustomChips]);
@@ -182,7 +182,7 @@ export function ProjectDialog({
     if (!trimmed) return;
     setAudienceCustomChips((prev) => {
       const next = [...prev, trimmed];
-      form.setValue("audience", buildAudienceValue(audienceSelectedChips, next), { shouldDirty: true });
+      form.setValue("audience", buildAudienceValue(audienceSelectedChips, next), { shouldDirty: true, shouldValidate: true });
       return next;
     });
     setAudienceAddInput("");
@@ -192,7 +192,7 @@ export function ProjectDialog({
   const removeAudienceCustomChip = useCallback((chip: string) => {
     setAudienceCustomChips((prev) => {
       const next = prev.filter(c => c !== chip);
-      form.setValue("audience", buildAudienceValue(audienceSelectedChips, next), { shouldDirty: true });
+      form.setValue("audience", buildAudienceValue(audienceSelectedChips, next), { shouldDirty: true, shouldValidate: true });
       return next;
     });
   }, [form, buildAudienceValue, audienceSelectedChips]);
@@ -312,10 +312,10 @@ export function ProjectDialog({
 
       form.setValue("purpose", data.purpose, { shouldDirty: true });
       form.setValue("toneOfVoice", data.toneOfVoice, { shouldDirty: true });
-      // Audience from AI goes into custom text, chips reset
+      // Audience from AI goes into a custom chip, predefined chips reset
       setAudienceSelectedChips([]);
-      setAudienceCustomText(data.audience);
-      form.setValue("audience", data.audience, { shouldDirty: true });
+      setAudienceCustomChips(data.audience ? [data.audience] : []);
+      form.setValue("audience", data.audience, { shouldDirty: true, shouldValidate: true });
       form.setValue("brandGuidelines", data.brandGuidelines, { shouldDirty: true });
       form.setValue("ctaStyle", data.ctaStyle, { shouldDirty: true });
 
