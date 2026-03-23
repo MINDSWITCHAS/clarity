@@ -320,16 +320,13 @@ export function ProjectDialog({
               <DialogTitle className="text-base font-semibold">
                 {isEditing ? pd.editTitle : pd.createTitle}
               </DialogTitle>
+              {!isEditing && !wasGenerated && initialValues?.purpose && (
+                <InfoPopover content={pd.prefillNote} />
+              )}
             </div>
             <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
               {pd.headerDesc}
             </p>
-            {!isEditing && !wasGenerated && initialValues?.purpose && (
-              <div className="mt-2.5 px-3 py-2 rounded-lg bg-brand-muted border border-brand-border text-[11px] text-brand font-medium flex items-center gap-1.5">
-                <span>✦</span>
-                {pd.prefillNote}
-              </div>
-            )}
             {wasGenerated && (
               <div className="mt-2.5 px-3 py-2 rounded-lg bg-green-500/10 border border-green-500/20 text-[11px] text-green-700 dark:text-green-400 font-medium flex items-center gap-1.5">
                 <CheckCircle2 className="w-3 h-3 shrink-0" />
