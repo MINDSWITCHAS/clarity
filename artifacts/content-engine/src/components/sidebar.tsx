@@ -176,7 +176,13 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         </p>
       </div>
 
-      <ScrollArea className="flex-1 px-3">
+      {/*
+        ScrollArea: px-3 gives horizontal gutter.
+        The inner list uses w-full so tiles fill the column.
+        Each tile is a fixed-width row: text-column(flex-1 min-w-0) + actions(shrink-0).
+        Long names truncate inside the text column and can never push actions out.
+      */}
+      <ScrollArea className="flex-1 min-w-0 px-3">
         {isLoading ? (
           <div className="space-y-1.5 py-1">
             {[1, 2, 3].map((i) => (
@@ -186,40 +192,61 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         ) : !projects?.length ? (
           <p className="text-xs text-muted-foreground px-1 py-2">{t.sidebar.noBrands}</p>
         ) : (
-          <div className="space-y-0.5 py-1">
+          <div className="w-full space-y-0.5 py-1">
             {projects.map((project) => {
               const isActive = activeProjectId === project.id;
               const chip = voiceChip(project);
               return (
+                /*
+                  TILE LAYOUT RULES (non-negotiable):
+                  - w-full + box-border: tile fills sidebar, never wider
+                  - overflow-hidden: no child can bleed outside the tile
+                  - border-l-2 always present (transparent when inactive) → no width jump on select
+                  - flex items-center: single-row for text + actions
+                */
                 <div
                   key={project.id}
                   onClick={() => onSelectProject(project.id)}
                   className={cn(
-                    "group flex items-center gap-1.5 pl-2 pr-2 py-2 rounded-lg cursor-pointer transition-all duration-150 border-l-2",
+                    "group w-full box-border flex items-center gap-1.5",
+                    "pl-2 pr-1.5 py-2 rounded-lg cursor-pointer",
+                    "overflow-hidden border-l-2",
+                    "transition-all duration-150",
                     isActive
                       ? "bg-brand-muted text-brand border-brand shadow-sm"
                       : "text-foreground hover:bg-accent hover:text-foreground border-transparent hover:border-border/50"
                   )}
                 >
-                  {/* Name + chip — flex-1 with min-w-0 so truncation works */}
-                  <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-                    <span className={cn(
-                      "text-sm truncate leading-tight block",
+                  {/*
+                    TEXT COLUMN:
+                    - flex-1: takes all remaining space after actions
+                    - min-w-0: critical — without this, flex-1 won't shrink past content size
+                    - overflow-hidden: clips any overflowing text (belt-and-suspenders with truncate)
+                  */}
+                  <div className="flex-1 min-w-0 overflow-hidden flex flex-col gap-0.5">
+                    {/* Role name: whitespace-nowrap + overflow-hidden + text-overflow-ellipsis */}
+                    <p className={cn(
+                      "text-sm leading-tight truncate whitespace-nowrap",
                       isActive ? "font-semibold" : "font-medium"
                     )}>
                       {project.name}
-                    </span>
+                    </p>
                     {chip && (
-                      <span className={cn(
-                        "text-[11px] truncate leading-tight block",
+                      <p className={cn(
+                        "text-[11px] leading-tight truncate whitespace-nowrap",
                         isActive ? "text-brand/60" : "text-muted-foreground"
                       )}>
                         {chip}
-                      </span>
+                      </p>
                     )}
                   </div>
 
-                  {/* Action buttons — always visible, shrink-0 prevents clipping */}
+                  {/*
+                    ACTIONS COLUMN:
+                    - shrink-0: this column can NEVER be compressed by long text
+                    - flex items-center: buttons stay vertically centred
+                    - Fixed implied width: 3 × (p-1 + w-3 icon) ≈ 60px — always reserved
+                  */}
                   <div className="shrink-0 flex items-center gap-0.5">
                     <button
                       type="button"
@@ -232,7 +259,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                           : "text-muted-foreground hover:text-foreground hover:bg-black/5"
                       )}
                     >
-                      <Pencil className="w-3 h-3" />
+                      <Pencil className="w-3 h-3 shrink-0" />
                     </button>
                     <button
                       type="button"
@@ -245,7 +272,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                           : "text-muted-foreground hover:text-foreground hover:bg-black/5"
                       )}
                     >
-                      <Copy className="w-3 h-3" />
+                      <Copy className="w-3 h-3 shrink-0" />
                     </button>
                     <button
                       type="button"
@@ -253,7 +280,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       onClick={(e) => { e.stopPropagation(); setProjectToDelete(project.id); }}
                       className="p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/8 transition-colors"
                     >
-                      <Trash2 className="w-3 h-3" />
+                      <Trash2 className="w-3 h-3 shrink-0" />
                     </button>
                   </div>
                 </div>
