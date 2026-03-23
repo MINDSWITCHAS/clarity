@@ -148,13 +148,14 @@ function ChipSelector({
             {chip}
             <button
               type="button"
-              onClick={() => {
+              onClick={(e) => {
+                e.stopPropagation();
                 const rest = customValue.split(",").map(v => v.trim()).filter(v => v && v !== chip).join(", ");
                 onCustomChange(rest);
               }}
-              className="hover:text-destructive transition-colors"
+              className="ml-0.5 -mr-1 p-0.5 rounded-full hover:text-destructive hover:bg-destructive/10 transition-colors"
             >
-              <X className="w-2.5 h-2.5" />
+              <X className="w-3 h-3" />
             </button>
           </span>
         ))}
