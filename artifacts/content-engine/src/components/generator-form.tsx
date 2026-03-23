@@ -416,7 +416,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                   className={cn(
                     "group flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-2xl text-sm font-semibold border-2 transition-all duration-200 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed",
                     isListening
-                      ? "bg-red-500 text-white border-red-400 shadow-red-100 shadow-md animate-pulse"
+                      ? "bg-brand text-brand-foreground border-brand shadow-brand/20 shadow-md animate-pulse"
                       : isTranscribing
                       ? "bg-brand/10 text-brand border-brand/40"
                       : "bg-card text-foreground/70 border-border/70 hover:border-brand hover:text-brand hover:bg-brand/[0.04] hover:shadow-brand/10 hover:shadow-md"
