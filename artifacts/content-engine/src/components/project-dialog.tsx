@@ -28,6 +28,7 @@ import {
   CheckCircle2,
   AlertCircle,
   X,
+  Plus,
   FileText,
   Globe,
   Link2,
@@ -148,7 +149,10 @@ export function ProjectDialog({
 
   // Audience chip state
   const [audienceSelectedChips, setAudienceSelectedChips] = useState<string[]>([]);
-  const [audienceCustomText, setAudienceCustomText] = useState("");
+  const [audienceCustomChips, setAudienceCustomChips] = useState<string[]>([]);
+  const [audienceAddInput, setAudienceAddInput] = useState("");
+  const [showAudienceInput, setShowAudienceInput] = useState(false);
+  const audienceInputRef = useRef<HTMLInputElement>(null);
 
   // Source material (UI only — not yet saved to DB)
   const [sourceWebsite, setSourceWebsite] = useState("");
@@ -156,27 +160,41 @@ export function ProjectDialog({
   const [sourceExtra, setSourceExtra] = useState("");
 
   // Competitors (UI only)
-  const [competitors, setCompetitors] = useState(["", "", ""]);
+  const [competitors, setCompetitors] = useState(["", ""]);
 
   // Inspiration (UI only)
-  const [inspirations, setInspirations] = useState(["", "", ""]);
+  const [inspirations, setInspirations] = useState(["", ""]);
 
-  const buildAudienceValue = useCallback((chips: string[], custom: string) => {
-    const parts = [...chips, ...(custom.trim() ? [custom.trim()] : [])];
-    return parts.join(", ");
+  const buildAudienceValue = useCallback((selected: string[], custom: string[]) => {
+    return [...selected, ...custom].join(", ");
   }, []);
 
   const toggleAudienceChip = useCallback((chip: string) => {
     setAudienceSelectedChips((prev) => {
       const next = prev.includes(chip) ? prev.filter(c => c !== chip) : [...prev, chip];
-      form.setValue("audience", buildAudienceValue(next, audienceCustomText), { shouldDirty: true });
+      form.setValue("audience", buildAudienceValue(next, audienceCustomChips), { shouldDirty: true });
       return next;
     });
-  }, [form, buildAudienceValue, audienceCustomText]);
+  }, [form, buildAudienceValue, audienceCustomChips]);
 
-  const setAudienceCustom = useCallback((val: string) => {
-    setAudienceCustomText(val);
-    form.setValue("audience", buildAudienceValue(audienceSelectedChips, val), { shouldDirty: true });
+  const addAudienceCustomChip = useCallback((text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setAudienceCustomChips((prev) => {
+      const next = [...prev, trimmed];
+      form.setValue("audience", buildAudienceValue(audienceSelectedChips, next), { shouldDirty: true });
+      return next;
+    });
+    setAudienceAddInput("");
+    setShowAudienceInput(false);
+  }, [form, buildAudienceValue, audienceSelectedChips]);
+
+  const removeAudienceCustomChip = useCallback((chip: string) => {
+    setAudienceCustomChips((prev) => {
+      const next = prev.filter(c => c !== chip);
+      form.setValue("audience", buildAudienceValue(audienceSelectedChips, next), { shouldDirty: true });
+      return next;
+    });
   }, [form, buildAudienceValue, audienceSelectedChips]);
 
   useEffect(() => {
@@ -201,9 +219,18 @@ export function ProjectDialog({
               ctaStyle: initialValues?.ctaStyle ?? "",
             }
       );
-      // Reset audience chip state — existing text goes to custom textarea, no chips pre-selected
-      setAudienceSelectedChips([]);
-      setAudienceCustomText(existingAudience);
+      // Reset audience chip state — parse existing audience into predefined chips + custom chips
+      {
+        const pdExt = pd as typeof pd & { audienceChips: readonly string[] };
+        const predefined = pdExt.audienceChips as readonly string[];
+        const parts = existingAudience.split(",").map((s: string) => s.trim()).filter(Boolean);
+        const preSelected = parts.filter((p: string) => predefined.includes(p));
+        const custom = parts.filter((p: string) => !predefined.includes(p));
+        setAudienceSelectedChips(preSelected);
+        setAudienceCustomChips(custom);
+        setAudienceAddInput("");
+        setShowAudienceInput(false);
+      }
       // Reset generation state on open
       setGenMode("manual");
       setCvFile(null);
@@ -215,8 +242,8 @@ export function ProjectDialog({
       setSourceWebsite("");
       setSourceLinkedin("");
       setSourceExtra("");
-      setCompetitors(["", "", ""]);
-      setInspirations(["", "", ""]);
+      setCompetitors(["", ""]);
+      setInspirations(["", ""]);
       // Show "Gemt" immediately when opening an existing role
       if (project) autosave.markSaved();
       else autosave.reset();
@@ -341,8 +368,10 @@ export function ProjectDialog({
   const modeButtons = [
     { id: "cv" as GenMode, label: big.modeCV, icon: Upload },
     { id: "linkedin" as GenMode, label: big.modeLinkedIn, icon: Linkedin },
-    { id: "manual" as GenMode, label: big.modeManual, icon: Pencil },
   ];
+
+  const watchedName = form.watch("name");
+  const hasName = watchedName?.trim().length > 0;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -566,20 +595,22 @@ export function ProjectDialog({
               )}
             </div>
 
-            {/* Divider */}
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-border/40" />
+            {/* Divider — only shown once name is set */}
+            {hasName && (
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-border/40" />
+                </div>
+                <div className="relative flex justify-center">
+                  <span className="bg-card px-2 text-[10px] uppercase tracking-widest font-semibold text-muted-foreground/60">
+                    {pd.dividerLabel}
+                  </span>
+                </div>
               </div>
-              <div className="relative flex justify-center">
-                <span className="bg-card px-2 text-[10px] uppercase tracking-widest font-semibold text-muted-foreground/60">
-                  {pd.dividerLabel}
-                </span>
-              </div>
-            </div>
+            )}
 
-            {/* Brand identity fields — dimmed while loading */}
-            <div className={`space-y-6 transition-opacity duration-200 ${isGenerating ? "opacity-40 pointer-events-none" : ""}`}>
+            {/* Brand identity fields — locked until name is given */}
+            <div className={`space-y-6 transition-opacity duration-200 ${!hasName ? "opacity-30 pointer-events-none select-none" : ""} ${isGenerating ? "opacity-40 pointer-events-none" : ""}`}>
               {fieldDefs.map((f) => {
                 const fieldT = pd.fields[f.key];
                 if (f.key === "audience") {
@@ -594,35 +625,66 @@ export function ProjectDialog({
                           {fieldT.hint}
                         </span>
                       </div>
-                      <div className="space-y-2.5">
-                        {/* Predefined chips */}
-                        <div className="flex flex-wrap gap-1.5">
-                          {(pdExt.audienceChips as readonly string[]).map((chip) => {
-                            const active = audienceSelectedChips.includes(chip);
-                            return (
-                              <button
-                                key={chip}
-                                type="button"
-                                onClick={() => toggleAudienceChip(chip)}
-                                className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
-                                  active
-                                    ? "bg-brand text-brand-foreground border-brand font-medium"
-                                    : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
-                                }`}
-                              >
-                                {chip}
-                              </button>
-                            );
-                          })}
-                        </div>
-                        {/* Free-form audience textarea */}
-                        <Textarea
-                          value={audienceCustomText}
-                          onChange={(e) => setAudienceCustom(e.target.value)}
-                          placeholder={pdExt.audienceAddPlaceholder}
-                          className={`text-sm resize-none bg-background border-border/60 focus-visible:ring-brand/20 focus-visible:border-brand/40 rounded-xl leading-relaxed ${f.minH}`}
-                          rows={3}
-                        />
+                      {/* Chips row: predefined toggles + custom chips + plus button */}
+                      <div className="flex flex-wrap gap-1.5 items-center">
+                        {(pdExt.audienceChips as readonly string[]).map((chip) => {
+                          const active = audienceSelectedChips.includes(chip);
+                          return (
+                            <button
+                              key={chip}
+                              type="button"
+                              onClick={() => toggleAudienceChip(chip)}
+                              className={`text-xs px-2.5 py-1 rounded-full border transition-all ${
+                                active
+                                  ? "bg-brand text-brand-foreground border-brand font-medium"
+                                  : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                              }`}
+                            >
+                              {chip}
+                            </button>
+                          );
+                        })}
+                        {/* Custom chips with delete */}
+                        {audienceCustomChips.map((chip) => (
+                          <span
+                            key={chip}
+                            className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full border bg-brand/10 border-brand/40 text-brand font-medium"
+                          >
+                            {chip}
+                            <button
+                              type="button"
+                              onClick={() => removeAudienceCustomChip(chip)}
+                              className="hover:text-destructive transition-colors ml-0.5"
+                            >
+                              <X className="w-2.5 h-2.5" />
+                            </button>
+                          </span>
+                        ))}
+                        {/* + button to add custom chip */}
+                        {showAudienceInput ? (
+                          <input
+                            ref={audienceInputRef}
+                            type="text"
+                            value={audienceAddInput}
+                            onChange={(e) => setAudienceAddInput(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter") { e.preventDefault(); addAudienceCustomChip(audienceAddInput); }
+                              if (e.key === "Escape") { setShowAudienceInput(false); setAudienceAddInput(""); }
+                            }}
+                            onBlur={() => { addAudienceCustomChip(audienceAddInput); }}
+                            placeholder={pdExt.audienceAddPlaceholder}
+                            className="text-xs h-7 px-2.5 rounded-full border border-brand/50 bg-background focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/20 min-w-[140px]"
+                            autoFocus
+                          />
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => { setShowAudienceInput(true); setTimeout(() => audienceInputRef.current?.focus(), 0); }}
+                            className="inline-flex items-center gap-0.5 text-xs px-2 py-1 rounded-full border border-dashed border-border/60 text-muted-foreground/60 hover:border-brand/50 hover:text-brand transition-all"
+                          >
+                            <Plus className="w-3 h-3" />
+                          </button>
+                        )}
                       </div>
                       {form.formState.errors.audience && (
                         <p className="text-xs text-destructive">
