@@ -65,14 +65,14 @@ export function readBrainpooling(projectId: number): BrainpoolingData {
 }
 
 export function brainpoolingAsContext(data: BrainpoolingData): string {
-  const stilValue = [
+  const stilValue = [...new Set([
     ...data.stil_chips,
-    ...(data.stil_custom.trim() ? [data.stil_custom.trim()] : []),
-  ].join(", ");
-  const undgaaValue = [
+    ...(data.stil_custom.trim() ? data.stil_custom.split(",").map(v => v.trim()).filter(Boolean) : []),
+  ])].join(", ");
+  const undgaaValue = [...new Set([
     ...data.undgaa_dette_chips,
-    ...(data.undgaa_dette_custom.trim() ? [data.undgaa_dette_custom.trim()] : []),
-  ].join(", ");
+    ...(data.undgaa_dette_custom.trim() ? data.undgaa_dette_custom.split(",").map(v => v.trim()).filter(Boolean) : []),
+  ])].join(", ");
 
   const lines: string[] = [];
   if (data.hvad_vil_du_kommunikere.trim())
@@ -96,6 +96,7 @@ function ChipSelector({
   customValue,
   onToggle,
   onCustomChange,
+  onRemoveCustom,
   placeholder,
   addChipLabel,
 }: {
@@ -104,6 +105,7 @@ function ChipSelector({
   customValue: string;
   onToggle: (chip: string) => void;
   onCustomChange: (val: string) => void;
+  onRemoveCustom: (chip: string) => void;
   placeholder: string;
   addChipLabel: string;
 }) {
@@ -139,26 +141,39 @@ function ChipSelector({
             </button>
           );
         })}
-        {/* Custom chips rendered */}
-        {customValue.split(",").map(v => v.trim()).filter(Boolean).map((chip) => (
-          <span
-            key={chip}
-            className="text-xs px-2.5 py-1 rounded-full border bg-brand text-brand-foreground border-brand font-medium flex items-center gap-1"
-          >
-            {chip}
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                const rest = customValue.split(",").map(v => v.trim()).filter(v => v && v !== chip).join(", ");
-                onCustomChange(rest);
-              }}
-              className="ml-0.5 -mr-1 p-0.5 rounded-full hover:text-destructive hover:bg-destructive/10 transition-colors"
+        {/* Custom chips — toggleable + deletable */}
+        {customValue.split(",").map(v => v.trim()).filter(Boolean).map((chip) => {
+          const active = selected.includes(chip);
+          return (
+            <span
+              key={chip}
+              className={cn(
+                "text-xs px-2.5 py-1 rounded-full border font-medium flex items-center gap-1 transition-all",
+                active
+                  ? "bg-brand text-brand-foreground border-brand"
+                  : "bg-background border-border/60 text-foreground/60"
+              )}
             >
-              <X className="w-3 h-3" />
-            </button>
-          </span>
-        ))}
+              <button
+                type="button"
+                onClick={() => onToggle(chip)}
+                className="leading-none"
+              >
+                {chip}
+              </button>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRemoveCustom(chip);
+                }}
+                className="ml-0.5 -mr-1 p-0.5 rounded-full hover:text-destructive hover:bg-destructive/10 transition-colors"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </span>
+          );
+        })}
       </div>
       <div className="flex gap-2">
         <input
@@ -259,11 +274,25 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
     });
   }, [projectId]);
 
+  const removeCustomChip = useCallback((field: "stil_custom" | "undgaa_dette_custom", chip: string) => {
+    const activeField = field === "stil_custom" ? "stil_chips" : "undgaa_dette_chips";
+    setDataRaw((prev) => {
+      const newPool = prev[field].split(",").map(v => v.trim()).filter(v => v && v !== chip).join(", ");
+      const newActive = prev[activeField].filter(c => c !== chip);
+      const updated = { ...prev, [field]: newPool, [activeField]: newActive, skabelon_key: "custom" };
+      save(projectId, updated);
+      return updated;
+    });
+  }, [projectId]);
+
   const addCustomChips = useCallback((field: "stil_custom" | "undgaa_dette_custom", val: string) => {
+    const activeField = field === "stil_custom" ? "stil_chips" : "undgaa_dette_chips";
     setDataRaw((prev) => {
       const existing = prev[field] ? prev[field].split(",").map(v => v.trim()).filter(Boolean) : [];
-      const newVal = [...existing, ...val.split(",").map(v => v.trim()).filter(Boolean)].join(", ");
-      const updated = { ...prev, [field]: newVal, skabelon_key: "custom" };
+      const newLabels = val.split(",").map(v => v.trim()).filter(Boolean);
+      const newVal = [...existing, ...newLabels].join(", ");
+      const updatedActive = [...prev[activeField], ...newLabels.filter(c => !prev[activeField].includes(c))];
+      const updated = { ...prev, [field]: newVal, [activeField]: updatedActive, skabelon_key: "custom" };
       save(projectId, updated);
       return updated;
     });
@@ -422,6 +451,7 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
             customValue={data.stil_custom}
             onToggle={(chip) => toggleChip("stil_chips", chip)}
             onCustomChange={(val) => addCustomChips("stil_custom", val)}
+            onRemoveCustom={(chip) => removeCustomChip("stil_custom", chip)}
             placeholder={tb.addStilPlaceholder}
             addChipLabel={tb.addChip}
           />
@@ -439,6 +469,7 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
             customValue={data.undgaa_dette_custom}
             onToggle={(chip) => toggleChip("undgaa_dette_chips", chip)}
             onCustomChange={(val) => addCustomChips("undgaa_dette_custom", val)}
+            onRemoveCustom={(chip) => removeCustomChip("undgaa_dette_custom", chip)}
             placeholder={tb.addUndgaaPlaceholder}
             addChipLabel={tb.addChip}
           />
