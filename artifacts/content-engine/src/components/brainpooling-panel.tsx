@@ -211,9 +211,11 @@ function ChipSelector({
 interface BrainpoolingPanelProps {
   projectId: number;
   hideTemplates?: boolean;
+  language?: "danish" | "english";
+  onLanguageChange?: (lang: "danish" | "english") => void;
 }
 
-export function BrainpoolingPanel({ projectId, hideTemplates = false }: BrainpoolingPanelProps) {
+export function BrainpoolingPanel({ projectId, hideTemplates = false, language, onLanguageChange }: BrainpoolingPanelProps) {
   const { locale, t } = useI18n();
   const tb = t.brainpooling;
   const [data, setDataRaw] = useState<BrainpoolingData>(() => load(projectId));
@@ -311,6 +313,9 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
     hvad_vil_du_kommunikere_help: string;
     stil: string;
     stil_help: string;
+    sprog: string;
+    sprogDansk: string;
+    sprogInternational: string;
     undgaa_dette: string;
     undgaa_dette_help: string;
   };
@@ -461,6 +466,36 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
             addChipLabel={tb.addChip}
           />
         </div>
+
+        {/* Language picker — between Stil and Undgå dette */}
+        {onLanguageChange && (
+          <div>
+            <label className="block text-sm font-semibold text-foreground mb-1">
+              {fields.sprog}
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {(["danish", "english"] as const).map((lang) => {
+                const active = language === lang;
+                const label = lang === "danish" ? fields.sprogDansk : fields.sprogInternational;
+                return (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => onLanguageChange(lang)}
+                    className={cn(
+                      "text-xs px-2.5 py-1 rounded-full border transition-all font-medium",
+                      active
+                        ? "bg-brand text-brand-foreground border-brand"
+                        : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                    )}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Field 5: Undgå dette — chips + custom */}
         <div>

@@ -553,7 +553,12 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
           {/* ── Hvad er dit mål / Stil / Undgå ── */}
           <section className={sectionFadeClass()}>
-            <BrainpoolingPanel projectId={project.id} hideTemplates />
+            <BrainpoolingPanel
+              projectId={project.id}
+              hideTemplates
+              language={language === "both" ? "danish" : language as "danish" | "english"}
+              onLanguageChange={setLanguage}
+            />
             <p className="text-[11px] text-muted-foreground/60 mt-4 italic">
               {t.form.brandProfileHint}
             </p>
