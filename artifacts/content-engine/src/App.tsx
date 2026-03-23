@@ -56,22 +56,22 @@ function DevBanner() {
     <div
       style={{
         position: "fixed",
-        top: 0,
-        left: 0,
-        right: 0,
+        top: 12,
+        right: 12,
         zIndex: 9999,
         background: "#f59e0b",
         color: "#1c1917",
-        fontSize: "12px",
+        fontSize: "11px",
         fontWeight: 600,
-        letterSpacing: "0.05em",
-        textAlign: "center",
-        padding: "4px 0",
+        letterSpacing: "0.04em",
+        padding: "4px 10px",
+        borderRadius: "6px",
         pointerEvents: "none",
         userSelect: "none",
+        whiteSpace: "nowrap",
       }}
     >
-      ⚠️ TEST MILJØ — Dev-database · Stripe testkort aktiv · Ikke produktion
+      TEST MILJØ
     </div>
   );
 }
