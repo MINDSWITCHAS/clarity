@@ -1,0 +1,99 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to update the UI and terminology from "Brands" to "Roller" (Roles), improve the role selection screen structure, and fix spacing/action visibility issues.
+
+==================================================
+1. TERMINOLOGY CHANGES (GLOBAL)
+==================================================
+
+Replace all instances of:
+- "Brands" → "Roller"
+- "Brand" → "Rolle"
+- "New Brand" → "Ny rolle"
+
+Apply consistently across:
+- Navigation
+- Buttons
+- Headings
+- Modals
+
+==================================================
+2. ROLE SELECTION SCREEN (STRUCTURE)
+==================================================
+
+Update the screen where users select or create a role.
+
+TOP SECTION:
+- Title: "Start fra bunden"
+- Subtitle: "Opret din egen rolle fra scratch"
+- CTA: "Ny rolle"
+- Must be visually distinct (card, spacing, icon, or accent)
+
+DIVIDER:
+- Label: "Eller vælg en skabelon"
+
+TEMPLATES (CARDS):
+- Konsulent  
+- B2B  
+- E-handel  
+- Jobsøgende  
+- Leder  
+- Personlig profil  
+- Lokal virksomhed  
+
+Each:
+- Display as card
+- Clickable
+- Triggers existing flow
+
+==================================================
+3. CRITICAL UI FIX: SPACING + ACTIONS
+==================================================
+
+There is currently a bug:
+- Action buttons like "Kopi" and "Slet" are partially hidden or overlap UI
+- Likely due to insufficient margin/padding or container overflow
+
+Fix this properly:
+
+REQUIREMENTS:
+- Ensure ALL action buttons (e.g. "Kopi", "Slet") are always fully visible
+- Add sufficient padding inside role cards
+- Add spacing between card content and action buttons
+- Prevent overflow clipping (check parent containers)
+
+DO:
+- Use consistent spacing (top/bottom padding inside cards)
+- Ensure buttons are not pushed outside visible bounds
+- Ensure responsive layout works on mobile
+
+DO NOT:
+- Hack with absolute positioning that breaks responsiveness
+- Hide actions behind hover-only behavior (must be accessible)
+
+Test visually:
+- Desktop
+- Mobile
+- Different screen widths
+
+==================================================
+4. UX REQUIREMENTS
+==================================================
+
+- Clear visual hierarchy
+- Good spacing between sections
+- Premium, calm design
+- Mobile-friendly
+- No clutter
+
+==================================================
+5. CONSTRAINTS
+==================================================
+
+- Do NOT implement backend logic
+- Do NOT add new features
+- Only UI + naming + spacing fixes
+- Reuse existing components where possible
+- Make minimal, safe changes
+
+Do not break existing functionality.

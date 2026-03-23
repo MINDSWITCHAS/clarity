@@ -761,6 +761,14 @@ export default function Home() {
         onRolePicked={(_role, prefills) => {
           setRolePrefills(prefills.purpose ? prefills : null);
           setShowRoleChooser(false);
+          setEditingProject(null);
+          setIsProjectDialogOpen(true);
+        }}
+        onCreateBlank={() => {
+          setRolePrefills(null);
+          setEditingProject(null);
+          setShowRoleChooser(false);
+          setIsProjectDialogOpen(true);
         }}
       />
     </div>

@@ -28,6 +28,10 @@ import {
   AlertCircle,
   X,
   FileText,
+  Globe,
+  Link2,
+  Users,
+  ImageIcon,
 } from "lucide-react";
 import {
   Popover,
@@ -127,6 +131,17 @@ export function ProjectDialog({
   const [audienceSelectedChips, setAudienceSelectedChips] = useState<string[]>([]);
   const [audienceCustomText, setAudienceCustomText] = useState("");
 
+  // Source material (UI only — not yet saved to DB)
+  const [sourceWebsite, setSourceWebsite] = useState("");
+  const [sourceLinkedin, setSourceLinkedin] = useState("");
+  const [sourceExtra, setSourceExtra] = useState("");
+
+  // Competitors (UI only)
+  const [competitors, setCompetitors] = useState(["", "", ""]);
+
+  // Inspiration (UI only)
+  const [inspirations, setInspirations] = useState(["", "", ""]);
+
   const buildAudienceValue = useCallback((chips: string[], custom: string) => {
     const parts = [...chips, ...(custom.trim() ? [custom.trim()] : [])];
     return parts.join(", ");
@@ -177,6 +192,12 @@ export function ProjectDialog({
       setGenStatus("idle");
       setGenError(null);
       setWasGenerated(false);
+      // Reset extra UI sections
+      setSourceWebsite("");
+      setSourceLinkedin("");
+      setSourceExtra("");
+      setCompetitors(["", "", ""]);
+      setInspirations(["", "", ""]);
     }
   }, [open, project, initialValues, form]);
 
@@ -585,6 +606,185 @@ export function ProjectDialog({
                   </div>
                 );
               })}
+            </div>
+          </div>
+
+          {/* ── Kildemateriale ──────────────────────────────────── */}
+          <div className="px-6 space-y-3">
+            <div className="flex items-center gap-2 px-1">
+              <Globe className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Kildemateriale
+              </span>
+            </div>
+            <div className="bg-muted/30 border border-border/60 rounded-xl p-4 space-y-3">
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                Giv appen noget at arbejde ud fra. Tilføj din hjemmeside, LinkedIn eller andre relevante links.
+              </p>
+              <div className="space-y-2.5">
+                <div className="space-y-1">
+                  <Label className="text-[11px] font-semibold text-muted-foreground">Hjemmeside</Label>
+                  <Input
+                    type="url"
+                    placeholder="https://..."
+                    value={sourceWebsite}
+                    onChange={(e) => setSourceWebsite(e.target.value)}
+                    className="bg-background text-sm placeholder:text-muted-foreground/40"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px] font-semibold text-muted-foreground">LinkedIn-profil</Label>
+                  <Input
+                    type="url"
+                    placeholder="https://..."
+                    value={sourceLinkedin}
+                    onChange={(e) => setSourceLinkedin(e.target.value)}
+                    className="bg-background text-sm placeholder:text-muted-foreground/40"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px] font-semibold text-muted-foreground">CV</Label>
+                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50">
+                    <FileText className="w-3.5 h-3.5 shrink-0" />
+                    <span>Upload kommer i næste version</span>
+                  </div>
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[11px] font-semibold text-muted-foreground">Andet link</Label>
+                  <Input
+                    type="url"
+                    placeholder="https://..."
+                    value={sourceExtra}
+                    onChange={(e) => setSourceExtra(e.target.value)}
+                    className="bg-background text-sm placeholder:text-muted-foreground/40"
+                  />
+                </div>
+              </div>
+              <div className="flex items-start gap-2 bg-brand-muted/60 rounded-lg px-3 py-2.5 border border-brand-border/40">
+                <Info className="w-3 h-3 text-brand shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] font-semibold text-brand mb-0.5">Hvorfor er det nyttigt?</p>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    Jo mere relevant baggrund du giver, jo bedre kan appen forstå din rolle, dit tilbud og din tone.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Konkurrenter ────────────────────────────────────── */}
+          <div className="px-6 space-y-3">
+            <div className="flex items-center gap-2 px-1">
+              <Link2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Konkurrenter
+              </span>
+            </div>
+            <div className="bg-muted/30 border border-border/60 rounded-xl p-4 space-y-3">
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                Tilføj op til 3 konkurrenter, hvis du vil hjælpe appen med at forstå markedet bedre.
+              </p>
+              <div className="space-y-2">
+                {competitors.map((val, i) => (
+                  <div key={i} className="space-y-1">
+                    <Label className="text-[11px] font-semibold text-muted-foreground">
+                      Konkurrent {i + 1}
+                    </Label>
+                    <Input
+                      type="url"
+                      placeholder="https://..."
+                      value={val}
+                      onChange={(e) => {
+                        const next = [...competitors];
+                        next[i] = e.target.value;
+                        setCompetitors(next);
+                      }}
+                      className="bg-background text-sm placeholder:text-muted-foreground/40"
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-start gap-2 bg-brand-muted/60 rounded-lg px-3 py-2.5 border border-brand-border/40">
+                <Info className="w-3 h-3 text-brand shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] font-semibold text-brand mb-0.5">Hvad bruges det til?</p>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    Konkurrenter kan give kontekst om marked, positionering og typiske budskaber. Det handler ikke om at kopiere, men om at blive tydeligere.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Inspiration ─────────────────────────────────────── */}
+          <div className="px-6 space-y-3">
+            <div className="flex items-center gap-2 px-1">
+              <Users className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Inspiration
+              </span>
+            </div>
+            <div className="bg-muted/30 border border-border/60 rounded-xl p-4 space-y-3">
+              <p className="text-[11px] text-muted-foreground leading-relaxed">
+                Tilføj profiler eller virksomheder, som kommunikerer på en måde du synes fungerer godt.
+              </p>
+              <div className="space-y-2">
+                {inspirations.map((val, i) => (
+                  <div key={i} className="space-y-1">
+                    <Label className="text-[11px] font-semibold text-muted-foreground">
+                      Inspiration {i + 1}
+                    </Label>
+                    <Input
+                      type="url"
+                      placeholder="https://..."
+                      value={val}
+                      onChange={(e) => {
+                        const next = [...inspirations];
+                        next[i] = e.target.value;
+                        setInspirations(next);
+                      }}
+                      className="bg-background text-sm placeholder:text-muted-foreground/40"
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="flex items-start gap-2 bg-brand-muted/60 rounded-lg px-3 py-2.5 border border-brand-border/40">
+                <Info className="w-3 h-3 text-brand shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] font-semibold text-brand mb-0.5">Hvad kan du lægge her?</p>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    Det kan være en LinkedIn-profil, en virksomhed, en creator eller en anden person, som har en stil eller klarhed du godt kan lide.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* ── Designmanual ────────────────────────────────────── */}
+          <div className="px-6 pb-2 space-y-3">
+            <div className="flex items-center gap-2 px-1">
+              <ImageIcon className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Designmanual
+              </span>
+            </div>
+            <div className="bg-muted/30 border border-border/60 rounded-xl p-4 space-y-3">
+              <div className="flex items-center gap-2 px-3 py-3 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50">
+                <Upload className="w-3.5 h-3.5 shrink-0" />
+                <span>Upload kommer i næste version</span>
+              </div>
+              <div className="flex items-start gap-2 bg-brand-muted/60 rounded-lg px-3 py-2.5 border border-brand-border/40">
+                <Info className="w-3 h-3 text-brand shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-[11px] font-semibold text-brand mb-0.5">Hvad er en designmanual?</p>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    En designmanual er en samlet guide til hvordan din visuelle identitet skal bruges. Den kan fx indeholde logo, farver, typografi, billedstil, tone og regler for hvordan dit brand skal se ud.
+                  </p>
+                </div>
+              </div>
+              <p className="text-[11px] text-muted-foreground/60 leading-relaxed">
+                Hvis du ikke har en designmanual, er det helt fint. Du kan altid tilføje den senere.
+              </p>
             </div>
           </div>
 

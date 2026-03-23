@@ -1,0 +1,268 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to add smart template-prefill content for the 7 predefined roles in the role setup flow.
+
+IMPORTANT:
+- This is an existing app
+- Reuse the existing role setup form and state structure
+- Do NOT build scraping, AI generation, or backend analysis logic
+- Only add template-prefill logic and content
+- Users must always be able to edit everything manually after selecting a template
+
+==================================================
+GOAL
+==================================================
+
+When a user selects one of the predefined roles, the role setup form should open with prefilled starter content.
+
+The purpose is:
+- faster onboarding
+- less empty-state friction
+- clearer guidance
+- a more premium feeling
+
+The prefill should help the user get started, but never feel locked.
+
+==================================================
+IMPORTANT LOGIC
+==================================================
+
+There are 5 core Brainpooling-style fields that must be prefilled for each predefined role:
+
+1. Hvad vil du kommunikere
+2. Hvem er din målgruppe
+3. Problemer du løser
+4. Stil
+5. Undgå dette
+
+IMPORTANT:
+- In the UI, questions can remain in du-form where relevant
+- But the prefilled template answers must be written in jeg-form
+- Keep the language Danish
+- Keep the tone natural, clear, useful, and premium
+- Avoid corporate fluff and half-English phrasing
+
+==================================================
+BEHAVIOR
+==================================================
+
+When user selects a predefined role:
+- Prefill role name with the template name
+- Prefill the 5 template fields with role-specific starter text
+- Allow all fields to be edited
+- Do not lock anything
+- Do not overwrite existing user-entered content if they are editing an already saved role unless they explicitly choose to reset/apply template again
+
+If needed:
+- Create a safe template mapping object / config file
+- Keep implementation simple and maintainable
+
+==================================================
+TEMPLATES TO SUPPORT
+==================================================
+
+1. Konsulent
+2. B2B
+3. E-handel
+4. Jobsøgende
+5. Leder
+6. Personlig profil
+7. Lokal virksomhed
+
+==================================================
+PREFILL CONTENT
+==================================================
+
+Use the following as the default prefill values.
+
+-----------------------------------
+TEMPLATE: Konsulent
+-----------------------------------
+
+Role name:
+- Konsulent
+
+Hvad vil du kommunikere:
+- Jeg vil kommunikere min faglighed, min metode og den værdi jeg skaber for mine kunder.
+
+Hvem er din målgruppe:
+- Jeg vil gerne ramme beslutningstagere, kunder og potentielle samarbejdspartnere, som har brug for min ekspertise.
+
+Problemer du løser:
+- Jeg hjælper med at skabe klarhed, retning og konkrete resultater inden for mit fagområde.
+
+Stil:
+- Tydelig, troværdig, skarp og professionel.
+
+Undgå dette:
+- For meget buzzword-sprog, for brede formuleringer og indhold uden konkret værdi.
+
+-----------------------------------
+TEMPLATE: B2B
+-----------------------------------
+
+Role name:
+- B2B
+
+Hvad vil du kommunikere:
+- Jeg vil kommunikere hvad vi tilbyder, hvilken forretningsværdi vi skaber, og hvorfor vores løsning er relevant.
+
+Hvem er din målgruppe:
+- Jeg vil gerne ramme beslutningstagere, ledere og fagpersoner i virksomheder, som kan købe eller påvirke et køb.
+
+Problemer du løser:
+- Vi hjælper virksomheder med at løse konkrete forretningsudfordringer mere effektivt og med bedre resultater.
+
+Stil:
+- Klar, kompetent, professionel og værdidrevet.
+
+Undgå dette:
+- Uklare budskaber, fluffy marketing-sprog og generiske claims uden substans.
+
+-----------------------------------
+TEMPLATE: E-handel
+-----------------------------------
+
+Role name:
+- E-handel
+
+Hvad vil du kommunikere:
+- Jeg vil kommunikere vores produkter, vores forskel, og hvorfor det er nemt og trygt at handle hos os.
+
+Hvem er din målgruppe:
+- Jeg vil gerne ramme potentielle kunder, tidligere kunder og personer, der er tæt på at købe.
+
+Problemer du løser:
+- Vi gør det lettere for kunder at finde de rigtige produkter og føle sig trygge i deres køb.
+
+Stil:
+- Enkel, tillidsvækkende, inspirerende og tydelig.
+
+Undgå dette:
+- For meget salgssnak, overdrivelser og utydelige produktbudskaber.
+
+-----------------------------------
+TEMPLATE: Jobsøgende
+-----------------------------------
+
+Role name:
+- Jobsøgende
+
+Hvad vil du kommunikere:
+- Jeg vil kommunikere hvem jeg er, hvad jeg kan, og hvilken værdi jeg kan skabe i mit næste job.
+
+Hvem er din målgruppe:
+- Jeg vil gerne ramme arbejdsgivere, rekrutteringsansvarlige og relevante personer i mit netværk.
+
+Problemer du løser:
+- Jeg viser hvordan mine erfaringer, kompetencer og resultater kan bruges i en konkret rolle eller virksomhed.
+
+Stil:
+- Professionel, personlig, skarp og troværdig.
+
+Undgå dette:
+- Standardsprog fra CV’er, for vage formuleringer og indhold uden retning.
+
+-----------------------------------
+TEMPLATE: Leder
+-----------------------------------
+
+Role name:
+- Leder
+
+Hvad vil du kommunikere:
+- Jeg vil kommunikere mit lederskab, mine perspektiver og den retning jeg skaber for mennesker, kultur og resultater.
+
+Hvem er din målgruppe:
+- Jeg vil gerne ramme medarbejdere, ledere, netværk og andre professionelle, som følger mit arbejde og mine perspektiver.
+
+Problemer du løser:
+- Jeg skaber retning, prioritering og fremdrift, og jeg hjælper teams og organisationer med at lykkes bedre.
+
+Stil:
+- Reflekteret, tydelig, rolig og autoritativ.
+
+Undgå dette:
+- Floskler, selvhøjtidelig tone og abstrakte ledelsesbudskaber uden substans.
+
+-----------------------------------
+TEMPLATE: Personlig profil
+-----------------------------------
+
+Role name:
+- Personlig profil
+
+Hvad vil du kommunikere:
+- Jeg vil kommunikere mine perspektiver, min faglighed og det jeg står for.
+
+Hvem er din målgruppe:
+- Jeg vil gerne ramme mennesker, som kan få værdi af min viden, mine erfaringer og min måde at tænke på.
+
+Problemer du løser:
+- Jeg gør komplekse emner mere forståelige og deler indhold, der skaber klarhed, inspiration eller handling.
+
+Stil:
+- Personlig, skarp, troværdig og let at forstå.
+
+Undgå dette:
+- Kunstig ekspert-tone, for meget afstand og indhold uden personlig retning.
+
+-----------------------------------
+TEMPLATE: Lokal virksomhed
+-----------------------------------
+
+Role name:
+- Lokal virksomhed
+
+Hvad vil du kommunikere:
+- Jeg vil kommunikere hvem vi er, hvad vi tilbyder, og hvorfor lokale kunder skal vælge os.
+
+Hvem er din målgruppe:
+- Jeg vil gerne ramme mennesker i lokalområdet, som har brug for vores produkter eller services.
+
+Problemer du løser:
+- Vi gør det nemt for lokale kunder at forstå hvad vi tilbyder, og hvorfor vi er et godt valg.
+
+Stil:
+- Imødekommende, tydelig, varm og professionel.
+
+Undgå dette:
+- For upersonlig tone, generiske budskaber og uklar lokal relevans.
+
+==================================================
+UX REQUIREMENTS
+==================================================
+
+- Make it obvious that these are starting points only
+- The user should feel guided, not restricted
+- Keep the editing experience simple
+- If helpful, add a small note near the prefilled fields:
+  - "Du kan altid redigere alt bagefter"
+
+==================================================
+TECHNICAL REQUIREMENTS
+==================================================
+
+- Reuse existing role form fields if they already exist
+- Keep the logic modular and easy to maintain
+- Prefer a single template config object rather than hardcoding content in many places
+- Do not introduce unnecessary complexity
+- Do not break current save/edit behavior
+
+==================================================
+DO NOT IMPLEMENT
+==================================================
+
+- scraping
+- AI generation
+- automatic rewriting
+- competitor analysis
+- design manual parsing
+
+This task is only about:
+- predefined role templates
+- default prefill values
+- editable starter content
+- safe integration into the current role setup flow
+
+Make the changes directly in the existing codebase with minimal breakage.
