@@ -794,7 +794,7 @@ export function ProjectDialog({
               {fieldDefs.map((f) => {
                 const fieldT = pd.fields[f.key];
                 if (f.key === "audience") {
-                  const pdExt = pd as typeof pd & { audienceChips: readonly string[]; audienceAddPlaceholder: string };
+                  const pdExt = pd as typeof pd & { audienceChips: readonly string[]; audienceAddPlaceholder: string; audienceAddButton: string; audienceAddLabel: string };
                   return (
                     <div key={f.key} className="space-y-1.5">
                       <div className="flex items-center gap-1.5">
@@ -838,8 +838,21 @@ export function ProjectDialog({
                             </button>
                           </span>
                         ))}
-                        {/* + button to add custom chip */}
-                        {showAudienceInput ? (
+                        {/* add custom chip — prominent labeled button */}
+                        {!showAudienceInput && (
+                          <button
+                            type="button"
+                            onClick={() => { setShowAudienceInput(true); setTimeout(() => audienceInputRef.current?.focus(), 0); }}
+                            className="text-xs px-3 py-1 rounded-full border-2 border-dashed border-brand/50 text-brand font-semibold flex items-center gap-1 hover:border-brand hover:bg-brand/5 transition-all"
+                          >
+                            <Plus className="w-3 h-3 shrink-0" />
+                            {pdExt.audienceAddButton}
+                          </button>
+                        )}
+                      </div>
+                      {/* Expandable input row */}
+                      {showAudienceInput && (
+                        <div className="flex gap-2">
                           <input
                             ref={audienceInputRef}
                             type="text"
@@ -849,21 +862,21 @@ export function ProjectDialog({
                               if (e.key === "Enter") { e.preventDefault(); addAudienceCustomChip(audienceAddInput); }
                               if (e.key === "Escape") { setShowAudienceInput(false); setAudienceAddInput(""); }
                             }}
-                            onBlur={() => { addAudienceCustomChip(audienceAddInput); }}
+                            onBlur={() => { if (!audienceAddInput.trim()) setShowAudienceInput(false); }}
                             placeholder={pdExt.audienceAddPlaceholder}
-                            className="text-xs h-7 px-2.5 rounded-full border border-brand/50 bg-background focus:outline-none focus:border-brand focus:ring-1 focus:ring-brand/20 min-w-[140px]"
+                            className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-brand/40 bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-brand/30 focus:border-brand/60 transition-colors"
                             autoFocus
                           />
-                        ) : (
                           <button
                             type="button"
-                            onClick={() => { setShowAudienceInput(true); setTimeout(() => audienceInputRef.current?.focus(), 0); }}
-                            className="inline-flex items-center gap-0.5 text-xs px-2 py-1 rounded-full border border-dashed border-border/60 text-muted-foreground/60 hover:border-brand/50 hover:text-brand transition-all"
+                            onMouseDown={(e) => e.preventDefault()}
+                            onClick={() => addAudienceCustomChip(audienceAddInput)}
+                            className={`text-xs px-3 py-1.5 rounded-lg font-semibold transition-colors ${audienceAddInput.trim() ? "bg-brand text-white hover:bg-brand/90" : "bg-muted text-muted-foreground cursor-default"}`}
                           >
-                            <Plus className="w-3 h-3" />
+                            {pdExt.audienceAddLabel}
                           </button>
-                        )}
-                      </div>
+                        </div>
+                      )}
                       {form.formState.errors.audience && (
                         <p className="text-xs text-destructive">
                           {form.formState.errors.audience.message}

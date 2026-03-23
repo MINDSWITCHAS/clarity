@@ -1,0 +1,73 @@
+Replace the current broken "Kortere / Standard / Længere" length selector with a single interactive character-count slider.
+
+Problem:
+- The current length selector does not work reliably
+- The info box is also not working
+- The three-button setup is too rigid and does not reflect how LinkedIn post length actually works
+
+New solution:
+Implement a horizontal slider for post length that controls target character count dynamically.
+
+Core behavior:
+- The slider should let the user adjust the desired post length continuously
+- Show a live character count next to or above the slider
+- The slider should map to approximate LinkedIn-style ranges instead of fixed buttons
+
+Suggested ranges:
+- Short LinkedIn post
+- Standard LinkedIn post
+- Long LinkedIn post
+
+Important:
+- Do not show these as separate buttons
+- Show them as visual zones along the slider track
+- The handle should move freely across the full range
+
+UI requirements:
+- Add clear visual segments in the slider track for:
+  - Short
+  - Standard
+  - Long
+- Make the current selected range visually obvious
+- Keep the layout clean and simple
+- Make it feel precise and interactive, not decorative
+
+Character logic:
+- The slider should represent character length, not vague labels only
+- Show the current selected target as a live number of characters
+- Example: "Ca. 850 anslag"
+- The selected value should update in real time as the slider moves
+
+Content guidance:
+- Short = quicker, more compact post
+- Standard = balanced post length
+- Long = more explained and detailed post
+
+Infobox:
+Add a working info icon next to "Længde" with a functioning infobox.
+
+Infobox content:
+
+Længde
+
+Her vælger du, hvor langt opslaget skal være.
+
+I stedet for faste valg kan du justere længden mere præcist med slideren.
+
+Slideren tager udgangspunkt i antal anslag, så du bedre kan styre, hvor kort eller udfoldet teksten skal være.
+
+Korte opslag er gode til hurtige budskaber.
+Standard passer til de fleste opslag.
+Længere opslag giver mere plads til forklaring, men kræver også mere af læseren.
+
+På LinkedIn er det især vigtigt, at starten er skarp, uanset længde.
+
+Technical requirements:
+- Remove or replace the existing broken segmented control
+- Ensure the slider state updates correctly
+- Ensure the info icon opens the modal correctly
+- Keep styling consistent with the existing design system
+- Make the component responsive
+
+Goal:
+Create a more intuitive and reliable length control based on character count, with a clear LinkedIn-oriented mental model.

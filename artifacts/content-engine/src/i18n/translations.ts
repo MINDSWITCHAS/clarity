@@ -621,6 +621,7 @@ export const translations = {
       audienceChips: ["Potentielle kunder", "Beslutningstagere", "Mit eget netværk", "HR / rekruttering", "Samarbejdspartnere", "Fagfæller / branchefolk"],
       audienceAddPlaceholder: "Type a segment and press Enter…",
       audienceAddLabel: "Add",
+      audienceAddButton: "Write your own",
       sections: {
         sourceText: "Source material",
         sourceTextIntro: "Give the app something to work with. Add your website, LinkedIn, or other relevant links.",
@@ -1499,6 +1500,7 @@ export const translations = {
       audienceChips: ["Potentielle kunder", "Beslutningstagere", "Mit eget netværk", "HR / rekruttering", "Samarbejdspartnere", "Fagfæller / branchefolk"],
       audienceAddPlaceholder: "Skriv et segment og tryk Enter…",
       audienceAddLabel: "Tilføj",
+      audienceAddButton: "Skriv din egen",
       sections: {
         sourceText: "Kildemateriale",
         sourceTextIntro: "Giv appen noget at arbejde ud fra. Tilføj din hjemmeside eller andre relevante links.",
