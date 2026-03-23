@@ -71,88 +71,99 @@
   --font-sans: "DM Sans", sans-serif;
   --font-display: "Outfit", sans-serif;
 
-  --radius: 1rem;
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 3px);
-  --radius-lg: var(--radius);
+  --radius: 0.75rem;
+  --radius-sm: calc(var(--radius) - 4px);  /* 8px — buttons & inputs */
+  --radius-md: calc(var(--radius) - 2px);  /* 10px — medium surfaces */
+  --radius-lg: var(--radius);              /* 12px — cards            */
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
 }
 
 :root {
-  /* ── Backgrounds — Clean light (Notion / Linear light style) ── */
-  --background: 220 22% 95%;        /* very light blue-tinted white */
-  --foreground: 222 47% 8%;         /* near-black */
+  /* ── CLARITY Design System — Single source of truth ──────────────── */
+  /* bg_primary:   #F7F5F2 → HSL(36 24% 96%)  warm beige              */
+  /* bg_secondary: #FFFFFF → HSL(0 0% 100%)    card/surface white      */
+  /* text_primary: #1D1D1F → HSL(240 3% 12%)   near-black              */
+  /* text_secondary:#6B6B6B→ HSL(0 0% 42%)     muted grey              */
+  /* border:       #E5E2DD → HSL(36 16% 88%)   warm border             */
+  /* accent:       #4C6FFF → HSL(228 100% 65%) primary CTA             */
+  /* accent_hover: #3B5BDB → HSL(228 69% 55%)  hover                   */
+  /* success:      #2E7D32 → HSL(123 46% 34%)                          */
+  /* error:        #C62828 → HSL(0 66% 47%)                            */
+
+  --background: 36 24% 96%;
+  --foreground: 240 3% 12%;
 
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 5%;
-  --card-border: 220 13% 84%;
+  --card-foreground: 240 3% 12%;
+  --card-border: 36 16% 88%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 5%;
-  --popover-border: 220 13% 84%;
+  --popover-foreground: 240 3% 12%;
+  --popover-border: 36 16% 88%;
 
-  /* ── Primary — blue CTAs, active states, links ── */
-  --primary: 221 83% 55%;
+  /* ── Primary — #4C6FFF CTAs ── */
+  --primary: 228 100% 65%;
   --primary-foreground: 0 0% 100%;
-  --primary-border: 221 83% 45%;
+  --primary-border: 228 69% 55%;
 
   /* ── Secondary ── */
-  --secondary: 220 14% 92%;
-  --secondary-foreground: 222 47% 5%;
-  --secondary-border: 220 13% 82%;
+  --secondary: 36 15% 93%;
+  --secondary-foreground: 240 3% 12%;
+  --secondary-border: 36 16% 86%;
 
-  --muted: 220 14% 93%;
-  --muted-foreground: 220 20% 22%;   /* very dark gray — high contrast secondary text */
-  --muted-border: 220 13% 84%;
+  --muted: 36 12% 93%;
+  --muted-foreground: 0 0% 42%;
+  --muted-border: 36 16% 88%;
 
-  /* ── Accent ── */
-  --accent: 220 14% 91%;
-  --accent-foreground: 222 47% 5%;
-  --accent-border: 220 13% 80%;
+  /* ── Accent (hover states, subtle highlights) ── */
+  --accent: 36 15% 91%;
+  --accent-foreground: 240 3% 12%;
+  --accent-border: 36 16% 84%;
 
-  /* ── Sidebar — slightly darker than background ── */
-  --sidebar: 220 18% 92%;
+  /* ── Sidebar — slightly warmer than bg ── */
+  --sidebar: 36 16% 93%;
 
-  /* ── Brand = Primary blue ── */
-  --brand: 221 83% 55%;
+  /* ── Brand = #4C6FFF (same as primary) ── */
+  --brand: 228 100% 65%;
   --brand-foreground: 0 0% 100%;
-  --brand-muted: 221 80% 94%;
-  --brand-border: 221 70% 80%;
+  --brand-muted: 228 100% 94%;
+  --brand-border: 228 80% 80%;
 
-  /* ── Upgrade = Amber (paywall only) ── */
+  /* ── Upgrade = Amber (paywall moments only) ── */
   --upgrade: 38 92% 48%;
   --upgrade-foreground: 0 0% 100%;
   --upgrade-muted: 38 90% 93%;
   --upgrade-border: 38 80% 78%;
 
-  /* ── Highlight = Indigo ── */
-  --highlight: 239 84% 60%;
+  /* ── Highlight = brand-adjacent indigo ── */
+  --highlight: 228 100% 65%;
   --highlight-foreground: 0 0% 100%;
-  --highlight-muted: 239 80% 94%;
-  --highlight-border: 239 70% 80%;
+  --highlight-muted: 228 100% 94%;
+  --highlight-border: 228 80% 80%;
 
-  /* ── Success ── */
-  --success: 160 60% 35%;
+  /* ── Success — #2E7D32 ── */
+  --success: 123 46% 34%;
   --success-foreground: 0 0% 100%;
-  --success-muted: 160 55% 91%;
-  --success-border: 160 50% 72%;
+  --success-muted: 123 40% 92%;
+  --success-border: 123 35% 68%;
 
-  /* ── Destructive ── */
-  --destructive: 0 72% 51%;
+  /* ── Destructive — #C62828 ── */
+  --destructive: 0 66% 47%;
   --destructive-foreground: 0 0% 100%;
-  --destructive-border: 0 72% 42%;
+  --destructive-border: 0 66% 38%;
 
-  --border: 220 13% 88%;
-  --input: 220 13% 91%;
-  --ring: 221 83% 55%;
+  --border: 36 16% 88%;
+  --input: 0 0% 100%;
+  --ring: 228 100% 65%;
 
-  --radius: 1rem;
+  /* ── Radius: buttons/inputs 8px, cards 12px ── */
+  --radius: 0.75rem;
 
-  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.07), 0 1px 2px -1px rgb(0 0 0 / 0.05);
-  --shadow: 0 2px 5px 0 rgb(0 0 0 / 0.09), 0 1px 3px -1px rgb(0 0 0 / 0.07);
-  --shadow-md: 0 4px 10px -1px rgb(0 0 0 / 0.09), 0 2px 5px -2px rgb(0 0 0 / 0.06);
-  --shadow-lg: 0 12px 20px -3px rgb(0 0 0 / 0.10), 0 5px 8px -4px rgb(0 0 0 / 0.06);
+  --shadow-sm: 0 1px 3px 0 rgb(0 0 0 / 0.06), 0 1px 2px -1px rgb(0 0 0 / 0.04);
+  --shadow: 0 2px 5px 0 rgb(0 0 0 / 0.07), 0 1px 3px -1px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 4px 10px -1px rgb(0 0 0 / 0.08), 0 2px 5px -2px rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 12px 20px -3px rgb(0 0 0 / 0.09), 0 5px 8px -4px rgb(0 0 0 / 0.05);
 
   --opaque-button-border-intensity: -8;
   --sidebar-primary-border: hsl(var(--primary));
@@ -170,8 +181,6 @@
     font-size: 15px;
     line-height: 1.6;
     background-color: hsl(var(--background));
-    background-image: radial-gradient(hsl(220 20% 88% / 0.55) 1px, transparent 1px);
-    background-size: 24px 24px;
   }
 
   p, span, label, li, td, th {
