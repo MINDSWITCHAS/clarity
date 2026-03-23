@@ -592,7 +592,7 @@ export const translations = {
       create: "Create role",
       saving: "Saving…",
       autoSaveError: "Could not save",
-      audienceChips: ["Leaders", "Decision-makers", "B2B companies", "Senior executives", "HR teams", "Marketing teams", "Entrepreneurs", "Consumers", "Job seekers", "Small businesses", "Networks", "Students"],
+      audienceChips: ["Potentielle kunder", "Beslutningstagere", "Mit eget netværk", "HR / rekruttering", "Samarbejdspartnere", "Fagfæller / branchefolk"],
       audienceAddPlaceholder: "Type a segment and press Enter…",
       audienceAddLabel: "Add",
       sections: {
@@ -1379,7 +1379,7 @@ export const translations = {
       create: "Opret rolle",
       saving: "Gemmer…",
       autoSaveError: "Kunne ikke gemme",
-      audienceChips: ["Ledere", "Beslutningstagere", "B2B-virksomheder", "Topledere", "HR-teams", "Marketingteams", "Iværksættere", "Forbrugere", "Jobsøgende", "Mindre virksomheder", "Netværk", "Studerende"],
+      audienceChips: ["Potentielle kunder", "Beslutningstagere", "Mit eget netværk", "HR / rekruttering", "Samarbejdspartnere", "Fagfæller / branchefolk"],
       audienceAddPlaceholder: "Skriv et segment og tryk Enter…",
       audienceAddLabel: "Tilføj",
       sections: {
