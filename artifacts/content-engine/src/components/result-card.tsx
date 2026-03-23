@@ -943,10 +943,9 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
           >
             <div className="flex items-center gap-2">
               <Zap className="w-3.5 h-3.5 text-upgrade shrink-0" />
-              <span className="text-[11px] font-semibold uppercase tracking-widest text-upgrade/80">
+              <span className="text-[11px] font-semibold text-upgrade/80">
                 {rc.hookOptions}
               </span>
-              <span className="text-[10px] text-upgrade/50 font-medium">{Math.min(hooks.length, 4)}</span>
             </div>
             {hooksExpanded
               ? <ChevronUp className="w-3.5 h-3.5 text-upgrade/50" />
