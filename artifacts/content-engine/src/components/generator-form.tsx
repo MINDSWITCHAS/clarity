@@ -28,7 +28,6 @@ import {
   Zap,
   LayoutTemplate,
   Layers,
-  Info,
   Lock,
   ArrowRight,
 } from "lucide-react";
@@ -40,50 +39,12 @@ import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { useI18n } from "@/i18n/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { BrainpoolingPanel } from "@/components/brainpooling-panel";
+import { InfoModal } from "@/components/info-modal";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-function InfoPopover({ content }: { content: string }) {
-  const [open, setOpen] = useState(false);
-  const lines = content.split('\n');
-  return (
-    <div className="relative inline-block">
-      <button
-        type="button"
-        onClick={(e) => { e.stopPropagation(); setOpen((v) => !v); }}
-        className="w-5 h-5 rounded-full bg-muted/70 hover:bg-muted text-muted-foreground/50 hover:text-muted-foreground flex items-center justify-center transition-colors shrink-0"
-        aria-label="Info"
-      >
-        <Info className="w-3.5 h-3.5" />
-      </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -4, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.97 }}
-            transition={{ duration: 0.15 }}
-            className="absolute left-0 top-7 z-50 w-72 max-w-[calc(100vw-2rem)] px-4 py-3.5 bg-card border border-border/60 rounded-2xl shadow-lg"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setOpen(false)}
-              className="absolute top-3 right-3 text-muted-foreground/40 hover:text-muted-foreground transition-colors"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-            <div className="space-y-1.5 text-xs text-muted-foreground leading-relaxed pr-4">
-              {lines.map((line, i) => line ? <p key={i}>{line}</p> : <div key={i} className="h-1" />)}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
 
 const OUTPUT_TYPES = [
   { id: "content_pack", label: "Content Pack", icon: Package2, noVariations: true, description: "All formats in one output" },
@@ -401,6 +362,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               <span className="text-sm font-semibold text-foreground/90">
                 {t.form.steps.referenceFiles}
               </span>
+              <InfoModal title={t.infoModals.fields.kildemateriale.title} body={t.infoModals.fields.kildemateriale.body} />
               <span className="text-xs text-muted-foreground font-normal">
                 · {t.form.steps.closingStyleBadge}
               </span>
@@ -570,6 +532,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.lengthLabel}
               </span>
+              <InfoModal title={t.infoModals.fields.laengde.title} body={t.infoModals.fields.laengde.body} />
             </div>
             <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
               {t.form.lengthHelper}

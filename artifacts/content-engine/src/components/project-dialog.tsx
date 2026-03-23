@@ -508,9 +508,9 @@ export function ProjectDialog({
   const isGenerating = genStatus === "loading";
 
   const fieldDefs = [
-    { key: "purpose" as const, minH: "min-h-[140px]" },
-    { key: "toneOfVoice" as const, minH: "min-h-[130px]" },
-    { key: "audience" as const, minH: "min-h-[130px]" },
+    { key: "purpose" as const, minH: "min-h-[140px]", infoKey: "hvadLaverDu" as const },
+    { key: "toneOfVoice" as const, minH: "min-h-[130px]", infoKey: "hvordanLyderDu" as const },
+    { key: "audience" as const, minH: "min-h-[130px]", infoKey: "primaerMaalgruppe" as const },
   ] as const;
 
   const modeButtons = [
@@ -567,9 +567,12 @@ export function ProjectDialog({
           <div className="px-6 py-5 space-y-6">
             {/* Brand name — always first */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {pd.brandNameLabel}
-              </Label>
+              <div className="flex items-center gap-1.5">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {pd.brandNameLabel}
+                </Label>
+                <InfoModal title={t.infoModals.fields.navnPaaRolle.title} body={t.infoModals.fields.navnPaaRolle.body} />
+              </div>
               <Input
                 placeholder={pd.brandNamePlaceholder}
                 {...form.register("name")}
@@ -584,11 +587,12 @@ export function ProjectDialog({
 
             {/* Market selection — Dansk / International / begge */}
             <div className="space-y-1.5">
-              <div className="flex items-baseline gap-2">
+              <div className="flex items-center gap-1.5">
                 <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {pd.marketsLabel}
                 </Label>
-                <span className="text-[10px] text-muted-foreground/50 normal-case tracking-normal font-normal">
+                <InfoModal title={t.infoModals.fields.primaertMarked.title} body={t.infoModals.fields.primaertMarked.body} />
+                <span className="text-[10px] text-muted-foreground/50 normal-case tracking-normal font-normal ml-1">
                   {pd.marketsHint}
                 </span>
               </div>
@@ -822,9 +826,12 @@ export function ProjectDialog({
                   const pdExt = pd as typeof pd & { audienceChips: readonly string[]; audienceAddPlaceholder: string };
                   return (
                     <div key={f.key} className="space-y-1.5">
-                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        {fieldT.label}
-                      </Label>
+                      <div className="flex items-center gap-1.5">
+                        <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                          {fieldT.label}
+                        </Label>
+                        <InfoModal title={t.infoModals.fields[f.infoKey].title} body={t.infoModals.fields[f.infoKey].body} />
+                      </div>
                       {/* Chips row: predefined toggles + custom chips + plus button */}
                       <div className="flex flex-wrap gap-1.5 items-center">
                         {(pdExt.audienceChips as readonly string[]).map((chip) => {
@@ -896,9 +903,12 @@ export function ProjectDialog({
                 }
                 return (
                   <div key={f.key} className="space-y-1.5">
-                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      {fieldT.label}
-                    </Label>
+                    <div className="flex items-center gap-1.5">
+                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {fieldT.label}
+                      </Label>
+                      <InfoModal title={t.infoModals.fields[f.infoKey].title} body={t.infoModals.fields[f.infoKey].body} />
+                    </div>
                     <Textarea
                       placeholder={fieldT.placeholder}
                       className={`${f.minH} resize-y bg-background leading-relaxed text-sm placeholder:text-muted-foreground/35`}

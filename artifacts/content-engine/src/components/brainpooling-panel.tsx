@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { RotateCcw, X, Pencil, ArrowRight } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/use-i18n";
+import { InfoModal } from "@/components/info-modal";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { motion, AnimatePresence } from "framer-motion";
@@ -451,9 +452,12 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false, language, 
 
         {/* Field 4: Stil — chips + custom */}
         <div>
-          <label className="block text-sm font-semibold text-foreground mb-1">
-            {fields.stil}
-          </label>
+          <div className="flex items-center gap-1.5 mb-1">
+            <label className="text-sm font-semibold text-foreground">
+              {fields.stil}
+            </label>
+            <InfoModal title={t.infoModals.fields.stil.title} body={t.infoModals.fields.stil.body} />
+          </div>
           <p className="text-xs text-muted-foreground mb-2.5">{fields.stil_help}</p>
           <ChipSelector
             chips={tb.stilChips as unknown as string[]}
@@ -499,9 +503,12 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false, language, 
 
         {/* Field 5: Undgå dette — chips + custom */}
         <div>
-          <label className="block text-sm font-semibold text-foreground mb-1">
-            {fields.undgaa_dette}
-          </label>
+          <div className="flex items-center gap-1.5 mb-1">
+            <label className="text-sm font-semibold text-foreground">
+              {fields.undgaa_dette}
+            </label>
+            <InfoModal title={t.infoModals.fields.undgaaDette.title} body={t.infoModals.fields.undgaaDette.body} />
+          </div>
           <p className="text-xs text-muted-foreground mb-2.5">{fields.undgaa_dette_help}</p>
           <ChipSelector
             chips={tb.undgaaChips as unknown as string[]}

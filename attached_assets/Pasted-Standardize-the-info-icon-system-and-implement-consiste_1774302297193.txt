@@ -1,0 +1,167 @@
+Standardize the info icon system and implement consistent infobox behavior across the entire UI.
+
+GLOBAL UI REQUIREMENTS
+- Use the same info icon everywhere
+- The icon must be a circle with a lowercase "i" inside
+- Same size, same shape, same spacing, same visual style in all places
+- Add a slightly stronger color so it is obvious that the icon is clickable
+- Add hover state and pointer cursor
+- Keep the icon clean and simple, but clearly interactive
+- Place it consistently next to the relevant field label
+
+INFOBOX BEHAVIOR
+- Clicking the info icon opens an infobox/modal
+- The infobox must be centered on screen
+- The infobox must NOT have an internal scroll area
+- The infobox must expand naturally to fit the content
+- Make the infobox as large as needed, within the available viewport
+- Prioritize readability over fixed height
+- Keep padding generous and consistent
+- Use the same infobox component everywhere
+- Same styling, same spacing, same close behavior across all fields
+
+CONTENT RULES
+- Each field must have its own fixed help text
+- The texts below are locked and should be inserted exactly as the infobox content for the matching fields
+
+INFOBOX CONTENT
+
+1. Navn på rolle
+Her skriver du virksomhedens navn, produktkategori eller dit eget navn.
+
+Eksempler:
+- Nodi A/S
+- BMW A/S
+- Dorte – LinkedIn
+
+Hold det kort og genkendeligt.
+
+2. Hvad laver du
+Beskriv kort hvad du laver, og hvad du hjælper med. Det skal være konkret, så man hurtigt forstår din rolle.
+
+Eksempler:
+- Jeg er salgskonsulent og hjælper virksomheder med at strukturere deres salgsarbejde
+- Mit konsulentfirma hjælper SMV’er med at skabe struktur i deres salgsindsats
+- Vi laver IT-support for små og mellemstore virksomheder
+- Talk A/S laver kreativ kommunikation for virksomheder i medicinalbranchen
+- Jeg driver en blomsterbutik med fokus på sæson og lokale kunder
+- Jeg er nyuddannet og søger mit første job
+
+Undgå brede formuleringer som “vi skaber værdi” eller “vi er passionerede”.
+
+3. Hvordan lyder du
+Beskriv hvordan du skriver og taler. Det påvirker hele teksten, så det er vigtigt at være tydelig.
+
+Eksempler:
+- Professionel og direkte
+- Uformel og jordnær
+- Skarp og holdningsbaseret
+- Tryg og rådgivende
+
+Du må gerne kombinere 2–3 ord, men undgå at skrive for meget.
+
+Undgå uklare beskrivelser som “god tone” eller “professionel kommunikation”.
+
+4. Primært marked
+Beskriv hvem du arbejder med, og hvor de befinder sig. Det gør teksten mere præcis og relevant.
+
+Eksempler:
+- SMV’er i Danmark
+- Industrivirksomheder i Norden
+- Lokale kunder i Næstved og omegn
+- Internationale virksomheder i medicinalbranchen
+
+Vær så konkret som muligt — undgå “alle virksomheder”.
+
+5. Primær målgruppe
+Beskriv hvem du vil ramme med dit opslag. Det er ikke alle — det er en bestemt type person.
+
+Hvis du prøver at ramme alle, rammer du ingen. Jo skarpere du kan segmentere din målgruppe, jo bedre bliver din tekst.
+
+Eksempler:
+- Salgschefer med erfaring fra produktionsvirksomheder i metalindustrien
+- Ejerledere i mindre håndværksvirksomheder
+- Nyuddannede cand.merc.-profiler med interesse for B2B-salg
+- Butikschefer i kædebaseret detailhandel
+
+Vær konkret omkring erfaring, branche og niveau.
+
+Undgå formuleringer som “alle”, “bred målgruppe” eller “virksomheder generelt”.
+
+6. Kildemateriale
+Her indsætter du det materiale, teksten skal tage udgangspunkt i. Det kan være alt fra rå noter til tekst fra en hjemmeside.
+
+Det bruges som inspiration — ikke til at blive kopieret direkte. Hvis du indsætter tekst fra en anden virksomhed, bliver navne og formuleringer ikke genbrugt.
+
+Eksempler:
+- Tekst fra virksomhedens hjemmeside
+- Noter fra møde eller kundesamtale
+- Udkast til jobbeskrivelse
+- Punkter om rolle, ansvar og krav
+
+Godt kildemateriale gør teksten mere præcis. Dårligt eller rodet input giver et svagere resultat.
+
+Undgå:
+- At indsætte hele dokumenter uden retning
+- Tekst du ikke selv forstår eller kan stå på mål for
+
+7. Stil
+Her vælger du, hvordan teksten skal lyde.
+
+Du kan vælge mellem de eksisterende ord, men du må også gerne tilføje dine egne. Det er ofte her, du gør teksten mere præcis.
+
+Eksempler:
+- Direkte
+- Professionel
+- Skarp
+- Uformel
+- Inspirerende
+
+Egne eksempler:
+- Lige ud af posen
+- Fokus på æstetik og detaljer
+- Tæt på kunden
+- Med kommercielt fokus
+- Energisk og fremadrettet
+- Rolig og tillidsvækkende
+
+Du må gerne kombinere flere, men undgå for mange — 2–4 er typisk nok.
+
+8. Længde
+Her vælger du, hvor lang teksten skal være.
+
+Kort tekst:
+God til hurtige opslag og korte formater.
+
+Mellem længde:
+Den mest brugte. Giver både overblik og lidt forklaring.
+
+Lang tekst:
+God hvis du har noget vigtigt at forklare, og hvis teksten stadig er let at læse.
+
+Vælg længde ud fra målgruppe, kanal og hvor komplekst dit budskab er.
+
+9. Undgå dette
+Her skriver du, hvad teksten ikke må indeholde. Det bruger du til at styre retningen og undgå fejl.
+
+Du kan fx bruge det til at undgå:
+- Konkurrentnavne eller andre virksomheder
+- Politisk eller religiøst indhold
+- Floskler og buzzwords
+- For generiske formuleringer
+- Ting der ikke passer til din målgruppe
+
+Eksempler:
+- Undgå at nævne andre virksomheder eller brands
+- Undgå corporate-sprog og standardjobopslag
+- Undgå at skrive for bredt
+- Undgå bestemte ord eller formuleringer
+
+Jo mere konkret du er, jo bedre styrer du teksten.
+
+FINAL GOAL
+- Make all info icons feel clearly clickable
+- Make all infoboxes consistent
+- Make the infoboxes large, centered, readable, and non-scrollable
+- Ensure the locked guidance texts above are used exactly for the matching fields
+- The whole experience should feel intentional, helpful, and visually consistent

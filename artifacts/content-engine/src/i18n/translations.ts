@@ -775,6 +775,44 @@ export const translations = {
         body: "A brand guide collects the visual rules for your brand — logo, colours, typography, and image style.",
         secondary: "No brand guide yet? That's fine. You can always add it later.",
       },
+      fields: {
+        navnPaaRolle: {
+          title: "Role name",
+          body: "Write the company name, product category, or your own name.\n\nExamples:\n- Nodi A/S\n- BMW A/S\n- Dorte – LinkedIn\n\nKeep it short and recognisable.",
+        },
+        hvadLaverDu: {
+          title: "What you do",
+          body: "Describe briefly what you do and what you help with. Be specific so people quickly understand your role.\n\nExamples:\n- I am a sales consultant helping companies structure their sales work\n- My consulting firm helps SMEs create structure in their sales effort\n- We provide IT support for small and medium-sized businesses\n- Talk A/S creates creative communications for companies in the pharmaceutical industry\n- I run a flower shop focused on seasonal and local customers\n- I am a recent graduate looking for my first job\n\nAvoid broad statements like \"we create value\" or \"we are passionate\".",
+        },
+        hvordanLyderDu: {
+          title: "Your tone of voice",
+          body: "Describe how you write and speak. It affects the entire text, so it is important to be clear.\n\nExamples:\n- Professional and direct\n- Informal and down-to-earth\n- Sharp and opinionated\n- Reassuring and advisory\n\nYou can combine 2–3 words, but avoid writing too much.\n\nAvoid vague descriptions like \"good tone\" or \"professional communication\".",
+        },
+        primaertMarked: {
+          title: "Primary market",
+          body: "Describe who you work with and where they are located. This makes the text more precise and relevant.\n\nExamples:\n- SMEs in Denmark\n- Industrial companies in the Nordics\n- Local customers in and around Næstved\n- International companies in the pharmaceutical sector\n\nBe as specific as possible — avoid \"all companies\".",
+        },
+        primaerMaalgruppe: {
+          title: "Primary target audience",
+          body: "Describe who you want to reach with your post. It is not everyone — it is a specific type of person.\n\nIf you try to reach everyone, you reach no one. The sharper you can segment your audience, the better your text.\n\nExamples:\n- Sales managers with experience from manufacturing companies in the metal industry\n- Owner-managed businesses in small trades\n- Recent MSc graduates with an interest in B2B sales\n- Store managers in chain-based retail\n\nBe specific about experience, industry, and seniority.\n\nAvoid phrases like \"everyone\", \"broad audience\" or \"companies in general\".",
+        },
+        kildemateriale: {
+          title: "Source material",
+          body: "Paste the material the text should be based on. It can be anything from raw notes to text from a website.\n\nIt is used as inspiration — not to be copied directly. If you paste text from another company, names and phrases will not be reused.\n\nExamples:\n- Text from the company website\n- Notes from a meeting or client conversation\n- Draft job description\n- Points about role, responsibilities, and requirements\n\nGood source material makes the text more precise. Poor or messy input gives a weaker result.\n\nAvoid:\n- Pasting entire documents without direction\n- Text you do not understand or cannot stand behind",
+        },
+        stil: {
+          title: "Style",
+          body: "Here you choose how the text should sound.\n\nYou can choose from the existing words, but you are also welcome to add your own. This is often where you make the text more precise.\n\nExamples:\n- Direct\n- Professional\n- Sharp\n- Informal\n- Inspiring\n\nYour own examples:\n- Straight to the point\n- Focus on aesthetics and detail\n- Close to the customer\n- With a commercial focus\n- Energetic and forward-looking\n- Calm and trust-building\n\nYou can combine several, but avoid too many — 2–4 is typically enough.",
+        },
+        laengde: {
+          title: "Length",
+          body: "Here you choose how long the text should be.\n\nShort text:\nGood for quick posts and short formats.\n\nMedium length:\nThe most commonly used. Gives both overview and a little explanation.\n\nLong text:\nGood if you have something important to explain, and if the text is still easy to read.\n\nChoose length based on audience, channel, and how complex your message is.",
+        },
+        undgaaDette: {
+          title: "Avoid this",
+          body: "Write what the text must not contain. Use this to steer the direction and avoid mistakes.\n\nYou can use it to avoid:\n- Competitor names or other companies\n- Political or religious content\n- Clichés and buzzwords\n- Overly generic formulations\n- Things that do not fit your audience\n\nExamples:\n- Avoid mentioning other companies or brands\n- Avoid corporate language and standard job ads\n- Avoid writing too broadly\n- Avoid certain words or phrases\n\nThe more specific you are, the better you control the text.",
+        },
+      },
     },
     profile: {
       title: "My account",
@@ -1590,6 +1628,44 @@ export const translations = {
         title: "Designmanual",
         body: "En designmanual samler de visuelle regler for dit brand — logo, farver, typografi og billedstil.",
         secondary: "Har du ikke en designmanual endnu, er det helt fint. Du kan altid tilføje den senere.",
+      },
+      fields: {
+        navnPaaRolle: {
+          title: "Navn på rolle",
+          body: "Her skriver du virksomhedens navn, produktkategori eller dit eget navn.\n\nEksempler:\n- Nodi A/S\n- BMW A/S\n- Dorte – LinkedIn\n\nHold det kort og genkendeligt.",
+        },
+        hvadLaverDu: {
+          title: "Hvad laver du",
+          body: "Beskriv kort hvad du laver, og hvad du hjælper med. Det skal være konkret, så man hurtigt forstår din rolle.\n\nEksempler:\n- Jeg er salgskonsulent og hjælper virksomheder med at strukturere deres salgsarbejde\n- Mit konsulentfirma hjælper SMV'er med at skabe struktur i deres salgsindsats\n- Vi laver IT-support for små og mellemstore virksomheder\n- Talk A/S laver kreativ kommunikation for virksomheder i medicinalbranchen\n- Jeg driver en blomsterbutik med fokus på sæson og lokale kunder\n- Jeg er nyuddannet og søger mit første job\n\nUndgå brede formuleringer som \"vi skaber værdi\" eller \"vi er passionerede\".",
+        },
+        hvordanLyderDu: {
+          title: "Hvordan lyder du",
+          body: "Beskriv hvordan du skriver og taler. Det påvirker hele teksten, så det er vigtigt at være tydelig.\n\nEksempler:\n- Professionel og direkte\n- Uformel og jordnær\n- Skarp og holdningsbaseret\n- Tryg og rådgivende\n\nDu må gerne kombinere 2–3 ord, men undgå at skrive for meget.\n\nUndgå uklare beskrivelser som \"god tone\" eller \"professionel kommunikation\".",
+        },
+        primaertMarked: {
+          title: "Primært marked",
+          body: "Beskriv hvem du arbejder med, og hvor de befinder sig. Det gør teksten mere præcis og relevant.\n\nEksempler:\n- SMV'er i Danmark\n- Industrivirksomheder i Norden\n- Lokale kunder i Næstved og omegn\n- Internationale virksomheder i medicinalbranchen\n\nVær så konkret som muligt — undgå \"alle virksomheder\".",
+        },
+        primaerMaalgruppe: {
+          title: "Primær målgruppe",
+          body: "Beskriv hvem du vil ramme med dit opslag. Det er ikke alle — det er en bestemt type person.\n\nHvis du prøver at ramme alle, rammer du ingen. Jo skarpere du kan segmentere din målgruppe, jo bedre bliver din tekst.\n\nEksempler:\n- Salgschefer med erfaring fra produktionsvirksomheder i metalindustrien\n- Ejerledere i mindre håndværksvirksomheder\n- Nyuddannede cand.merc.-profiler med interesse for B2B-salg\n- Butikschefer i kædebaseret detailhandel\n\nVær konkret omkring erfaring, branche og niveau.\n\nUndgå formuleringer som \"alle\", \"bred målgruppe\" eller \"virksomheder generelt\".",
+        },
+        kildemateriale: {
+          title: "Kildemateriale",
+          body: "Her indsætter du det materiale, teksten skal tage udgangspunkt i. Det kan være alt fra rå noter til tekst fra en hjemmeside.\n\nDet bruges som inspiration — ikke til at blive kopieret direkte. Hvis du indsætter tekst fra en anden virksomhed, bliver navne og formuleringer ikke genbrugt.\n\nEksempler:\n- Tekst fra virksomhedens hjemmeside\n- Noter fra møde eller kundesamtale\n- Udkast til jobbeskrivelse\n- Punkter om rolle, ansvar og krav\n\nGodt kildemateriale gør teksten mere præcis. Dårligt eller rodet input giver et svagere resultat.\n\nUndgå:\n- At indsætte hele dokumenter uden retning\n- Tekst du ikke selv forstår eller kan stå på mål for",
+        },
+        stil: {
+          title: "Stil",
+          body: "Her vælger du, hvordan teksten skal lyde.\n\nDu kan vælge mellem de eksisterende ord, men du må også gerne tilføje dine egne. Det er ofte her, du gør teksten mere præcis.\n\nEksempler:\n- Direkte\n- Professionel\n- Skarp\n- Uformel\n- Inspirerende\n\nEgne eksempler:\n- Lige ud af posen\n- Fokus på æstetik og detaljer\n- Tæt på kunden\n- Med kommercielt fokus\n- Energisk og fremadrettet\n- Rolig og tillidsvækkende\n\nDu må gerne kombinere flere, men undgå for mange — 2–4 er typisk nok.",
+        },
+        laengde: {
+          title: "Længde",
+          body: "Her vælger du, hvor lang teksten skal være.\n\nKort tekst:\nGod til hurtige opslag og korte formater.\n\nMellem længde:\nDen mest brugte. Giver både overblik og lidt forklaring.\n\nLang tekst:\nGod hvis du har noget vigtigt at forklare, og hvis teksten stadig er let at læse.\n\nVælg længde ud fra målgruppe, kanal og hvor komplekst dit budskab er.",
+        },
+        undgaaDette: {
+          title: "Undgå dette",
+          body: "Her skriver du, hvad teksten ikke må indeholde. Det bruger du til at styre retningen og undgå fejl.\n\nDu kan fx bruge det til at undgå:\n- Konkurrentnavne eller andre virksomheder\n- Politisk eller religiøst indhold\n- Floskler og buzzwords\n- For generiske formuleringer\n- Ting der ikke passer til din målgruppe\n\nEksempler:\n- Undgå at nævne andre virksomheder eller brands\n- Undgå corporate-sprog og standardjobopslag\n- Undgå at skrive for bredt\n- Undgå bestemte ord eller formuleringer\n\nJo mere konkret du er, jo bedre styrer du teksten.",
+        },
       },
     },
     profile: {

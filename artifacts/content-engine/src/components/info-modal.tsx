@@ -1,11 +1,6 @@
 import { useState } from "react";
-import { Info } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { X } from "lucide-react";
 import { useI18n } from "@/i18n/use-i18n";
 
 interface InfoModalProps {
@@ -15,57 +10,99 @@ interface InfoModalProps {
   className?: string;
 }
 
+function renderBody(body: string) {
+  const lines = body.split("\n");
+  const nodes: React.ReactNode[] = [];
+  let bulletBuffer: string[] = [];
+  let k = 0;
+
+  const flushBullets = () => {
+    if (!bulletBuffer.length) return;
+    nodes.push(
+      <ul key={`ul-${k++}`} className="space-y-1.5 ml-0.5 mt-0.5">
+        {bulletBuffer.map((b, i) => (
+          <li key={i} className="flex items-start gap-2 text-[13px] text-foreground/75 leading-relaxed">
+            <span className="mt-[6px] w-1.5 h-1.5 rounded-full bg-brand/60 shrink-0" />
+            <span>{b}</span>
+          </li>
+        ))}
+      </ul>
+    );
+    bulletBuffer = [];
+  };
+
+  for (const line of lines) {
+    if (line === "") {
+      flushBullets();
+      continue;
+    }
+    if (line.startsWith("- ")) {
+      bulletBuffer.push(line.slice(2));
+    } else if (line.endsWith(":") && line.length < 40) {
+      flushBullets();
+      nodes.push(
+        <p key={k++} className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/55 pt-1">
+          {line}
+        </p>
+      );
+    } else {
+      flushBullets();
+      nodes.push(
+        <p key={k++} className="text-[13px] text-foreground/75 leading-relaxed">
+          {line}
+        </p>
+      );
+    }
+  }
+  flushBullets();
+  return nodes;
+}
+
 export function InfoModal({ title, body, secondary, className }: InfoModalProps) {
   const [open, setOpen] = useState(false);
   const { t } = useI18n();
 
   return (
     <>
-      {/*
-        Info trigger button — single source of truth for all info icons in the app.
-
-        Design rules:
-        - No outer border on the button → avoids double-ring with Info SVG's own circle
-        - Info icon is 16px (w-4 h-4) — large enough for the "i" to be clearly legible
-        - Button is 20px (w-5 h-5) — comfortable click target around the icon
-        - Soft brand blue at rest, full brand blue on hover + subtle bg highlight
-        - No layout shift on hover (all changes are color/bg only)
-        - cursor-pointer explicit, focus-visible ring for keyboard accessibility
-      */}
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={(e) => {
+          e.stopPropagation();
+          setOpen(true);
+        }}
         aria-label={t.infoModals.readMore}
         title={title}
         className={[
-          "inline-flex items-center justify-center w-5 h-5 rounded-full shrink-0 cursor-pointer",
-          "text-brand/45",
-          "hover:text-brand hover:bg-brand/10",
+          "inline-flex items-center justify-center w-[18px] h-[18px] rounded-full shrink-0 cursor-pointer select-none",
+          "border-[1.5px] border-foreground/30 text-foreground/45",
+          "hover:border-brand hover:text-brand hover:bg-brand/5",
           "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-1",
-          "transition-colors duration-150",
+          "transition-all duration-150 text-[10px] font-bold leading-none",
           className ?? "",
         ].join(" ")}
       >
-        <Info className="w-4 h-4" />
+        i
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-sm rounded-2xl p-0 overflow-hidden border-border/60 shadow-xl gap-0">
-          <div className="px-5 pt-5 pb-4 border-b border-border/40 flex items-center gap-2.5 pr-10">
-            <div className="w-7 h-7 rounded-xl bg-brand/10 flex items-center justify-center shrink-0">
-              <Info className="w-3.5 h-3.5 text-brand" />
-            </div>
-            <DialogTitle className="text-sm font-semibold text-foreground leading-tight">
+        <DialogContent className="max-w-[480px] w-full p-0 overflow-hidden bg-card border border-border/60 shadow-2xl rounded-2xl gap-0">
+          <div className="px-6 pt-5 pb-4 border-b border-border/40 flex items-center justify-between gap-4 pr-5">
+            <DialogTitle className="text-[15px] font-bold text-foreground leading-tight">
               {title}
             </DialogTitle>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="text-muted-foreground/35 hover:text-muted-foreground transition-colors shrink-0"
+            >
+              <X className="w-4 h-4" />
+            </button>
           </div>
 
-          <div className="px-5 py-4 space-y-3">
-            <DialogDescription className="text-[13px] text-foreground/80 leading-relaxed">
-              {body}
-            </DialogDescription>
+          <div className="px-6 py-5 space-y-2.5">
+            {renderBody(body)}
             {secondary && (
-              <p className="text-[12px] text-muted-foreground leading-relaxed border-t border-border/30 pt-3">
+              <p className="text-[12px] text-muted-foreground leading-relaxed border-t border-border/30 pt-3 mt-1">
                 {secondary}
               </p>
             )}
