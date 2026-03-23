@@ -15,11 +15,9 @@ export type RoleKey = "recruiter" | "consultant" | "coach" | "founder" | "websho
 export type DanishTemplateKey =
   | "konsulent"
   | "b2b"
-  | "ehandel"
-  | "jobsogende"
-  | "leder"
-  | "personligprofil"
-  | "lokalvirksomhed";
+  | "detailhandel"
+  | "kreativ"
+  | "jobsogende";
 
 export interface RolePrefills {
   purpose: string;
@@ -138,19 +136,21 @@ export const DANISH_TEMPLATES: Array<{
         "Jeg vil gerne ramme beslutningstagere, kunder og potentielle samarbejdspartnere, som har brug for min ekspertise.",
       brandGuidelines:
         "Undgå: for meget buzzword-sprog, for brede formuleringer og indhold uden konkret værdi.",
-      ctaStyle: "Afslut med en lavkonflikt invitation — 'Lyder det bekendt, så tag fat i mig' eller et tankevækkende spørgsmål.",
-      inputPlaceholder: "Indsæt noter, case-beskrivelser, indsigter eller idéer til dit næste opslag…",
+      ctaStyle:
+        "Afslut med en lavkonflikt invitation — 'Lyder det bekendt, så tag fat i mig' eller et tankevækkende spørgsmål.",
+      inputPlaceholder:
+        "Indsæt noter, case-beskrivelser, indsigter eller idéer til dit næste opslag…",
       demoInputText:
         "Mange virksomheder investerer i vækst, inden de har løst de strukturelle udfordringer, der begrænser skalerbarheden. I mit seneste arbejde med en kunde så vi, at uklar ejerskab, fragmenteret rapportering og svage prioriteringer bremsede væksten mere end markedet gjorde.",
     },
   },
   {
     key: "b2b",
-    name: "B2B",
+    name: "B2B virksomhed",
     tagline: "Services, tilbud og forretningsindhold",
     icon: "🤝",
     prefills: {
-      templateName: "B2B",
+      templateName: "B2B virksomhed",
       purpose:
         "Jeg kommunikerer hvad vi tilbyder, hvilken forretningsværdi vi skaber, og hvorfor vores løsning er relevant. Vi hjælper virksomheder med at løse konkrete forretningsudfordringer mere effektivt og med bedre resultater.",
       toneOfVoice: "Klar, kompetent, professionel og værdidrevet.",
@@ -167,12 +167,12 @@ export const DANISH_TEMPLATES: Array<{
     },
   },
   {
-    key: "ehandel",
-    name: "E-handel",
+    key: "detailhandel",
+    name: "Detailhandel",
     tagline: "Produktindhold og konvertering",
-    icon: "🛒",
+    icon: "🛍️",
     prefills: {
-      templateName: "E-handel",
+      templateName: "Detailhandel",
       purpose:
         "Jeg kommunikerer vores produkter, vores forskel, og hvorfor det er nemt og trygt at handle hos os. Vi gør det lettere for kunder at finde de rigtige produkter og føle sig trygge i deres køb.",
       toneOfVoice: "Enkel, tillidsvækkende, inspirerende og tydelig.",
@@ -189,14 +189,36 @@ export const DANISH_TEMPLATES: Array<{
     },
   },
   {
+    key: "kreativ",
+    name: "Kreativ / marketing",
+    tagline: "Idéer, kampagner og kreativt indhold",
+    icon: "🎨",
+    prefills: {
+      templateName: "Kreativ / marketing",
+      purpose:
+        "Jeg kommunikerer kreative idéer, kampagner og cases fra mit arbejde. Jeg hjælper med at gøre budskaber mere fængende, relevante og visuelt stærke.",
+      toneOfVoice: "Kreativ, engagerende, frisk og nytænkende — men aldrig tom.",
+      audience:
+        "Jeg vil gerne ramme kunder, følgere og samarbejdspartnere, der sætter pris på kreativitet og stærke budskaber.",
+      brandGuidelines:
+        "Undgå: generisk marketingsprog, tomme slogans og indhold uden konkret idé bag.",
+      ctaStyle:
+        "Afslut med en invitation til dialog, et engagement-spørgsmål eller et konkret næste skridt.",
+      inputPlaceholder:
+        "Indsæt kampagneidé, kreativ brief, case fra et projekt eller tanker om et emne…",
+      demoInputText:
+        "Den bedste kreative idé er ikke nødvendigvis den mest originale — det er den, der passer præcist til konteksten og rammer modtageren på det rigtige tidspunkt. Vi har arbejdet med en kampagne, der startede som en simpel observation og endte med at skabe markant mere engagement end alt vi havde testet før.",
+    },
+  },
+  {
     key: "jobsogende",
-    name: "Jobsøgende",
+    name: "Ledig / studerende",
     tagline: "Synlighed og personlig profil",
     icon: "🎯",
     prefills: {
-      templateName: "Jobsøgende",
+      templateName: "Ledig / studerende",
       purpose:
-        "Jeg kommunikerer hvem jeg er, hvad jeg kan, og hvilken værdi jeg kan skabe i mit næste job. Jeg viser hvordan mine erfaringer, kompetencer og resultater kan bruges i en konkret rolle eller virksomhed.",
+        "Jeg kommunikerer hvem jeg er, hvad jeg kan, og hvilken værdi jeg kan skabe i mit næste job eller studie. Jeg viser hvordan mine erfaringer, kompetencer og resultater kan bruges i en konkret rolle eller virksomhed.",
       toneOfVoice: "Professionel, personlig, skarp og troværdig.",
       audience:
         "Jeg vil gerne ramme arbejdsgivere, rekrutteringsansvarlige og relevante personer i mit netværk.",
@@ -208,72 +230,6 @@ export const DANISH_TEMPLATES: Array<{
         "Indsæt noter om din baggrund, kompetencer, resultater eller hvad du søger…",
       demoInputText:
         "Jeg har de seneste 5 år arbejdet med projektledelse i tech-branchen, primært med digital transformation og implementering af nye systemer. Jeg trives i rollen som bindeleddet mellem forretning og teknik.",
-    },
-  },
-  {
-    key: "leder",
-    name: "Leder",
-    tagline: "Lederskab, kultur og retning",
-    icon: "🧭",
-    prefills: {
-      templateName: "Leder",
-      purpose:
-        "Jeg kommunikerer mit lederskab, mine perspektiver og den retning jeg skaber for mennesker, kultur og resultater. Jeg skaber retning, prioritering og fremdrift, og hjælper teams og organisationer med at lykkes bedre.",
-      toneOfVoice: "Reflekteret, tydelig, rolig og autoritativ.",
-      audience:
-        "Jeg vil gerne ramme medarbejdere, ledere, netværk og andre professionelle, som følger mit arbejde og mine perspektiver.",
-      brandGuidelines:
-        "Undgå: floskler, selvhøjtidelig tone og abstrakte ledelsesbudskaber uden substans.",
-      ctaStyle:
-        "Afslut med en reflekteret pointe eller et direkte spørgsmål, der inviterer til dialog.",
-      inputPlaceholder:
-        "Indsæt refleksioner, strategiske tanker, teamerfaringer eller ledelsesperspektiver…",
-      demoInputText:
-        "Ledelse handler ofte om at sige nej. Ikke for at begrænse — men for at skabe plads til det, der virkelig betyder noget. Vi er blevet meget bedre til at eksekvere, siden vi begyndte at reducere kompleksitet frem for at tilføje initiativer.",
-    },
-  },
-  {
-    key: "personligprofil",
-    name: "Personlig profil",
-    tagline: "Personlig branding og stemme",
-    icon: "🌱",
-    prefills: {
-      templateName: "Personlig profil",
-      purpose:
-        "Jeg kommunikerer mine perspektiver, min faglighed og det jeg står for. Jeg gør komplekse emner mere forståelige og deler indhold, der skaber klarhed, inspiration eller handling.",
-      toneOfVoice: "Personlig, skarp, troværdig og let at forstå.",
-      audience:
-        "Jeg vil gerne ramme mennesker, som kan få værdi af min viden, mine erfaringer og min måde at tænke på.",
-      brandGuidelines:
-        "Undgå: kunstig ekspert-tone, for meget afstand og indhold uden personlig retning.",
-      ctaStyle:
-        "Afslut med et reflekterende spørgsmål eller en personlig invitation til at forbinde.",
-      inputPlaceholder:
-        "Indsæt dine tanker, perspektiver, erfaringer eller et emne du gerne vil skrive om…",
-      demoInputText:
-        "Mange finder det svært at skrive om sig selv. Ikke fordi de mangler noget at sige, men fordi de ikke ved, hvordan de skal pakke det ind. Det bedste content starter ofte med ét konkret punkt — ikke en hel livshistorie.",
-    },
-  },
-  {
-    key: "lokalvirksomhed",
-    name: "Lokal virksomhed",
-    tagline: "Lokal synlighed og kundekontakt",
-    icon: "🏪",
-    prefills: {
-      templateName: "Lokal virksomhed",
-      purpose:
-        "Jeg kommunikerer hvem vi er, hvad vi tilbyder, og hvorfor lokale kunder skal vælge os. Vi gør det nemt for lokale kunder at forstå hvad vi tilbyder, og hvorfor vi er et godt valg.",
-      toneOfVoice: "Imødekommende, tydelig, varm og professionel.",
-      audience:
-        "Jeg vil gerne ramme mennesker i lokalområdet, som har brug for vores produkter eller services.",
-      brandGuidelines:
-        "Undgå: for upersonlig tone, generiske budskaber og uklar lokal relevans.",
-      ctaStyle:
-        "Afslut med en lokal og konkret opfordring — besøg os, ring, eller book tid online.",
-      inputPlaceholder:
-        "Indsæt information om din virksomhed, dine produkter/ydelser eller aktuelle nyheder…",
-      demoInputText:
-        "Vi har drevet vores lokale virksomhed i mange år, og vi kender de fleste af vores kunder ved navn. Vi bruger lokale råvarer og leverandører, og vi er stolte af at være en del af lokalsamfundet.",
     },
   },
 ];
