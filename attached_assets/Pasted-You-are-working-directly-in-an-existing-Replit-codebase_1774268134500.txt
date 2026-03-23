@@ -1,0 +1,111 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to implement a consistent, visible, premium hover system across clickable UI elements so hover states are finally clear and reliable.
+
+This must be a structural rule across the app UI, not a one-off patch.
+
+==================================================
+GOAL
+==================================================
+
+Whenever a user hovers a clickable element, it must be visually obvious.
+
+This applies especially to:
+- buttons
+- cards
+- role tiles
+- menu items
+- clickable rows
+- icon buttons
+- secondary actions
+
+Right now hover feedback is too weak or inconsistent.
+Fix it properly across the app.
+
+==================================================
+HOVER SYSTEM RULE
+==================================================
+
+All interactive elements must have a clearly visible hover state.
+
+Preferred hover treatment:
+- subtle background shift
+- visible border/stroke emphasis
+- optional soft elevation if already matches the design
+
+The hover state must be easy to notice without looking loud or messy.
+
+==================================================
+REQUIREMENTS
+==================================================
+
+1. Define a consistent hover style system for interactive components.
+
+2. Hover must be visible through 2-3 clear signals, such as:
+- stronger border/stroke color
+- slightly changed background
+- subtle shadow/elevation
+- slightly stronger icon/text contrast
+
+3. Prioritize border/stroke visibility:
+- make strokes/borders visually clearer on hover
+- ensure they are noticeable, not barely visible
+- keep it premium and clean
+
+4. Apply consistently to:
+- primary buttons
+- secondary buttons
+- icon buttons
+- cards
+- tiles
+- sidebar items
+- clickable list items
+- template cards
+- role cards
+
+5. Ensure hover styles are aligned with active/selected styles:
+- hover must not conflict with selected state
+- selected state must still be stronger than hover
+- hover must not shift layout or size
+
+==================================================
+TECHNICAL RULES
+==================================================
+
+- Do not use random one-off colors per component
+- Use a reusable token/class/variant approach if the codebase supports it
+- Keep transitions subtle and fast
+- Do not change element size on hover
+- Do not create layout jump
+- Do not rely on hover only for critical meaning on mobile
+
+==================================================
+VISUAL DIRECTION
+==================================================
+
+The feel should be:
+- premium
+- calm
+- obvious
+- modern
+- consistent
+
+Not:
+- flashy
+- overly animated
+- weak/invisible
+- inconsistent
+
+==================================================
+SUCCESS CRITERIA
+==================================================
+
+The task is only complete when:
+- hover is clearly visible everywhere relevant
+- borders/strokes become meaningfully clearer on hover
+- clickable things feel clickable
+- the system is consistent across the app
+- no layout shifts happen on hover
+
+Implement this directly in the existing codebase.
+Prefer a reusable design-system style fix over scattered local patches.

@@ -211,10 +211,9 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                     "group w-full box-border flex items-center gap-1.5",
                     "pl-2 pr-1.5 py-2 rounded-lg cursor-pointer",
                     "overflow-hidden border-l-2",
-                    "transition-all duration-150",
                     isActive
                       ? "bg-brand-muted text-brand border-brand shadow-sm"
-                      : "text-foreground hover:bg-accent hover:text-foreground border-transparent hover:border-border/50"
+                      : "text-foreground border-transparent hover:border-border/50 ui-row-hover"
                   )}
                 >
                   {/*
@@ -308,10 +307,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         <button
           type="button"
           onClick={() => setBillingOpen(true)}
-          className={cn(
-            "w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg transition-colors mb-0.5",
-            "hover:bg-accent hover:text-foreground"
-          )}
+          className="ui-nav-item w-full flex items-center gap-2 px-2.5 py-1.5 mb-0.5"
         >
           {isPro || isPromo
             ? <Crown className="w-4 h-4 shrink-0 text-green-600" />
@@ -332,10 +328,10 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           type="button"
           onClick={onShowHistory}
           className={cn(
-            "w-full flex items-center gap-2 px-2.5 py-2 rounded-lg transition-colors text-sm font-medium",
+            "w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm font-medium",
             historyActive
               ? "bg-brand-muted text-brand"
-              : "text-foreground/70 hover:text-foreground hover:bg-accent"
+              : "text-foreground/70 ui-nav-item"
           )}
         >
           <Clock className="w-4 h-4 shrink-0" />
@@ -346,7 +342,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         <button
           type="button"
           onClick={() => setHelpOpen(true)}
-          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-foreground/70 hover:text-foreground hover:bg-accent transition-colors text-sm font-medium"
+          className="ui-nav-item w-full flex items-center gap-2 px-2.5 py-2 text-foreground/70 text-sm font-medium"
         >
           <HelpCircle className="w-4 h-4 shrink-0" />
           {t.sidebar.howToUse}
@@ -356,7 +352,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         <button
           type="button"
           onClick={() => setPrivacyOpen(true)}
-          className="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-foreground/70 hover:text-foreground hover:bg-accent transition-colors text-sm font-medium"
+          className="ui-nav-item w-full flex items-center gap-2 px-2.5 py-2 text-foreground/70 text-sm font-medium"
         >
           <Shield className="w-4 h-4 shrink-0" />
           {t.sidebar.privacyAndData}
@@ -367,7 +363,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           <button
             type="button"
             onClick={onRoleChange}
-            className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-foreground/50 hover:text-foreground/70 hover:bg-accent transition-colors text-[11px] font-medium"
+            className="ui-nav-item w-full flex items-center gap-2 px-2.5 py-1.5 text-foreground/50 text-[11px] font-medium"
           >
             <span className="text-[10px]">✦</span>
             {t.setup.changeRole}
@@ -380,7 +376,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="w-full flex items-center gap-2 px-2 py-1.5 mt-1 rounded-lg bg-muted/40 hover:bg-accent transition-colors text-left"
+                className="ui-nav-item w-full flex items-center gap-2 px-2 py-1.5 mt-1 bg-muted/40 text-left"
               >
                 <div className="w-6 h-6 rounded-full bg-brand-muted flex items-center justify-center shrink-0">
                   <span className="text-[10px] font-bold text-brand uppercase">
