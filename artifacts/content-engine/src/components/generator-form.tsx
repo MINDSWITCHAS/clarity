@@ -393,7 +393,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="p-6 max-w-2xl divide-y divide-border/30 [&>section]:py-8 [&>section:first-child]:pt-0">
+        <div className="p-6 max-w-2xl mx-auto divide-y divide-border/30 [&>section]:py-8 [&>section:first-child]:pt-0">
 
           {/* ── Har du noget, vi kan tage udgangspunkt i? ── */}
           <section>
