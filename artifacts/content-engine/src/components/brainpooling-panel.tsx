@@ -283,21 +283,23 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
 
   return (
     <div className="space-y-5">
-      {/* ── Header row with reset ── */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-sm font-bold text-foreground">{tb.title}</h3>
-          <p className="text-xs text-muted-foreground mt-0.5">{tb.subtitle}</p>
+      {/* ── Header row with reset — only shown in full panel (not content window) ── */}
+      {!hideTemplates && (
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-sm font-bold text-foreground">{tb.title}</h3>
+            <p className="text-xs text-muted-foreground mt-0.5">{tb.subtitle}</p>
+          </div>
+          <button
+            type="button"
+            onClick={resetToDefault}
+            className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground border border-border/60 rounded-lg px-2.5 py-1.5 hover:bg-muted/40 transition-all"
+          >
+            <RotateCcw className="w-3 h-3" />
+            {tb.reset}
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={resetToDefault}
-          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground border border-border/60 rounded-lg px-2.5 py-1.5 hover:bg-muted/40 transition-all"
-        >
-          <RotateCcw className="w-3 h-3" />
-          {tb.reset}
-        </button>
-      </div>
+      )}
 
       {/* ── Skabeloner row ── */}
       {!hideTemplates && (<div>
