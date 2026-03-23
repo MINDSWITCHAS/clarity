@@ -52,6 +52,16 @@ const projectSchema = z.object({
   ctaStyle: z.string().optional().default(""),
 });
 
+// Lenient schema for autosave — saves partial data without blocking on empty required fields
+const autosaveSchema = z.object({
+  name: z.string().default(""),
+  purpose: z.string().default(""),
+  toneOfVoice: z.string().default(""),
+  audience: z.string().default(""),
+  brandGuidelines: z.string().optional().default(""),
+  ctaStyle: z.string().optional().default(""),
+});
+
 type ProjectFormValues = z.infer<typeof projectSchema>;
 
 export interface ProjectInitialValues {
@@ -259,9 +269,10 @@ export function ProjectDialog({
     const { unsubscribe } = form.watch((values, { name: fieldName }) => {
       // Skip the watch callback fired by form.reset() (fieldName is undefined on reset)
       if (!fieldName) return;
-      const parsed = projectSchema.safeParse(values);
-      if (!parsed.success) return; // Don't save while form is still invalid
-      autosave.trigger(parsed.data);
+      // Use lenient autosaveSchema so partial/empty fields never block saving
+      const parsed = autosaveSchema.safeParse(values);
+      if (!parsed.success) return;
+      autosave.trigger(parsed.data as ProjectFormValues);
     });
 
     return () => unsubscribe();
