@@ -390,8 +390,78 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       <div className="flex-1 overflow-y-auto">
         <div className="p-6 max-w-2xl divide-y divide-border/30 [&>section]:py-8 [&>section:first-child]:pt-0">
 
-          {/* ── Din tekst / idé ── */}
+          {/* ── Har du noget, vi kan tage udgangspunkt i? ── */}
           <section>
+            <div className="flex items-center gap-2 mb-2">
+              <span className="text-sm font-semibold text-foreground/90">
+                {t.form.steps.referenceFiles}
+              </span>
+              <span className="text-xs text-muted-foreground font-normal">
+                · {t.form.steps.closingStyleBadge}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+              {t.form.steps.referenceFilesHelper}
+            </p>
+
+            {files.length > 0 && (
+              <div className="space-y-1.5 mb-3">
+                {files.map((file) => (
+                  <div
+                    key={file.id}
+                    className="flex items-center gap-2 px-3 py-2 bg-card border border-border/60 rounded-lg text-sm"
+                  >
+                    <span className="text-muted-foreground shrink-0">
+                      {fileIcon(file.mimeType)}
+                    </span>
+                    <span className="flex-1 truncate text-xs font-medium text-foreground/80">
+                      {file.filename}
+                    </span>
+                    {file.hasText && (
+                      <span className="text-[10px] text-success bg-success-muted rounded px-1.5 py-0.5 font-medium shrink-0">
+                        {t.form.fileIndexed}
+                      </span>
+                    )}
+                    <button
+                      onClick={() => remove(file.id)}
+                      className="w-5 h-5 flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors shrink-0 rounded"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
+              className="hidden"
+              onChange={handleFileChange}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+              className="flex items-center gap-2 px-4 py-3 border-2 border-dashed border-border rounded-2xl text-sm text-muted-foreground hover:border-brand/70 hover:text-brand hover:bg-brand/[0.03] transition-all duration-150 w-full justify-center disabled:opacity-50"
+            >
+              {isUploading ? (
+                <>
+                  <Upload className="w-4 h-4 animate-bounce" />
+                  {t.form.uploading}
+                </>
+              ) : (
+                <>
+                  <Paperclip className="w-4 h-4" />
+                  {t.form.uploadPrompt}
+                </>
+              )}
+            </button>
+          </section>
+
+          {/* ── Din tekst / idé ── */}
+          <section className={sectionFadeClass()}>
             <div className="flex items-center gap-2 mb-3">
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.steps.sourceText}
@@ -474,76 +544,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             <p className="text-[11px] text-muted-foreground/40 mt-2 ml-0.5 italic">
               {t.form.systemHint}
             </p>
-          </section>
-
-          {/* ── Har du noget, vi kan tage udgangspunkt i? ── */}
-          <section className={sectionFadeClass()}>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-sm font-semibold text-foreground/90">
-                {t.form.steps.referenceFiles}
-              </span>
-              <span className="text-xs text-muted-foreground font-normal">
-                · {t.form.steps.closingStyleBadge}
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
-              {t.form.steps.referenceFilesHelper}
-            </p>
-
-            {files.length > 0 && (
-              <div className="space-y-1.5 mb-3">
-                {files.map((file) => (
-                  <div
-                    key={file.id}
-                    className="flex items-center gap-2 px-3 py-2 bg-card border border-border/60 rounded-lg text-sm"
-                  >
-                    <span className="text-muted-foreground shrink-0">
-                      {fileIcon(file.mimeType)}
-                    </span>
-                    <span className="flex-1 truncate text-xs font-medium text-foreground/80">
-                      {file.filename}
-                    </span>
-                    {file.hasText && (
-                      <span className="text-[10px] text-success bg-success-muted rounded px-1.5 py-0.5 font-medium shrink-0">
-                        {t.form.fileIndexed}
-                      </span>
-                    )}
-                    <button
-                      onClick={() => remove(file.id)}
-                      className="w-5 h-5 flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors shrink-0 rounded"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".pdf,.txt,.png,.jpg,.jpeg,.webp"
-              className="hidden"
-              onChange={handleFileChange}
-            />
-            <button
-              type="button"
-              onClick={() => fileInputRef.current?.click()}
-              disabled={isUploading}
-              className="flex items-center gap-2 px-4 py-3 border-2 border-dashed border-border rounded-2xl text-sm text-muted-foreground hover:border-brand/70 hover:text-brand hover:bg-brand/[0.03] transition-all duration-150 w-full justify-center disabled:opacity-50"
-            >
-              {isUploading ? (
-                <>
-                  <Upload className="w-4 h-4 animate-bounce" />
-                  {t.form.uploading}
-                </>
-              ) : (
-                <>
-                  <Paperclip className="w-4 h-4" />
-                  {t.form.uploadPrompt}
-                </>
-              )}
-            </button>
           </section>
 
           {/* ── Hvad er dit mål / Stil / Undgå ── */}
