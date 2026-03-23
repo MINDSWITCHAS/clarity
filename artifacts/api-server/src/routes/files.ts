@@ -6,8 +6,13 @@ import { db, projectsTable, projectFilesTable } from "@workspace/db";
 import { requireAuth } from "../middleware/auth";
 
 const require = createRequire(import.meta.url);
+// pdf-parse v2 exports a class, not a function — must use { PDFParse }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const pdfParse = require("pdf-parse") as (buf: Buffer) => Promise<{ text: string }>;
+const { PDFParse } = require("pdf-parse") as {
+  PDFParse: new (opts: { data: Buffer; verbosityLevel?: number }) => {
+    getText: () => Promise<{ text: string }>;
+  };
+};
 
 const router: IRouter = Router();
 
@@ -29,15 +34,17 @@ const upload = multer({
 async function extractText(buffer: Buffer, mimeType: string): Promise<string | null> {
   try {
     if (mimeType === "application/pdf") {
-      const data = await pdfParse(buffer);
-      return data.text?.trim() || null;
+      const parser = new PDFParse({ data: buffer, verbosityLevel: 0 });
+      const parsed = await parser.getText();
+      return parsed.text?.trim() || null;
     }
     if (mimeType === "text/plain") {
       return buffer.toString("utf-8").trim();
     }
     // Images — no text extraction for now
     return null;
-  } catch {
+  } catch (err) {
+    console.error("[files] PDF extract error:", err);
     return null;
   }
 }

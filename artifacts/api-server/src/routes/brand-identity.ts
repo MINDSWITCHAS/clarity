@@ -5,8 +5,13 @@ import { requireAuth } from "../middleware/auth";
 import { openai } from "@workspace/integrations-openai-ai-server";
 
 const require = createRequire(import.meta.url);
+// pdf-parse v2 exports a class, not a function — must use { PDFParse }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const pdfParse = require("pdf-parse") as (buf: Buffer) => Promise<{ text: string }>;
+const { PDFParse } = require("pdf-parse") as {
+  PDFParse: new (opts: { data: Buffer; verbosityLevel?: number }) => {
+    getText: () => Promise<{ text: string }>;
+  };
+};
 
 const router: IRouter = Router();
 
@@ -35,13 +40,19 @@ router.post(
     if (req.file) {
       try {
         if (req.file.mimetype === "application/pdf") {
-          const data = await pdfParse(req.file.buffer);
-          material = data.text?.trim() ?? "";
+          const parser = new PDFParse({ data: req.file.buffer, verbosityLevel: 0 });
+          const parsed = await parser.getText();
+          material = parsed.text?.trim() ?? "";
+          if (!material) {
+            res.status(422).json({ error: "PDF contains no readable text. Try a different file." });
+            return;
+          }
         } else {
           material = req.file.buffer.toString("utf-8").trim();
         }
-      } catch {
-        res.status(422).json({ error: "Could not read the uploaded file" });
+      } catch (err) {
+        console.error("[brand-identity] PDF parse error:", err);
+        res.status(422).json({ error: "Could not read the uploaded PDF. Make sure it is a normal text-based PDF." });
         return;
       }
     }
