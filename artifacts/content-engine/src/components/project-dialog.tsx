@@ -748,6 +748,7 @@ export function ProjectDialog({
                   body={t.infoModals.sourceText.body}
                   secondary={t.infoModals.sourceText.secondary}
                 />
+                <span className="text-[10px] font-normal normal-case tracking-normal text-muted-foreground/45">Valgfri</span>
               </div>
               <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -809,6 +810,7 @@ export function ProjectDialog({
                   body={t.infoModals.competitors.body}
                   secondary={t.infoModals.competitors.secondary}
                 />
+                <span className="text-[10px] font-normal normal-case tracking-normal text-muted-foreground/45">Valgfri</span>
               </div>
               <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -851,6 +853,7 @@ export function ProjectDialog({
                   body={t.infoModals.inspiration.body}
                   secondary={t.infoModals.inspiration.secondary}
                 />
+                <span className="text-[10px] font-normal normal-case tracking-normal text-muted-foreground/45">Valgfri</span>
               </div>
               <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -893,6 +896,7 @@ export function ProjectDialog({
                   body={t.infoModals.brandGuide.body}
                   secondary={t.infoModals.brandGuide.secondary}
                 />
+                <span className="text-[10px] font-normal normal-case tracking-normal text-muted-foreground/45">Valgfri</span>
               </div>
               <div className="bg-muted/40 border border-border/80 rounded-xl p-4">
                 <div className="flex items-center gap-2 px-3 py-3 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50">
