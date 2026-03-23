@@ -216,20 +216,12 @@ export function ProjectDialog({
     }
   }, [form]);
 
-  // Market selection state — "dansk", "international", or both
-  const [selectedMarkets, setSelectedMarkets] = useState<MarketOption[]>(["dansk"]);
+  // Market selection state — single choice: "dansk" or "international"
+  const [selectedMarket, setSelectedMarket] = useState<MarketOption>("dansk");
 
-  const toggleMarket = useCallback((market: MarketOption) => {
-    setSelectedMarkets((prev) => {
-      // Must always have at least one selected
-      if (prev.includes(market) && prev.length === 1) return prev;
-      const next = prev.includes(market)
-        ? prev.filter((m) => m !== market)
-        : [...prev, market];
-      const value = next.sort().join(",");
-      form.setValue("markets", value, { shouldDirty: true });
-      return next;
-    });
+  const selectMarket = useCallback((market: MarketOption) => {
+    setSelectedMarket(market);
+    form.setValue("markets", market, { shouldDirty: true });
   }, [form]);
 
   // Audience chip state
@@ -296,11 +288,13 @@ export function ProjectDialog({
       const iv = capturedInitialValuesRef.current;
       const existingAudience = project?.audience ?? iv?.audience ?? "";
       const existingMarkets = project?.markets ?? "dansk";
-      const parsedMarkets = existingMarkets
+      // Single select: take the first valid market value (handles legacy comma-separated data)
+      const firstMarket = existingMarkets
         .split(",")
         .map((m) => m.trim())
-        .filter((m): m is MarketOption => MARKET_OPTIONS.includes(m as MarketOption));
-      setSelectedMarkets(parsedMarkets.length > 0 ? parsedMarkets : ["dansk"]);
+        .find((m): m is MarketOption => MARKET_OPTIONS.includes(m as MarketOption));
+      const resolvedMarket = firstMarket ?? "dansk";
+      setSelectedMarket(resolvedMarket);
 
       form.reset(
         project
@@ -311,7 +305,7 @@ export function ProjectDialog({
               audience: project.audience,
               brandGuidelines: project.brandGuidelines,
               ctaStyle: project.ctaStyle,
-              markets: existingMarkets,
+              markets: resolvedMarket,
             }
           : {
               name: "",
@@ -587,26 +581,23 @@ export function ProjectDialog({
               )}
             </div>
 
-            {/* Market selection — Dansk / International / begge */}
+            {/* Market selection — Dansk / International (single choice) */}
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5">
                 <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {pd.marketsLabel}
                 </Label>
                 <InfoModal title={t.infoModals.fields.primaertMarked.title} body={t.infoModals.fields.primaertMarked.body} />
-                <span className="text-[10px] text-muted-foreground/50 normal-case tracking-normal font-normal ml-1">
-                  {pd.marketsHint}
-                </span>
               </div>
               <div className="flex gap-2">
                 {(["dansk", "international"] as MarketOption[]).map((market) => {
                   const label = market === "dansk" ? pd.marketsDansk : pd.marketsInternational;
-                  const isActive = selectedMarkets.includes(market);
+                  const isActive = selectedMarket === market;
                   return (
                     <button
                       key={market}
                       type="button"
-                      onClick={() => toggleMarket(market)}
+                      onClick={() => selectMarket(market)}
                       className={`px-4 py-1.5 rounded-full text-xs font-semibold border-2 transition-colors duration-150 ${
                         isActive
                           ? "border-brand bg-brand/10 text-brand"
@@ -619,38 +610,16 @@ export function ProjectDialog({
                 })}
               </div>
 
-              {/* Market info box */}
-              <div className="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-3 space-y-2.5">
-                {selectedMarkets.includes("dansk") && (
-                  <div className="space-y-1.5">
-                    {selectedMarkets.length > 1 && (
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-brand/70">{pd.marketsDansk}</p>
-                    )}
-                    <ul className="space-y-1">
-                      {pd.marketsInfoDansk.map((item, i) => (
-                        <li key={i} className="flex items-start gap-2 text-[11px] text-muted-foreground leading-snug">
-                          <span className="mt-[3px] w-1 h-1 rounded-full bg-brand/50 shrink-0" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-                {selectedMarkets.includes("international") && (
-                  <div className="space-y-1.5">
-                    {selectedMarkets.length > 1 && (
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">{pd.marketsInternational}</p>
-                    )}
-                    <ul className="space-y-1">
-                      {pd.marketsInfoInternational.map((item, i) => (
-                        <li key={i} className="flex items-start gap-2 text-[11px] text-muted-foreground leading-snug">
-                          <span className="mt-[3px] w-1 h-1 rounded-full bg-muted-foreground/40 shrink-0" />
-                          <span>{item}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+              {/* Market info box — shows context for the selected market */}
+              <div className="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-3">
+                <ul className="space-y-1">
+                  {(selectedMarket === "dansk" ? pd.marketsInfoDansk : pd.marketsInfoInternational).map((item, i) => (
+                    <li key={i} className="flex items-start gap-2 text-[11px] text-muted-foreground leading-snug">
+                      <span className={`mt-[3px] w-1 h-1 rounded-full shrink-0 ${selectedMarket === "dansk" ? "bg-brand/50" : "bg-muted-foreground/40"}`} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 
