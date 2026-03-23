@@ -564,7 +564,7 @@ export default function Home() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -8 }}
                           transition={{ duration: 0.35, ease: [0.23, 1, 0.32, 1] }}
-                          className="relative bg-gradient-to-r from-emerald-50 to-emerald-50/60 border border-emerald-200/70 rounded-2xl px-5 py-4 overflow-hidden"
+                          className="relative w-full min-w-0 bg-gradient-to-r from-emerald-50 to-emerald-50/60 border border-emerald-200/70 rounded-2xl px-5 py-4 overflow-hidden"
                         >
                           {/* Dismiss */}
                           <button
@@ -589,7 +589,7 @@ export default function Home() {
                           </div>
 
                           {/* Headline + options */}
-                          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+                          <div className="flex flex-col gap-2.5">
                             <div className="flex items-center gap-2 min-w-0">
                               <Wand2 className="w-4 h-4 text-emerald-600 shrink-0" />
                               <p className="text-sm font-semibold text-emerald-900">
