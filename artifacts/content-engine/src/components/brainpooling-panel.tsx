@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from "react";
-import { RotateCcw, X, Pencil, ArrowRight } from "lucide-react";
+import { RotateCcw, X, Pencil, ArrowRight, Plus } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/use-i18n";
 import { InfoModal } from "@/components/info-modal";
@@ -110,19 +110,33 @@ function ChipSelector({
   placeholder: string;
   addChipLabel: string;
 }) {
+  const { t } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
-  const [inputVal, setInputVal] = useState(customValue);
+  const [inputVal, setInputVal] = useState("");
+  const [showInput, setShowInput] = useState(false);
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter" && inputVal.trim()) {
-      e.preventDefault();
-      onCustomChange(inputVal.trim());
+  const commit = () => {
+    const val = inputVal.trim();
+    if (val) {
+      onCustomChange(val);
       setInputVal("");
     }
+    setShowInput(false);
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") { e.preventDefault(); commit(); }
+    if (e.key === "Escape") { setInputVal(""); setShowInput(false); }
+  };
+
+  const openInput = () => {
+    setShowInput(true);
+    setTimeout(() => inputRef.current?.focus(), 10);
   };
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
+      {/* Chip row */}
       <div className="flex flex-wrap gap-1.5">
         {chips.map((chip) => {
           const active = selected.includes(chip);
@@ -155,21 +169,12 @@ function ChipSelector({
                   : "bg-background border-border/60 text-foreground/60"
               )}
             >
+              <button type="button" onClick={() => onToggle(chip)} className="leading-none">{chip}</button>
               <button
                 type="button"
-                onClick={() => onToggle(chip)}
-                className="leading-none"
-              >
-                {chip}
-              </button>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onRemoveCustom(chip);
-                }}
+                onClick={(e) => { e.stopPropagation(); onRemoveCustom(chip); }}
                 className={cn(
-                  "ml-1 p-0.5 rounded-full transition-colors cursor-pointer shrink-0",
+                  "ml-0.5 p-0.5 rounded-full transition-colors cursor-pointer shrink-0",
                   active
                     ? "text-brand-foreground/70 hover:text-white hover:bg-white/20"
                     : "text-foreground/40 hover:text-destructive hover:bg-destructive/10"
@@ -180,30 +185,47 @@ function ChipSelector({
             </span>
           );
         })}
-      </div>
-      <div className="flex gap-2">
-        <input
-          ref={inputRef}
-          type="text"
-          value={inputVal}
-          onChange={(e) => setInputVal(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-border/60 bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-brand/30 focus:border-brand/40 transition-colors"
-        />
-        {inputVal.trim() && (
+        {/* Always-visible add button */}
+        {!showInput && (
           <button
             type="button"
-            onClick={() => {
-              onCustomChange(inputVal.trim());
-              setInputVal("");
-            }}
-            className="text-xs px-2.5 py-1.5 rounded-lg bg-brand/10 text-brand border border-brand/20 hover:bg-brand/15 transition-colors font-medium"
+            onClick={openInput}
+            className="text-xs px-3 py-1 rounded-full border-2 border-dashed border-brand/50 text-brand font-semibold flex items-center gap-1 hover:border-brand hover:bg-brand/5 transition-all"
           >
+            <Plus className="w-3 h-3 shrink-0" />
             {addChipLabel}
           </button>
         )}
       </div>
+
+      {/* Expandable input row */}
+      {showInput && (
+        <div className="flex gap-2">
+          <input
+            ref={inputRef}
+            type="text"
+            value={inputVal}
+            onChange={(e) => setInputVal(e.target.value)}
+            onKeyDown={handleKeyDown}
+            onBlur={() => { if (!inputVal.trim()) setShowInput(false); }}
+            placeholder={placeholder}
+            className="flex-1 text-xs px-3 py-1.5 rounded-lg border border-brand/40 bg-background text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-brand/30 focus:border-brand/60 transition-colors"
+          />
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={commit}
+            className={cn(
+              "text-xs px-3 py-1.5 rounded-lg font-semibold transition-colors",
+              inputVal.trim()
+                ? "bg-brand text-white hover:bg-brand/90"
+                : "bg-muted text-muted-foreground cursor-default"
+            )}
+          >
+            {t.brainpooling.addChipConfirm}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
