@@ -143,7 +143,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                 "px-1.5 py-0.5 rounded text-[10px] font-semibold transition-all duration-150",
                 locale === l
                   ? "bg-brand/15 text-brand"
-                  : "text-foreground/40 hover:text-foreground/70"
+                  : "text-foreground/45 hover:text-foreground hover:bg-foreground/8"
               )}
             >
               {LOCALE_LABELS[l]}
