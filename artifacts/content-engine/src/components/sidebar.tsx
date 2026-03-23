@@ -205,32 +205,26 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                     <span className="text-sm font-semibold truncate flex-1 leading-tight">
                       {project.name}
                     </span>
-                    <div className="flex items-center gap-0.5 shrink-0">
+                    <div style={{ display: "flex", alignItems: "center", gap: "2px", flexShrink: 0 }}>
                       <button
                         type="button"
                         title={t.sidebar.edit}
                         onClick={(e) => handleEdit(project, e)}
-                        className={cn(
-                          "p-1.5 rounded-md transition-colors",
-                          isActive
-                            ? "text-brand hover:bg-brand/10"
-                            : "text-foreground/60 hover:text-foreground hover:bg-muted"
-                        )}
+                        style={{ padding: "4px", borderRadius: "6px", color: "#6B7280", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
+                        onMouseEnter={e => (e.currentTarget.style.color = "#111")}
+                        onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
                       >
-                        <Pencil className="w-3 h-3" />
+                        <Pencil style={{ width: "12px", height: "12px" }} />
                       </button>
                       <button
                         type="button"
                         title={t.sidebar.duplicate}
                         onClick={(e) => handleDuplicate(project, e)}
-                        className={cn(
-                          "p-1.5 rounded-md transition-colors",
-                          isActive
-                            ? "text-brand hover:bg-brand/10"
-                            : "text-foreground/60 hover:text-foreground hover:bg-muted"
-                        )}
+                        style={{ padding: "4px", borderRadius: "6px", color: "#6B7280", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
+                        onMouseEnter={e => (e.currentTarget.style.color = "#111")}
+                        onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
                       >
-                        <Copy className="w-3 h-3" />
+                        <Copy style={{ width: "12px", height: "12px" }} />
                       </button>
                       <button
                         type="button"
@@ -239,9 +233,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                           e.stopPropagation();
                           setProjectToDelete(project.id);
                         }}
-                        className="p-1.5 rounded-md text-foreground/60 hover:text-destructive hover:bg-destructive/10 transition-colors"
+                        style={{ padding: "4px", borderRadius: "6px", color: "#6B7280", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
+                        onMouseEnter={e => (e.currentTarget.style.color = "#C62828")}
+                        onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
                       >
-                        <Trash2 className="w-3 h-3" />
+                        <Trash2 style={{ width: "12px", height: "12px" }} />
                       </button>
                     </div>
                   </div>
