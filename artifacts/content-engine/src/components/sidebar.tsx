@@ -213,7 +213,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                     "overflow-hidden border-l-2",
                     isActive
                       ? "bg-brand-muted text-brand border-brand shadow-sm"
-                      : "text-foreground border-transparent hover:border-border/50 ui-row-hover"
+                      : "text-foreground border-transparent hover:border-brand/50 ui-row-hover"
                   )}
                 >
                   {/*
