@@ -2,8 +2,9 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Project, useListProjects } from "@workspace/api-client-react";
+import { Project, useListProjects, useUpdateProject } from "@workspace/api-client-react";
 import { useProjectMutations } from "@/hooks/use-project-mutations";
+import { useAutosave } from "@/hooks/use-autosave";
 import {
   Dialog,
   DialogContent,
@@ -107,6 +108,22 @@ export function ProjectDialog({
   const pd = t.projectDialog;
   const big = t.brandIdentityGen;
 
+  // Silent autosave mutation — no toast, no dialog close
+  const silentUpdateMutation = useUpdateProject();
+  const silentUpdateRef = useRef(silentUpdateMutation.mutateAsync);
+  useEffect(() => { silentUpdateRef.current = silentUpdateMutation.mutateAsync; });
+
+  const projectIdRef = useRef<number | undefined>(project?.id);
+  useEffect(() => { projectIdRef.current = project?.id; });
+
+  const autosave = useAutosave<ProjectFormValues>(
+    async (values) => {
+      if (!projectIdRef.current) return;
+      await silentUpdateRef.current({ id: projectIdRef.current, data: values });
+    },
+    1000,
+  );
+
   const form = useForm<ProjectFormValues>({
     resolver: zodResolver(projectSchema),
     defaultValues: {
@@ -199,8 +216,28 @@ export function ProjectDialog({
       setSourceExtra("");
       setCompetitors(["", "", ""]);
       setInspirations(["", "", ""]);
+      // Show "Gemt" immediately when opening an existing role
+      if (project) autosave.markSaved();
+      else autosave.reset();
+    } else {
+      autosave.reset();
     }
-  }, [open, project, initialValues, form]);
+  }, [open, project, initialValues, form]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Autosave subscription — watch form fields and trigger save on any change (edit mode only)
+  useEffect(() => {
+    if (!isEditing || !project) return;
+
+    const { unsubscribe } = form.watch((values, { name: fieldName }) => {
+      // Skip the watch callback fired by form.reset() (fieldName is undefined on reset)
+      if (!fieldName) return;
+      const parsed = projectSchema.safeParse(values);
+      if (!parsed.success) return; // Don't save while form is still invalid
+      autosave.trigger(parsed.data);
+    });
+
+    return () => unsubscribe();
+  }, [isEditing, project?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleGenerate = async () => {
     setGenStatus("loading");
@@ -323,6 +360,29 @@ export function ProjectDialog({
               </DialogTitle>
               {!isEditing && !wasGenerated && initialValues?.purpose && (
                 <InfoPopover content={pd.prefillNote} />
+              )}
+              {/* Autosave status indicator — edit mode only, shown from first keystroke */}
+              {isEditing && autosave.status !== "idle" && (
+                <div className="ml-auto flex items-center gap-1.5 shrink-0 transition-opacity duration-200">
+                  {(autosave.status === "typing" || autosave.status === "saving") && (
+                    <>
+                      <Loader2 className="w-3 h-3 animate-spin text-muted-foreground/70" />
+                      <span className="text-[11px] text-muted-foreground/70 font-medium">{pd.saving}</span>
+                    </>
+                  )}
+                  {autosave.status === "saved" && (
+                    <>
+                      <CheckCircle2 className="w-3 h-3 text-green-500/80" />
+                      <span className="text-[11px] text-green-600/80 font-medium">{t.saveSignal}</span>
+                    </>
+                  )}
+                  {autosave.status === "error" && (
+                    <>
+                      <AlertCircle className="w-3 h-3 text-destructive" />
+                      <span className="text-[11px] text-destructive font-medium">{pd.autoSaveError}</span>
+                    </>
+                  )}
+                </div>
               )}
             </div>
             <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">

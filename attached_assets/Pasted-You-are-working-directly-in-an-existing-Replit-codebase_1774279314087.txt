@@ -1,0 +1,126 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to implement a clear and reliable autosave status indicator across the app.
+
+This is a UX clarity feature. The user must always understand when changes are being saved.
+
+==================================================
+GOAL
+==================================================
+
+When a user types or edits anything:
+
+- the UI should immediately indicate: "Gemmer..."
+- after a short delay and successful save: "Gemt"
+
+This must feel smooth, fast, and reliable.
+
+==================================================
+BEHAVIOR
+==================================================
+
+1. When user starts typing:
+- immediately show: "Gemmer..."
+- do NOT wait for backend response to show this
+
+2. Autosave trigger:
+- debounce input (approx. 800–1200 ms after last input)
+- then trigger save
+
+3. When save completes successfully:
+- show: "Gemt"
+
+4. If user starts typing again:
+- switch back to: "Gemmer..."
+
+==================================================
+TEXT RULES
+==================================================
+
+Use exactly:
+
+- "Gemmer..." while saving (with dots)
+- "Gemt" when saved
+
+Do NOT:
+- use English
+- use variations like "Saving" or "Saved"
+- mix language
+
+==================================================
+VISUAL REQUIREMENTS
+==================================================
+
+- Keep it subtle but visible
+- Place near top area (e.g. header or form title area)
+- Same position everywhere
+
+Optional:
+- small spinner or subtle animation during "Gemmer..."
+- but keep it minimal and premium
+
+Do NOT:
+- make it flashy
+- move layout around
+- cause layout shifts
+
+==================================================
+STATE LOGIC
+==================================================
+
+Implement clear states:
+
+- idle → "Gemt"
+- typing → "Gemmer..."
+- saving → "Gemmer..."
+- saved → "Gemt"
+
+Handle properly:
+- rapid typing
+- multiple quick edits
+- debounce correctly
+- avoid flicker between states
+
+==================================================
+ERROR HANDLING (BASIC)
+==================================================
+
+If save fails:
+- optionally show: "Kunne ikke gemme"
+- but do NOT overcomplicate this for now
+
+==================================================
+TECHNICAL REQUIREMENTS
+==================================================
+
+- reuse existing save logic if present
+- do NOT create duplicate save systems
+- debounce input properly
+- avoid unnecessary API calls
+- ensure no race conditions
+
+==================================================
+CONSISTENCY
+==================================================
+
+- same behavior across:
+  - role editing
+  - fields
+  - settings (if applicable)
+
+- same wording everywhere
+
+==================================================
+SUCCESS CRITERIA
+==================================================
+
+- user always sees when system is saving
+- "Gemmer..." appears immediately when typing
+- "Gemt" appears shortly after save
+- no confusing states
+- no flickering
+- no layout shift
+- works reliably across the app
+
+Implement this directly in the existing codebase.
+Keep it simple, stable, and consistent.
