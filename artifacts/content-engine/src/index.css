@@ -276,3 +276,9 @@
 /* Hide scrollbar visually while keeping scroll functionality */
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* Animated autosave dots — each dot fades in with a staggered delay */
+@keyframes dotPulse {
+  0%, 60%, 100% { opacity: 0.2; transform: scale(0.7); }
+  30% { opacity: 1; transform: scale(1); }
+}

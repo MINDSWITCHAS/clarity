@@ -17,12 +17,13 @@ import { RoleChooser, useRoleSetup, ROLE_PREFILLS, type RolePrefills } from "@/c
 import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, Save, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X } from "lucide-react";
+import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useI18n } from "@/i18n/use-i18n";
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { AutosaveBadge } from "@/components/autosave-badge";
 import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
 import { useQuickStart, isQuickStartDone, isHintDismissed, dismissHint } from "@/hooks/use-quick-start";
 
@@ -120,6 +121,15 @@ export default function Home() {
   const [rolePrefills, setRolePrefills] = useState<RolePrefills | null>(null);
   // Increment to tell Sidebar to open its new-project dialog
   const [openNewProjectKey, setOpenNewProjectKey] = useState(0);
+
+  // Save status indicator for the generator form (localStorage saves are instant; this is UX feedback only)
+  const [formSaveStatus, setFormSaveStatus] = useState<"saved" | "typing">("saved");
+  const formSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const handleFormAnyChange = useCallback(() => {
+    setFormSaveStatus("typing");
+    if (formSaveTimerRef.current) clearTimeout(formSaveTimerRef.current);
+    formSaveTimerRef.current = setTimeout(() => setFormSaveStatus("saved"), 1000);
+  }, []);
 
   // After onboarding is dismissed, show role chooser if not yet chosen
   const handleOnboardingClose = () => {
@@ -411,10 +421,11 @@ export default function Home() {
 
             {/* ── Persistent save signal ───────────────────────────────────── */}
             <div className="shrink-0 px-5 py-1.5 border-b border-border/40 flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
-                <Save className="w-3 h-3" />
-                {t.saveSignal}
-              </span>
+              <AutosaveBadge
+                status={formSaveStatus}
+                savedLabel={t.saveSignal}
+                savingLabel={t.projectDialog.saving}
+              />
             </div>
 
             <AnimatePresence mode="wait">
@@ -433,6 +444,7 @@ export default function Home() {
                   onGenerate={handleGenerate}
                   isGenerating={generateMutation.isPending}
                   demoInputText={localeDemoText}
+                  onAnyChange={handleFormAnyChange}
                 />
               </motion.div>
             ) : (

@@ -163,6 +163,7 @@ interface GeneratorFormProps {
   }) => void;
   isGenerating: boolean;
   demoInputText?: string;
+  onAnyChange?: () => void;
 }
 
 function loadFormState(projectId: number, demoInputText?: string): FormState {
@@ -208,7 +209,7 @@ function getRolePlaceholder(rolePlaceholders: Record<string, string>, fallback: 
   return fallback;
 }
 
-export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText }: GeneratorFormProps) {
+export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText, onAnyChange }: GeneratorFormProps) {
   const { t } = useI18n();
   const { user } = useAuth();
   const tier = user?.tier ?? "trial";
@@ -455,7 +456,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               placeholder={getRolePlaceholder(t.form.rolePlaceholders as Record<string, string>, t.form.steps.sourceTextPlaceholder)}
               className="min-h-[240px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:border-brand/60 rounded-2xl resize-y shadow-sm transition-shadow duration-200 placeholder:text-muted-foreground/40"
               value={inputText}
-              onChange={(e) => setInputText(e.target.value)}
+              onChange={(e) => { setInputText(e.target.value); onAnyChange?.(); }}
             />
 
             <div className="flex items-center justify-between mt-2">

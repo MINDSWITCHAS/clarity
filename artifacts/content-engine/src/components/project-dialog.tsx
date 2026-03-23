@@ -40,6 +40,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { InfoModal } from "./info-modal";
+import { AutosaveBadge } from "./autosave-badge";
 
 const projectSchema = z.object({
   name: z.string().min(1),
@@ -361,27 +362,15 @@ export function ProjectDialog({
               {!isEditing && !wasGenerated && initialValues?.purpose && (
                 <InfoPopover content={pd.prefillNote} />
               )}
-              {/* Autosave status indicator — edit mode only, shown from first keystroke */}
-              {isEditing && autosave.status !== "idle" && (
-                <div className="ml-auto flex items-center gap-1.5 shrink-0 transition-opacity duration-200">
-                  {(autosave.status === "typing" || autosave.status === "saving") && (
-                    <>
-                      <Loader2 className="w-3 h-3 animate-spin text-muted-foreground/70" />
-                      <span className="text-[11px] text-muted-foreground/70 font-medium">{pd.saving}</span>
-                    </>
-                  )}
-                  {autosave.status === "saved" && (
-                    <>
-                      <CheckCircle2 className="w-3 h-3 text-green-500/80" />
-                      <span className="text-[11px] text-green-600/80 font-medium">{t.saveSignal}</span>
-                    </>
-                  )}
-                  {autosave.status === "error" && (
-                    <>
-                      <AlertCircle className="w-3 h-3 text-destructive" />
-                      <span className="text-[11px] text-destructive font-medium">{pd.autoSaveError}</span>
-                    </>
-                  )}
+              {/* Autosave status indicator — always visible in edit mode */}
+              {isEditing && (
+                <div className="ml-auto shrink-0">
+                  <AutosaveBadge
+                    status={autosave.status}
+                    savedLabel={t.saveSignal}
+                    savingLabel={pd.saving}
+                    errorLabel={pd.autoSaveError}
+                  />
                 </div>
               )}
             </div>
