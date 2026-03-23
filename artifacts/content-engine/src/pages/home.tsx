@@ -400,7 +400,7 @@ export default function Home() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.3, ease: [0.23, 1, 0.32, 1] }}
-                  className="shrink-0 flex items-center justify-between gap-3 px-5 py-2.5 bg-brand/[0.06] border-b border-brand/15"
+                  className="shrink-0 flex items-center justify-between gap-3 px-4 py-2.5 bg-brand/[0.06] border-b border-brand/15"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <Zap className="w-3.5 h-3.5 text-brand shrink-0" />
@@ -420,7 +420,7 @@ export default function Home() {
             </AnimatePresence>
 
             {/* ── Persistent save signal ───────────────────────────────────── */}
-            <div className="shrink-0 px-5 py-1.5 border-b border-border/40 flex items-center gap-2">
+            <div className="shrink-0 px-4 py-1.5 border-b border-border/40 flex items-center gap-2">
               <AutosaveBadge
                 status={formSaveStatus}
                 savedLabel={t.saveSignal}
@@ -459,7 +459,7 @@ export default function Home() {
                 {/* Results header */}
                 <div className="border-b border-border/50 bg-card/80 shrink-0">
                   {/* Top row: title + actions */}
-                  <div className="px-6 py-3.5 flex items-center justify-between gap-4">
+                  <div className="px-4 py-3.5 flex items-center justify-between gap-4">
                     <div className="min-w-0">
                       <p className="text-base font-bold text-foreground leading-tight">{t.home.resultsTitle}</p>
                       <p className="text-xs text-muted-foreground mt-0.5">
@@ -516,7 +516,7 @@ export default function Home() {
                     </div>
                   </div>
                   {/* Quality signals strip */}
-                  <div className="px-6 pb-3 flex items-center gap-3 flex-wrap">
+                  <div className="px-4 pb-3 flex items-center gap-3 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
                       {t.home.qualitySignals.map((signal) => (
                         <span
@@ -536,7 +536,7 @@ export default function Home() {
 
                 {/* Limited mode banner */}
                 {isLimited && (
-                  <div className="px-6 py-2 bg-amber-50/80 border-b border-amber-200/50 flex items-center justify-between gap-3 shrink-0">
+                  <div className="px-4 py-2 bg-amber-50/80 border-b border-amber-200/50 flex items-center justify-between gap-3 shrink-0">
                     <p className="text-xs text-amber-800">
                       {(user?.generationsUsed ?? 0) >= 9
                         ? t.trial.limitedBannerSingular
@@ -554,7 +554,7 @@ export default function Home() {
 
                 {/* Results */}
                 <div className="flex-1 overflow-y-auto">
-                  <div className="px-1.5 py-3 space-y-2 pb-2">
+                  <div className="px-4 py-3 space-y-2 pb-2">
 
                     {/* Aha banner — activation signal */}
                     <AnimatePresence>
@@ -679,7 +679,7 @@ export default function Home() {
                       transition={{ duration: 0.4, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
                       className="border border-border/50 rounded-2xl bg-card overflow-hidden"
                     >
-                      <div className="px-5 pt-5 pb-4">
+                      <div className="px-4 pt-4 pb-4">
                         <div className="flex items-center justify-between mb-4">
                           <div>
                             <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50 mb-1.5">

@@ -393,7 +393,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="px-4 py-1.5 max-w-2xl divide-y divide-border/30 [&>section]:py-1.5 [&>section:first-child]:pt-0">
+        <div className="px-4 py-1.5 divide-y divide-border/30 [&>section]:py-1.5 [&>section:first-child]:pt-0">
 
           {/* ── Har du noget, vi kan tage udgangspunkt i? ── */}
           <section>
@@ -645,7 +645,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
         </div>
       ) : (
         <div className="border-t border-border/40 bg-card/98 backdrop-blur-md shrink-0 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
-          <div className="px-6 pt-5 pb-5 space-y-3 max-w-2xl">
+          <div className="px-4 pt-4 pb-4 space-y-3">
           {/* Ghost preview — shown when form not ready yet */}
           {!isReady && !isGenerating && (
             <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-muted/60 border border-border/30">
