@@ -7,6 +7,7 @@ import { BillingPanel } from "./billing-panel";
 import { PrivacyPanel } from "./privacy-panel";
 import { ProfilePanel } from "./profile-panel";
 import { InfoModal } from "./info-modal";
+import { DANISH_TEMPLATES } from "./role-chooser";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -71,6 +72,8 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const [billingOpen, setBillingOpen] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  // Prefills from a clicked sidebar template (overrides parent-provided rolePrefills)
+  const [pendingPrefills, setPendingPrefills] = useState<import("./role-chooser").RolePrefills | null>(null);
 
   const tier = user?.tier ?? "trial";
   const isPro = tier === "pro";
@@ -205,16 +208,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
               const isActive = activeProjectId === project.id;
               const chip = voiceChip(project);
               return (
-                /*
-                  TILE LAYOUT RULES (non-negotiable):
-                  - w-full: tile fills sidebar column width exactly
-                  - max-w-full: never allowed to exceed sidebar width
-                  - box-border: padding/border counted inside stated width
-                  - border (1px all sides, always present): transparent when inactive,
-                    brand-colored on hover/active — zero layout shift guaranteed
-                  - overflow-hidden: no child may bleed outside rounded corners
-                  - flex items-center: single row — text column left, actions right
-                */
                 <div
                   key={project.id}
                   onClick={() => onSelectProject(project.id)}
@@ -227,14 +220,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       : "text-foreground border-transparent hover:border-brand/30 hover:bg-brand/[0.06] hover:text-brand"
                   )}
                 >
-                  {/*
-                    TEXT COLUMN:
-                    - flex-1: takes all remaining space after the actions column
-                    - min-w-0: CRITICAL — lets flex-1 shrink below intrinsic content size
-                    - overflow-hidden: ensures text cannot bleed past column bounds
-                    Name and subtext both use truncate (whitespace-nowrap + overflow-hidden
-                    + text-overflow-ellipsis) so they always stay inside the column.
-                  */}
                   <div className="flex-1 min-w-0 overflow-hidden flex flex-col gap-0.5">
                     <p className={cn(
                       "text-sm leading-tight truncate",
@@ -251,15 +236,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       </p>
                     )}
                   </div>
-
-                  {/*
-                    ACTIONS COLUMN:
-                    - shrink-0: NEVER compressed by long text — protected at all times
-                    - flex items-center gap-0.5: three icon buttons always side by side
-                    - Space for 3 × (p-1 + 14px icon) is always reserved, even when icons
-                      are dimmed; hover does NOT change column width or cause layout jump.
-                    - group-hover: card hover makes icons more prominent without layout shift
-                  */}
                   <div className="shrink-0 flex items-center gap-0.5">
                     <button
                       type="button"
@@ -306,6 +282,40 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
             })}
           </div>
         )}
+
+        {/* ── Skabeloner ── */}
+        <div className="mt-4 mb-1">
+          <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-1.5">
+            {t.sidebar.templates}
+          </p>
+          <div className="w-full space-y-0.5">
+            {DANISH_TEMPLATES.map((tpl) => (
+              <button
+                key={tpl.key}
+                type="button"
+                onClick={() => {
+                  setPendingPrefills(tpl.prefills);
+                  setEditingProject(null);
+                  setDuplicateSource(null);
+                  setIsProjectDialogOpen(true);
+                }}
+                className={cn(
+                  "group w-full max-w-full box-border flex items-center gap-2",
+                  "pl-2.5 pr-2.5 py-2 rounded-lg cursor-pointer text-left",
+                  "overflow-hidden border border-transparent transition-colors duration-150",
+                  "text-foreground/60 hover:border-border/60 hover:bg-muted/50 hover:text-foreground"
+                )}
+              >
+                <span className="text-base leading-none shrink-0">{tpl.icon}</span>
+                <div className="flex-1 min-w-0 overflow-hidden flex flex-col gap-0.5">
+                  <p className="text-sm font-medium leading-tight truncate">{tpl.name}</p>
+                  <p className="text-[11px] leading-tight truncate text-muted-foreground">{tpl.tagline}</p>
+                </div>
+                <Plus className="w-3 h-3 shrink-0 opacity-0 group-hover:opacity-50 transition-opacity" />
+              </button>
+            ))}
+          </div>
+        </div>
       </ScrollArea>
 
       {/* Bottom nav */}
@@ -431,10 +441,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           if (!open) {
             setEditingProject(null);
             setDuplicateSource(null);
+            setPendingPrefills(null);
           }
         }}
         project={editingProject}
-        initialValues={!editingProject ? rolePrefills : undefined}
+        initialValues={!editingProject ? (pendingPrefills ?? rolePrefills) : undefined}
       />
 
       <AlertDialog
