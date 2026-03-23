@@ -812,6 +812,10 @@ export const translations = {
           title: "Avoid this",
           body: "Write what the text must not contain. Use this to steer the direction and avoid mistakes.\n\nYou can use it to avoid:\n- Competitor names or other companies\n- Political or religious content\n- Clichés and buzzwords\n- Overly generic formulations\n- Things that do not fit your audience\n\nExamples:\n- Avoid mentioning other companies or brands\n- Avoid corporate language and standard job ads\n- Avoid writing too broadly\n- Avoid certain words or phrases\n\nThe more specific you are, the better you control the text.",
         },
+        sprog: {
+          title: "Language",
+          body: "Here you choose the language for this specific post.\n\nThis only changes the language — not the direction.\n\nThe text still takes its starting point from the primary market you have chosen in the role. This means that tone, angles, and references follow the market, even if the language is different.\n\nExample:\nIf you have selected \"Dansk\" as your primary market but choose English here, the text will still have a Danish angle — just written in English.",
+        },
       },
     },
     profile: {
@@ -1680,6 +1684,10 @@ export const translations = {
         undgaaDette: {
           title: "Undgå dette",
           body: "Her skriver du, hvad teksten ikke må indeholde. Det bruger du til at styre retningen og undgå fejl.\n\nDu kan fx bruge det til at undgå:\n- Konkurrentnavne eller andre virksomheder\n- Politisk eller religiøst indhold\n- Floskler og buzzwords\n- For generiske formuleringer\n- Ting der ikke passer til din målgruppe\n\nEksempler:\n- Undgå at nævne andre virksomheder eller brands\n- Undgå corporate-sprog og standardjobopslag\n- Undgå at skrive for bredt\n- Undgå bestemte ord eller formuleringer\n\nJo mere konkret du er, jo bedre styrer du teksten.",
+        },
+        sprog: {
+          title: "Sprog",
+          body: "Her vælger du sproget for det konkrete opslag.\n\nDet ændrer kun selve sproget — ikke retningen.\n\nTeksten tager stadig udgangspunkt i det primære marked, du har valgt i rollen. Det betyder, at tone, vinkler og referencer følger markedet, selv hvis sproget er anderledes.\n\nEksempel:\nHvis du har valgt \"Dansk\" som primært marked, men vælger engelsk her, vil teksten stadig have en dansk vinkel — bare skrevet på engelsk.",
         },
       },
     },

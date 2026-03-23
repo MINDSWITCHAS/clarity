@@ -474,8 +474,9 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false, language, 
         {/* Language picker — between Stil and Undgå dette */}
         {onLanguageChange && (
           <div>
-            <label className="block text-sm font-semibold text-foreground mb-1">
+            <label className="flex items-center gap-1.5 text-sm font-semibold text-foreground mb-1">
               {fields.sprog}
+              <InfoModal title={t.infoModals.fields.sprog.title} body={t.infoModals.fields.sprog.body} />
             </label>
             <div className="flex flex-wrap gap-1.5">
               {(["danish", "english"] as const).map((lang) => {
