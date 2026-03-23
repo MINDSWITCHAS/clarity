@@ -167,7 +167,12 @@ function ChipSelector({
                   e.stopPropagation();
                   onRemoveCustom(chip);
                 }}
-                className="ml-0.5 -mr-1 p-0.5 rounded-full hover:text-destructive hover:bg-destructive/10 transition-colors"
+                className={cn(
+                  "ml-1 p-0.5 rounded-full transition-colors cursor-pointer shrink-0",
+                  active
+                    ? "text-brand-foreground/70 hover:text-white hover:bg-white/20"
+                    : "text-foreground/40 hover:text-destructive hover:bg-destructive/10"
+                )}
               >
                 <X className="w-3 h-3" />
               </button>
