@@ -308,26 +308,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           </button>
         )}
 
-        {/* Plan badge + billing */}
-        <button
-          type="button"
-          onClick={() => setBillingOpen(true)}
-          className="ui-nav-item w-full flex items-center gap-2 px-2.5 py-1.5 mb-0.5"
-        >
-          {isPro || isPromo
-            ? <Crown className="w-4 h-4 shrink-0 text-green-600" />
-            : isLocked
-            ? <AlertTriangle className="w-4 h-4 shrink-0 text-red-500" />
-            : <Zap className="w-4 h-4 shrink-0 text-foreground/60" />
-          }
-          <span className="flex-1 text-left text-sm text-foreground truncate">
-            {planBadge.label}
-          </span>
-          <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wide", planBadge.color)}>
-            {isPro || isPromo ? "✓" : (isLocked ? "!" : "→")}
-          </span>
-        </button>
-
         {/* History */}
         <button
           type="button"
@@ -368,6 +348,9 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                 </div>
                 <span className="text-[13px] text-foreground/70 flex-1 font-medium leading-tight">
                   {locale === "da" ? "Konto" : "Account"}
+                </span>
+                <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wide shrink-0", planBadge.color)}>
+                  {isPro || isPromo ? "Pro" : (isLocked ? "!" : "Trial")}
                 </span>
                 <ChevronUp className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
               </button>

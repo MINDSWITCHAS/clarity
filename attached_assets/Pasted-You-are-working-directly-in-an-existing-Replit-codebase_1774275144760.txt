@@ -1,0 +1,286 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to replace the current blue “info-looking” boxes with a proper, reusable global info/help pattern across the app.
+
+IMPORTANT:
+- The current blue boxes look like buttons or inputs
+- That is wrong and confusing
+- We want a clear info-icon pattern instead
+- This must be implemented as a reusable UI pattern, not as scattered one-off fixes
+
+==================================================
+GOAL
+==================================================
+
+Across the app, informational help must be shown via:
+
+- a small visible info icon
+- preferably an “i” inside a circle
+- placed next to relevant headings/section titles
+- clickable by the user
+- opens a centered info modal or popover
+- easy to read
+- clearly informational, not action-oriented
+
+The user must immediately understand:
+- this is help/info
+- this is not a button for primary action
+- this is not an input field
+
+==================================================
+CORE UI PATTERN
+==================================================
+
+Create a reusable help/info pattern for the app:
+
+Preferred pattern:
+- section title / heading
+- small circular info icon next to it
+- click on icon opens centered modal
+
+If the codebase already has a tooltip/help/modal pattern:
+- reuse it
+- improve it if needed
+- standardize it
+
+Do NOT keep using full-width blue boxes that look like clickable buttons.
+
+==================================================
+GLOBAL RULE
+==================================================
+
+For all important headings/sections, there should be an info icon where users may need explanation.
+
+This includes, at minimum, areas like:
+- Ny rolle
+- Kildemateriale
+- Konkurrenter
+- Inspiration
+- Designmanual
+- other similar guided onboarding/setup headings
+
+Use judgment to apply the same pattern consistently elsewhere in the app where explanatory help is needed.
+
+==================================================
+ICON REQUIREMENTS
+==================================================
+
+The info trigger must:
+- be visually a small “i” in a circle
+- look like help/info, not like a CTA
+- be easy to see
+- match the design system
+- have hover state
+- have focus state
+- be accessible
+- not disturb layout
+
+Placement:
+- next to heading/title
+- vertically aligned nicely
+- consistent spacing everywhere
+
+==================================================
+MODAL / INFO WINDOW REQUIREMENTS
+==================================================
+
+When user clicks the info icon:
+
+- open a centered info modal/dialog/popover
+- the modal must feel calm, premium, and easy to read
+- it must not look like a system error or confirmation dialog
+- it must clearly be informational
+
+The info window should:
+- be centered on screen
+- have enough width to read comfortably
+- usually be large enough that the user does NOT need to scroll
+- have clear title
+- have short structured explanatory text
+- have enough padding and spacing
+- be easy to close
+
+Close options:
+- X in top corner
+- click outside if consistent with current modal system
+- Escape key if existing modal system supports it
+
+==================================================
+COPY PRINCIPLES
+==================================================
+
+The text inside info modals must be:
+- Danish
+- short
+- clear
+- premium
+- useful
+- non-technical
+- natural
+- not half-English
+- not fluffy
+
+Do NOT write generic filler.
+Explain:
+- what this section means
+- why it matters
+- how the app uses it
+- what kind of input is useful
+
+==================================================
+CONTENT TO IMPLEMENT NOW
+==================================================
+
+At minimum, implement info content for these headings:
+
+--------------------------------------------------
+1. NY ROLLE
+--------------------------------------------------
+
+Heading:
+- Ny rolle
+
+Info title:
+- Hvad er en rolle?
+
+Info text:
+- En rolle er den identitet appen bruger, når den genererer indhold for dig. Den samler din vinkel, din målgruppe, din tone og det materiale, appen skal arbejde ud fra.
+
+Secondary text:
+- Du kan oprette flere roller, hvis du vil kommunikere forskelligt til forskellige målgrupper eller forretningsområder.
+
+--------------------------------------------------
+2. KILDEMATERIALE
+--------------------------------------------------
+
+Heading:
+- Kildemateriale
+
+Info title:
+- Hvad er kildemateriale?
+
+Info text:
+- Kildemateriale er det indhold, appen bruger til at forstå dig, din virksomhed og det du tilbyder. Det kan være din hjemmeside, din LinkedIn-profil, dit CV eller andre relevante links.
+
+Secondary text:
+- Jo bedre baggrund du giver, jo lettere er det for appen at foreslå indhold, der passer til din rolle og din kommunikation.
+
+--------------------------------------------------
+3. KONKURRENTER
+--------------------------------------------------
+
+Heading:
+- Konkurrenter
+
+Info title:
+- Hvorfor tilføje konkurrenter?
+
+Info text:
+- Når appen kender dine konkurrenter, får den mere domæneviden om markedet, sproget og den type positionering, du arbejder i.
+
+Secondary text:
+- Det handler ikke om at kopiere. Det handler om at forstå konteksten bedre, så dit indhold kan blive tydeligere, mere relevant og bedre positioneret.
+
+--------------------------------------------------
+4. INSPIRATION
+--------------------------------------------------
+
+Heading:
+- Inspiration
+
+Info title:
+- Hvad bruges inspiration til?
+
+Info text:
+- Her kan du tilføje personer eller virksomheder, som kommunikerer på en måde du synes fungerer godt.
+
+Secondary text:
+- Det hjælper appen med at forstå hvilken stil, klarhed eller tone du gerne vil læne dig op ad — uden at kopiere direkte.
+
+--------------------------------------------------
+5. DESIGNMANUAL
+--------------------------------------------------
+
+Heading:
+- Designmanual
+
+Info title:
+- Hvad er en designmanual?
+
+Info text:
+- En designmanual er en guide til hvordan din visuelle identitet skal bruges. Den kan fx indeholde logo, farver, typografi, billedstil og regler for hvordan dit brand skal se ud.
+
+Secondary text:
+- Hvis du ikke har en designmanual, er det helt fint. Du kan altid tilføje den senere.
+
+==================================================
+REPLACE CURRENT PATTERN
+==================================================
+
+Find existing blue help/info boxes in this flow and replace them with the new info-icon pattern where appropriate.
+
+That means:
+- remove misleading full-width blue info panels when they behave like passive information
+- move their content into the info modal system
+- do not leave duplicate info in both places unless there is a strong UX reason
+
+If a short helper sentence is still useful under a heading, keep it subtle and neutral.
+But the main explanation must live behind the info icon.
+
+==================================================
+DESIGN REQUIREMENTS
+==================================================
+
+The new system must feel:
+- clear
+- intentional
+- premium
+- calm
+- modern
+
+Avoid:
+- button-looking info boxes
+- loud colors
+- cramped modal layouts
+- long walls of text
+- tiny unreadable popovers
+
+==================================================
+TECHNICAL REQUIREMENTS
+==================================================
+
+- Build this as a reusable pattern/component if possible
+- Reuse existing modal/dialog primitives if they exist
+- Keep spacing, typography, and icon sizing consistent
+- Ensure accessibility:
+  - keyboard reachable
+  - visible focus state
+  - readable contrast
+  - proper labels if applicable
+
+==================================================
+DO NOT DO THIS
+==================================================
+
+Do NOT:
+- leave the current confusing blue boxes as-is
+- create a different info pattern for every section
+- make the info windows so small that users must scroll unnecessarily
+- make them fullscreen unless necessary on mobile
+- write long, bloated help text
+
+==================================================
+SUCCESS CRITERIA
+==================================================
+
+This task is only complete when:
+
+- info no longer looks like buttons
+- headings have a clear reusable info icon pattern
+- clicking the icon opens a centered readable info window
+- the text clearly explains what the section is and why it matters
+- the same pattern works consistently across the app
+- the role setup flow feels clearer and more premium
+
+Make the changes directly in the existing codebase.
+Prefer a reusable structural solution over local patches.
