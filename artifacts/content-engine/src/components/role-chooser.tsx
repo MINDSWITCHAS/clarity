@@ -365,11 +365,11 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
           className="relative z-10 bg-card rounded-2xl border border-border shadow-2xl w-full max-w-lg overflow-hidden"
         >
           {/* Header */}
-          <div className="px-6 pt-5 pb-4 border-b border-border/50">
+          <div className="px-6 pt-5 pb-4 border-b border-border/50 bg-card">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold text-foreground">Vælg en rolle</h2>
-                <p className="text-sm text-muted-foreground mt-0.5">
+                <h2 className="text-lg font-bold text-foreground tracking-tight">Vælg en rolle</h2>
+                <p className="text-[13px] text-muted-foreground mt-0.5 leading-snug">
                   Vi tilpasser dit udgangspunkt. Du kan ændre alt bagefter.
                 </p>
               </div>
@@ -383,23 +383,25 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
             </div>
           </div>
 
-          <div className="overflow-y-auto max-h-[70vh]">
+          <div className="overflow-y-auto max-h-[70vh] bg-background/40">
             {/* Start fra bunden */}
             <div className="px-4 pt-4">
-              <div className="flex items-center justify-between gap-4 bg-brand-muted border border-brand-border rounded-xl px-4 py-3.5">
+              <div className="flex items-center justify-between gap-4 bg-brand-muted border border-brand-border rounded-xl px-4 py-4 shadow-sm">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                    <Plus className="w-3.5 h-3.5 text-brand shrink-0" />
+                  <p className="text-sm font-bold text-foreground flex items-center gap-2">
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-brand text-brand-foreground shrink-0">
+                      <Plus className="w-3 h-3" />
+                    </span>
                     Start fra bunden
                   </p>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Opret din egen rolle fra scratch
+                  <p className="text-xs text-muted-foreground mt-1 ml-7">
+                    Opret din helt egne rolle fra scratch
                   </p>
                 </div>
                 <Button
                   size="sm"
                   onClick={handleCreateBlank}
-                  className="shrink-0 bg-brand hover:bg-brand/90 text-brand-foreground border-0 gap-1.5 text-xs h-8"
+                  className="shrink-0 bg-brand hover:bg-brand/90 text-brand-foreground border-0 gap-1.5 text-xs h-8 shadow-sm"
                 >
                   Ny rolle
                   <ArrowRight className="w-3 h-3" />
@@ -408,12 +410,12 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
             </div>
 
             {/* Divider */}
-            <div className="px-4 py-3 flex items-center gap-3">
-              <div className="flex-1 border-t border-border/50" />
-              <span className="text-[11px] text-muted-foreground font-medium shrink-0">
+            <div className="px-4 py-4 flex items-center gap-3">
+              <div className="flex-1 border-t border-border/60" />
+              <span className="text-[11px] text-muted-foreground font-semibold shrink-0 uppercase tracking-wider">
                 Eller vælg en skabelon
               </span>
-              <div className="flex-1 border-t border-border/50" />
+              <div className="flex-1 border-t border-border/60" />
             </div>
 
             {/* Template grid */}
@@ -430,25 +432,25 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
                     className={cn(
                       "relative text-left p-3.5 rounded-xl border transition-all duration-150 group",
                       isHovered
-                        ? "bg-brand-muted border-brand-border ring-1 ring-brand/20"
-                        : "bg-card border-border hover:border-brand-border/70 hover:bg-brand-muted/30"
+                        ? "bg-brand-muted border-brand-border shadow-md ring-1 ring-brand/15 -translate-y-px"
+                        : "bg-card border-border shadow-sm hover:border-brand-border/60 hover:bg-brand-muted/20 hover:shadow"
                     )}
                   >
-                    <span className="text-lg leading-none">{template.icon}</span>
+                    <span className="text-xl leading-none">{template.icon}</span>
                     <p
                       className={cn(
-                        "text-sm font-semibold mt-2 transition-colors",
+                        "text-sm font-semibold mt-2.5 leading-tight transition-colors",
                         isHovered ? "text-brand" : "text-foreground"
                       )}
                     >
                       {template.name}
                     </p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5 leading-tight">
+                    <p className="text-[11px] text-muted-foreground mt-1 leading-tight">
                       {template.tagline}
                     </p>
                     <span
                       className={cn(
-                        "absolute bottom-3 right-3 text-[10px] font-medium transition-opacity",
+                        "absolute bottom-3 right-3 text-[10px] font-semibold transition-all duration-150",
                         isHovered ? "opacity-100 text-brand" : "opacity-0"
                       )}
                     >
@@ -461,7 +463,7 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
           </div>
 
           {/* Footer */}
-          <div className="px-4 py-3 border-t border-border/40 flex justify-end">
+          <div className="px-4 py-3 border-t border-border/50 bg-muted/30 flex justify-end">
             <button
               type="button"
               onClick={handleSkip}

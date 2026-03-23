@@ -1,0 +1,172 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to permanently fix the layout rules for role tiles in the left sidebar so that:
+
+1) the tile always stays exactly inside the sidebar column
+2) the role name can NEVER push icons/actions out of view
+3) text must respect a hard content limit visually
+4) icons/actions must always remain visible
+
+This is a hard UI rule, not a suggestion.
+
+==================================================
+GOAL
+==================================================
+
+Each role tile in the left sidebar must contain:
+
+- role name
+- optional subtitle/description
+- icons/actions (such as copy, delete, etc.)
+
+The tile must always fit the sidebar width.
+
+The text area must adapt to the available space.
+The icons/actions must keep their space at all times.
+
+Long names must NEVER push icons out of view.
+
+==================================================
+NON-NEGOTIABLE RULES
+==================================================
+
+1. The sidebar column is the width authority
+- every tile must stay inside it
+- width: 100%
+- max-width: 100%
+- box-sizing: border-box
+
+2. Icons/actions area is protected
+- icons/buttons/actions must always remain visible
+- text is not allowed to consume their space
+- action area must have fixed or protected width
+- text area must flex within the remaining space only
+
+3. Text must be constrained
+- long role names must not break layout
+- long role names must not push icons away
+- long role names must not increase tile width
+- long role names must not create horizontal overflow
+
+==================================================
+LAYOUT REQUIREMENTS
+==================================================
+
+Use a stable structure such as:
+
+- outer tile container
+- content row
+  - text column
+  - action/icon column
+
+Rules:
+
+TEXT COLUMN:
+- flex: 1
+- min-width: 0
+- max-width: 100%
+- must shrink properly inside flex/grid
+- must never overlap or push the actions column
+
+ACTIONS / ICONS COLUMN:
+- keep visible at all times
+- do not allow shrinking away
+- use fixed width or non-shrinking layout
+- e.g. flex-shrink: 0
+- all icons/buttons must remain inside the tile
+
+==================================================
+ROLE NAME BEHAVIOR
+==================================================
+
+Implement one of these safe behaviors consistently:
+
+Preferred:
+- single line with ellipsis
+
+That means:
+- white-space: nowrap
+- overflow: hidden
+- text-overflow: ellipsis
+
+Alternative only if it fits better with the design:
+- max 2 lines
+- line clamp to 2
+- after that truncate safely
+
+But do NOT allow unlimited wrapping.
+
+Important:
+- the name must respect the available text area
+- not the full theoretical tile width
+- it must leave room for icons/actions
+
+==================================================
+DESCRIPTION / SUBTITLE BEHAVIOR
+==================================================
+
+If subtitle/description exists:
+- it must also stay within bounds
+- it must not widen the tile
+- it should truncate or clamp safely
+- it must not push actions down or out unless explicitly intended in the layout
+
+==================================================
+ACTIVE / SELECTED TILE STATE
+==================================================
+
+Selected state must not change width.
+
+Check:
+- borders
+- outlines
+- pseudo-elements
+- background highlight
+- transforms
+- padding differences
+
+Everything must stay inside the same tile bounds.
+
+==================================================
+REMOVE ROOT CAUSES
+==================================================
+
+Find and remove fragile layout patterns such as:
+- width: fit-content
+- max-content
+- min-content
+- content-driven widths
+- children without min-width: 0 inside flex/grid
+- shrinking action columns
+- negative margins
+- layout hacks that only work on one screen size
+
+==================================================
+SUCCESS CRITERIA
+==================================================
+
+The task is only complete when ALL of this is true:
+
+- every role tile stays exactly inside the sidebar column
+- long names never push icons/actions away
+- icons/actions are always visible
+- copied roles behave the same as normal roles
+- selected tiles behave the same as inactive tiles
+- no horizontal overflow appears
+- no clipping happens
+- desktop and mobile both work
+
+==================================================
+IMPORTANT
+==================================================
+
+Do not solve this with a weak one-off patch.
+
+Make it structurally correct:
+- protected action area
+- constrained text area
+- proper truncation/clamping
+- stable width rules
+
+Make the fix directly in the existing codebase.
+Prefer a durable layout fix over cosmetic hacks.

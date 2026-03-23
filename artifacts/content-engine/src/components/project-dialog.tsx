@@ -611,13 +611,15 @@ export function ProjectDialog({
 
           {/* ── Kildemateriale ──────────────────────────────────── */}
           <div className="px-6 space-y-3">
-            <div className="flex items-center gap-2 px-1">
-              <Globe className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
+                <Globe className="w-3.5 h-3.5" />
+              </span>
+              <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
                 Kildemateriale
               </span>
             </div>
-            <div className="bg-muted/30 border border-border/60 rounded-xl p-4 space-y-3">
+            <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
               <p className="text-[11px] text-muted-foreground leading-relaxed">
                 Giv appen noget at arbejde ud fra. Tilføj din hjemmeside, LinkedIn eller andre relevante links.
               </p>
@@ -674,13 +676,15 @@ export function ProjectDialog({
 
           {/* ── Konkurrenter ────────────────────────────────────── */}
           <div className="px-6 space-y-3">
-            <div className="flex items-center gap-2 px-1">
-              <Link2 className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
+                <Link2 className="w-3.5 h-3.5" />
+              </span>
+              <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
                 Konkurrenter
               </span>
             </div>
-            <div className="bg-muted/30 border border-border/60 rounded-xl p-4 space-y-3">
+            <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
               <p className="text-[11px] text-muted-foreground leading-relaxed">
                 Tilføj op til 3 konkurrenter, hvis du vil hjælpe appen med at forstå markedet bedre.
               </p>
@@ -718,13 +722,15 @@ export function ProjectDialog({
 
           {/* ── Inspiration ─────────────────────────────────────── */}
           <div className="px-6 space-y-3">
-            <div className="flex items-center gap-2 px-1">
-              <Users className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
+                <Users className="w-3.5 h-3.5" />
+              </span>
+              <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
                 Inspiration
               </span>
             </div>
-            <div className="bg-muted/30 border border-border/60 rounded-xl p-4 space-y-3">
+            <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
               <p className="text-[11px] text-muted-foreground leading-relaxed">
                 Tilføj profiler eller virksomheder, som kommunikerer på en måde du synes fungerer godt.
               </p>
@@ -762,13 +768,15 @@ export function ProjectDialog({
 
           {/* ── Designmanual ────────────────────────────────────── */}
           <div className="px-6 pb-2 space-y-3">
-            <div className="flex items-center gap-2 px-1">
-              <ImageIcon className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
+                <ImageIcon className="w-3.5 h-3.5" />
+              </span>
+              <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
                 Designmanual
               </span>
             </div>
-            <div className="bg-muted/30 border border-border/60 rounded-xl p-4 space-y-3">
+            <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
               <div className="flex items-center gap-2 px-3 py-3 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50">
                 <Upload className="w-3.5 h-3.5 shrink-0" />
                 <span>Upload kommer i næste version</span>

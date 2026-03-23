@@ -195,19 +195,25 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                   key={project.id}
                   onClick={() => onSelectProject(project.id)}
                   className={cn(
-                    "group flex items-center gap-1.5 px-2.5 py-2 rounded-lg cursor-pointer transition-colors",
+                    "group flex items-center gap-1.5 pl-2 pr-2 py-2 rounded-lg cursor-pointer transition-all duration-150 border-l-2",
                     isActive
-                      ? "bg-brand-muted text-brand"
-                      : "text-foreground hover:bg-accent hover:text-foreground"
+                      ? "bg-brand-muted text-brand border-brand shadow-sm"
+                      : "text-foreground hover:bg-accent hover:text-foreground border-transparent hover:border-border/50"
                   )}
                 >
                   {/* Name + chip — flex-1 with min-w-0 so truncation works */}
                   <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-                    <span className="text-sm font-semibold truncate leading-tight block">
+                    <span className={cn(
+                      "text-sm truncate leading-tight block",
+                      isActive ? "font-semibold" : "font-medium"
+                    )}>
                       {project.name}
                     </span>
                     {chip && (
-                      <span className="text-[11px] text-muted-foreground truncate leading-tight block">
+                      <span className={cn(
+                        "text-[11px] truncate leading-tight block",
+                        isActive ? "text-brand/60" : "text-muted-foreground"
+                      )}>
                         {chip}
                       </span>
                     )}
@@ -219,7 +225,12 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       type="button"
                       title={t.sidebar.edit}
                       onClick={(e) => handleEdit(project, e)}
-                      className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-black/5 transition-colors"
+                      className={cn(
+                        "p-1 rounded-md transition-colors",
+                        isActive
+                          ? "text-brand/50 hover:text-brand hover:bg-brand/10"
+                          : "text-muted-foreground hover:text-foreground hover:bg-black/5"
+                      )}
                     >
                       <Pencil className="w-3 h-3" />
                     </button>
@@ -227,7 +238,12 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       type="button"
                       title={t.sidebar.duplicate}
                       onClick={(e) => handleDuplicate(project, e)}
-                      className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-black/5 transition-colors"
+                      className={cn(
+                        "p-1 rounded-md transition-colors",
+                        isActive
+                          ? "text-brand/50 hover:text-brand hover:bg-brand/10"
+                          : "text-muted-foreground hover:text-foreground hover:bg-black/5"
+                      )}
                     >
                       <Copy className="w-3 h-3" />
                     </button>
