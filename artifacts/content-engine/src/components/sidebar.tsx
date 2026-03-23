@@ -353,16 +353,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           {t.sidebar.howToUse}
         </button>
 
-        {/* Privacy & data */}
-        <button
-          type="button"
-          onClick={() => setPrivacyOpen(true)}
-          className="ui-nav-item w-full flex items-center gap-2 px-2.5 py-2 text-foreground/70 text-sm font-medium"
-        >
-          <Shield className="w-4 h-4 shrink-0" />
-          {t.sidebar.privacyAndData}
-        </button>
-
         {/* User menu */}
         {user && (
           <DropdownMenu>
