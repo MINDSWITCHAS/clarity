@@ -102,7 +102,7 @@ interface FormState {
   ctaPreset: GenerateContentBodyCtaPreset | null;
   selectedOutputs: Record<string, number>;
   templateId: string | null;
-  length: "shorter" | "standard" | "longer";
+  length: number;
 }
 
 const DEFAULT_STATE: FormState = {
@@ -111,8 +111,19 @@ const DEFAULT_STATE: FormState = {
   ctaPreset: null,
   selectedOutputs: { linkedin_post: 1 },
   templateId: null,
-  length: "standard",
+  length: 850,
 };
+
+const LENGTH_MIN = 300;
+const LENGTH_MAX = 2000;
+const LENGTH_SHORT_MAX = 700;
+const LENGTH_STANDARD_MAX = 1200;
+
+function getLengthZone(n: number): "short" | "standard" | "long" {
+  if (n <= LENGTH_SHORT_MAX) return "short";
+  if (n <= LENGTH_STANDARD_MAX) return "standard";
+  return "long";
+}
 
 interface GeneratorFormProps {
   project: Project;
@@ -248,8 +259,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const setCtaPreset = useCallback((preset: GenerateContentBodyCtaPreset | null) =>
     setState((s) => ({ ...s, ctaPreset: s.ctaPreset === preset ? null : preset })), []);
 
-  const setLength = useCallback((l: "shorter" | "standard" | "longer") =>
-    setState((s) => ({ ...s, length: l })), []);
+  const setLength = useCallback((n: number) =>
+    setState((s) => ({ ...s, length: n })), []);
 
   const handleToggleOutput = useCallback((typeId: string) => {
     setState((s) => {
@@ -319,11 +330,12 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const handleSubmit = () => {
     if (!isReady) return;
-    const lengthDirective = length === "shorter"
-      ? "[Preferred length: Short — concise and tight]\n\n"
-      : length === "longer"
-      ? "[Preferred length: Long — developed and detailed]\n\n"
-      : "";
+    const zone = getLengthZone(length);
+    const lengthDirective = zone === "short"
+      ? `[Preferred length: Short — concise and tight, approximately ${length} characters]\n\n`
+      : zone === "long"
+      ? `[Preferred length: Long — developed and detailed, approximately ${length} characters]\n\n`
+      : `[Preferred length: Standard — balanced, approximately ${length} characters]\n\n`;
     onGenerate({
       inputText: lengthDirective + inputText,
       language,
@@ -528,31 +540,55 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
           {/* ── Længde ── */}
           <section className={sectionFadeClass()}>
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
-                {t.form.lengthLabel}
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+                  {t.form.lengthLabel}
+                </span>
+                <InfoModal title={t.infoModals.fields.laengde.title} body={t.infoModals.fields.laengde.body} />
+              </div>
+              <span className="text-xs font-semibold text-brand tabular-nums">
+                {t.form.lengthChars.replace("{n}", length.toString())}
               </span>
-              <InfoModal title={t.infoModals.fields.laengde.title} body={t.infoModals.fields.laengde.body} />
             </div>
-            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
-              {t.form.lengthHelper}
-            </p>
-            <div className="flex gap-2">
-              {(["shorter", "standard", "longer"] as const).map((opt) => (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setLength(opt)}
-                  className={cn(
-                    "flex-1 px-4 py-2.5 rounded-2xl border text-sm font-medium transition-all duration-150",
-                    length === opt
-                      ? "bg-brand text-brand-foreground border-brand shadow-sm"
-                      : "bg-card text-foreground/65 border-border/60 hover:border-brand/40 hover:text-foreground hover:bg-brand/[0.04]"
-                  )}
+            {/* Slider */}
+            <div className="relative">
+              <input
+                type="range"
+                min={LENGTH_MIN}
+                max={LENGTH_MAX}
+                step={25}
+                value={length}
+                onChange={(e) => setLength(Number(e.target.value))}
+                style={{
+                  background: `linear-gradient(to right, hsl(var(--brand)) 0%, hsl(var(--brand)) ${((length - LENGTH_MIN) / (LENGTH_MAX - LENGTH_MIN)) * 100}%, hsl(var(--border)) ${((length - LENGTH_MIN) / (LENGTH_MAX - LENGTH_MIN)) * 100}%, hsl(var(--border)) 100%)`,
+                }}
+                className="w-full h-1.5 rounded-full appearance-none cursor-pointer outline-none [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-[18px] [&::-webkit-slider-thumb]:h-[18px] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-brand [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:cursor-pointer [&::-moz-range-thumb]:w-[18px] [&::-moz-range-thumb]:h-[18px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-brand [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:shadow-md [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:appearance-none"
+              />
+              {/* Zone labels */}
+              <div className="flex mt-2 text-[10px] font-medium select-none">
+                <span
+                  className="transition-colors duration-150"
+                  style={{ width: `${((LENGTH_SHORT_MAX - LENGTH_MIN) / (LENGTH_MAX - LENGTH_MIN)) * 100}%` }}
                 >
-                  {opt === "shorter" ? t.form.lengthShorter : opt === "standard" ? t.form.lengthStandard : t.form.lengthLonger}
-                </button>
-              ))}
+                  <span className={getLengthZone(length) === "short" ? "text-brand" : "text-muted-foreground/50"}>
+                    {t.form.lengthZoneShort}
+                  </span>
+                </span>
+                <span
+                  className="transition-colors duration-150 text-center"
+                  style={{ width: `${((LENGTH_STANDARD_MAX - LENGTH_SHORT_MAX) / (LENGTH_MAX - LENGTH_MIN)) * 100}%` }}
+                >
+                  <span className={getLengthZone(length) === "standard" ? "text-brand" : "text-muted-foreground/50"}>
+                    {t.form.lengthZoneStandard}
+                  </span>
+                </span>
+                <span className="flex-1 text-right transition-colors duration-150">
+                  <span className={getLengthZone(length) === "long" ? "text-brand" : "text-muted-foreground/50"}>
+                    {t.form.lengthZoneLong}
+                  </span>
+                </span>
+              </div>
             </div>
           </section>
 

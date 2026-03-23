@@ -236,6 +236,10 @@ export const translations = {
       lengthShorter: "Shorter",
       lengthStandard: "Standard",
       lengthLonger: "Longer",
+      lengthChars: "~{n} characters",
+      lengthZoneShort: "Short",
+      lengthZoneStandard: "Standard",
+      lengthZoneLong: "Long",
       demoLabel: "Starter example",
       demoNote: "Edit or replace with your own content",
       addSourceText: "Add source text (min 10 characters)",
@@ -806,7 +810,7 @@ export const translations = {
         },
         laengde: {
           title: "Length",
-          body: "Here you choose how long the text should be.\n\nShort text:\nGood for quick posts and short formats.\n\nMedium length:\nThe most commonly used. Gives both overview and a little explanation.\n\nLong text:\nGood if you have something important to explain, and if the text is still easy to read.\n\nChoose length based on audience, channel, and how complex your message is.",
+          body: "Here you choose how long the post should be.\n\nInstead of fixed choices, you can adjust the length more precisely with the slider.\n\nThe slider is based on character count, so you can better control how short or developed the text should be.\n\nShort posts are good for quick messages.\nStandard works for most posts.\nLonger posts give more room for explanation, but also demand more of the reader.\n\nOn LinkedIn it is especially important that the opening is sharp, regardless of length.",
         },
         undgaaDette: {
           title: "Avoid this",
@@ -1109,6 +1113,10 @@ export const translations = {
       lengthShorter: "Kortere",
       lengthStandard: "Standard",
       lengthLonger: "Længere",
+      lengthChars: "Ca. {n} anslag",
+      lengthZoneShort: "Kort",
+      lengthZoneStandard: "Standard",
+      lengthZoneLong: "Langt",
       demoLabel: "Starteksempel",
       demoNote: "Rediger eller erstat med dit eget indhold",
       addSourceText: "Tilføj kildetekst (min. 10 tegn)",
@@ -1679,7 +1687,7 @@ export const translations = {
         },
         laengde: {
           title: "Længde",
-          body: "Her vælger du, hvor lang teksten skal være.\n\nKort tekst:\nGod til hurtige opslag og korte formater.\n\nMellem længde:\nDen mest brugte. Giver både overblik og lidt forklaring.\n\nLang tekst:\nGod hvis du har noget vigtigt at forklare, og hvis teksten stadig er let at læse.\n\nVælg længde ud fra målgruppe, kanal og hvor komplekst dit budskab er.",
+          body: "Her vælger du, hvor langt opslaget skal være.\n\nI stedet for faste valg kan du justere længden mere præcist med slideren.\n\nSlideren tager udgangspunkt i antal anslag, så du bedre kan styre, hvor kort eller udfoldet teksten skal være.\n\nKorte opslag er gode til hurtige budskaber.\nStandard passer til de fleste opslag.\nLængere opslag giver mere plads til forklaring, men kræver også mere af læseren.\n\nPå LinkedIn er det især vigtigt, at starten er skarp, uanset længde.",
         },
         undgaaDette: {
           title: "Undgå dette",
