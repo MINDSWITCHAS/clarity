@@ -409,15 +409,15 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
 
           <div className="overflow-y-auto max-h-[72vh] bg-background/40">
 
-            {/* ── Brugerens egne roller ── */}
+            {/* ── Brugerens egne roller (kompakt horisontal stribe) ── */}
             {hasUserProjects && (
               <>
-                <div className="px-4 pt-4 pb-1">
+                <div className="px-4 pt-4 pb-2">
                   <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
                     {rc.yourRoles}
                   </p>
                 </div>
-                <div className="px-4 pt-2 pb-3 grid grid-cols-2 gap-2">
+                <div className="px-4 pb-3 flex gap-2 overflow-x-auto no-scrollbar">
                   {userProjects!.map((project) => {
                     const hk = `user-${project.id}`;
                     const isHovered = hoveredKey === hk;
@@ -429,38 +429,22 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
                         onMouseEnter={() => setHoveredKey(hk)}
                         onMouseLeave={() => setHoveredKey(null)}
                         className={cn(
-                          "relative text-left p-3.5 rounded-xl border transition-all duration-150 flex flex-col justify-between",
-                          CARD_H,
+                          "shrink-0 flex items-center gap-2 pl-2.5 pr-3.5 py-2 rounded-lg border text-left transition-all duration-150",
                           isHovered
-                            ? "bg-brand-muted border-brand-border shadow-md ring-1 ring-brand/15 -translate-y-px"
-                            : "bg-card border-border shadow-sm hover:border-brand-border/60 hover:bg-brand-muted/20 hover:shadow"
+                            ? "bg-brand-muted border-brand-border shadow-sm ring-1 ring-brand/15"
+                            : "bg-card border-border shadow-sm hover:border-brand-border/60 hover:bg-brand-muted/20"
                         )}
                       >
-                        <div className="flex items-center gap-1.5">
-                          <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-muted shrink-0">
-                            <User className="w-2.5 h-2.5 text-muted-foreground" />
-                          </span>
-                          <p
-                            className={cn(
-                              "text-sm font-semibold leading-tight truncate transition-colors",
-                              isHovered ? "text-brand" : "text-foreground"
-                            )}
-                          >
-                            {project.name}
-                          </p>
-                        </div>
-                        {project.purpose && (
-                          <p className="text-[11px] text-muted-foreground leading-tight line-clamp-2 mt-1">
-                            {project.purpose}
-                          </p>
-                        )}
+                        <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-muted shrink-0">
+                          <User className="w-2.5 h-2.5 text-muted-foreground" />
+                        </span>
                         <span
                           className={cn(
-                            "absolute bottom-2.5 right-3 text-[10px] font-semibold transition-all duration-150",
-                            isHovered ? "opacity-100 text-brand" : "opacity-0"
+                            "text-sm font-semibold leading-none whitespace-nowrap transition-colors",
+                            isHovered ? "text-brand" : "text-foreground"
                           )}
                         >
-                          {rc.selectHover}
+                          {project.name}
                         </span>
                       </button>
                     );
