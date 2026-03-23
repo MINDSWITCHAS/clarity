@@ -715,6 +715,7 @@ export const translations = {
       ],
     },
     infoModals: {
+      readMore: "Read more",
       roles: {
         title: "What is a role?",
         body: "A role collects everything the app needs about you — your angle, your message, and the material it works from.",
@@ -1495,6 +1496,7 @@ export const translations = {
       ],
     },
     infoModals: {
+      readMore: "Læs mere",
       roles: {
         title: "Hvad er en rolle?",
         body: "En rolle samler alt det, appen skal vide om dig — din vinkel, dit budskab og det materiale, den arbejder ud fra.",
