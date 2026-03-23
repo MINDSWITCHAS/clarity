@@ -143,7 +143,7 @@ function ChipSelector({
         {customValue.split(",").map(v => v.trim()).filter(Boolean).map((chip) => (
           <span
             key={chip}
-            className="text-xs px-2.5 py-1 rounded-full border bg-brand/10 text-brand border-brand/30 font-medium flex items-center gap-1"
+            className="text-xs px-2.5 py-1 rounded-full border bg-brand text-brand-foreground border-brand font-medium flex items-center gap-1"
           >
             {chip}
             <button
