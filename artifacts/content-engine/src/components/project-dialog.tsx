@@ -156,6 +156,10 @@ export function ProjectDialog({
     1000,
   );
 
+  // Capture initialValues at the moment the dialog opens — prevents re-runs when parent
+  // re-renders with a new object reference (e.g. after cache invalidation from autosave).
+  const capturedInitialValuesRef = useRef<typeof initialValues>(null);
+
   const form = useForm<ProjectFormValues>({
     resolver: zodResolver(projectSchema),
     defaultValues: {
@@ -229,7 +233,11 @@ export function ProjectDialog({
 
   useEffect(() => {
     if (open) {
-      const existingAudience = project?.audience ?? initialValues?.audience ?? "";
+      // Snapshot initialValues once on open — don't let parent re-renders with new
+      // object references re-trigger this effect and reset the autosave status.
+      capturedInitialValuesRef.current = initialValues;
+      const iv = capturedInitialValuesRef.current;
+      const existingAudience = project?.audience ?? iv?.audience ?? "";
       form.reset(
         project
           ? {
@@ -242,11 +250,11 @@ export function ProjectDialog({
             }
           : {
               name: "",
-              purpose: initialValues?.purpose ?? "",
-              toneOfVoice: initialValues?.toneOfVoice ?? "",
+              purpose: iv?.purpose ?? "",
+              toneOfVoice: iv?.toneOfVoice ?? "",
               audience: existingAudience,
-              brandGuidelines: initialValues?.brandGuidelines ?? "",
-              ctaStyle: initialValues?.ctaStyle ?? "",
+              brandGuidelines: iv?.brandGuidelines ?? "",
+              ctaStyle: iv?.ctaStyle ?? "",
             }
       );
       // Reset audience chip state — parse existing audience into predefined chips + custom chips
@@ -282,7 +290,7 @@ export function ProjectDialog({
       draftProjectIdRef.current = null;
       autosave.reset();
     }
-  }, [open, project, initialValues, form]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [open, project, form]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Autosave subscription — watch form fields and trigger save on any change (both modes)
   useEffect(() => {
@@ -358,6 +366,14 @@ export function ProjectDialog({
 
       setGenStatus("success");
       setWasGenerated(true);
+      // Trigger autosave immediately after AI fills fields — ensures the badge appears
+      // without waiting for the user to type (watch subscription fires on setValue, but
+      // an explicit trigger here guarantees the badge is visible right after generation).
+      const currentValues = form.getValues();
+      if (currentValues.name) {
+        const parsed = autosaveSchema.safeParse(currentValues);
+        if (parsed.success) autosave.trigger(parsed.data as ProjectFormValues);
+      }
     } catch {
       setGenError(big.errorGeneral);
       setGenStatus("error");
