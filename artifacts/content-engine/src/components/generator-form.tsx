@@ -361,13 +361,26 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     <div className="flex flex-col h-full bg-background">
       {/* Project header */}
       <div className="px-6 py-4 border-b border-border/40 bg-card/80 shrink-0">
-        <div className="flex items-center gap-2">
-          <span className="font-bold text-sm">{project.name}</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/10 text-brand font-semibold uppercase tracking-wide border border-brand/20">
-            {t.form.activeBadge}
-          </span>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-sm">{project.name}</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/10 text-brand font-semibold uppercase tracking-wide border border-brand/20">
+                {t.form.activeBadge}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5 font-medium">{t.form.viewTitle}</p>
+          </div>
+          <div className="flex items-center gap-1 shrink-0 mt-0.5">
+            <span className="text-[11px] text-muted-foreground/70 font-medium">
+              {t.infoModals.activityLevel.label}
+            </span>
+            <InfoModal
+              title={t.infoModals.activityLevel.title}
+              body={t.infoModals.activityLevel.body}
+            />
+          </div>
         </div>
-        <p className="text-xs text-muted-foreground mt-0.5 font-medium">{t.form.viewTitle}</p>
       </div>
 
       <div className="flex-1 overflow-y-auto">
