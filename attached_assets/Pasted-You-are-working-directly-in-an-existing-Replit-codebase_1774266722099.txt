@@ -1,0 +1,276 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to build the next step after role selection: the role creation/edit flow.
+
+IMPORTANT:
+- This is an existing app
+- Reuse existing patterns, components, form styles, spacing, and state structure where possible
+- Do NOT build scraping/integrations yet
+- Do NOT implement competitor analysis logic yet
+- Do NOT add advanced AI logic yet
+- Focus only on the UI, form structure, naming, helper text, and save/edit flow
+
+==================================================
+GOAL
+==================================================
+
+When a user clicks:
+- "Ny rolle"
+or
+- one of the predefined role templates
+
+they should enter a role setup flow where they can create and save a role.
+
+This flow should feel simple, premium, guided, and easy to understand.
+
+==================================================
+TERMINOLOGY
+==================================================
+
+Use these Danish labels consistently:
+
+- "Roller" instead of "Brands"
+- "Rolle" instead of "Brand"
+- "Ny rolle" instead of "New Brand"
+
+If there are old labels in this flow, update them.
+
+==================================================
+FLOW OVERVIEW
+==================================================
+
+Build a role setup form with these sections:
+
+1. Basic role info
+2. Source material
+3. Competitors
+4. Inspiration
+5. Audience
+6. Design manual
+
+This is still one role setup flow, but visually grouped into sections/cards.
+
+==================================================
+SECTION 1: BASIC ROLE INFO
+==================================================
+
+Fields:
+
+1. Role name
+- Label: "Navn på rolle"
+- Placeholder: "Fx Konsulentprofil" or "Fx Min rolle"
+
+2. Short description
+- Label: "Kort beskrivelse"
+- Helper text: "Beskriv kort hvad rollen laver, hvem den hjælper, og hvad den tilbyder."
+- Placeholder: "Fx Jeg hjælper B2B-virksomheder med at skabe klarere kommunikation og mere salg gennem content."
+
+If the user clicked a predefined role template:
+- prefill the role name field with the selected template name
+- allow full editing
+
+==================================================
+SECTION 2: SOURCE MATERIAL
+==================================================
+
+Purpose:
+Let the user provide background material about themselves or their business.
+
+Show this section with a clear title and a helpful explainer.
+
+Section title:
+- "Kildemateriale"
+
+Section intro text:
+- "Giv appen noget at arbejde ud fra. Du kan tilføje din hjemmeside, LinkedIn, CV eller andre relevante links senere. Start med at samle felterne i UI'et nu."
+
+For now, build UI only.
+Do NOT implement real scraping/upload logic.
+Create the structure and placeholders only.
+
+Fields / inputs:
+1. Website URL
+- Label: "Hjemmeside"
+- Placeholder: "https://..."
+
+2. LinkedIn URL
+- Label: "LinkedIn-profil"
+- Placeholder: "https://..."
+
+3. CV upload placeholder
+- Label: "CV"
+- Show upload area UI, but no real upload processing yet
+- Text: "Upload kommer i næste version"
+
+4. Extra URL
+- Label: "Andet link"
+- Placeholder: "https://..."
+
+Add a small info box in this section:
+- Title: "Hvorfor er det nyttigt?"
+- Text: "Jo mere relevant baggrund du giver, jo bedre kan appen forstå din rolle, dit tilbud og din tone."
+
+==================================================
+SECTION 3: COMPETITORS
+==================================================
+
+Purpose:
+Let the user add up to 3 competitors.
+
+Section title:
+- "Konkurrenter"
+
+Section intro text:
+- "Tilføj op til 3 konkurrenter, hvis du vil hjælpe appen med at forstå markedet bedre."
+
+Build UI only.
+
+Fields:
+- Konkurrent 1 URL
+- Konkurrent 2 URL
+- Konkurrent 3 URL
+
+All with placeholder:
+- "https://..."
+
+Add info box:
+- Title: "Hvad bruges det til?"
+- Text: "Konkurrenter kan give kontekst om marked, positionering og typiske budskaber. Det handler ikke om at kopiere, men om at blive tydeligere."
+
+==================================================
+SECTION 4: INSPIRATION
+==================================================
+
+Purpose:
+Let the user add examples of people or brands that communicate well.
+
+Section title:
+- "Inspiration"
+
+Section intro text:
+- "Tilføj profiler eller virksomheder, som kommunikerer på en måde du synes fungerer godt."
+
+Fields:
+1. Inspiration 1 URL
+2. Inspiration 2 URL
+3. Inspiration 3 URL
+
+Placeholder:
+- "https://..."
+
+Add info box:
+- Title: "Hvad kan du lægge her?"
+- Text: "Det kan være en LinkedIn-profil, en virksomhed, en creator eller en anden person, som har en stil eller klarhed du godt kan lide."
+
+==================================================
+SECTION 5: AUDIENCE
+==================================================
+
+Purpose:
+Reuse or connect to the existing audience toggle logic if it already exists.
+
+Section title:
+- "Hvem vil du skrive til?"
+
+Requirement:
+- If there is already an audience selection/toggle component in the app, reuse it here
+- Do NOT rebuild it from scratch if an existing pattern already exists
+- If it does not exist as a reusable component, create a simple placeholder section that can later be connected
+
+Add helper text:
+- "Vælg hvem indholdet primært skal ramme. Det hjælper appen med at gøre output mere relevant."
+
+==================================================
+SECTION 6: DESIGN MANUAL
+==================================================
+
+Purpose:
+Create a section for brand/design guidance.
+
+Section title:
+- "Designmanual"
+
+Build UI only.
+Do NOT implement actual file parsing yet.
+
+UI:
+- Upload area placeholder
+- Text: "Upload kommer i næste version"
+
+Add a strong explainer box because many users do not know what a design manual is.
+
+Info box title:
+- "Hvad er en designmanual?"
+
+Info box text:
+- "En designmanual er en samlet guide til hvordan din visuelle identitet skal bruges. Den kan fx indeholde logo, farver, typografi, billedstil, tone og regler for hvordan dit brand skal se ud."
+
+Add secondary example text:
+- "Hvis du ikke har en designmanual, er det helt fint. Du kan altid tilføje den senere."
+
+==================================================
+UI / UX REQUIREMENTS
+==================================================
+
+- Make the flow feel guided, calm, and premium
+- Use clear section separation
+- Use strong spacing and hierarchy
+- Make info boxes easy to spot and easy to read
+- Avoid clutter
+- Make it mobile friendly
+- Reuse existing design system/components wherever possible
+- Prefer safe incremental edits over rewriting large parts of the code
+
+==================================================
+SAVE / EDIT BEHAVIOR
+==================================================
+
+- User should be able to save the role
+- User should be able to come back and edit the role later
+- Reuse existing save/update patterns if the app already has them
+- Do not invent unnecessary new architecture if there is an existing way to store role/brand-like entities
+
+If the current data model still uses "brand" internally:
+- It is acceptable to keep internal naming temporarily if needed
+- But the UI shown to users must say "rolle" / "roller"
+
+==================================================
+TEMPLATE BEHAVIOR
+==================================================
+
+If user selected one of these templates:
+- Konsulent
+- B2B
+- E-handel
+- Jobsøgende
+- Leder
+- Personlig profil
+- Lokal virksomhed
+
+then:
+- prefill the role name with that template
+- allow the user to edit everything
+- do not lock any fields
+
+==================================================
+IMPORTANT CONSTRAINTS
+==================================================
+
+Do NOT implement:
+- live scraping
+- website parsing
+- LinkedIn parsing
+- CV parsing
+- competitor analysis engine
+- inspiration analysis engine
+- design manual processing
+
+This prompt is ONLY for:
+- role setup flow
+- fields
+- section structure
+- helper text
+- info boxes
+- save/edit UI flow
+
+Please make the changes directly in the existing codebase with minimal breakage.
