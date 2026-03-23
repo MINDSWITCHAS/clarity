@@ -854,6 +854,21 @@ export const translations = {
       selectHover: "Select →",
       skip: "Skip",
     },
+    featurePriority: {
+      title: "This feature is not available yet",
+      subtitle: "We're working on it. Help us prioritize what to build next.",
+      instruction: "Rank all 3 features — tap in the order you want them most.",
+      features: {
+        linkedin_profile: "Upload directly to your LinkedIn profile",
+        linkedin_company: "Upload directly to your company LinkedIn page",
+        icon_image: "Upload icon image",
+      },
+      rankLabel: "Priority",
+      submit: "Submit priorities",
+      submitting: "Submitting…",
+      confirmation: "Thanks — this helps us decide what to build next.",
+      alreadyVoted: "You have already submitted your priorities. Thank you.",
+    },
   },
   da: {
     app: { name: "CLARITY" },
@@ -1707,6 +1722,21 @@ export const translations = {
       orChooseTemplate: "Eller vælg en skabelon",
       selectHover: "Vælg →",
       skip: "Spring over",
+    },
+    featurePriority: {
+      title: "Denne funktion er ikke tilgængelig endnu",
+      subtitle: "Vi arbejder på det. Hjælp os med at prioritere, hvad vi bygger næst.",
+      instruction: "Ranger alle 3 funktioner — tryk i den rækkefølge du ønsker dem mest.",
+      features: {
+        linkedin_profile: "Upload direkte til din LinkedIn-profil",
+        linkedin_company: "Upload direkte til din virksomheds LinkedIn-side",
+        icon_image: "Upload ikonbillede",
+      },
+      rankLabel: "Prioritet",
+      submit: "Indsend prioriteter",
+      submitting: "Sender…",
+      confirmation: "Tak — det hjælper os med at beslutte, hvad vi bygger næst.",
+      alreadyVoted: "Du har allerede indsendt dine prioriteter. Tak.",
     },
   },
 } as const;

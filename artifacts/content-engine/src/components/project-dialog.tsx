@@ -19,6 +19,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/i18n/use-i18n";
+import { useFeaturePriority } from "@/components/feature-priority-modal";
 import {
   Brain,
   Upload,
@@ -124,6 +125,7 @@ export function ProjectDialog({
   const { data: projects } = useListProjects();
   const { toast } = useToast();
   const { t, locale } = useI18n();
+  const { open: openFeaturePriority } = useFeaturePriority();
   const pd = t.projectDialog;
   const big = t.brandIdentityGen;
 
@@ -967,10 +969,14 @@ export function ProjectDialog({
                   </div>
                   <div className="space-y-1">
                     <Label className="text-[11px] font-semibold text-muted-foreground">{pd.cvLabel}</Label>
-                    <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50">
+                    <button
+                      type="button"
+                      onClick={openFeaturePriority}
+                      className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50 hover:border-brand/40 hover:text-muted-foreground/70 hover:bg-brand/3 transition-all duration-150 cursor-pointer"
+                    >
                       <FileText className="w-3.5 h-3.5 shrink-0" />
                       <span>{pd.uploadComingSoon}</span>
-                    </div>
+                    </button>
                   </div>
                   <div className="space-y-1">
                     <Label className="text-[11px] font-semibold text-muted-foreground">{pd.otherLink}</Label>

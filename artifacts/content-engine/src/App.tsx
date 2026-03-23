@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider } from "@/i18n/context";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import { FeaturePriorityProvider } from "@/components/feature-priority-modal";
 import Home from "@/pages/home";
 import AuthPage from "@/pages/auth-page";
 import NotFound from "@/pages/not-found";
@@ -83,7 +84,9 @@ function App() {
         <TooltipProvider delayDuration={300}>
           <DevBanner />
           <AuthProvider>
-            <AppRoutes />
+            <FeaturePriorityProvider>
+              <AppRoutes />
+            </FeaturePriorityProvider>
           </AuthProvider>
           <Toaster />
         </TooltipProvider>

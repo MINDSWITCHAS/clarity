@@ -10,6 +10,7 @@ import billingRouter from "./billing";
 import accountRouter from "./account";
 import brandIdentityRouter from "./brand-identity";
 import transcribeRouter from "./transcribe";
+import featurePrioritiesRouter from "./feature-priorities";
 
 const router: IRouter = Router();
 
@@ -24,5 +25,6 @@ router.use(billingRouter);
 router.use(accountRouter);
 router.use(brandIdentityRouter);
 router.use(transcribeRouter);
+router.use(featurePrioritiesRouter);
 
 export default router;

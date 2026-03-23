@@ -2,6 +2,7 @@ import { useState, createContext, useContext } from "react";
 import { GeneratedContentItem } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
+import { useFeaturePriority } from "@/components/feature-priority-modal";
 import { LengthAdjuster } from "./length-adjuster";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -865,6 +866,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
   const [copiedBrief, setCopiedBrief] = useState(false);
   const [briefExpanded, setBriefExpanded] = useState(true);
 
+  const { open: openFeaturePriority } = useFeaturePriority();
   const config = TYPE_CONFIG[item.type as keyof typeof TYPE_CONFIG] || TYPE_CONFIG.linkedin_post;
   const Icon = config.icon;
   const { text, hooks, brief } = parseContent(item.content);
@@ -1037,6 +1039,22 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
               </motion.div>
             )}
           </AnimatePresence>
+        </div>
+      )}
+
+      {(item.type === "linkedin_post" || item.type === "linkedin_angles") && !isRestricted && (
+        <div className="border-t border-border/30 px-4 py-2.5">
+          <button
+            type="button"
+            onClick={openFeaturePriority}
+            className="flex items-center gap-2 text-[12px] text-muted-foreground/50 hover:text-[#0A66C2] transition-colors duration-150 group"
+          >
+            <Linkedin className="w-3.5 h-3.5 shrink-0 group-hover:text-[#0A66C2] transition-colors" />
+            <span>Post to LinkedIn</span>
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/35 group-hover:text-[#0A66C2]/60 ml-0.5">
+              · coming soon
+            </span>
+          </button>
         </div>
       )}
 
