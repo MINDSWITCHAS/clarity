@@ -849,7 +849,7 @@ export const translations = {
       activityLevel: {
         label: "Your activity level",
         title: "Your activity level",
-        body: "Your activity level shows how close you are to your own plan.\n\nWe compare your desired cadence with how many posts you have actually made over the last 6 weeks.\n\nHow it works:\n- You choose how often you want to post\n- We keep track of your activity\n- You get a simple status: on track, slipping, or off the rhythm\n\nWhen we suggest content:\n- We draw on your previous activity\n- We look at tone, post types, and variation\n- We aim for balance, not repetition\n\nExample:\nIf you've made many similar posts, we suggest something with more variation in style or angle.\n\nIn short:\nWe help you keep the rhythm without making your content repetitive.",
+        body: "Your activity level shows how close you are to your own plan.\n\nIt is always measured relative to the cadence you have chosen for the role — not a fixed target.\n\nHow it works:\n- You choose how often you want to post\n- We compare with your activity over the last 6 weeks\n- You get a simple status: on track, slipping, or off the rhythm\n\nWhen we suggest content:\n- We draw on your previous activity\n- We look at tone, post types, and variation\n- We aim for balance, not repetition\n\nIn short:\nYour progress is personal and follows your own goal.",
       },
     },
     profile: {
@@ -1756,7 +1756,7 @@ export const translations = {
       activityLevel: {
         label: "Dit aktivitetsniveau",
         title: "Dit aktivitetsniveau",
-        body: "Dit aktivitetsniveau viser, hvor tæt du er på din egen plan.\n\nVi sammenligner din ønskede kadence med, hvor mange opslag du faktisk har lavet over de sidste 6 uger.\n\nSådan fungerer det:\n- Du vælger selv, hvor ofte du vil poste\n- Vi holder øje med din aktivitet\n- Du får en enkel status: i gang, på vej ud af rytmen eller faldet af\n\nNår vi foreslår indhold:\n- Vi tager udgangspunkt i din tidligere aktivitet\n- Vi ser på tone, typer af opslag og variation\n- Vi forsøger at skabe balance, ikke gentagelser\n\nEksempel:\nHvis du har lavet mange ens opslag, foreslår vi noget, der giver variation i stil eller vinkel.\n\nKort sagt:\nVi hjælper dig med at holde rytmen uden at gøre dit indhold ensformigt.",
+        body: "Dit aktivitetsniveau viser, hvor tæt du er på din egen plan.\n\nDet er altid målt i forhold til den kadence, du har valgt for rollen — ikke et fast mål.\n\nSådan fungerer det:\n- Du vælger selv, hvor ofte du vil poste\n- Vi sammenligner med din aktivitet over de sidste 6 uger\n- Du får en enkel status: i gang, på vej ud af rytmen eller faldet af\n\nNår vi foreslår indhold:\n- Vi tager udgangspunkt i din tidligere aktivitet\n- Vi ser på tone, typer af opslag og variation\n- Vi forsøger at skabe balance, ikke gentagelser\n\nKort sagt:\nDin fremdrift er personlig og følger din egen målsætning",
       },
     },
     profile: {
