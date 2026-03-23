@@ -14,6 +14,7 @@ export interface Project {
   audience: string;
   brandGuidelines: string;
   ctaStyle: string;
+  markets: string;
   createdAt: string;
   updatedAt: string;
 }

@@ -44,6 +44,9 @@ import {
 import { InfoModal } from "./info-modal";
 import { AutosaveBadge } from "./autosave-badge";
 
+const MARKET_OPTIONS = ["dansk", "international"] as const;
+type MarketOption = typeof MARKET_OPTIONS[number];
+
 const projectSchema = z.object({
   name: z.string().min(1, "Rollenavn er påkrævet"),
   purpose: z.string().min(1, "Faglig identitet er påkrævet"),
@@ -51,6 +54,7 @@ const projectSchema = z.object({
   audience: z.string().min(1, "Vælg mindst ét segment"),
   brandGuidelines: z.string().optional().default(""),
   ctaStyle: z.string().optional().default(""),
+  markets: z.string().default("dansk"),
 });
 
 // Lenient schema for autosave — saves partial data without blocking on empty required fields
@@ -61,6 +65,7 @@ const autosaveSchema = z.object({
   audience: z.string().default(""),
   brandGuidelines: z.string().optional().default(""),
   ctaStyle: z.string().optional().default(""),
+  markets: z.string().optional().default("dansk"),
 });
 
 type ProjectFormValues = z.infer<typeof projectSchema>;
@@ -169,6 +174,7 @@ export function ProjectDialog({
       audience: "",
       brandGuidelines: "",
       ctaStyle: "",
+      markets: "dansk",
     },
   });
 
@@ -180,6 +186,22 @@ export function ProjectDialog({
   const [genError, setGenError] = useState<string | null>(null);
   const [wasGenerated, setWasGenerated] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Market selection state — "dansk", "international", or both
+  const [selectedMarkets, setSelectedMarkets] = useState<MarketOption[]>(["dansk"]);
+
+  const toggleMarket = useCallback((market: MarketOption) => {
+    setSelectedMarkets((prev) => {
+      // Must always have at least one selected
+      if (prev.includes(market) && prev.length === 1) return prev;
+      const next = prev.includes(market)
+        ? prev.filter((m) => m !== market)
+        : [...prev, market];
+      const value = next.sort().join(",");
+      form.setValue("markets", value, { shouldDirty: true });
+      return next;
+    });
+  }, [form]);
 
   // Audience chip state
   const [audienceSelectedChips, setAudienceSelectedChips] = useState<string[]>([]);
@@ -238,6 +260,13 @@ export function ProjectDialog({
       capturedInitialValuesRef.current = initialValues;
       const iv = capturedInitialValuesRef.current;
       const existingAudience = project?.audience ?? iv?.audience ?? "";
+      const existingMarkets = project?.markets ?? "dansk";
+      const parsedMarkets = existingMarkets
+        .split(",")
+        .map((m) => m.trim())
+        .filter((m): m is MarketOption => MARKET_OPTIONS.includes(m as MarketOption));
+      setSelectedMarkets(parsedMarkets.length > 0 ? parsedMarkets : ["dansk"]);
+
       form.reset(
         project
           ? {
@@ -247,6 +276,7 @@ export function ProjectDialog({
               audience: project.audience,
               brandGuidelines: project.brandGuidelines,
               ctaStyle: project.ctaStyle,
+              markets: existingMarkets,
             }
           : {
               name: "",
@@ -255,6 +285,7 @@ export function ProjectDialog({
               audience: existingAudience,
               brandGuidelines: iv?.brandGuidelines ?? "",
               ctaStyle: iv?.ctaStyle ?? "",
+              markets: "dansk",
             }
       );
       // Reset audience chip state — parse existing audience into predefined chips + custom chips
@@ -489,6 +520,33 @@ export function ProjectDialog({
                   {form.formState.errors.name.message || pd.brandNameDuplicate}
                 </p>
               )}
+            </div>
+
+            {/* Market selection — Dansk / International / begge */}
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {pd.marketsLabel}
+              </Label>
+              <div className="flex gap-2">
+                {(["dansk", "international"] as MarketOption[]).map((market) => {
+                  const label = market === "dansk" ? pd.marketsDansk : pd.marketsInternational;
+                  const isActive = selectedMarkets.includes(market);
+                  return (
+                    <button
+                      key={market}
+                      type="button"
+                      onClick={() => toggleMarket(market)}
+                      className={`px-4 py-1.5 rounded-full text-xs font-semibold border-2 transition-colors duration-150 ${
+                        isActive
+                          ? "border-brand bg-brand/10 text-brand"
+                          : "border-border/50 text-muted-foreground hover:border-border hover:text-foreground"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Brand Identity Generation Section — only for new brands */}
