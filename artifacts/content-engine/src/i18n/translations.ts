@@ -790,7 +790,7 @@ export const translations = {
         },
         primaertMarked: {
           title: "Primary market",
-          body: "Describe who you work with and where they are located. This makes the text more precise and relevant.\n\nExamples:\n- SMEs in Denmark\n- Industrial companies in the Nordics\n- Local customers in and around Næstved\n- International companies in the pharmaceutical sector\n\nBe as specific as possible — avoid \"all companies\".",
+          body: "Here you choose which market the text is based on.\n\nThis affects:\n- Language and phrasing\n- Tone of voice\n- References and examples\n- What feels relevant to the reader\n\nDanish market:\n- Danish language\n- Danish tone and way of expressing things\n- Local references (e.g. seasons, public holidays, culture)\n\nInternational market:\n- English language\n- More general and international tone\n- No local Danish references\n\nYou can choose language per individual post later, but the text always takes its starting point from the market you select here.",
         },
         primaerMaalgruppe: {
           title: "Primary target audience",
@@ -1659,7 +1659,7 @@ export const translations = {
         },
         primaertMarked: {
           title: "Primært marked",
-          body: "Beskriv hvem du arbejder med, og hvor de befinder sig. Det gør teksten mere præcis og relevant.\n\nEksempler:\n- SMV'er i Danmark\n- Industrivirksomheder i Norden\n- Lokale kunder i Næstved og omegn\n- Internationale virksomheder i medicinalbranchen\n\nVær så konkret som muligt — undgå \"alle virksomheder\".",
+          body: "Her vælger du, hvilket marked teksten tager udgangspunkt i.\n\nDet påvirker:\n- Sprog og formuleringer\n- Tone of voice\n- Referencer og eksempler\n- Hvad der føles relevant for modtageren\n\nDansk marked:\n- Dansk sprog\n- Dansk tone og måde at formulere sig på\n- Lokale referencer (fx sæsoner, helligdage, kultur)\n\nInternationalt marked:\n- Engelsk sprog\n- Mere generel og international tone\n- Ingen lokale danske referencer\n\nDu kan senere vælge sprog på det enkelte opslag, men teksten tager altid udgangspunkt i det marked, du vælger her.",
         },
         primaerMaalgruppe: {
           title: "Primær målgruppe",
