@@ -187,6 +187,33 @@ export function ProjectDialog({
   const [wasGenerated, setWasGenerated] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Brand guide upload state
+  const [brandGuideUploading, setBrandGuideUploading] = useState(false);
+  const brandGuideInputRef = useRef<HTMLInputElement>(null);
+
+  const handleBrandGuideUpload = useCallback(async (file: File) => {
+    setBrandGuideUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const res = await fetch("/api/extract-text", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("extract failed");
+      const data = await res.json() as { text: string };
+      if (data.text) {
+        form.setValue("brandGuidelines", data.text, { shouldDirty: true });
+      }
+    } catch {
+      // silent — user can still type manually
+    } finally {
+      setBrandGuideUploading(false);
+      if (brandGuideInputRef.current) brandGuideInputRef.current.value = "";
+    }
+  }, [form]);
+
   // Market selection state — "dansk", "international", or both
   const [selectedMarkets, setSelectedMarkets] = useState<MarketOption[]>(["dansk"]);
 
@@ -1039,11 +1066,37 @@ export function ProjectDialog({
                 />
                 <span className="text-[10px] font-normal normal-case tracking-normal text-muted-foreground/45">Valgfri</span>
               </div>
-              <div className="bg-muted/40 border border-border/80 rounded-xl p-4">
-                <div className="flex items-center gap-2 px-3 py-3 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50">
-                  <Upload className="w-3.5 h-3.5 shrink-0" />
-                  <span>{pd.uploadComingSoon}</span>
+              <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] text-muted-foreground">{pd.brandGuideInputHint}</span>
+                  <button
+                    type="button"
+                    onClick={() => brandGuideInputRef.current?.click()}
+                    disabled={brandGuideUploading}
+                    className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground border border-border/60 rounded-lg px-2.5 py-1.5 hover:bg-muted/60 transition-all disabled:opacity-50"
+                  >
+                    {brandGuideUploading
+                      ? <Loader2 className="w-3 h-3 animate-spin" />
+                      : <Upload className="w-3 h-3" />}
+                    {brandGuideUploading ? pd.extractingText : pd.uploadFile}
+                  </button>
+                  <input
+                    ref={brandGuideInputRef}
+                    type="file"
+                    accept=".pdf,.txt,.md"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleBrandGuideUpload(file);
+                    }}
+                  />
                 </div>
+                <Textarea
+                  {...form.register("brandGuidelines")}
+                  placeholder={pd.brandGuidePlaceholder}
+                  rows={5}
+                  className="bg-background text-sm placeholder:text-muted-foreground/40 resize-none"
+                />
               </div>
             </div>
 

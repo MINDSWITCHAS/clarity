@@ -109,6 +109,21 @@ async function generateDraft(
   }
 }
 
+// Extract raw text from a file (no project required — used in brand profile dialog)
+router.post(
+  "/api/extract-text",
+  requireAuth,
+  upload.single("file"),
+  async (req, res): Promise<void> => {
+    if (!req.file) {
+      res.status(400).json({ error: "No file uploaded" });
+      return;
+    }
+    const text = await extractText(req.file.buffer, req.file.mimetype);
+    res.json({ text: text ?? "" });
+  }
+);
+
 // List files for a project
 router.get("/projects/:id/files", requireAuth, async (req, res): Promise<void> => {
   const projectId = parseInt(req.params.id, 10);

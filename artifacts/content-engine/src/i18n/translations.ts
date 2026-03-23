@@ -628,6 +628,10 @@ export const translations = {
       competitorLabel: "Competitor",
       inspirationLabel: "Inspiration",
       uploadComingSoon: "Upload coming in the next version",
+      uploadFile: "Upload file",
+      extractingText: "Extracting text…",
+      brandGuideInputHint: "Type or upload a file (PDF, TXT)",
+      brandGuidePlaceholder: "Describe your brand guidelines here — colors, typography, logo rules, tone of voice, dos and don'ts...\n\nOr upload a PDF or TXT file above.",
       fields: {
         purpose: {
           label: "What do you do?",
@@ -1432,6 +1436,10 @@ export const translations = {
       competitorLabel: "Konkurrent",
       inspirationLabel: "Inspiration",
       uploadComingSoon: "Upload kommer i næste version",
+      uploadFile: "Upload fil",
+      extractingText: "Udtrækker tekst…",
+      brandGuideInputHint: "Skriv eller upload en fil (PDF, TXT)",
+      brandGuidePlaceholder: "Beskriv jeres designmanual her — farver, typografi, logo-regler, tone of voice, dos og don'ts...\n\nEller upload en PDF- eller TXT-fil ovenfor.",
       fields: {
         purpose: {
           label: "Hvad laver du?",
