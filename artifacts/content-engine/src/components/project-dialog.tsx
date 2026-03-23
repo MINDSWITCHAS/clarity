@@ -450,7 +450,7 @@ export function ProjectDialog({
               )}
               {/* Autosave status — always in edit mode; in create mode once saving has started */}
               {(isEditing || autosave.status !== "idle") && (
-                <div className="ml-auto shrink-0">
+                <div className="shrink-0">
                   <AutosaveBadge
                     status={autosave.status}
                     savedLabel={t.saveSignal}
