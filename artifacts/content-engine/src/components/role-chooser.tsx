@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, ArrowRight, Plus } from "lucide-react";
+import { X, ArrowRight, Plus, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/use-i18n";
+import { useListProjects } from "@workspace/api-client-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -325,7 +326,9 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
   const { storeRole } = useRoleSetup();
   const { t } = useI18n();
   const rc = t.roleChooser;
-  const [hoveredKey, setHoveredKey] = useState<DanishTemplateKey | null>(null);
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
+  const { data: userProjects } = useListProjects();
+  const hasUserProjects = (userProjects?.length ?? 0) > 0;
 
   const handleSkip = () => {
     storeRole("other");
@@ -338,6 +341,21 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
     onClose();
   };
 
+  const handleUserProjectSelect = (project: NonNullable<typeof userProjects>[number]) => {
+    storeRole("other");
+    onRolePicked(project.name, {
+      purpose: project.purpose ?? "",
+      toneOfVoice: project.toneOfVoice ?? "",
+      audience: project.audience ?? "",
+      brandGuidelines: project.brandGuidelines ?? "",
+      ctaStyle: project.ctaStyle ?? "",
+      inputPlaceholder: "",
+      demoInputText: "",
+      templateName: project.name,
+    });
+    onClose();
+  };
+
   const handleCreateBlank = () => {
     storeRole("other");
     if (onCreateBlank) {
@@ -347,6 +365,9 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
   };
 
   if (!open) return null;
+
+  // Shared card height so all cards (user + template) are visually consistent
+  const CARD_H = "h-[88px]";
 
   return (
     <AnimatePresence>
@@ -386,34 +407,70 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
             </div>
           </div>
 
-          <div className="overflow-y-auto max-h-[70vh] bg-background/40">
-            {/* Start fra bunden */}
-            <div className="px-4 pt-4">
-              <div className="flex items-center justify-between gap-4 bg-brand-muted border border-brand-border rounded-xl px-4 py-4 shadow-sm">
-                <div className="min-w-0">
-                  <p className="text-sm font-bold text-foreground flex items-center gap-2">
-                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-brand text-brand-foreground shrink-0">
-                      <Plus className="w-3 h-3" />
-                    </span>
-                    {rc.startFromScratch}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1 ml-7">
-                    {rc.startFromScratchDesc}
+          <div className="overflow-y-auto max-h-[72vh] bg-background/40">
+
+            {/* ── Brugerens egne roller ── */}
+            {hasUserProjects && (
+              <>
+                <div className="px-4 pt-4 pb-1">
+                  <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                    {rc.yourRoles}
                   </p>
                 </div>
-                <Button
-                  size="sm"
-                  onClick={handleCreateBlank}
-                  className="shrink-0 bg-brand hover:bg-brand/90 text-brand-foreground border-0 gap-1.5 text-xs h-8 shadow-sm"
-                >
-                  {rc.newRole}
-                  <ArrowRight className="w-3 h-3" />
-                </Button>
-              </div>
-            </div>
+                <div className="px-4 pt-2 pb-3 grid grid-cols-2 gap-2">
+                  {userProjects!.map((project) => {
+                    const hk = `user-${project.id}`;
+                    const isHovered = hoveredKey === hk;
+                    return (
+                      <button
+                        key={project.id}
+                        type="button"
+                        onClick={() => handleUserProjectSelect(project)}
+                        onMouseEnter={() => setHoveredKey(hk)}
+                        onMouseLeave={() => setHoveredKey(null)}
+                        className={cn(
+                          "relative text-left p-3.5 rounded-xl border transition-all duration-150 flex flex-col justify-between",
+                          CARD_H,
+                          isHovered
+                            ? "bg-brand-muted border-brand-border shadow-md ring-1 ring-brand/15 -translate-y-px"
+                            : "bg-card border-border shadow-sm hover:border-brand-border/60 hover:bg-brand-muted/20 hover:shadow"
+                        )}
+                      >
+                        <div className="flex items-center gap-1.5">
+                          <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-muted shrink-0">
+                            <User className="w-2.5 h-2.5 text-muted-foreground" />
+                          </span>
+                          <p
+                            className={cn(
+                              "text-sm font-semibold leading-tight truncate transition-colors",
+                              isHovered ? "text-brand" : "text-foreground"
+                            )}
+                          >
+                            {project.name}
+                          </p>
+                        </div>
+                        {project.purpose && (
+                          <p className="text-[11px] text-muted-foreground leading-tight line-clamp-2 mt-1">
+                            {project.purpose}
+                          </p>
+                        )}
+                        <span
+                          className={cn(
+                            "absolute bottom-2.5 right-3 text-[10px] font-semibold transition-all duration-150",
+                            isHovered ? "opacity-100 text-brand" : "opacity-0"
+                          )}
+                        >
+                          {rc.selectHover}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </>
+            )}
 
-            {/* Divider */}
-            <div className="px-4 py-4 flex items-center gap-3">
+            {/* ── Divider ── */}
+            <div className={cn("px-4 flex items-center gap-3", hasUserProjects ? "py-3" : "pt-4 pb-3")}>
               <div className="flex-1 border-t border-border/60" />
               <span className="text-[11px] text-muted-foreground font-semibold shrink-0 uppercase tracking-wider">
                 {rc.orChooseTemplate}
@@ -421,8 +478,8 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
               <div className="flex-1 border-t border-border/60" />
             </div>
 
-            {/* Template grid */}
-            <div className="px-4 pb-5 grid grid-cols-2 gap-2">
+            {/* ── Template grid ── */}
+            <div className="px-4 pb-4 grid grid-cols-2 gap-2">
               {DANISH_TEMPLATES.map((template) => {
                 const isHovered = hoveredKey === template.key;
                 return (
@@ -433,27 +490,30 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
                     onMouseEnter={() => setHoveredKey(template.key)}
                     onMouseLeave={() => setHoveredKey(null)}
                     className={cn(
-                      "relative text-left p-3.5 rounded-xl border transition-all duration-150 group",
+                      "relative text-left p-3.5 rounded-xl border transition-all duration-150 flex flex-col justify-between",
+                      CARD_H,
                       isHovered
                         ? "bg-brand-muted border-brand-border shadow-md ring-1 ring-brand/15 -translate-y-px"
                         : "bg-card border-border shadow-sm hover:border-brand-border/60 hover:bg-brand-muted/20 hover:shadow"
                     )}
                   >
-                    <span className="text-xl leading-none">{template.icon}</span>
-                    <p
-                      className={cn(
-                        "text-sm font-semibold mt-2.5 leading-tight transition-colors",
-                        isHovered ? "text-brand" : "text-foreground"
-                      )}
-                    >
-                      {template.name}
-                    </p>
-                    <p className="text-[11px] text-muted-foreground mt-1 leading-tight">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-lg leading-none">{template.icon}</span>
+                      <p
+                        className={cn(
+                          "text-sm font-semibold leading-tight transition-colors",
+                          isHovered ? "text-brand" : "text-foreground"
+                        )}
+                      >
+                        {template.name}
+                      </p>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground leading-tight">
                       {template.tagline}
                     </p>
                     <span
                       className={cn(
-                        "absolute bottom-3 right-3 text-[10px] font-semibold transition-all duration-150",
+                        "absolute bottom-2.5 right-3 text-[10px] font-semibold transition-all duration-150",
                         isHovered ? "opacity-100 text-brand" : "opacity-0"
                       )}
                     >
@@ -462,6 +522,45 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
                   </button>
                 );
               })}
+
+              {/* "+ Opret ny rolle" — altid sidst i grid */}
+              {(() => {
+                const hk = "create-new";
+                const isHovered = hoveredKey === hk;
+                return (
+                  <button
+                    key="create-new"
+                    type="button"
+                    onClick={handleCreateBlank}
+                    onMouseEnter={() => setHoveredKey(hk)}
+                    onMouseLeave={() => setHoveredKey(null)}
+                    className={cn(
+                      "relative text-left p-3.5 rounded-xl border border-dashed transition-all duration-150 flex flex-col justify-between",
+                      CARD_H,
+                      isHovered
+                        ? "bg-brand-muted border-brand/40 shadow-md ring-1 ring-brand/15 -translate-y-px"
+                        : "bg-card border-border/60 shadow-sm hover:border-brand/30 hover:bg-brand-muted/20"
+                    )}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-brand-muted shrink-0">
+                        <Plus className={cn("w-3 h-3 transition-colors", isHovered ? "text-brand" : "text-muted-foreground")} />
+                      </span>
+                      <p
+                        className={cn(
+                          "text-sm font-semibold leading-tight transition-colors",
+                          isHovered ? "text-brand" : "text-muted-foreground"
+                        )}
+                      >
+                        {rc.newRole}
+                      </p>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground/70 leading-tight">
+                      {rc.startFromScratchDesc}
+                    </p>
+                  </button>
+                );
+              })()}
             </div>
           </div>
 

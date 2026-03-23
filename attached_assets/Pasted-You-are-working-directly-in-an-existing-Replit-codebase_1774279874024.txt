@@ -1,0 +1,194 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to fix the “Ny rolle” modal so it behaves like a proper guided form dialog:
+- correct scrolling
+- correct layout flow
+- better usability
+- reduced vertical length
+- optional two-column layout where appropriate
+
+IMPORTANT:
+- Do NOT add role image upload in this task
+- Do NOT add scraping logic in this task
+- Focus only on modal structure, scrolling, layout, and form usability
+
+==================================================
+GOAL
+==================================================
+
+The “Ny rolle” modal must feel stable, readable, and easy to use.
+
+Current problems:
+- scrolling is broken or attached to the wrong area
+- only the top part seems to scroll correctly
+- sections like “Kildemateriale” and others do not feel properly integrated into the same flow
+- the modal becomes too tall and awkward
+- the form feels unnecessarily long
+
+Fix this properly.
+
+==================================================
+CORE OUTCOME
+==================================================
+
+The modal should:
+
+- open as a proper centered dialog
+- have one clear internal content flow
+- scroll correctly in the right container
+- feel wider and more usable
+- reduce excessive vertical length
+- use two columns where it improves usability
+- remain mobile friendly
+
+==================================================
+SCROLL FIX (CRITICAL)
+==================================================
+
+Find the root cause of the broken scroll behavior.
+
+Requirements:
+- the modal must have ONE clear intended scroll container
+- do not let only the header/top frames scroll
+- do not let inner sections create broken nested scroll behavior
+- do not trap scroll in the wrong wrapper
+- avoid double-scroll confusion
+
+Preferred behavior:
+- modal header stays stable
+- modal body/content area scrolls correctly
+- all sections belong to the same continuous form flow
+
+Check for:
+- wrong overflow placement
+- nested containers with conflicting overflow-y rules
+- sticky/fixed wrappers inside modal
+- height constraints applied to wrong element
+- section containers breaking the normal flow
+
+==================================================
+LAYOUT FLOW FIX
+==================================================
+
+The form sections must feel like one coherent flow.
+
+Fix any issue where:
+- sections appear disconnected
+- section cards feel detached from the rest of the form
+- spacing makes parts feel outside the modal flow
+- wrappers break alignment
+
+Sections like:
+- Kildemateriale
+- Konkurrenter
+- Inspiration
+- Designmanual
+must feel like they belong naturally inside the same modal structure.
+
+==================================================
+WIDTH + USABILITY
+==================================================
+
+Make the modal more usable by giving it more horizontal space.
+
+Requirements:
+- increase modal width to a more comfortable size on desktop
+- keep it centered
+- maintain good padding
+- avoid overly narrow single-column layout if space is available
+
+The modal should feel:
+- premium
+- calm
+- guided
+- spacious
+- not cramped
+
+==================================================
+TWO-COLUMN LAYOUT
+==================================================
+
+Where appropriate, reduce vertical length by using a two-column layout on larger screens.
+
+Apply two-column layout only where it improves usability.
+
+Good candidates:
+- simple input fields
+- URL fields
+- lighter content groups
+
+Do NOT force two columns for:
+- long explanation text
+- sections that read better full width
+- content that becomes cramped
+
+Suggested behavior:
+- desktop/tablet: use smart two-column layout where appropriate
+- mobile: collapse back to one column
+
+==================================================
+RESPONSIVE REQUIREMENTS
+==================================================
+
+Desktop:
+- wider modal
+- cleaner spacing
+- selective two-column layout
+
+Mobile:
+- one column
+- no broken overflow
+- no clipped content
+- easy scrolling
+
+==================================================
+VISUAL / UX REQUIREMENTS
+==================================================
+
+- clear section hierarchy
+- stable header
+- strong alignment
+- consistent spacing
+- no awkward floating subsections
+- no broken modal behavior
+- no layout jump while scrolling
+
+==================================================
+TECHNICAL REQUIREMENTS
+==================================================
+
+- reuse existing modal/dialog system if present
+- fix the structure instead of patching symptoms
+- remove conflicting overflow rules
+- keep implementation maintainable
+- do not introduce unnecessary complexity
+
+==================================================
+DO NOT DO THIS
+==================================================
+
+Do NOT:
+- add image upload in this task
+- add backend features
+- add scraping
+- create multiple nested scroll areas unless absolutely necessary
+- make the modal fullscreen on desktop
+- leave the current broken top-scroll behavior
+
+==================================================
+SUCCESS CRITERIA
+==================================================
+
+This task is complete when:
+
+- the “Ny rolle” modal scrolls correctly
+- the correct content area scrolls
+- the header remains stable if intended
+- all sections feel like one coherent form
+- the modal is wider and more usable on desktop
+- the form is less vertically heavy
+- two-column layout is used sensibly on larger screens
+- mobile still works correctly
+
+Make the fix directly in the existing codebase.
+Prefer a structural fix over visual hacks.

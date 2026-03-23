@@ -775,8 +775,9 @@ export const translations = {
     roleChooser: {
       title: "Pick a role",
       subtitle: "We'll set up a starting point. You can change everything later.",
+      yourRoles: "Your roles",
       startFromScratch: "Start from scratch",
-      startFromScratchDesc: "Create your own role from the ground up",
+      startFromScratchDesc: "Start with blank fields",
       newRole: "New role",
       orChooseTemplate: "Or choose a template",
       selectHover: "Select →",
@@ -1557,8 +1558,9 @@ export const translations = {
     roleChooser: {
       title: "Vælg en rolle",
       subtitle: "Vi tilpasser dit udgangspunkt. Du kan ændre alt bagefter.",
+      yourRoles: "Dine roller",
       startFromScratch: "Start fra bunden",
-      startFromScratchDesc: "Opret din helt egne rolle fra scratch",
+      startFromScratchDesc: "Start med blanke felter",
       newRole: "Ny rolle",
       orChooseTemplate: "Eller vælg en skabelon",
       selectHover: "Vælg →",
