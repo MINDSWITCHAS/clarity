@@ -128,7 +128,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   };
 
   return (
-    <aside className="w-64 bg-sidebar border-r border-border/60 flex flex-col h-screen shrink-0">
+    <aside className="w-60 bg-sidebar border-r border-border/60 flex flex-col h-screen shrink-0">
       {/* Logo */}
       <div className="px-4 py-3 border-b border-border/50 flex items-center gap-2">
         <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
@@ -201,45 +201,43 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       : "text-foreground hover:bg-accent hover:text-foreground"
                   )}
                 >
-                  <div className="flex items-center justify-between gap-1 min-w-0">
-                    <span className="text-sm font-semibold truncate flex-1 leading-tight">
+                  <div className="flex items-center pr-16 min-w-0">
+                    <span className="text-sm font-semibold truncate leading-tight">
                       {project.name}
                     </span>
-                    <div style={{ display: "flex", alignItems: "center", gap: "2px", flexShrink: 0 }}>
-                      <button
-                        type="button"
-                        title={t.sidebar.edit}
-                        onClick={(e) => handleEdit(project, e)}
-                        style={{ padding: "4px", borderRadius: "6px", color: "#6B7280", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
-                        onMouseEnter={e => (e.currentTarget.style.color = "#111")}
-                        onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
-                      >
-                        <Pencil style={{ width: "12px", height: "12px" }} />
-                      </button>
-                      <button
-                        type="button"
-                        title={t.sidebar.duplicate}
-                        onClick={(e) => handleDuplicate(project, e)}
-                        style={{ padding: "4px", borderRadius: "6px", color: "#6B7280", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
-                        onMouseEnter={e => (e.currentTarget.style.color = "#111")}
-                        onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
-                      >
-                        <Copy style={{ width: "12px", height: "12px" }} />
-                      </button>
-                      <button
-                        type="button"
-                        title={t.sidebar.deleteLabel}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setProjectToDelete(project.id);
-                        }}
-                        style={{ padding: "4px", borderRadius: "6px", color: "#6B7280", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
-                        onMouseEnter={e => (e.currentTarget.style.color = "#C62828")}
-                        onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
-                      >
-                        <Trash2 style={{ width: "12px", height: "12px" }} />
-                      </button>
-                    </div>
+                  </div>
+                  {/* Icons — absolute, always visible at right edge */}
+                  <div style={{ position: "absolute", top: "50%", right: "6px", transform: "translateY(-50%)", display: "flex", alignItems: "center", gap: "1px" }}>
+                    <button
+                      type="button"
+                      title={t.sidebar.edit}
+                      onClick={(e) => handleEdit(project, e)}
+                      style={{ padding: "4px", borderRadius: "5px", color: "#6B7280", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
+                      onMouseEnter={e => (e.currentTarget.style.color = "#111")}
+                      onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
+                    >
+                      <Pencil style={{ width: "12px", height: "12px" }} />
+                    </button>
+                    <button
+                      type="button"
+                      title={t.sidebar.duplicate}
+                      onClick={(e) => handleDuplicate(project, e)}
+                      style={{ padding: "4px", borderRadius: "5px", color: "#6B7280", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
+                      onMouseEnter={e => (e.currentTarget.style.color = "#111")}
+                      onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
+                    >
+                      <Copy style={{ width: "12px", height: "12px" }} />
+                    </button>
+                    <button
+                      type="button"
+                      title={t.sidebar.deleteLabel}
+                      onClick={(e) => { e.stopPropagation(); setProjectToDelete(project.id); }}
+                      style={{ padding: "4px", borderRadius: "5px", color: "#6B7280", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
+                      onMouseEnter={e => (e.currentTarget.style.color = "#C62828")}
+                      onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
+                    >
+                      <Trash2 style={{ width: "12px", height: "12px" }} />
+                    </button>
                   </div>
                   {chip && (
                     <span className="text-[11px] text-muted-foreground truncate leading-tight">
