@@ -6,6 +6,7 @@ import { HelpDialog } from "./help-dialog";
 import { BillingPanel } from "./billing-panel";
 import { PrivacyPanel } from "./privacy-panel";
 import { ProfilePanel } from "./profile-panel";
+import { InfoModal } from "./info-modal";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -171,9 +172,16 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
 
       {/* Brand list */}
       <div className="px-3 pt-3 pb-1">
-        <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-1.5">
-          {t.sidebar.brands}
-        </p>
+        <div className="flex items-center gap-1.5 px-1 mb-1.5">
+          <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+            {t.sidebar.brands}
+          </p>
+          <InfoModal
+            title="Hvad er en rolle?"
+            body="En rolle er den identitet appen bruger, når den genererer indhold for dig. Den samler din vinkel, din målgruppe, din tone og det materiale, appen skal arbejde ud fra."
+            secondary="Du kan oprette flere roller, hvis du vil kommunikere forskelligt til forskellige målgrupper eller forretningsområder."
+          />
+        </div>
       </div>
 
       {/*

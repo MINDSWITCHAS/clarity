@@ -1,0 +1,114 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to improve and standardize the microcopy inside all info/help windows across the app.
+
+IMPORTANT:
+- Do NOT rebuild the info-icon system
+- Do NOT change layout logic unless needed for text readability
+- This task is about copy only
+- The app must support BOTH Danish and English
+- Danish is the default language
+- English must be available via language switch
+
+==================================================
+GOAL
+==================================================
+
+Make all info/help window text feel:
+
+- short
+- clear
+- premium
+- useful
+- human
+- natural
+
+The copy must help users understand:
+- what this section is
+- why it matters
+- how the app uses it
+- what kind of input is useful
+
+==================================================
+LANGUAGE RULES
+==================================================
+
+- All info content must exist in:
+  1) Danish (default)
+  2) English (secondary)
+
+- Danish must always be:
+  - primary
+  - best written
+  - most natural
+
+- English must be:
+  - correctly translated
+  - not word-for-word awkward
+  - equally clear and concise
+
+- The system must:
+  - respect existing language toggle (Dansk / Engelsk)
+  - switch info content dynamically based on selected language
+
+==================================================
+COPY RULES
+==================================================
+
+All info text must be:
+
+- concise
+- structured
+- easy to scan
+- non-technical
+- not fluffy
+- not half-English
+- not robotic
+
+Avoid:
+- long paragraphs
+- vague product language
+- startup buzzwords
+- overexplaining
+- duplicate sentences
+
+Preferred structure inside each info window:
+
+1. short title  
+2. one short explanation  
+3. one short “why it matters” paragraph  
+4. optional short note if relevant  
+
+Keep text short enough that the modal feels light and readable.
+
+==================================================
+VOICE & TONE
+==================================================
+
+Tone must be:
+
+- calm  
+- confident  
+- helpful  
+- clear  
+- slightly premium  
+- human  
+
+==================================================
+IMPLEMENTATION
+==================================================
+
+- Store Danish and English versions clearly (e.g. i18n structure)
+- Do NOT mix languages in same string
+- Do NOT fallback to English unless Danish is missing
+- Ensure no broken/missing translations
+
+==================================================
+SUCCESS CRITERIA
+==================================================
+
+- All info windows have clean, high-quality Danish copy
+- English versions exist and are correct
+- Language toggle switches content correctly
+- Copy is short, clear, and premium
+- No mixed-language UI
