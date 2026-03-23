@@ -1,6 +1,5 @@
 import { Router, type IRouter } from "express";
 import { createRequire } from "node:module";
-import multer from "multer";
 import { requireAuth } from "../middleware/auth";
 import { openai } from "@workspace/integrations-openai-ai-server";
 
@@ -15,32 +14,34 @@ const { PDFParse } = require("pdf-parse") as {
 
 const router: IRouter = Router();
 
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: 10 * 1024 * 1024 },
-  fileFilter: (_req, file, cb) => {
-    const allowed = ["application/pdf", "text/plain"];
-    cb(null, allowed.includes(file.mimetype));
-  },
-});
-
 router.post(
   "/brand-identity/generate",
   requireAuth,
-  upload.single("file"),
   async (req, res): Promise<void> => {
-    const { linkedinUrl, locale } = req.body as {
+    const { linkedinUrl, locale, fileBase64, fileName } = req.body as {
       linkedinUrl?: string;
       locale?: string;
+      fileBase64?: string;
+      fileName?: string;
     };
     const lang = locale === "en" ? "en" : "da";
 
     let material = "";
 
-    if (req.file) {
+    if (fileBase64) {
       try {
-        if (req.file.mimetype === "application/pdf") {
-          const parser = new PDFParse({ data: req.file.buffer, verbosityLevel: 0 });
+        const data = Buffer.from(fileBase64, "base64");
+        console.log(`[brand-identity] base64 file received: name="${fileName}" decoded=${data.length} bytes`);
+
+        if (data.length === 0) {
+          res.status(422).json({ error: "The uploaded file appears to be empty. Please try uploading again." });
+          return;
+        }
+
+        const isPdf = (fileName ?? "").toLowerCase().endsWith(".pdf");
+
+        if (isPdf) {
+          const parser = new PDFParse({ data, verbosityLevel: 0 });
           const parsed = await parser.getText();
           material = parsed.text?.trim() ?? "";
           if (!material) {
@@ -48,11 +49,11 @@ router.post(
             return;
           }
         } else {
-          material = req.file.buffer.toString("utf-8").trim();
+          material = data.toString("utf-8").trim();
         }
       } catch (err) {
-        console.error("[brand-identity] PDF parse error:", err);
-        res.status(422).json({ error: "Could not read the uploaded PDF. Make sure it is a normal text-based PDF." });
+        console.error("[brand-identity] file parse error:", err);
+        res.status(422).json({ error: "Could not read the uploaded file. Make sure it is a normal text-based PDF." });
         return;
       }
     }

@@ -344,19 +344,31 @@ export function ProjectDialog({
     setGenError(null);
 
     try {
-      const formData = new FormData();
-      formData.append("locale", locale);
+      let body: Record<string, string> = { locale };
 
       if (genMode === "cv" && cvFile) {
-        formData.append("file", cvFile);
+        // Read as base64 to avoid binary proxy issues
+        const base64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = reader.result as string;
+            // result is "data:application/pdf;base64,<data>" — strip prefix
+            const b64 = result.split(",")[1] ?? "";
+            resolve(b64);
+          };
+          reader.onerror = () => reject(new Error("Failed to read file"));
+          reader.readAsDataURL(cvFile);
+        });
+        body = { ...body, fileBase64: base64, fileName: cvFile.name };
       } else if (genMode === "linkedin" && linkedinUrl.trim()) {
-        formData.append("linkedinUrl", linkedinUrl.trim());
+        body = { ...body, linkedinUrl: linkedinUrl.trim() };
       }
 
       const res = await fetch("/api/brand-identity/generate", {
         method: "POST",
         credentials: "include",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
       });
 
       if (!res.ok) {
