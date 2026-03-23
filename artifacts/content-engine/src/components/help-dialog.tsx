@@ -5,6 +5,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { HelpCircle, Linkedin, Instagram, Globe, Presentation, Layout } from "lucide-react";
+import { useI18n } from "@/i18n/use-i18n";
 
 interface HelpDialogProps {
   open: boolean;
@@ -148,13 +149,14 @@ function LangColumn({ lang }: { lang: "en" | "dk" }) {
 }
 
 export function HelpDialog({ open, onOpenChange }: HelpDialogProps) {
+  const { t } = useI18n();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl rounded-2xl p-0 overflow-hidden gap-0">
         <DialogHeader className="px-6 pt-5 pb-4 border-b border-border/40 bg-muted/20">
           <DialogTitle className="flex items-center gap-2 text-base">
             <HelpCircle className="w-4 h-4 text-primary shrink-0" />
-            How to use CLARITY
+            {t.sidebar.howToUse}
           </DialogTitle>
         </DialogHeader>
 

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, User, KeyRound, Eye, EyeOff, CheckCircle2, AlertCircle, Mail, CalendarDays, Zap, Crown } from "lucide-react";
+import { X, User, KeyRound, Eye, EyeOff, CheckCircle2, AlertCircle, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,8 +41,8 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 
 export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
   const { user } = useAuth();
-  const { locale } = useI18n();
-  const da = locale === "da";
+  const { locale, t } = useI18n();
+  const tp = t.profile;
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -61,11 +61,11 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
 
   const tierLabel = () => {
     switch (user.tier) {
-      case "pro": return da ? "Pro — aktiv" : "Pro — active";
-      case "promo": return da ? "Promo — ulåst" : "Promo — unlocked";
-      case "trial": return da ? "Prøveperiode" : "Trial";
-      case "limited": return da ? "Begrænset" : "Limited";
-      default: return da ? "Låst" : "Locked";
+      case "pro": return tp.tierLabels.pro;
+      case "promo": return tp.tierLabels.promo;
+      case "trial": return tp.tierLabels.trial;
+      case "limited": return tp.tierLabels.limited;
+      default: return tp.tierLabels.locked;
     }
   };
 
@@ -75,11 +75,11 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
     setSuccess(false);
 
     if (!currentPassword || !newPassword) {
-      setError(da ? "Udfyld begge felter." : "Please fill in both fields.");
+      setError(tp.errors.fillBothFields);
       return;
     }
     if (newPassword.length < 8) {
-      setError(da ? "Ny adgangskode skal være mindst 8 tegn." : "New password must be at least 8 characters.");
+      setError(tp.errors.passwordTooShort);
       return;
     }
 
@@ -93,7 +93,7 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
       });
       const data = await res.json() as { ok?: boolean; error?: string };
       if (!res.ok) {
-        setError(data.error ?? (da ? "Noget gik galt." : "Something went wrong."));
+        setError(data.error ?? tp.errors.general);
         return;
       }
       setSuccess(true);
@@ -101,7 +101,7 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
       setNewPassword("");
       setTimeout(() => setSuccess(false), 4000);
     } catch {
-      setError(da ? "Forbindelsesfejl. Prøv igen." : "Connection error. Try again.");
+      setError(tp.errors.connection);
     } finally {
       setSaving(false);
     }
@@ -129,7 +129,7 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
             <div className="px-5 py-4 border-b border-border/50 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <User className="w-4 h-4 text-muted-foreground" />
-                <h2 className="text-sm font-bold">{da ? "Min konto" : "My account"}</h2>
+                <h2 className="text-sm font-bold">{tp.title}</h2>
               </div>
               <button
                 type="button"
@@ -144,24 +144,24 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
               <div className="grid grid-cols-2 gap-6 h-full">
 
                 {/* LEFT: Account info */}
-                <Section icon={Mail} label={da ? "Kontooplysninger" : "Account info"}>
+                <Section icon={Mail} label={tp.accountInfo}>
                   <div className="bg-muted/40 rounded-xl px-4 py-1">
-                    <InfoRow label={da ? "Email" : "Email"} value={user.email} />
-                    <InfoRow label={da ? "Medlem siden" : "Member since"} value={memberSince} />
-                    <InfoRow label={da ? "Plan" : "Plan"} value={tierLabel()} />
+                    <InfoRow label={tp.email} value={user.email} />
+                    <InfoRow label={tp.memberSince} value={memberSince} />
+                    <InfoRow label={tp.plan} value={tierLabel()} />
                     <InfoRow
-                      label={da ? "Genereringer brugt" : "Generations used"}
+                      label={tp.generationsUsed}
                       value={String(user.generationsUsed ?? 0)}
                     />
                   </div>
                 </Section>
 
                 {/* RIGHT: Change password */}
-                <Section icon={KeyRound} label={da ? "Skift adgangskode" : "Change password"}>
+                <Section icon={KeyRound} label={tp.changePassword}>
                   <form onSubmit={handleChangePassword} className="space-y-3">
                     <div className="space-y-1.5">
                       <Label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                        {da ? "Nuværende adgangskode" : "Current password"}
+                        {tp.currentPassword}
                       </Label>
                       <div className="relative">
                         <Input
@@ -170,7 +170,7 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
                           onChange={(e) => setCurrentPassword(e.target.value)}
                           autoComplete="current-password"
                           className="h-9 pr-9 text-sm"
-                          placeholder={da ? "Din nuværende kode" : "Your current password"}
+                          placeholder={tp.currentPasswordPlaceholder}
                         />
                         <button
                           type="button"
@@ -185,7 +185,7 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
 
                     <div className="space-y-1.5">
                       <Label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-                        {da ? "Ny adgangskode" : "New password"}
+                        {tp.newPassword}
                       </Label>
                       <div className="relative">
                         <Input
@@ -194,7 +194,7 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
                           onChange={(e) => setNewPassword(e.target.value)}
                           autoComplete="new-password"
                           className="h-9 pr-9 text-sm"
-                          placeholder={da ? "Mindst 8 tegn" : "At least 8 characters"}
+                          placeholder={tp.newPasswordPlaceholder}
                           minLength={8}
                         />
                         <button
@@ -218,7 +218,7 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
                     {success && (
                       <div className="flex items-center gap-2 text-sm text-green-700 bg-green-500/10 rounded-lg px-3 py-2.5">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
-                        <span>{da ? "Adgangskoden er opdateret." : "Password updated successfully."}</span>
+                        <span>{tp.passwordUpdated}</span>
                       </div>
                     )}
 
@@ -228,9 +228,7 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
                       disabled={saving}
                       className="w-full h-9 font-semibold"
                     >
-                      {saving
-                        ? (da ? "Gemmer…" : "Saving…")
-                        : (da ? "Gem ny adgangskode" : "Save new password")}
+                      {saving ? tp.saving : tp.savePassword}
                     </Button>
                   </form>
                 </Section>

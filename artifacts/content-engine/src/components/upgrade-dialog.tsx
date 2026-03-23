@@ -276,7 +276,7 @@ export function UpgradeDialog({
                   disabled={isCheckingOut}
                 >
                   {isCheckingOut
-                    ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-brand-foreground/30 border-t-brand-foreground rounded-full animate-spin" />{locale === "da" ? "Henter betaling…" : "Loading checkout…"}</span>
+                    ? <span className="flex items-center gap-2"><span className="w-4 h-4 border-2 border-brand-foreground/30 border-t-brand-foreground rounded-full animate-spin" />{tb.loadingCheckout}</span>
                     : <><span>{tb.ctaPrimary}</span><ArrowRight className="w-4 h-4" /></>
                   }
                 </Button>

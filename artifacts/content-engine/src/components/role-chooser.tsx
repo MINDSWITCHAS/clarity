@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ArrowRight, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n/use-i18n";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -322,6 +323,8 @@ interface RoleChooserProps {
 
 export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: RoleChooserProps) {
   const { storeRole } = useRoleSetup();
+  const { t } = useI18n();
+  const rc = t.roleChooser;
   const [hoveredKey, setHoveredKey] = useState<DanishTemplateKey | null>(null);
 
   const handleSkip = () => {
@@ -368,9 +371,9 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
           <div className="px-6 pt-5 pb-4 border-b border-border/50 bg-card">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold text-foreground tracking-tight">Vælg en rolle</h2>
+                <h2 className="text-lg font-bold text-foreground tracking-tight">{rc.title}</h2>
                 <p className="text-[13px] text-muted-foreground mt-0.5 leading-snug">
-                  Vi tilpasser dit udgangspunkt. Du kan ændre alt bagefter.
+                  {rc.subtitle}
                 </p>
               </div>
               <button
@@ -392,10 +395,10 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
                     <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-brand text-brand-foreground shrink-0">
                       <Plus className="w-3 h-3" />
                     </span>
-                    Start fra bunden
+                    {rc.startFromScratch}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1 ml-7">
-                    Opret din helt egne rolle fra scratch
+                    {rc.startFromScratchDesc}
                   </p>
                 </div>
                 <Button
@@ -403,7 +406,7 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
                   onClick={handleCreateBlank}
                   className="shrink-0 bg-brand hover:bg-brand/90 text-brand-foreground border-0 gap-1.5 text-xs h-8 shadow-sm"
                 >
-                  Ny rolle
+                  {rc.newRole}
                   <ArrowRight className="w-3 h-3" />
                 </Button>
               </div>
@@ -413,7 +416,7 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
             <div className="px-4 py-4 flex items-center gap-3">
               <div className="flex-1 border-t border-border/60" />
               <span className="text-[11px] text-muted-foreground font-semibold shrink-0 uppercase tracking-wider">
-                Eller vælg en skabelon
+                {rc.orChooseTemplate}
               </span>
               <div className="flex-1 border-t border-border/60" />
             </div>
@@ -454,7 +457,7 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
                         isHovered ? "opacity-100 text-brand" : "opacity-0"
                       )}
                     >
-                      Vælg →
+                      {rc.selectHover}
                     </span>
                   </button>
                 );
@@ -469,7 +472,7 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
               onClick={handleSkip}
               className="text-xs text-muted-foreground hover:text-foreground transition-colors"
             >
-              Spring over
+              {rc.skip}
             </button>
           </div>
         </motion.div>

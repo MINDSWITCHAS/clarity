@@ -63,12 +63,12 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
       });
       const data = await r.json();
       if (!r.ok) {
-        setPortalError(data.error ?? (locale === "da" ? "Noget gik galt. Prøv igen." : "Something went wrong."));
+        setPortalError(data.error ?? tb.errors.general);
         return;
       }
       if (data.url) window.open(data.url, "_blank", "noopener,noreferrer");
     } catch {
-      setPortalError(locale === "da" ? "Kunne ikke åbne abonnementsportal." : "Could not open subscription portal.");
+      setPortalError(tb.errors.portalFailed);
     } finally {
       setIsOpeningPortal(false);
     }
@@ -86,12 +86,12 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
       });
       const data = await r.json();
       if (!r.ok) {
-        setCheckoutError(data.error ?? (locale === "da" ? "Noget gik galt. Prøv igen." : "Something went wrong."));
+        setCheckoutError(data.error ?? tb.errors.general);
         return;
       }
       if (data.url) window.location.href = data.url;
     } catch {
-      setCheckoutError(locale === "da" ? "Kunne ikke forbinde til betalingstjenesten." : "Could not connect to payment service.");
+      setCheckoutError(tb.errors.checkoutFailed);
     } finally {
       setIsCheckingOut(null);
     }
@@ -149,7 +149,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                           </p>
                         )}
                         {isPromo && user.promoCode && (
-                          <p className="text-[11px] opacity-70">Kode: {user.promoCode}</p>
+                          <p className="text-[11px] opacity-70">{tb.promoCodeLabel}: {user.promoCode}</p>
                         )}
                       </div>
                     </div>
@@ -166,9 +166,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                           {isOpeningPortal && (
                             <span className="w-3.5 h-3.5 border-2 border-muted-foreground/20 border-t-muted-foreground/60 rounded-full animate-spin shrink-0" />
                           )}
-                          {isOpeningPortal
-                            ? (locale === "da" ? "Åbner portal…" : "Opening portal…")
-                            : tb.manage}
+                          {isOpeningPortal ? tb.openingPortal : tb.manage}
                         </Button>
                         {portalError && (
                           <div className="flex items-start gap-2 px-3 py-2.5 bg-destructive/8 border border-destructive/20 rounded-xl">
@@ -177,9 +175,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                           </div>
                         )}
                         <p className="text-center text-[10px] text-muted-foreground/60">
-                          {locale === "da"
-                            ? "Skift kort, se fakturaer eller opsig abonnement via Stripe."
-                            : "Change card, view invoices or cancel via Stripe."}
+                          {tb.portalNote}
                         </p>
                       </>
                     )}
@@ -200,7 +196,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                         }
                         <div className="min-w-0">
                           <p className="text-sm font-semibold">{planLabel}</p>
-                          <p className="text-[11px] opacity-70">{user.generationsUsed} {locale === "da" ? "genereringer brugt" : "generations used"}</p>
+                          <p className="text-[11px] opacity-70">{user.generationsUsed} {tb.generationsUsed}</p>
                         </div>
                       </div>
 

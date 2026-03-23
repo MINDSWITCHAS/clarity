@@ -26,18 +26,20 @@ const TYPE_LABELS: Record<string, string> = {
   linkedin_angles: "3 Vinkler",
 };
 
-function formatRelativeTime(dateStr: string): string {
+type RelativeTimeT = { justNow: string; minutesAgo: string; hoursAgo: string; yesterday: string; daysAgo: string };
+
+function formatRelativeTime(dateStr: string, rt: RelativeTimeT, locale: string): string {
   const date = new Date(dateStr);
   const diff = Date.now() - date.getTime();
   const mins = Math.floor(diff / 60_000);
   const hours = Math.floor(diff / 3_600_000);
   const days = Math.floor(diff / 86_400_000);
-  if (mins < 1) return "Lige nu";
-  if (mins < 60) return `${mins} min siden`;
-  if (hours < 24) return `${hours}t siden`;
-  if (days === 1) return "I går";
-  if (days < 7) return `${days}d siden`;
-  return date.toLocaleDateString("da-DK", { day: "numeric", month: "short" });
+  if (mins < 1) return rt.justNow;
+  if (mins < 60) return `${mins}${rt.minutesAgo}`;
+  if (hours < 24) return `${hours}${rt.hoursAgo}`;
+  if (days === 1) return rt.yesterday;
+  if (days < 7) return `${days}${rt.daysAgo}`;
+  return date.toLocaleDateString(locale === "da" ? "da-DK" : "en-GB", { day: "numeric", month: "short" });
 }
 
 function getOutputTypes(outputs: GeneratedContentItem[]): string[] {
@@ -119,7 +121,8 @@ interface HistoryPanelProps {
 }
 
 export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const rt = t.history.relativeTime;
   const { data: generations, isLoading, refetch } = useListGenerations();
   const deleteGeneration = useDeleteGeneration();
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -217,7 +220,7 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
                       </span>
                       <div className="flex items-center gap-1 shrink-0">
                         <span className="text-[10px] text-muted-foreground/60">
-                          {formatRelativeTime(gen.createdAt)}
+                          {formatRelativeTime(gen.createdAt, rt, locale)}
                         </span>
                         <button
                           onClick={(e) => handleDelete(gen.id, e)}
@@ -271,7 +274,7 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
                 <div className="min-w-0">
                   <p className="text-sm font-semibold truncate">{selected.projectName}</p>
                   <p className="text-xs text-muted-foreground mt-px">
-                    {formatRelativeTime(selected.createdAt)}
+                    {formatRelativeTime(selected.createdAt, rt, locale)}
                     {" · "}
                     {selected.language === "both"
                       ? `${t.home.languageDanish} + ${t.home.languageEnglish}`

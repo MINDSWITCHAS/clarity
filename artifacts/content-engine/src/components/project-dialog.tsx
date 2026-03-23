@@ -614,7 +614,7 @@ export function ProjectDialog({
                 <Globe className="w-3.5 h-3.5" />
               </span>
               <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
-                Kildemateriale
+                {pd.sections.sourceText}
               </span>
               <InfoModal
                 title={t.infoModals.sourceText.title}
@@ -624,11 +624,11 @@ export function ProjectDialog({
             </div>
             <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
               <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Giv appen noget at arbejde ud fra. Tilføj din hjemmeside, LinkedIn eller andre relevante links.
+                {pd.sections.sourceTextIntro}
               </p>
               <div className="space-y-2.5">
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-muted-foreground">Hjemmeside</Label>
+                  <Label className="text-[11px] font-semibold text-muted-foreground">{pd.website}</Label>
                   <Input
                     type="url"
                     placeholder="https://..."
@@ -638,7 +638,7 @@ export function ProjectDialog({
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-muted-foreground">LinkedIn-profil</Label>
+                  <Label className="text-[11px] font-semibold text-muted-foreground">{pd.linkedinProfile}</Label>
                   <Input
                     type="url"
                     placeholder="https://..."
@@ -648,14 +648,14 @@ export function ProjectDialog({
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-muted-foreground">CV</Label>
+                  <Label className="text-[11px] font-semibold text-muted-foreground">{pd.cvLabel}</Label>
                   <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50">
                     <FileText className="w-3.5 h-3.5 shrink-0" />
-                    <span>Upload kommer i næste version</span>
+                    <span>{pd.uploadComingSoon}</span>
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-muted-foreground">Andet link</Label>
+                  <Label className="text-[11px] font-semibold text-muted-foreground">{pd.otherLink}</Label>
                   <Input
                     type="url"
                     placeholder="https://..."
@@ -675,7 +675,7 @@ export function ProjectDialog({
                 <Link2 className="w-3.5 h-3.5" />
               </span>
               <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
-                Konkurrenter
+                {pd.sections.competitors}
               </span>
               <InfoModal
                 title={t.infoModals.competitors.title}
@@ -685,13 +685,13 @@ export function ProjectDialog({
             </div>
             <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
               <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Tilføj op til 3 konkurrenter, hvis du vil hjælpe appen med at forstå markedet bedre.
+                {pd.sections.competitorsIntro}
               </p>
               <div className="space-y-2">
                 {competitors.map((val, i) => (
                   <div key={i} className="space-y-1">
                     <Label className="text-[11px] font-semibold text-muted-foreground">
-                      Konkurrent {i + 1}
+                      {pd.competitorLabel} {i + 1}
                     </Label>
                     <Input
                       type="url"
@@ -717,7 +717,7 @@ export function ProjectDialog({
                 <Users className="w-3.5 h-3.5" />
               </span>
               <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
-                Inspiration
+                {pd.sections.inspiration}
               </span>
               <InfoModal
                 title={t.infoModals.inspiration.title}
@@ -727,13 +727,13 @@ export function ProjectDialog({
             </div>
             <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
               <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Tilføj profiler eller virksomheder, som kommunikerer på en måde du synes fungerer godt.
+                {pd.sections.inspirationIntro}
               </p>
               <div className="space-y-2">
                 {inspirations.map((val, i) => (
                   <div key={i} className="space-y-1">
                     <Label className="text-[11px] font-semibold text-muted-foreground">
-                      Inspiration {i + 1}
+                      {pd.inspirationLabel} {i + 1}
                     </Label>
                     <Input
                       type="url"
@@ -759,7 +759,7 @@ export function ProjectDialog({
                 <ImageIcon className="w-3.5 h-3.5" />
               </span>
               <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
-                Designmanual
+                {pd.sections.brandGuide}
               </span>
               <InfoModal
                 title={t.infoModals.brandGuide.title}
@@ -770,7 +770,7 @@ export function ProjectDialog({
             <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
               <div className="flex items-center gap-2 px-3 py-3 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50">
                 <Upload className="w-3.5 h-3.5 shrink-0" />
-                <span>Upload kommer i næste version</span>
+                <span>{pd.uploadComingSoon}</span>
               </div>
             </div>
           </div>

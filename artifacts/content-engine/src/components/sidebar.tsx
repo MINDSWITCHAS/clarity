@@ -355,7 +355,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                   </span>
                 </div>
                 <span className="text-[13px] text-foreground/70 flex-1 font-medium leading-tight">
-                  {locale === "da" ? "Konto" : "Account"}
+                  {t.sidebar.account}
                 </span>
                 <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wide shrink-0", planBadge.color)}>
                   {isPro || isPromo ? "Pro" : (isLocked ? "!" : "Trial")}
@@ -367,26 +367,36 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
               <DropdownMenuLabel className="font-normal">
                 <div className="flex flex-col gap-0.5">
                   <span className="text-[11px] font-semibold text-foreground truncate">{user.email}</span>
-                  <span className="text-[11px] text-muted-foreground capitalize">{user.tier === "pro" ? (locale === "da" ? "Pro-plan" : "Pro plan") : user.tier === "promo" ? "Promo" : (locale === "da" ? "Prøveperiode" : "Trial")}</span>
+                  <span className="text-[11px] text-muted-foreground capitalize">
+                    {user.tier === "pro"
+                      ? t.sidebar.planLabels.pro
+                      : user.tier === "promo"
+                      ? t.sidebar.planLabels.promo
+                      : user.tier === "limited"
+                      ? t.sidebar.planLabels.limited
+                      : user.tier === "locked"
+                      ? t.sidebar.planLabels.locked
+                      : t.sidebar.planLabels.trial}
+                  </span>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={() => setProfileOpen(true)}>
                 <User className="text-muted-foreground" />
-                {locale === "da" ? "Min konto" : "My account"}
+                {t.sidebar.myAccount}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setBillingOpen(true)}>
                 <CreditCard className="text-muted-foreground" />
-                {locale === "da" ? "Abonnement" : "Billing"}
+                {t.sidebar.billing}
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setPrivacyOpen(true)}>
                 <Shield className="text-muted-foreground" />
-                {locale === "da" ? "Privatliv og data" : "Privacy & data"}
+                {t.sidebar.privacyAndData}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">
                 <LogOut className="text-destructive" />
-                {locale === "da" ? "Log ud" : "Sign out"}
+                {t.sidebar.signOut}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

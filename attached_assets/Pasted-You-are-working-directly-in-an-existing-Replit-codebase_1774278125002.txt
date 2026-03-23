@@ -1,0 +1,201 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to permanently fix the role cards in the left sidebar so they behave correctly in width, text truncation, icon visibility, and hover styling.
+
+This is a structural UI fix. Do not patch symptoms. Fix the underlying layout rules.
+
+==================================================
+GOAL
+==================================================
+
+Every role card in the left sidebar must:
+
+- always stay fully inside the sidebar column
+- never appear wider than the sidebar
+- never break visually
+- always leave room for the action icons
+- truncate long names safely with ellipsis
+- show a full visible hover border around the entire card
+- keep consistent behavior across normal, hover, and selected states
+
+This must work reliably for:
+- normal roles
+- copied roles
+- long names
+- mobile and desktop
+- active/selected cards
+- cards with action icons
+
+==================================================
+ISSUES TO FIX
+==================================================
+
+Current issues include:
+- role cards can look wider than the sidebar
+- long names can consume too much space
+- icons such as edit / copy / delete are at risk of being pushed away or hidden
+- hover styling only shows part of the border (for example only left side)
+- selected/hover states do not look properly finished
+
+Fix all of this in one coherent implementation.
+
+==================================================
+LAYOUT RULES
+==================================================
+
+The sidebar is the width authority.
+
+Every role card must obey these rules:
+- width: 100%
+- max-width: 100%
+- box-sizing: border-box
+- stay fully inside the sidebar content area
+- no child may increase the visual width beyond the sidebar bounds
+
+Check parent containers too:
+- no overflow-causing padding math
+- no bad nested wrappers
+- no width: fit-content
+- no content-driven width expansion
+- no transforms or positioning that visually push the card wider
+
+==================================================
+CARD STRUCTURE
+==================================================
+
+Use a stable internal structure like this:
+
+- role card container
+  - text/content area
+  - action icon area
+
+TEXT AREA:
+- flexible
+- min-width: 0
+- allowed to shrink
+- never allowed to push icons out of view
+
+ACTION AREA:
+- fixed or protected width
+- flex-shrink: 0
+- always visible
+- enough room for all intended icons/actions
+
+The icons/actions area must always preserve space for:
+- edit
+- copy
+- delete
+
+If some icons only show on hover:
+- their reserved layout space must still be accounted for
+- hover must not cause layout jump
+
+==================================================
+ROLE NAME RULE
+==================================================
+
+The role name must never push icons away.
+
+Implement this as a hard UI rule:
+- use the available text area only
+- truncate safely with ellipsis when too long
+
+Preferred behavior:
+- single line
+- ellipsis at the end
+
+Use the proper CSS behavior for this:
+- white-space: nowrap
+- overflow: hidden
+- text-overflow: ellipsis
+- min-width: 0 on the correct flex child
+
+Do NOT rely on a naive fixed character limit alone.
+The visible limit must be based on actual available UI space.
+
+If you also have a validation layer for role names, you may optionally add a sensible max character limit for input, but the visual ellipsis behavior is the required fix.
+
+==================================================
+SUBTEXT RULE
+==================================================
+
+If the card includes subtitle/description text:
+- it must also stay inside bounds
+- it must not widen the card
+- clamp or truncate safely
+- never interfere with icon visibility
+
+==================================================
+HOVER AND SELECTED STYLING
+==================================================
+
+Hover behavior must feel complete and intentional.
+
+Current problem:
+- only part of the border/stroke becomes visible
+
+Fix it so that:
+- the full card border becomes visibly active on hover
+- the full card outline feels finished on all four sides
+- hover styling does not only affect the left edge
+- selected state still remains stronger than hover
+- hover and selected styles must not change layout size
+
+Preferred hover pattern:
+- full border/stroke emphasis around the entire card
+- subtle background change if appropriate
+- no layout jump
+- no width change
+- no padding change that breaks alignment
+
+Check carefully for:
+- border vs outline inconsistencies
+- pseudo-elements only drawing one edge
+- left-accent patterns that conflict with full hover stroke
+- selected styles overriding hover incorrectly
+
+==================================================
+NO LAYOUT SHIFT
+==================================================
+
+Hovering or selecting a role card must NOT:
+- change card width
+- change card height unexpectedly
+- move neighboring cards
+- reveal hidden overflow
+- push icons around
+
+Reserve space correctly from the start.
+
+==================================================
+TECHNICAL CLEANUP
+==================================================
+
+Find and remove root causes such as:
+- missing min-width: 0 on flex children
+- action containers shrinking unexpectedly
+- overflow caused by padding/border math
+- inconsistent card variants
+- copied role card using different styles than normal role card
+- hover styles implemented differently across variants
+
+Prefer one reusable role-card style system rather than multiple competing local rules.
+
+==================================================
+SUCCESS CRITERIA
+==================================================
+
+This task is only complete when ALL of the following are true:
+
+- every role card always stays inside the sidebar
+- no role card ever appears wider than the sidebar
+- long names truncate safely with ellipsis
+- icons for edit / copy / delete always have protected visible space
+- hover shows a full proper border around the whole card
+- selected and hover states both look intentional
+- copied cards behave exactly like normal cards
+- no layout shifts happen on hover or selection
+- the result works on desktop and mobile
+
+Make the fix directly in the existing codebase.
+Prefer a durable structural fix over visual hacks.
