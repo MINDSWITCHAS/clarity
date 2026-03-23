@@ -313,8 +313,12 @@ export function ProjectDialog({
       form.setValue("purpose", data.purpose, { shouldDirty: true });
       form.setValue("toneOfVoice", data.toneOfVoice, { shouldDirty: true });
       // Audience from AI goes into a custom chip, predefined chips reset
+      // Split AI-returned audience on commas → individual chips (each should be 1–3 words)
+      const aiChips = data.audience
+        ? data.audience.split(",").map((s: string) => s.trim()).filter(Boolean)
+        : [];
       setAudienceSelectedChips([]);
-      setAudienceCustomChips(data.audience ? [data.audience] : []);
+      setAudienceCustomChips(aiChips);
       form.setValue("audience", data.audience, { shouldDirty: true, shouldValidate: true });
       form.setValue("brandGuidelines", data.brandGuidelines, { shouldDirty: true });
       form.setValue("ctaStyle", data.ctaStyle, { shouldDirty: true });
