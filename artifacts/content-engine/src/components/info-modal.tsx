@@ -85,7 +85,7 @@ export function InfoModal({ title, body, secondary, className }: InfoModalProps)
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-[480px] w-full p-0 overflow-hidden bg-card border border-border/60 shadow-2xl rounded-2xl gap-0">
+        <DialogContent className="max-w-[480px] w-full p-0 overflow-hidden bg-card border border-border/60 shadow-2xl rounded-2xl gap-0 [&>button:last-child]:hidden">
           <div className="px-6 pt-5 pb-4 border-b border-border/40 flex items-center justify-between gap-4 pr-5">
             <DialogTitle className="text-[15px] font-bold text-foreground leading-tight">
               {title}
