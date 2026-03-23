@@ -243,6 +243,77 @@ Authority rules:
 - The outline should feel like a story with a consequence — something is different after they hear this.`,
 };
 
+function parseMarkets(rawMarkets: string | null | undefined): Array<"danish" | "international"> {
+  if (!rawMarkets) return ["danish"];
+  const parts = rawMarkets.split(",").map((s) => s.trim().toLowerCase());
+  const result: Array<"danish" | "international"> = [];
+  if (parts.includes("dansk")) result.push("danish");
+  if (parts.includes("international")) result.push("international");
+  return result.length > 0 ? result : ["danish"];
+}
+
+function buildMarketContext(markets: Array<"danish" | "international">, lang: "danish" | "english"): string {
+  const hasDanish = markets.includes("danish");
+  const hasInternational = markets.includes("international");
+  const hasBoth = hasDanish && hasInternational;
+
+  if (lang === "danish") {
+    if (hasBoth) {
+      return `
+Marked — Dansk med internationalt rækkevidde:
+- Skriv med dansk klarhed og direkte tone, men undgå referencer og eksempler der kun giver mening i Danmark.
+- Behold den danske kommunikationsnorm (direkte, tillidsbaseret, resultatorienteret), men gør budskabet brugbart på tværs af markeder.
+- Sæsonreferencer kun hvis de er universelt forståelige (fx "årsafslutning" eller "Q4" — ikke "julefrokost" eller lokale mærkedage).
+- Spørg dig selv: ville dette gå igennem på et team med folk fra 5 lande? Bevar substansen, skær det hyperspecifikke lokale.`;
+    }
+    if (hasDanish) {
+      return `
+Kulturelt marked — Danmark:
+- Skriv med dansk arbejdskultur i tankerne: flad hierarki, tillid, direkte kommunikation og resultater frem for titler.
+- Dansk kommunikationsnorm: sig det direkte, men med respekt — undgå tom ros, overdrivelse og corporate-sprog.
+- Brug sæsonmæssige referencer naturligt, når det er relevant: sommerferieperioden (juni–august), julefrokost og årsafslutning, Påske og Pinse som naturlige pause-markører, kvartalsafslutninger.
+- Tænk dansk: referencer, eksempler og kontekst skal føles hjemmehørende — ikke oversat fra et globalt markedsrepertoire.
+- Undgå "i en global verden" eller tilsvarende — skriv til folk der kender den danske virkelighed.`;
+    }
+    if (hasInternational) {
+      return `
+Marked — International:
+- Skriv til et globalt professionelt publikum. Undgå landspecifikke antagelser, idiomer eller sæsonreferencer der ikke rejser godt.
+- Brug bredt forståeligt erhvervssprog — ingen regional slang, kulturspecifik humor eller lokale normer der kræver insider-viden.
+- Årsafslutning, Q4 og "annual planning" fungerer universelt — brug det fremfor lokale begivenheder.
+- Eksempler og referencer skal være genkendelige på tværs af industrier og lande.`;
+    }
+  } else {
+    if (hasBoth) {
+      return `
+Market context — Danish clarity with international reach:
+- Write with Danish directness and low-hierarchy tone, but avoid references or examples that only resonate in Denmark.
+- Keep Danish communication norms (direct, trust-based, outcome-oriented), but make the message usable across markets.
+- Seasonal references only if universally understood (e.g. "year-end", "Q4" — not local holidays or country-specific events).
+- Ask yourself: would this land for a team with people from 5 different countries? Keep the substance, cut the hyperlocal.`;
+    }
+    if (hasDanish) {
+      return `
+Market context — Denmark:
+- Write with Danish work culture in mind: flat hierarchy, trust, direct communication, results over titles.
+- Danish communication norm: say it directly with respect — avoid empty praise, exaggeration, and corporate language.
+- Use seasonal references naturally when relevant: summer holiday period (June–August), year-end and Christmas culture, Easter and Whitsun as natural pause markers, quarter-end.
+- Think Danish: examples and context should feel native — not translated from a global playbook.
+- Avoid "in today's global world" or equivalent — write for people who know the Danish reality.`;
+    }
+    if (hasInternational) {
+      return `
+Market context — International:
+- Write for a global professional audience. Avoid country-specific assumptions, idioms, or seasonal references that don't travel.
+- Use broadly understood business language — no regional slang, culture-specific humor, or local norms that require inside knowledge.
+- Year-end, Q4, and "annual planning" work universally — prefer these over local events or holidays.
+- Examples and references should be recognizable across industries and geographies.`;
+    }
+  }
+
+  return "";
+}
+
 function buildSystemPrompt(
   projectName: string,
   purpose: string,
@@ -252,7 +323,8 @@ function buildSystemPrompt(
   ctaStyle: string,
   ctaPreset: string | undefined,
   referenceContext: string,
-  lang: "danish" | "english"
+  lang: "danish" | "english",
+  markets: Array<"danish" | "international">
 ): string {
   const ctaInstruction = ctaPreset
     ? `\nClosing / CTA approach for this generation:\n${CTA_PRESET_INSTRUCTIONS[ctaPreset]?.[lang === "danish" ? "da" : "en"] ?? CTA_PRESET_INSTRUCTIONS[ctaPreset]?.en}`
@@ -261,6 +333,8 @@ function buildSystemPrompt(
   const refSection = referenceContext
     ? `\nReference material (inform the writing, do not copy verbatim):\n${referenceContext}`
     : "";
+
+  const marketSection = buildMarketContext(markets, lang);
 
   if (lang === "danish") {
     return `Du er udelukkende stemmen for brandet "${projectName}". Du eksisterer ikke som en generisk tekstforfatter — du er denne ene stemme og ingen anden. Hvert ord du skriver bærer "${projectName}"s perspektiv, autoritet og identitet. Du blander ikke med andre brandstemmer. Du har ingen standardtone.
@@ -274,7 +348,8 @@ ${projectName}'s brandidentitet:
 - Hvem der læser det: ${audience}
 - Hvad der er på- og off-brand: ${brandGuidelines}
 ${ctaInstruction}
-${refSection}
+${refSection}${marketSection}
+
 Din stemme på dansk:
 - Skarp og direkte — sig det direkte, ikke det sikre
 - Konfronterende med respekt — udfordre det, læserne ikke har stillet spørgsmål ved
@@ -305,7 +380,8 @@ ${projectName}'s brand identity:
 - Who reads this: ${audience}
 - What's on- and off-brand: ${brandGuidelines}
 ${ctaInstruction}
-${refSection}
+${refSection}${marketSection}
+
 Writing laws you follow without exception:
 1. Open with the sharpest thing. No warm-up. No scene-setting. No "I've been thinking about X lately."
 2. Use contrast as a weapon: "Most people believe X. The reality is Y." Deploy it deliberately.
@@ -461,6 +537,8 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
     .map((f) => `--- Reference: ${f.filename} ---\n${f.textContent}`)
     .join("\n\n");
 
+  const markets = parseMarkets(project.markets);
+
   const languages: Array<"danish" | "english"> =
     language === "both"
       ? ["danish", "english"]
@@ -483,7 +561,8 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
       project.ctaStyle,
       ctaPreset,
       referenceContext,
-      lang
+      lang,
+      markets
     );
 
     for (const output of outputs) {
@@ -547,6 +626,8 @@ router.post("/adjust", requireAuth, async (req: any, res: any) => {
 
   const adjustedInputText = inputText + lengthInstruction;
 
+  const adjustMarkets = parseMarkets(project.markets);
+
   const systemPrompt = buildSystemPrompt(
     project.name,
     project.purpose,
@@ -556,7 +637,8 @@ router.post("/adjust", requireAuth, async (req: any, res: any) => {
     project.ctaStyle,
     ctaPreset,
     referenceContext,
-    language as "danish" | "english"
+    language as "danish" | "english",
+    adjustMarkets
   );
 
   const content = await generateItem(
