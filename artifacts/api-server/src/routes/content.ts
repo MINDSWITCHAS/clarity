@@ -84,6 +84,7 @@ Rules:
 - All writing laws apply to every section
 - Carousel slides must each fit on a single Canva text block — no long sentences, no sub-bullets
 - VISUAL STYLE values must be concrete and actionable — not generic advice
+- DESIGN PRIORITY: The brand's Design Guidelines (on- and off-brand field in the system prompt) are the SOLE source of truth for all design decisions — colors, typography, style, mood. They override any visual cues from source material, uploaded files, or websites. If specific colors (e.g. hex codes) are specified in the guidelines, use them exactly. The website may be outdated — the guidelines are not.
 - Output only this structure. Nothing before CANVA CAROUSEL, nothing after MOOD.`,
 
   linkedin_angles: `Generate content from the source material. Use EXACTLY this structure — no extra text, no explanations, no commentary anywhere.
@@ -457,7 +458,9 @@ VISUAL BRIEF:
 • Visual elements: [ét kort udtryk]
 • Mood: [ét kort udtryk]
 
-The visual brief must reflect this brand's specific identity and the tone of the content above. Write it in English regardless of content language. Be concrete and Canva-ready — no vague advice.`
+The visual brief must reflect this brand's specific identity and the tone of the content above. Write it in English regardless of content language. Be concrete and Canva-ready — no vague advice.
+
+DESIGN PRIORITY: The brand's Design Guidelines (stated in the system prompt under "on- and off-brand" / "Hvad der er på- og off-brand") are the SOLE source of truth for all design decisions — colors, typography, style, mood. They override any visual cues from source material, uploaded files, or websites. If specific colors (e.g. hex codes) are stated in the guidelines, use them exactly. The website may be outdated — the Design Guidelines are not.`
       : `
 
 Then append exactly this block — no deviations in format:
@@ -472,7 +475,9 @@ VISUAL BRIEF:
 • Visual elements: [one short phrase]
 • Mood: [one short phrase]
 
-The visual brief must reflect this brand's specific identity and the tone of the content above. Be concrete and Canva-ready — not generic design advice. Each line is one phrase only.`;
+The visual brief must reflect this brand's specific identity and the tone of the content above. Be concrete and Canva-ready — not generic design advice. Each line is one phrase only.
+
+DESIGN PRIORITY: The brand's Design Guidelines (stated in the system prompt under "on- and off-brand") are the SOLE source of truth for all design decisions — colors, typography, style, mood. They override any visual cues from source material, uploaded files, or websites. If specific colors (e.g. hex codes) are stated in the guidelines, use them exactly. The website may be outdated — the Design Guidelines are not.`;
 
   // content_pack already includes a visual brief in its own template
   const briefSection = outputType === "content_pack" ? "" : visualBriefInstructions;
