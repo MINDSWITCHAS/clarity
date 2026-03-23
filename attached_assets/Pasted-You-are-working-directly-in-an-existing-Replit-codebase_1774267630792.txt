@@ -1,0 +1,162 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to improve the visual design (UI polish) of the app with a more premium, modern, and clear feel — without redesigning everything.
+
+IMPORTANT:
+- This is NOT a full redesign
+- Improve what already exists
+- Keep structure and functionality intact
+- Focus on visual hierarchy, spacing, colors, and clarity
+
+==================================================
+GOAL
+==================================================
+
+Make the app feel:
+- More premium
+- Less “black & white”
+- More guided and intentional
+- Easier to scan and understand
+
+==================================================
+1. COLOR & VISUAL HIERARCHY
+==================================================
+
+Current issue:
+- Too monochrome (black/white/grey)
+- Low hierarchy between elements
+
+Improve by:
+- Introduce a subtle primary accent color (used sparingly)
+- Use accent for:
+  - Primary buttons (e.g. "Ny rolle")
+  - Active states
+  - Key highlights
+
+- Add soft background variations:
+  - Light grey or tinted backgrounds for sections/cards
+  - Avoid pure white everywhere
+
+- Improve contrast:
+  - Headings clearly stronger than body text
+  - Secondary text visibly softer
+
+==================================================
+2. TYPOGRAPHY HIERARCHY
+==================================================
+
+Make text easier to scan:
+
+- Section titles:
+  - Larger
+  - Slightly bolder
+
+- Subtitles / helper text:
+  - Smaller
+  - Softer color
+
+- Labels:
+  - Clear but not dominant
+
+- Avoid everything looking одинаковt (same weight/size)
+
+==================================================
+3. SPACING & LAYOUT
+==================================================
+
+Current issue:
+- Feels tight and flat
+
+Fix:
+
+- Increase vertical spacing between sections
+- Add consistent padding inside cards
+- Ensure:
+  - Top sections breathe more
+  - Clear separation between blocks
+
+Use consistent spacing scale (e.g. 8 / 16 / 24 / 32)
+
+==================================================
+4. CARDS & CONTAINERS
+==================================================
+
+Improve cards (roles, sections, etc.):
+
+- Add:
+  - Soft border OR subtle shadow (not both heavy)
+  - Rounded corners (medium, not extreme)
+
+- Hover/active state:
+  - Slight elevation or border highlight
+
+- Ensure:
+  - Cards feel clickable
+  - Clear feedback on interaction
+
+==================================================
+5. CTA IMPROVEMENT
+==================================================
+
+Primary actions (e.g. "Ny rolle"):
+
+- Must stand out clearly
+- Use accent color
+- Slightly larger than secondary buttons
+
+Secondary buttons:
+- More subtle (outline or muted background)
+
+==================================================
+6. INFO BOXES
+==================================================
+
+Make info boxes more useful and visible:
+
+- Add:
+  - Icon (info / lightbulb)
+  - Soft background color (slightly tinted)
+  - Clear padding
+
+- Ensure:
+  - Easy to read
+  - Not too long line width
+
+==================================================
+7. MOBILE EXPERIENCE
+==================================================
+
+Ensure:
+
+- Good spacing on small screens
+- Buttons not cramped
+- Cards stack cleanly
+- No overflow issues
+
+==================================================
+8. CONSISTENCY
+==================================================
+
+Ensure consistency across:
+
+- Buttons
+- Cards
+- Inputs
+- Headings
+- Spacing
+
+Avoid:
+- Random styles
+- Mixed spacing
+- Inconsistent colors
+
+==================================================
+CONSTRAINTS
+==================================================
+
+- Do NOT change core functionality
+- Do NOT introduce new complex systems
+- Do NOT overdesign
+- Keep it clean, simple, premium
+
+Make incremental improvements directly in the existing codebase.

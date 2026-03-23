@@ -195,55 +195,51 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                   key={project.id}
                   onClick={() => onSelectProject(project.id)}
                   className={cn(
-                    "group relative flex flex-col gap-0.5 px-2.5 py-2.5 rounded-lg cursor-pointer transition-colors",
+                    "group flex items-center gap-1.5 px-2.5 py-2 rounded-lg cursor-pointer transition-colors",
                     isActive
                       ? "bg-brand-muted text-brand"
                       : "text-foreground hover:bg-accent hover:text-foreground"
                   )}
                 >
-                  <div className="flex items-center pr-16 min-w-0">
-                    <span className="text-sm font-semibold truncate leading-tight">
+                  {/* Name + chip — flex-1 with min-w-0 so truncation works */}
+                  <div className="flex-1 min-w-0 flex flex-col gap-0.5">
+                    <span className="text-sm font-semibold truncate leading-tight block">
                       {project.name}
                     </span>
+                    {chip && (
+                      <span className="text-[11px] text-muted-foreground truncate leading-tight block">
+                        {chip}
+                      </span>
+                    )}
                   </div>
-                  {/* Icons — absolute, always visible at right edge */}
-                  <div style={{ position: "absolute", top: "50%", right: "6px", transform: "translateY(-50%)", display: "flex", alignItems: "center", gap: "1px" }}>
+
+                  {/* Action buttons — always visible, shrink-0 prevents clipping */}
+                  <div className="shrink-0 flex items-center gap-0.5">
                     <button
                       type="button"
                       title={t.sidebar.edit}
                       onClick={(e) => handleEdit(project, e)}
-                      style={{ padding: "4px", borderRadius: "5px", color: "#6B7280", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
-                      onMouseEnter={e => (e.currentTarget.style.color = "#111")}
-                      onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
+                      className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-black/5 transition-colors"
                     >
-                      <Pencil style={{ width: "12px", height: "12px" }} />
+                      <Pencil className="w-3 h-3" />
                     </button>
                     <button
                       type="button"
                       title={t.sidebar.duplicate}
                       onClick={(e) => handleDuplicate(project, e)}
-                      style={{ padding: "4px", borderRadius: "5px", color: "#6B7280", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
-                      onMouseEnter={e => (e.currentTarget.style.color = "#111")}
-                      onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
+                      className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-black/5 transition-colors"
                     >
-                      <Copy style={{ width: "12px", height: "12px" }} />
+                      <Copy className="w-3 h-3" />
                     </button>
                     <button
                       type="button"
                       title={t.sidebar.deleteLabel}
                       onClick={(e) => { e.stopPropagation(); setProjectToDelete(project.id); }}
-                      style={{ padding: "4px", borderRadius: "5px", color: "#6B7280", background: "transparent", border: "none", cursor: "pointer", display: "flex", alignItems: "center" }}
-                      onMouseEnter={e => (e.currentTarget.style.color = "#C62828")}
-                      onMouseLeave={e => (e.currentTarget.style.color = "#6B7280")}
+                      className="p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/8 transition-colors"
                     >
-                      <Trash2 style={{ width: "12px", height: "12px" }} />
+                      <Trash2 className="w-3 h-3" />
                     </button>
                   </div>
-                  {chip && (
-                    <span className="text-[11px] text-muted-foreground truncate leading-tight">
-                      {chip}
-                    </span>
-                  )}
                 </div>
               );
             })}
