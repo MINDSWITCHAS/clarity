@@ -564,6 +564,40 @@ export function ProjectDialog({
                   );
                 })}
               </div>
+
+              {/* Market info box */}
+              <div className="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-3 space-y-2.5">
+                {selectedMarkets.includes("dansk") && (
+                  <div className="space-y-1.5">
+                    {selectedMarkets.length > 1 && (
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-brand/70">{pd.marketsDansk}</p>
+                    )}
+                    <ul className="space-y-1">
+                      {pd.marketsInfoDansk.map((item, i) => (
+                        <li key={i} className="flex items-start gap-2 text-[11px] text-muted-foreground leading-snug">
+                          <span className="mt-[3px] w-1 h-1 rounded-full bg-brand/50 shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {selectedMarkets.includes("international") && (
+                  <div className="space-y-1.5">
+                    {selectedMarkets.length > 1 && (
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">{pd.marketsInternational}</p>
+                    )}
+                    <ul className="space-y-1">
+                      {pd.marketsInfoInternational.map((item, i) => (
+                        <li key={i} className="flex items-start gap-2 text-[11px] text-muted-foreground leading-snug">
+                          <span className="mt-[3px] w-1 h-1 rounded-full bg-muted-foreground/40 shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
             </div>
 
             {/* Brand Identity Generation Section — only for new brands */}
