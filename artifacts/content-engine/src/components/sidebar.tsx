@@ -254,11 +254,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       className={cn(
                         "p-1 rounded-md transition-colors",
                         isActive
-                          ? "text-brand/50 hover:text-brand hover:bg-brand/10"
-                          : "text-muted-foreground hover:text-foreground hover:bg-black/5"
+                          ? "text-brand/80 hover:text-brand hover:bg-brand/15"
+                          : "text-foreground/40 hover:text-foreground hover:bg-black/6"
                       )}
                     >
-                      <Pencil className="w-3 h-3 shrink-0" />
+                      <Pencil className="w-3.5 h-3.5 shrink-0" />
                     </button>
                     <button
                       type="button"
@@ -267,19 +267,24 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                       className={cn(
                         "p-1 rounded-md transition-colors",
                         isActive
-                          ? "text-brand/50 hover:text-brand hover:bg-brand/10"
-                          : "text-muted-foreground hover:text-foreground hover:bg-black/5"
+                          ? "text-brand/80 hover:text-brand hover:bg-brand/15"
+                          : "text-foreground/40 hover:text-foreground hover:bg-black/6"
                       )}
                     >
-                      <Copy className="w-3 h-3 shrink-0" />
+                      <Copy className="w-3.5 h-3.5 shrink-0" />
                     </button>
                     <button
                       type="button"
                       title={t.sidebar.deleteLabel}
                       onClick={(e) => { e.stopPropagation(); setProjectToDelete(project.id); }}
-                      className="p-1 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/8 transition-colors"
+                      className={cn(
+                        "p-1 rounded-md transition-colors",
+                        isActive
+                          ? "text-brand/60 hover:text-destructive hover:bg-destructive/10"
+                          : "text-foreground/35 hover:text-destructive hover:bg-destructive/8"
+                      )}
                     >
-                      <Trash2 className="w-3 h-3 shrink-0" />
+                      <Trash2 className="w-3.5 h-3.5 shrink-0" />
                     </button>
                   </div>
                 </div>
