@@ -4,6 +4,7 @@ import multer from "multer";
 import { eq, and } from "drizzle-orm";
 import { db, projectsTable, projectFilesTable } from "@workspace/db";
 import { requireAuth } from "../middleware/auth";
+import { openai } from "@workspace/integrations-openai-ai-server";
 
 const require = createRequire(import.meta.url);
 // pdf-parse v2 exports a class, not a function — must use { PDFParse }
@@ -41,10 +42,69 @@ async function extractText(buffer: Buffer, mimeType: string): Promise<string | n
     if (mimeType === "text/plain") {
       return buffer.toString("utf-8").trim();
     }
-    // Images — no text extraction for now
+    // Images — handled via vision in generateDraft
     return null;
   } catch (err) {
     console.error("[files] PDF extract error:", err);
+    return null;
+  }
+}
+
+async function generateDraft(
+  buffer: Buffer,
+  mimeType: string,
+  textContent: string | null,
+  project: { name: string; purpose: string; toneOfVoice: string; audience: string },
+  language: "danish" | "english"
+): Promise<string | null> {
+  try {
+    const isImage = mimeType.startsWith("image/");
+    if (!isImage && !textContent) return null;
+
+    const systemPrompt = language === "danish"
+      ? `Du er en content-assistent for brandet "${project.name}". Formål: ${project.purpose}. Tone: ${project.toneOfVoice}. Målgruppe: ${project.audience}. Du skriver altid på dansk.`
+      : `You are a content assistant for the brand "${project.name}". Purpose: ${project.purpose}. Tone: ${project.toneOfVoice}. Audience: ${project.audience}.`;
+
+    const instruction = language === "danish"
+      ? `Ud fra det uploadede materiale skal du skrive et kort content-udkast på 3-5 sætninger. Fang kernebudskabet og omformuler det i brandets stemme og tone — kopiér ikke bare indholdet. Skriv kun selve udkastet. Ingen etiketter. Ingen forklaring. Ingen "Her er dit udkast:".`
+      : `Based on the uploaded material, write a short content draft of 3-5 sentences. Capture the core message and rewrite it in the brand's voice and tone — do not just copy the content. Output only the draft itself. No labels. No explanation. No "Here is your draft:".`;
+
+    let messages: Parameters<typeof openai.chat.completions.create>[0]["messages"];
+
+    if (isImage) {
+      const base64 = buffer.toString("base64");
+      messages = [
+        { role: "system", content: systemPrompt },
+        {
+          role: "user",
+          content: [
+            {
+              type: "image_url",
+              image_url: { url: `data:${mimeType};base64,${base64}`, detail: "low" },
+            },
+            { type: "text", text: instruction },
+          ],
+        },
+      ];
+    } else {
+      messages = [
+        { role: "system", content: systemPrompt },
+        {
+          role: "user",
+          content: `${instruction}\n\nMateriale:\n${textContent!.slice(0, 4000)}`,
+        },
+      ];
+    }
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages,
+      max_completion_tokens: 400,
+    });
+
+    return response.choices[0]?.message?.content?.trim() ?? null;
+  } catch (err) {
+    console.error("[files] draft generation error:", err);
     return null;
   }
 }
@@ -105,6 +165,9 @@ router.post(
       return;
     }
 
+    const language: "danish" | "english" =
+      req.body?.language === "english" ? "english" : "danish";
+
     const textContent = await extractText(req.file.buffer, req.file.mimetype);
 
     const [inserted] = await db
@@ -117,12 +180,26 @@ router.post(
       })
       .returning();
 
+    const draftText = await generateDraft(
+      req.file.buffer,
+      req.file.mimetype,
+      textContent,
+      {
+        name: project.name,
+        purpose: project.purpose ?? "",
+        toneOfVoice: project.toneOfVoice ?? "",
+        audience: project.audience ?? "",
+      },
+      language
+    );
+
     res.status(201).json({
       id: inserted.id,
       filename: inserted.filename,
       mimeType: inserted.mimeType,
       hasText: inserted.textContent !== null,
       createdAt: inserted.createdAt.toISOString(),
+      draftText: draftText ?? null,
     });
   }
 );

@@ -8,6 +8,11 @@ export interface ProjectFile {
   createdAt: string;
 }
 
+export interface UploadResult {
+  success: boolean;
+  draftText: string | null;
+}
+
 export function useProjectFiles(projectId: number) {
   const [files, setFiles] = useState<ProjectFile[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -24,21 +29,23 @@ export function useProjectFiles(projectId: number) {
 
   useEffect(() => { load(); }, [load]);
 
-  const upload = useCallback(async (file: File): Promise<boolean> => {
+  const upload = useCallback(async (file: File, language: "danish" | "english" = "danish"): Promise<UploadResult> => {
     setIsUploading(true);
     try {
       const form = new FormData();
       form.append("file", file);
+      form.append("language", language);
       const res = await fetch(`/api/projects/${projectId}/files`, {
         method: "POST",
         body: form,
       });
       if (res.ok) {
+        const data = await res.json();
         await load();
-        return true;
+        return { success: true, draftText: data.draftText ?? null };
       }
-      return false;
-    } catch { return false; }
+      return { success: false, draftText: null };
+    } catch { return { success: false, draftText: null }; }
     finally { setIsUploading(false); }
   }, [projectId, load]);
 

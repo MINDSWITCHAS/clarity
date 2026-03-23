@@ -1,0 +1,77 @@
+Connect “Marked” (Dansk / International) to AI content generation.
+
+Do only this.
+
+Problem:
+The “Marked” selection currently has NO effect on AI output.
+Fix this.
+
+==================================================
+GOAL
+==================================================
+
+The selected “Marked” value must directly influence the AI system prompt.
+
+- Dansk → Danish cultural context
+- International → neutral/global context
+- Both → balanced context
+
+==================================================
+IMPLEMENTATION
+==================================================
+
+1. Include “markets” in the generation request:
+- Extend the request body to include:
+  markets: ["danish", "international"]
+
+2. Pass markets into buildSystemPrompt()
+
+3. Update buildSystemPrompt():
+
+If markets includes "danish":
+- Add Danish cultural instructions:
+  - Use Danish tone, norms, and communication style
+  - Include relevant Danish context when natural
+  - Consider Danish work culture (low hierarchy, trust, clarity)
+  - Use Danish seasonal context (e.g. summer holiday, year-end, etc.)
+  - Prefer Danish framing over translated thinking
+
+If markets includes "international":
+- Use neutral/global tone
+- Avoid country-specific assumptions
+- Use broadly understood business language
+
+If BOTH:
+- Keep Danish clarity and tone
+- Avoid narrow local references
+- Make content usable in broader contexts
+
+==================================================
+IMPORTANT
+==================================================
+
+- Do NOT replace existing language logic
+- This must work alongside:
+  language = danish / english / both
+
+Meaning:
+- language = controls LANGUAGE
+- markets = controls CONTEXT + CULTURE
+
+==================================================
+DO NOT
+==================================================
+
+- Do not hardcode outputs
+- Do not ignore existing system prompts
+- Do not break current generation flow
+
+==================================================
+DONE ONLY IF
+==================================================
+
+1. “Marked” is included in the API request
+2. buildSystemPrompt receives it
+3. AI output changes based on Dansk vs International
+4. Danish selection produces culturally Danish output
+5. International produces neutral/global output
