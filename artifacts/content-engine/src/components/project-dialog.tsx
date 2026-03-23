@@ -342,10 +342,10 @@ export function ProjectDialog({
       setGenStatus("idle");
       setGenError(null);
       setWasGenerated(false);
-      // Reset extra UI sections
-      setSourceWebsite("");
-      setSourceLinkedin("");
-      setSourceExtra("");
+      // Load / reset source material fields — persist what was saved on the project
+      setSourceWebsite(project?.sourceWebsite ?? "");
+      setSourceLinkedin(project?.sourceLinkedin ?? "");
+      setSourceExtra(project?.sourceExtra ?? "");
       setCompetitors(["", ""]);
       setInspirations(["", ""]);
       // Show "Gemt" immediately when opening an existing role
@@ -477,14 +477,22 @@ export function ProjectDialog({
       }
     }
 
+    // Merge source material fields (managed as local state) into the save payload
+    const payload = {
+      ...values,
+      sourceWebsite: sourceWebsite || undefined,
+      sourceLinkedin: sourceLinkedin || undefined,
+      sourceExtra: sourceExtra || undefined,
+    };
+
     try {
       if (isEditing && project) {
-        await updateProject({ id: project.id, data: values });
+        await updateProject({ id: project.id, data: payload });
       } else if (draftProjectIdRef.current) {
         // Already auto-created via autosave — do final PATCH with latest values and close
-        await updateProject({ id: draftProjectIdRef.current, data: values });
+        await updateProject({ id: draftProjectIdRef.current, data: payload });
       } else {
-        await createProject({ data: values });
+        await createProject({ data: payload });
       }
       onOpenChange(false);
     } catch {

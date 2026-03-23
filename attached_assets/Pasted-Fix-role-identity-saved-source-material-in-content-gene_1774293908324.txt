@@ -1,0 +1,68 @@
+Fix role identity + saved source material in content generation.
+
+Do only this.
+
+Problem:
+Generated content is not using the selected role correctly.
+Saved source material is not being loaded/used correctly.
+The output can copy too directly from uploaded material.
+This must be fixed.
+
+Required result:
+- Generation must use the selected role as the primary source of identity
+- Saved source material from the role must load correctly when editing and must persist after save
+- Generated content must reflect the role name and role identity
+- Uploaded material must be treated as inspiration/context, NOT as copy source
+
+Implementation requirements:
+
+1. Role must be loaded and used in generation
+- Use the selected role’s saved data in the generation flow
+- At minimum, generation must use:
+  - role name
+  - “Hvad laver du?”
+  - “Hvordan lyder du?”
+  - saved source material fields
+- If role name is "recruiter AS", output must reflect that role identity
+- It must NOT default to names from uploaded material such as “PEAK Rekruttering”
+
+2. Saved source material must persist correctly
+- When user saves role source material, it must still be there when reopening edit
+- Do not lose:
+  - website
+  - webadresse / URL
+  - LinkedIn
+  - CV/document reference
+  - other saved source fields
+- Fix the save/load path so fields are stable
+
+3. Generation priority
+Use this priority:
+- role identity first
+- saved role source material second
+- uploaded content third
+
+Meaning:
+- uploaded content may inspire angle/topic/context
+- uploaded content must NOT override role identity
+- uploaded content must NOT be copied too closely
+
+4. Anti-copy rule
+When uploaded material is present:
+- extract the topic/message/context
+- rewrite it in the role’s own identity and tone
+- do not reproduce company names, wording, or framing from the uploaded material unless clearly intended by the role data
+
+5. Editing check
+- Open role edit
+- confirm saved source material is still present
+- generate content
+- confirm output uses role identity, not uploaded brand identity
+
+Done only if:
+1. Role name is used correctly in generated output
+2. “Hvad laver du?” and “Hvordan lyder du?” affect output
+3. Saved source material persists after save/reopen
+4. Saved source material is actually used in generation
+5. Uploaded material does not override the role identity
+6. Output is inspired by upload, not copied from it

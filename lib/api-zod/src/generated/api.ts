@@ -27,6 +27,9 @@ export const ListProjectsResponseItem = zod.object({
   brandGuidelines: zod.string(),
   ctaStyle: zod.string(),
   markets: zod.string().default("dansk"),
+  sourceWebsite: zod.string().nullable().optional(),
+  sourceLinkedin: zod.string().nullable().optional(),
+  sourceExtra: zod.string().nullable().optional(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -43,6 +46,9 @@ export const CreateProjectBody = zod.object({
   brandGuidelines: zod.string(),
   ctaStyle: zod.string(),
   markets: zod.string().default("dansk"),
+  sourceWebsite: zod.string().optional(),
+  sourceLinkedin: zod.string().optional(),
+  sourceExtra: zod.string().optional(),
 });
 
 /**
@@ -61,6 +67,9 @@ export const GetProjectResponse = zod.object({
   brandGuidelines: zod.string(),
   ctaStyle: zod.string(),
   markets: zod.string().default("dansk"),
+  sourceWebsite: zod.string().nullable().optional(),
+  sourceLinkedin: zod.string().nullable().optional(),
+  sourceExtra: zod.string().nullable().optional(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -80,6 +89,9 @@ export const UpdateProjectBody = zod.object({
   brandGuidelines: zod.string().optional(),
   ctaStyle: zod.string().optional(),
   markets: zod.string().optional(),
+  sourceWebsite: zod.string().optional(),
+  sourceLinkedin: zod.string().optional(),
+  sourceExtra: zod.string().optional(),
 });
 
 export const UpdateProjectResponse = zod.object({
@@ -91,6 +103,9 @@ export const UpdateProjectResponse = zod.object({
   brandGuidelines: zod.string(),
   ctaStyle: zod.string(),
   markets: zod.string().default("dansk"),
+  sourceWebsite: zod.string().nullable().optional(),
+  sourceLinkedin: zod.string().nullable().optional(),
+  sourceExtra: zod.string().nullable().optional(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });

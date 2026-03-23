@@ -22,6 +22,9 @@ export interface Project {
   brandGuidelines: string;
   ctaStyle: string;
   markets: string;
+  sourceWebsite?: string | null;
+  sourceLinkedin?: string | null;
+  sourceExtra?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -34,6 +37,9 @@ export interface CreateProjectBody {
   brandGuidelines: string;
   ctaStyle: string;
   markets?: string;
+  sourceWebsite?: string;
+  sourceLinkedin?: string;
+  sourceExtra?: string;
 }
 
 export interface UpdateProjectBody {
@@ -44,6 +50,9 @@ export interface UpdateProjectBody {
   brandGuidelines?: string;
   ctaStyle?: string;
   markets?: string;
+  sourceWebsite?: string;
+  sourceLinkedin?: string;
+  sourceExtra?: string;
 }
 
 export type ContentOutputType =

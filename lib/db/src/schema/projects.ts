@@ -12,6 +12,9 @@ export const projectsTable = pgTable("projects", {
   brandGuidelines: text("brand_guidelines").notNull(),
   ctaStyle: text("cta_style").notNull(),
   markets: text("markets").notNull().default("dansk"),
+  sourceWebsite: text("source_website"),
+  sourceLinkedin: text("source_linkedin"),
+  sourceExtra: text("source_extra"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

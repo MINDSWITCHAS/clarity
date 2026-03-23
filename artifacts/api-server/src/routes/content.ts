@@ -331,7 +331,15 @@ function buildSystemPrompt(
     : `\nClosing style: ${ctaStyle}`;
 
   const refSection = referenceContext
-    ? `\nReference material (inform the writing, do not copy verbatim):\n${referenceContext}`
+    ? `\nSource material for inspiration (strict rules below):
+${referenceContext}
+
+CRITICAL — how to use source material:
+1. ROLE IDENTITY TAKES ABSOLUTE PRIORITY. You are "${projectName}" — that identity is non-negotiable. No name, brand, or voice from source material may override it.
+2. Extract ONLY the topic, message, or core idea from the source material. Do not carry over company names, brand names, product names, slogans, or any specific wording unless it is explicitly part of ${projectName}'s own brand data above.
+3. Rewrite the idea entirely in ${projectName}'s voice, tone, and perspective. The reader should not be able to identify which company the source material came from.
+4. If the source material mentions a company (e.g. "PEAK Rekruttering", "Novo Nordisk", "McKinsey"), strip that name. Refer to "a company", "a client", "an organisation", or omit entirely.
+5. The source material may inspire the angle, topic, or context — nothing else.`
     : "";
 
   const marketSection = buildMarketContext(markets, lang);
