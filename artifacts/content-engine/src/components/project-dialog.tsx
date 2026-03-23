@@ -346,8 +346,8 @@ export function ProjectDialog({
       setSourceWebsite(project?.sourceWebsite ?? "");
       setSourceLinkedin(project?.sourceLinkedin ?? "");
       setSourceExtra(project?.sourceExtra ?? "");
-      setCompetitors(["", ""]);
-      setInspirations(["", ""]);
+      setCompetitors([project?.competitor1 ?? "", project?.competitor2 ?? ""]);
+      setInspirations([project?.inspiration1 ?? "", project?.inspiration2 ?? ""]);
       // Show "Gemt" immediately when opening an existing role
       if (project) autosave.markSaved();
       else autosave.reset();
@@ -483,6 +483,10 @@ export function ProjectDialog({
       sourceWebsite: sourceWebsite || undefined,
       sourceLinkedin: sourceLinkedin || undefined,
       sourceExtra: sourceExtra || undefined,
+      competitor1: competitors[0] || undefined,
+      competitor2: competitors[1] || undefined,
+      inspiration1: inspirations[0] || undefined,
+      inspiration2: inspirations[1] || undefined,
     };
 
     try {

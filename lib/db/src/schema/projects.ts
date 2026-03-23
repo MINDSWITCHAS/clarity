@@ -15,6 +15,10 @@ export const projectsTable = pgTable("projects", {
   sourceWebsite: text("source_website"),
   sourceLinkedin: text("source_linkedin"),
   sourceExtra: text("source_extra"),
+  competitor1: text("competitor1"),
+  competitor2: text("competitor2"),
+  inspiration1: text("inspiration1"),
+  inspiration2: text("inspiration2"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

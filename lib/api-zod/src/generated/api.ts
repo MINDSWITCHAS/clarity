@@ -30,6 +30,10 @@ export const ListProjectsResponseItem = zod.object({
   sourceWebsite: zod.string().nullable().optional(),
   sourceLinkedin: zod.string().nullable().optional(),
   sourceExtra: zod.string().nullable().optional(),
+  competitor1: zod.string().nullable().optional(),
+  competitor2: zod.string().nullable().optional(),
+  inspiration1: zod.string().nullable().optional(),
+  inspiration2: zod.string().nullable().optional(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -49,6 +53,10 @@ export const CreateProjectBody = zod.object({
   sourceWebsite: zod.string().optional(),
   sourceLinkedin: zod.string().optional(),
   sourceExtra: zod.string().optional(),
+  competitor1: zod.string().optional(),
+  competitor2: zod.string().optional(),
+  inspiration1: zod.string().optional(),
+  inspiration2: zod.string().optional(),
 });
 
 /**
@@ -70,6 +78,10 @@ export const GetProjectResponse = zod.object({
   sourceWebsite: zod.string().nullable().optional(),
   sourceLinkedin: zod.string().nullable().optional(),
   sourceExtra: zod.string().nullable().optional(),
+  competitor1: zod.string().nullable().optional(),
+  competitor2: zod.string().nullable().optional(),
+  inspiration1: zod.string().nullable().optional(),
+  inspiration2: zod.string().nullable().optional(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -92,6 +104,10 @@ export const UpdateProjectBody = zod.object({
   sourceWebsite: zod.string().optional(),
   sourceLinkedin: zod.string().optional(),
   sourceExtra: zod.string().optional(),
+  competitor1: zod.string().optional(),
+  competitor2: zod.string().optional(),
+  inspiration1: zod.string().optional(),
+  inspiration2: zod.string().optional(),
 });
 
 export const UpdateProjectResponse = zod.object({
@@ -106,6 +122,10 @@ export const UpdateProjectResponse = zod.object({
   sourceWebsite: zod.string().nullable().optional(),
   sourceLinkedin: zod.string().nullable().optional(),
   sourceExtra: zod.string().nullable().optional(),
+  competitor1: zod.string().nullable().optional(),
+  competitor2: zod.string().nullable().optional(),
+  inspiration1: zod.string().nullable().optional(),
+  inspiration2: zod.string().nullable().optional(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });

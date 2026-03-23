@@ -25,6 +25,10 @@ export interface Project {
   sourceWebsite?: string | null;
   sourceLinkedin?: string | null;
   sourceExtra?: string | null;
+  competitor1?: string | null;
+  competitor2?: string | null;
+  inspiration1?: string | null;
+  inspiration2?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -40,6 +44,10 @@ export interface CreateProjectBody {
   sourceWebsite?: string;
   sourceLinkedin?: string;
   sourceExtra?: string;
+  competitor1?: string;
+  competitor2?: string;
+  inspiration1?: string;
+  inspiration2?: string;
 }
 
 export interface UpdateProjectBody {
@@ -53,6 +61,10 @@ export interface UpdateProjectBody {
   sourceWebsite?: string;
   sourceLinkedin?: string;
   sourceExtra?: string;
+  competitor1?: string;
+  competitor2?: string;
+  inspiration1?: string;
+  inspiration2?: string;
 }
 
 export type ContentOutputType =
