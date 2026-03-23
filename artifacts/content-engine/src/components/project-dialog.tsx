@@ -595,8 +595,8 @@ export function ProjectDialog({
               )}
             </div>
 
-            {/* Divider — only shown once name is set */}
-            {hasName && (
+            {/* Divider — shown once name is set, or after AI generation */}
+            {(hasName || wasGenerated) && (
               <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                   <div className="w-full border-t border-border/40" />
@@ -609,8 +609,8 @@ export function ProjectDialog({
               </div>
             )}
 
-            {/* Brand identity fields — locked until name is given */}
-            <div className={`space-y-6 transition-opacity duration-200 ${!hasName ? "opacity-30 pointer-events-none select-none" : ""} ${isGenerating ? "opacity-40 pointer-events-none" : ""}`}>
+            {/* Brand identity fields — locked until name is given (bypassed if AI has generated content) */}
+            <div className={`space-y-6 transition-opacity duration-200 ${!hasName && !wasGenerated ? "opacity-30 pointer-events-none select-none" : ""} ${isGenerating ? "opacity-40 pointer-events-none" : ""}`}>
               {fieldDefs.map((f) => {
                 const fieldT = pd.fields[f.key];
                 if (f.key === "audience") {
