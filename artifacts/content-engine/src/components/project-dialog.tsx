@@ -524,9 +524,14 @@ export function ProjectDialog({
 
             {/* Market selection — Dansk / International / begge */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {pd.marketsLabel}
-              </Label>
+              <div className="flex items-baseline gap-2">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {pd.marketsLabel}
+                </Label>
+                <span className="text-[10px] text-muted-foreground/50 normal-case tracking-normal font-normal">
+                  {pd.marketsHint}
+                </span>
+              </div>
               <div className="flex gap-2">
                 {(["dansk", "international"] as MarketOption[]).map((market) => {
                   const label = market === "dansk" ? pd.marketsDansk : pd.marketsInternational;
