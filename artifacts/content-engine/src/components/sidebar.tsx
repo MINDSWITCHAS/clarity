@@ -373,7 +373,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setPrivacyOpen(true)}>
                 <Shield className="text-muted-foreground" />
-                {locale === "da" ? "Fortrolighed" : "Privacy"}
+                {locale === "da" ? "Privatliv og data" : "Privacy & data"}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">
