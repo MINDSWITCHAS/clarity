@@ -474,6 +474,23 @@ export function ProjectDialog({
           {/* ── ONE unified scroll container for all body content ── */}
           <div className="flex-1 min-h-0 overflow-y-auto">
           <div className="px-6 py-5 space-y-6">
+            {/* Brand name — always first */}
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {pd.brandNameLabel}
+              </Label>
+              <Input
+                placeholder={pd.brandNamePlaceholder}
+                {...form.register("name")}
+                className="bg-background font-medium placeholder:text-muted-foreground/40"
+              />
+              {form.formState.errors.name && (
+                <p className="text-xs text-destructive">
+                  {form.formState.errors.name.message || pd.brandNameDuplicate}
+                </p>
+              )}
+            </div>
+
             {/* Brand Identity Generation Section — only for new brands */}
             {!isEditing && (
               <div className="space-y-3">
@@ -625,32 +642,6 @@ export function ProjectDialog({
                 )}
               </div>
             )}
-
-            {/* Divider when in non-manual mode to separate generation from name */}
-            {!isEditing && genMode !== "manual" && (
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-border/40" />
-                </div>
-              </div>
-            )}
-
-            {/* Brand name */}
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {pd.brandNameLabel}
-              </Label>
-              <Input
-                placeholder={pd.brandNamePlaceholder}
-                {...form.register("name")}
-                className="bg-background font-medium placeholder:text-muted-foreground/40"
-              />
-              {form.formState.errors.name && (
-                <p className="text-xs text-destructive">
-                  {form.formState.errors.name.message || pd.brandNameDuplicate}
-                </p>
-              )}
-            </div>
 
             {/* Divider — shown once name is set, or after AI generation */}
             {(hasName || wasGenerated) && (
