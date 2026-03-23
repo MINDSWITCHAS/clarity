@@ -379,6 +379,11 @@ export const translations = {
       longerLabel: "{n}% longer",
       update: "Update text",
       updating: "Updating…",
+      charCountLabel: "{n} chars",
+      linkedinOptimalHint: "LinkedIn optimal: 1,200–2,200 chars",
+      zoneOptimal: "Optimal ✓",
+      zoneTooShort: "Short",
+      zoneTooLong: "Long",
     },
     history: {
       title: "Your development",
@@ -1187,6 +1192,11 @@ export const translations = {
       longerLabel: "{n}% længere",
       update: "Opdatér tekst",
       updating: "Opdaterer…",
+      charCountLabel: "{n} anslag",
+      linkedinOptimalHint: "LinkedIn optimalt: 1.200–2.200 anslag",
+      zoneOptimal: "Optimal ✓",
+      zoneTooShort: "Kort",
+      zoneTooLong: "Langt",
     },
     history: {
       title: "Din udvikling",

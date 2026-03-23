@@ -441,7 +441,7 @@ function PresentationLines({ lines }: { lines: string[] }) {
 function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { angles, shortVersion, presentation, brief } = parseLinkedInAngles(item.content);
   const [activeTab, setActiveTab] = useState(0);
   const { copied: copiedAll, copy: copyAll } = useCopy(item.content);
@@ -573,7 +573,14 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
       )}
 
       {onAdjust && (
-        <LengthAdjuster onAdjust={onAdjust} isAdjusting={isAdjusting} t={t.lengthAdjuster} />
+        <LengthAdjuster
+          onAdjust={onAdjust}
+          isAdjusting={isAdjusting}
+          t={t.lengthAdjuster}
+          charCount={angles[activeTab]?.length}
+          platform={item.type}
+          locale={locale}
+        />
       )}
     </motion.div>
   );
@@ -758,7 +765,7 @@ function ShortPostsSection({ raw }: { raw: string }) {
 function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const sections = parseContentPack(item.content);
   const { copied: copiedAll, copy: copyAll } = useCopy(item.content);
 
@@ -825,7 +832,14 @@ function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAd
       </div>
 
       {onAdjust && (
-        <LengthAdjuster onAdjust={onAdjust} isAdjusting={isAdjusting} t={t.lengthAdjuster} />
+        <LengthAdjuster
+          onAdjust={onAdjust}
+          isAdjusting={isAdjusting}
+          t={t.lengthAdjuster}
+          charCount={item.content.length}
+          platform={item.type}
+          locale={locale}
+        />
       )}
     </motion.div>
   );
@@ -846,7 +860,7 @@ export interface ResultCardProps {
 function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [copied, setCopied] = useState(false);
   const [copiedBrief, setCopiedBrief] = useState(false);
   const [briefExpanded, setBriefExpanded] = useState(true);
@@ -1028,7 +1042,14 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
       )}
 
       {onAdjust && (
-        <LengthAdjuster onAdjust={onAdjust} isAdjusting={isAdjusting} t={t.lengthAdjuster} />
+        <LengthAdjuster
+          onAdjust={onAdjust}
+          isAdjusting={isAdjusting}
+          t={t.lengthAdjuster}
+          charCount={text.length}
+          platform={item.type}
+          locale={locale}
+        />
       )}
     </motion.div>
   );
