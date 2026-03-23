@@ -39,7 +39,6 @@ import { useProjectFiles } from "@/hooks/use-project-files";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { useI18n } from "@/i18n/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
-import { BrainpoolingPanel } from "@/components/brainpooling-panel";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -548,14 +547,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             </div>
             <p className="text-[11px] text-muted-foreground/40 mt-2 ml-0.5 italic">
               {t.form.systemHint}
-            </p>
-          </section>
-
-          {/* ── Hvad er dit mål / Stil / Undgå ── */}
-          <section className={sectionFadeClass()}>
-            <BrainpoolingPanel projectId={project.id} hideTemplates />
-            <p className="text-[11px] text-muted-foreground/60 mt-4 italic">
-              {t.form.brandProfileHint}
             </p>
           </section>
 
