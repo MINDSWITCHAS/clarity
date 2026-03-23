@@ -158,7 +158,7 @@ export function HelpDialog({ open, onOpenChange }: HelpDialogProps) {
           </DialogTitle>
         </DialogHeader>
 
-        <div className="px-6 py-5 flex gap-8 overflow-y-auto max-h-[70vh]">
+        <div className="px-6 py-5 flex gap-8 overflow-y-auto max-h-[85vh]">
           <LangColumn lang="en" />
 
           {/* Divider */}

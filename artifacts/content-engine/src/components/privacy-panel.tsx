@@ -108,9 +108,7 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
     try {
       await fetch("/api/account", { method: "DELETE", credentials: "include" });
       setDeleteAccountState("done");
-      setTimeout(() => {
-        logout();
-      }, 2000);
+      setTimeout(() => { logout(); }, 2000);
     } catch {
       setDeleteAccountState("idle");
     }
@@ -133,13 +131,14 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -24 }}
               transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-              className="fixed left-56 top-0 bottom-0 z-50 w-[32rem] bg-card border-r border-border shadow-2xl flex flex-col"
+              className="fixed left-56 top-0 bottom-0 z-50 w-[56rem] max-w-[calc(100vw-14rem)] bg-card border-r border-border shadow-2xl flex flex-col"
             >
               {/* Header */}
-              <div className="px-5 py-4 border-b border-border/50 flex items-center justify-between">
-                <div className="flex items-center gap-2">
+              <div className="px-5 py-4 border-b border-border/50 flex items-center justify-between shrink-0">
+                <div className="flex items-center gap-2.5">
                   <Shield className="w-4 h-4 text-muted-foreground" />
                   <h2 className="text-sm font-bold">{tp.title}</h2>
+                  <span className="text-[11px] text-muted-foreground/60 ml-1">{tp.tagline}</span>
                 </div>
                 <button
                   type="button"
@@ -150,165 +149,167 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
                 </button>
               </div>
 
-              <div className="flex-1 overflow-y-auto p-5 space-y-5">
+              {/* Two-column body — no scroll */}
+              <div className="flex-1 p-5 grid grid-cols-2 gap-5 min-h-0">
 
-                {/* Tagline */}
-                <p className="text-xs text-muted-foreground/70 leading-relaxed">{tp.tagline}</p>
+                {/* ── LEFT COLUMN ─────────────────────────── */}
+                <div className="space-y-4 min-h-0">
 
-                {/* Mine data */}
-                <Section icon={Database} label={tp.myData} desc={tp.myDataDesc}>
-                  <div className="space-y-3 mt-3">
-
-                    {/* Email — inline editable */}
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="text-[11px] text-muted-foreground/60 font-medium">{tp.email}</span>
-                        {!editingEmail && (
-                          <button
-                            type="button"
-                            onClick={handleStartEditEmail}
-                            className="flex items-center gap-1 text-[11px] font-medium text-brand/70 hover:text-brand transition-colors"
-                          >
-                            <Pencil className="w-3 h-3" />
-                            {tp.editEmail}
-                          </button>
-                        )}
-                      </div>
-
-                      {editingEmail ? (
-                        <div className="space-y-2">
-                          <input
-                            ref={emailInputRef}
-                            type="email"
-                            value={emailInput}
-                            onChange={(e) => { setEmailInput(e.target.value); setEmailError(null); }}
-                            onKeyDown={(e) => { if (e.key === "Enter") handleSaveEmail(); if (e.key === "Escape") setEditingEmail(false); }}
-                            placeholder={tp.editEmailPlaceholder}
-                            className={cn(
-                              "w-full text-sm px-3 py-2 rounded-xl border bg-background",
-                              "placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 transition-all",
-                              emailError
-                                ? "border-destructive/50 focus:ring-destructive/20"
-                                : "border-border/60 focus:ring-brand/25 focus:border-brand/50"
-                            )}
-                          />
-                          {emailError && (
-                            <p className="text-[11px] text-destructive">{emailError}</p>
+                  {/* Mine data */}
+                  <Section icon={Database} label={tp.myData} desc={tp.myDataDesc}>
+                    <div className="space-y-3 mt-3">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-1.5">
+                          <span className="text-[11px] text-muted-foreground/60 font-medium">{tp.email}</span>
+                          {!editingEmail && (
+                            <button
+                              type="button"
+                              onClick={handleStartEditEmail}
+                              className="flex items-center gap-1 text-[11px] font-medium text-brand/70 hover:text-brand transition-colors"
+                            >
+                              <Pencil className="w-3 h-3" />
+                              {tp.editEmail}
+                            </button>
                           )}
-                          <div className="flex gap-2">
-                            <button
-                              type="button"
-                              onClick={handleSaveEmail}
-                              disabled={emailSaving}
-                              className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand text-brand-foreground hover:bg-brand/90 transition-colors disabled:opacity-60"
-                            >
-                              <Check className="w-3 h-3" />
-                              {emailSaving ? tp.editEmailSaving : tp.editEmailSave}
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => { setEditingEmail(false); setEmailError(null); }}
-                              disabled={emailSaving}
-                              className="text-xs font-medium px-3 py-1.5 rounded-lg border border-border/60 text-muted-foreground hover:bg-muted/50 transition-colors"
-                            >
-                              {tp.editEmailCancel}
-                            </button>
-                          </div>
                         </div>
-                      ) : (
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[12px] text-foreground/80 font-medium truncate">{user.email}</span>
-                          {emailSuccess && (
-                            <AnimatePresence>
-                              <motion.span
-                                initial={{ opacity: 0, scale: 0.9 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                exit={{ opacity: 0 }}
-                                className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 shrink-0"
+
+                        {editingEmail ? (
+                          <div className="space-y-2">
+                            <input
+                              ref={emailInputRef}
+                              type="email"
+                              value={emailInput}
+                              onChange={(e) => { setEmailInput(e.target.value); setEmailError(null); }}
+                              onKeyDown={(e) => { if (e.key === "Enter") handleSaveEmail(); if (e.key === "Escape") setEditingEmail(false); }}
+                              placeholder={tp.editEmailPlaceholder}
+                              className={cn(
+                                "w-full text-sm px-3 py-2 rounded-xl border bg-background",
+                                "placeholder:text-muted-foreground/40 focus:outline-none focus:ring-2 transition-all",
+                                emailError
+                                  ? "border-destructive/50 focus:ring-destructive/20"
+                                  : "border-border/60 focus:ring-brand/25 focus:border-brand/50"
+                              )}
+                            />
+                            {emailError && <p className="text-[11px] text-destructive">{emailError}</p>}
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                onClick={handleSaveEmail}
+                                disabled={emailSaving}
+                                className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-brand text-brand-foreground hover:bg-brand/90 transition-colors disabled:opacity-60"
                               >
                                 <Check className="w-3 h-3" />
-                                {tp.editEmailSuccess}
-                              </motion.span>
-                            </AnimatePresence>
-                          )}
-                        </div>
-                      )}
+                                {emailSaving ? tp.editEmailSaving : tp.editEmailSave}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => { setEditingEmail(false); setEmailError(null); }}
+                                disabled={emailSaving}
+                                className="text-xs font-medium px-3 py-1.5 rounded-lg border border-border/60 text-muted-foreground hover:bg-muted/50 transition-colors"
+                              >
+                                {tp.editEmailCancel}
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[12px] text-foreground/80 font-medium truncate">{user.email}</span>
+                            {emailSuccess && (
+                              <AnimatePresence>
+                                <motion.span
+                                  initial={{ opacity: 0, scale: 0.9 }}
+                                  animate={{ opacity: 1, scale: 1 }}
+                                  exit={{ opacity: 0 }}
+                                  className="text-[11px] font-semibold text-emerald-600 flex items-center gap-1 shrink-0"
+                                >
+                                  <Check className="w-3 h-3" />
+                                  {tp.editEmailSuccess}
+                                </motion.span>
+                              </AnimatePresence>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                      <DataRow label={tp.memberSince} value={memberSince} />
                     </div>
+                  </Section>
 
-                    <DataRow label={tp.memberSince} value={memberSince} />
-                  </div>
-                </Section>
+                  {/* GDPR */}
+                  <Section icon={Scale} label={tp.gdpr.title} desc={tp.gdpr.desc}>
+                    <ul className="mt-3 space-y-1.5">
+                      {tp.gdpr.rights.map((right, i) => (
+                        <li key={i} className="flex items-start gap-1.5 text-[11px] text-foreground/70 leading-snug">
+                          <span className="text-brand mt-0.5 shrink-0">·</span>
+                          <span>{right}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <div className="mt-3 pt-3 border-t border-border/30 space-y-1.5">
+                      <DataRow label={tp.gdpr.controller} value={tp.gdpr.controllerName} />
+                      <DataRow label={tp.gdpr.cvr} value={tp.gdpr.cvrNumber} />
+                      <DataRow label={tp.gdpr.contact} value={tp.gdpr.contactEmail} />
+                    </div>
+                    <p className="text-[10px] text-muted-foreground/50 mt-2 leading-relaxed">{tp.gdpr.requestNote}</p>
+                  </Section>
 
-                {/* GDPR */}
-                <Section icon={Scale} label={tp.gdpr.title} desc={tp.gdpr.desc}>
-                  <ul className="mt-3 space-y-1.5">
-                    {tp.gdpr.rights.map((right, i) => (
-                      <li key={i} className="flex items-start gap-1.5 text-[11px] text-foreground/70 leading-snug">
-                        <span className="text-brand mt-0.5 shrink-0">·</span>
-                        <span>{right}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-4 pt-3 border-t border-border/30 space-y-1.5">
-                    <DataRow label={tp.gdpr.controller} value={tp.gdpr.controllerName} />
-                    <DataRow label={tp.gdpr.cvr} value={tp.gdpr.cvrNumber} />
-                    <DataRow label={tp.gdpr.contact} value={tp.gdpr.contactEmail} />
-                  </div>
-                  <p className="text-[10px] text-muted-foreground/50 mt-3 leading-relaxed">{tp.gdpr.requestNote}</p>
-                </Section>
+                </div>
 
-                {/* Export */}
-                <Section icon={Download} label={tp.exportData} desc={tp.exportDataDesc}>
-                  <a
-                    href={`mailto:support@clarity.app?subject=${encodeURIComponent("Anmod om dataeksport / Request data export")}`}
-                    className={cn(
-                      "mt-3 w-full flex items-center justify-between px-3.5 py-2.5",
-                      "rounded-xl border border-border/60 bg-muted/30 hover:bg-muted/60 transition-colors",
-                      "text-sm font-medium text-foreground/80"
+                {/* ── RIGHT COLUMN ────────────────────────── */}
+                <div className="space-y-4 min-h-0">
+
+                  {/* Eksportér */}
+                  <Section icon={Download} label={tp.exportData} desc={tp.exportDataDesc}>
+                    <a
+                      href={`mailto:support@clarity.app?subject=${encodeURIComponent("Anmod om dataeksport / Request data export")}`}
+                      className={cn(
+                        "mt-3 w-full flex items-center justify-between px-3.5 py-2.5",
+                        "rounded-xl border border-border/60 bg-muted/30 hover:bg-muted/60 transition-colors",
+                        "text-sm font-medium text-foreground/80"
+                      )}
+                    >
+                      <span>{tp.exportBtn}</span>
+                      <ChevronRight className="w-4 h-4 text-muted-foreground/50" />
+                    </a>
+                    <p className="text-[11px] text-muted-foreground/50 mt-2 leading-relaxed">{tp.exportNote}</p>
+                  </Section>
+
+                  {/* Slet data */}
+                  <Section icon={Trash2} label={tp.deleteData} desc={tp.deleteDataDesc} destructive>
+                    {deleteDataState === "done" ? (
+                      <p className="mt-3 text-xs font-medium text-emerald-600">{tp.deleteDataSuccess}</p>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-3 w-full border-destructive/30 text-destructive hover:bg-destructive/5 hover:border-destructive/60 transition-all"
+                        onClick={() => setConfirmDeleteData(true)}
+                        disabled={deleteDataState === "deleting"}
+                      >
+                        <Trash2 className="w-3.5 h-3.5 mr-2" />
+                        {deleteDataState === "deleting" ? tp.deleting : tp.deleteDataBtn}
+                      </Button>
                     )}
-                  >
-                    <span>{tp.exportBtn}</span>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground/50" />
-                  </a>
-                  <p className="text-[11px] text-muted-foreground/50 mt-2 leading-relaxed">{tp.exportNote}</p>
-                </Section>
+                  </Section>
 
-                {/* Slet data */}
-                <Section icon={Trash2} label={tp.deleteData} desc={tp.deleteDataDesc} destructive>
-                  {deleteDataState === "done" ? (
-                    <p className="mt-3 text-xs font-medium text-emerald-600">{tp.deleteDataSuccess}</p>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-3 w-full border-destructive/30 text-destructive hover:bg-destructive/5 hover:border-destructive/60 transition-all"
-                      onClick={() => setConfirmDeleteData(true)}
-                      disabled={deleteDataState === "deleting"}
-                    >
-                      <Trash2 className="w-3.5 h-3.5 mr-2" />
-                      {deleteDataState === "deleting" ? tp.deleting : tp.deleteDataBtn}
-                    </Button>
-                  )}
-                </Section>
+                  {/* Slet konto */}
+                  <Section icon={UserX} label={tp.deleteAccount} desc={tp.deleteAccountDesc} destructive>
+                    {deleteAccountState === "done" ? (
+                      <p className="mt-3 text-xs font-medium text-emerald-600">{tp.deleteAccountSuccess}</p>
+                    ) : (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-3 w-full border-destructive/40 text-destructive hover:bg-destructive/8 hover:border-destructive transition-all"
+                        onClick={() => setConfirmDeleteAccount(true)}
+                        disabled={deleteAccountState === "deleting"}
+                      >
+                        <UserX className="w-3.5 h-3.5 mr-2" />
+                        {deleteAccountState === "deleting" ? tp.deleting : tp.deleteAccountBtn}
+                      </Button>
+                    )}
+                  </Section>
 
-                {/* Slet konto */}
-                <Section icon={UserX} label={tp.deleteAccount} desc={tp.deleteAccountDesc} destructive>
-                  {deleteAccountState === "done" ? (
-                    <p className="mt-3 text-xs font-medium text-emerald-600">{tp.deleteAccountSuccess}</p>
-                  ) : (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="mt-3 w-full border-destructive/40 text-destructive hover:bg-destructive/8 hover:border-destructive transition-all"
-                      onClick={() => setConfirmDeleteAccount(true)}
-                      disabled={deleteAccountState === "deleting"}
-                    >
-                      <UserX className="w-3.5 h-3.5 mr-2" />
-                      {deleteAccountState === "deleting" ? tp.deleting : tp.deleteAccountBtn}
-                    </Button>
-                  )}
-                </Section>
-
+                </div>
               </div>
             </motion.div>
           </>
@@ -399,7 +400,7 @@ function DataRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-2">
       <span className="text-[11px] text-muted-foreground/60 font-medium">{label}</span>
-      <span className="text-[12px] text-foreground/80 font-medium truncate max-w-[160px]">{value}</span>
+      <span className="text-[12px] text-foreground/80 font-medium truncate max-w-[180px]">{value}</span>
     </div>
   );
 }
