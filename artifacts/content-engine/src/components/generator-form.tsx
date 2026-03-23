@@ -1,10 +1,11 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   Project,
   ContentOutputType,
   GenerateContentBodyLanguage,
   GenerateContentBodyCtaPreset,
   ContentOutputRequest,
+  useListGenerations,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -202,6 +203,22 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const { files, isUploading, upload, remove } = useProjectFiles(project.id);
 
+  // Activity gauge — compare recent generations to the chosen posting cadence
+  const { data: allGenerations } = useListGenerations();
+  const activityGauge = useMemo(() => {
+    const cadence = (project.postingCadence ?? "consistent") as "low" | "consistent" | "high";
+    const weeklyTarget = cadence === "low" ? 1 : cadence === "high" ? 4 : 2.5;
+    const sixWeekTarget = Math.round(weeklyTarget * 6);
+    const cutoff = Date.now() - 6 * 7 * 24 * 60 * 60 * 1000;
+    const recent = (allGenerations ?? []).filter(
+      (g: { projectId: number; createdAt: string }) => g.projectId === project.id && new Date(g.createdAt).getTime() >= cutoff,
+    ).length;
+    const ratio = sixWeekTarget > 0 ? recent / sixWeekTarget : 0;
+    const status: "onTrack" | "slipping" | "offRhythm" | "noData" =
+      recent === 0 ? "noData" : ratio >= 0.8 ? "onTrack" : ratio >= 0.5 ? "slipping" : "offRhythm";
+    return { status, recent, sixWeekTarget };
+  }, [allGenerations, project.id, project.postingCadence]);
+
   useEffect(() => {
     if (!isGenerating) { setLoadingPhase(0); return; }
     const phases = t.form.generatingPhases;
@@ -372,8 +389,20 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             <p className="text-xs text-muted-foreground mt-0.5 font-medium">{t.form.viewTitle}</p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-full border border-border/60 bg-muted/40">
+            {activityGauge.status !== "noData" && (
+              <span
+                className={cn(
+                  "w-2 h-2 rounded-full shrink-0",
+                  activityGauge.status === "onTrack" && "bg-green-500",
+                  activityGauge.status === "slipping" && "bg-amber-400",
+                  activityGauge.status === "offRhythm" && "bg-red-500",
+                )}
+              />
+            )}
             <span className="text-[11px] text-foreground/55 font-medium leading-none">
-              {t.infoModals.activityLevel.label}
+              {activityGauge.status === "noData"
+                ? t.infoModals.activityLevel.gauge.noData
+                : `${t.infoModals.activityLevel.gauge[activityGauge.status]} · ${activityGauge.recent}/${activityGauge.sixWeekTarget} ${t.infoModals.activityLevel.gauge.suffix}`}
             </span>
             <InfoModal
               title={t.infoModals.activityLevel.title}

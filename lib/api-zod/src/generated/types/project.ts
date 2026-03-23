@@ -15,6 +15,7 @@ export interface Project {
   brandGuidelines: string;
   ctaStyle: string;
   markets: string;
+  postingCadence: string;
   createdAt: string;
   updatedAt: string;
 }

@@ -635,6 +635,12 @@ export const translations = {
         "International platform conventions for LinkedIn, X, and Instagram",
         "Fiscal year thinking: Q1 momentum, end-of-year wrap-up",
       ],
+      cadenceLabel: "Posting cadence",
+      cadenceOptions: {
+        low: { label: "Low", desc: "~1 post/week — ideal for maintaining a presence without high pressure." },
+        consistent: { label: "Consistent", desc: "2–3 posts/week — the sweet spot for steady growth and visibility." },
+        high: { label: "Intensive", desc: "4+ posts/week — for maximum reach and rapid audience building." },
+      },
       dividerLabel: "Role identity",
       cancel: "Cancel",
       save: "Save changes",
@@ -850,6 +856,13 @@ export const translations = {
         label: "Your activity level",
         title: "Your activity level",
         body: "Your activity level shows how close you are to your own plan.\n\nIt is always measured relative to the cadence you have chosen for the role — not a fixed target.\n\nHow it works:\n- You choose how often you want to post\n- We compare with your activity over the last 6 weeks\n- You get a simple status: on track, slipping, or off the rhythm\n\nWhen we suggest content:\n- We draw on your previous activity\n- We look at tone, post types, and variation\n- We aim for balance, not repetition\n\nIn short:\nYour progress is personal and follows your own goal.",
+        gauge: {
+          onTrack: "On track",
+          slipping: "Slipping",
+          offRhythm: "Off the rhythm",
+          noData: "No data yet",
+          suffix: "last 6 wks",
+        },
       },
     },
     profile: {
@@ -1542,6 +1555,12 @@ export const translations = {
         "Internationale platform-konventioner for LinkedIn, X og Instagram",
         "Fiscal year-tænkning: Q1-momentum, årsafslutning",
       ],
+      cadenceLabel: "Posting-kadence",
+      cadenceOptions: {
+        low: { label: "Lav", desc: "~1 opslag/uge — idéelt til at holde en tilstedeværelse uden højt pres." },
+        consistent: { label: "Stabil", desc: "2–3 opslag/uge — den gyldne middelvej for løbende vækst og synlighed." },
+        high: { label: "Intensiv", desc: "4+ opslag/uge — til maksimal rækkevidde og hurtig opbygning af dit publikum." },
+      },
       dividerLabel: "Rolleidentitet",
       cancel: "Annuller",
       save: "Gem ændringer",
@@ -1757,6 +1776,13 @@ export const translations = {
         label: "Dit aktivitetsniveau",
         title: "Dit aktivitetsniveau",
         body: "Dit aktivitetsniveau viser, hvor tæt du er på din egen plan.\n\nDet er altid målt i forhold til den kadence, du har valgt for rollen — ikke et fast mål.\n\nSådan fungerer det:\n- Du vælger selv, hvor ofte du vil poste\n- Vi sammenligner med din aktivitet over de sidste 6 uger\n- Du får en enkel status: i gang, på vej ud af rytmen eller faldet af\n\nNår vi foreslår indhold:\n- Vi tager udgangspunkt i din tidligere aktivitet\n- Vi ser på tone, typer af opslag og variation\n- Vi forsøger at skabe balance, ikke gentagelser\n\nKort sagt:\nDin fremdrift er personlig og følger din egen målsætning",
+        gauge: {
+          onTrack: "I rytmen",
+          slipping: "På vej ud",
+          offRhythm: "Faldet af",
+          noData: "Ingen data endnu",
+          suffix: "seneste 6 uger",
+        },
       },
     },
     profile: {

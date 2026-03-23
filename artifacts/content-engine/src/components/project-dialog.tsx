@@ -48,6 +48,9 @@ import { AutosaveBadge } from "./autosave-badge";
 const MARKET_OPTIONS = ["dansk", "international"] as const;
 type MarketOption = typeof MARKET_OPTIONS[number];
 
+const CADENCE_OPTIONS = ["low", "consistent", "high"] as const;
+type CadenceOption = typeof CADENCE_OPTIONS[number];
+
 const projectSchema = z.object({
   name: z.string().min(1, "Rollenavn er påkrævet"),
   purpose: z.string().min(1, "Faglig identitet er påkrævet"),
@@ -56,6 +59,7 @@ const projectSchema = z.object({
   brandGuidelines: z.string().optional().default(""),
   ctaStyle: z.string().optional().default(""),
   markets: z.string().default("dansk"),
+  postingCadence: z.string().default("consistent"),
 });
 
 // Lenient schema for autosave — saves partial data without blocking on empty required fields
@@ -67,6 +71,7 @@ const autosaveSchema = z.object({
   brandGuidelines: z.string().optional().default(""),
   ctaStyle: z.string().optional().default(""),
   markets: z.string().optional().default("dansk"),
+  postingCadence: z.string().optional().default("consistent"),
 });
 
 type ProjectFormValues = z.infer<typeof projectSchema>;
@@ -177,6 +182,7 @@ export function ProjectDialog({
       brandGuidelines: "",
       ctaStyle: "",
       markets: "dansk",
+      postingCadence: "consistent",
     },
   });
 
@@ -222,6 +228,14 @@ export function ProjectDialog({
   const selectMarket = useCallback((market: MarketOption) => {
     setSelectedMarket(market);
     form.setValue("markets", market, { shouldDirty: true });
+  }, [form]);
+
+  // Cadence state — single choice: "low" | "consistent" | "high"
+  const [selectedCadence, setSelectedCadence] = useState<CadenceOption>("consistent");
+
+  const selectCadence = useCallback((cadence: CadenceOption) => {
+    setSelectedCadence(cadence);
+    form.setValue("postingCadence", cadence, { shouldDirty: true });
   }, [form]);
 
   // Audience chip state
@@ -296,6 +310,10 @@ export function ProjectDialog({
       const resolvedMarket = firstMarket ?? "dansk";
       setSelectedMarket(resolvedMarket);
 
+      const existingCadence = (project?.postingCadence ?? "consistent") as CadenceOption;
+      const resolvedCadence = CADENCE_OPTIONS.includes(existingCadence) ? existingCadence : "consistent";
+      setSelectedCadence(resolvedCadence);
+
       form.reset(
         project
           ? {
@@ -306,6 +324,7 @@ export function ProjectDialog({
               brandGuidelines: project.brandGuidelines,
               ctaStyle: project.ctaStyle,
               markets: resolvedMarket,
+              postingCadence: resolvedCadence,
             }
           : {
               name: "",
@@ -315,6 +334,7 @@ export function ProjectDialog({
               brandGuidelines: iv?.brandGuidelines ?? "",
               ctaStyle: iv?.ctaStyle ?? "",
               markets: "dansk",
+              postingCadence: "consistent",
             }
       );
       // Reset audience chip state — parse existing audience into predefined chips + custom chips
@@ -621,6 +641,38 @@ export function ProjectDialog({
                   ))}
                 </ul>
               </div>
+            </div>
+
+            {/* Posting cadence — low / consistent / high */}
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-1.5">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {pd.cadenceLabel}
+                </Label>
+              </div>
+              <div className="flex gap-2 flex-wrap">
+                {(CADENCE_OPTIONS).map((cadence) => {
+                  const option = pd.cadenceOptions[cadence];
+                  const isActive = selectedCadence === cadence;
+                  return (
+                    <button
+                      key={cadence}
+                      type="button"
+                      onClick={() => selectCadence(cadence)}
+                      className={`px-4 py-1.5 rounded-full text-xs font-semibold border-2 transition-colors duration-150 ${
+                        isActive
+                          ? "border-brand bg-brand/10 text-brand"
+                          : "border-border/50 text-muted-foreground hover:border-border hover:text-foreground"
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-muted-foreground leading-snug">
+                {pd.cadenceOptions[selectedCadence].desc}
+              </p>
             </div>
 
             {/* Brand Identity Generation Section — only for new brands */}

@@ -19,6 +19,7 @@ export const projectsTable = pgTable("projects", {
   competitor2: text("competitor2"),
   inspiration1: text("inspiration1"),
   inspiration2: text("inspiration2"),
+  postingCadence: text("posting_cadence").notNull().default("consistent"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

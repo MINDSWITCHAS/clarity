@@ -14,4 +14,5 @@ export interface CreateProjectBody {
   brandGuidelines: string;
   ctaStyle: string;
   markets?: string;
+  postingCadence?: string;
 }

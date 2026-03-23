@@ -34,6 +34,7 @@ export const ListProjectsResponseItem = zod.object({
   competitor2: zod.string().nullable().optional(),
   inspiration1: zod.string().nullable().optional(),
   inspiration2: zod.string().nullable().optional(),
+  postingCadence: zod.string().default("consistent"),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -57,6 +58,7 @@ export const CreateProjectBody = zod.object({
   competitor2: zod.string().optional(),
   inspiration1: zod.string().optional(),
   inspiration2: zod.string().optional(),
+  postingCadence: zod.string().optional().default("consistent"),
 });
 
 /**
@@ -82,6 +84,7 @@ export const GetProjectResponse = zod.object({
   competitor2: zod.string().nullable().optional(),
   inspiration1: zod.string().nullable().optional(),
   inspiration2: zod.string().nullable().optional(),
+  postingCadence: zod.string().default("consistent"),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -108,6 +111,7 @@ export const UpdateProjectBody = zod.object({
   competitor2: zod.string().optional(),
   inspiration1: zod.string().optional(),
   inspiration2: zod.string().optional(),
+  postingCadence: zod.string().optional(),
 });
 
 export const UpdateProjectResponse = zod.object({
@@ -126,6 +130,7 @@ export const UpdateProjectResponse = zod.object({
   competitor2: zod.string().nullable().optional(),
   inspiration1: zod.string().nullable().optional(),
   inspiration2: zod.string().nullable().optional(),
+  postingCadence: zod.string().default("consistent"),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });

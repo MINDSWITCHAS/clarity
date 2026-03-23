@@ -29,6 +29,7 @@ export interface Project {
   competitor2?: string | null;
   inspiration1?: string | null;
   inspiration2?: string | null;
+  postingCadence?: string;
   createdAt: string;
   updatedAt: string;
 }
@@ -48,6 +49,7 @@ export interface CreateProjectBody {
   competitor2?: string;
   inspiration1?: string;
   inspiration2?: string;
+  postingCadence?: string;
 }
 
 export interface UpdateProjectBody {
@@ -65,6 +67,7 @@ export interface UpdateProjectBody {
   competitor2?: string;
   inspiration1?: string;
   inspiration2?: string;
+  postingCadence?: string;
 }
 
 export type ContentOutputType =

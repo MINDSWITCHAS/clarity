@@ -1,0 +1,88 @@
+Add a "Posting cadence" feature to both the role setup and the content view.
+
+PART 1 — ROLE SETUP (CONFIGURATION)
+
+Add a new section in the role configuration screen:
+
+Label:
+"Posting cadence"
+
+Component:
+- Use a horizontal slider (same style as the length slider)
+- Three zones:
+  - Low activity
+  - Consistent activity
+  - High activity
+
+Each zone should display a simple explanation:
+- Low activity → "Approx. 1 post per week"
+- Consistent activity → "Approx. 2–3 posts per week"
+- High activity → "Approx. 4+ posts per week"
+
+Behavior:
+- User selects one level
+- Store this value as part of the role settings
+- This becomes the baseline for activity tracking
+
+Add info icon with infobox:
+
+Infobox content:
+
+Posting cadence
+
+Here you define how often you want to post.
+
+This is your personal target. We use it to track your activity and help you stay consistent.
+
+You don’t need to be exact — just choose the level that fits your rhythm.
+
+PART 2 — CONTENT VIEW (ACTIVITY GAUGE)
+
+Add a persistent UI component in the main content screen:
+
+Title:
+"Your activity level"
+
+Display:
+- Show a status indicator with color:
+  - Green → "You’re keeping your rhythm — this builds momentum"
+  - Yellow → "You’re slightly off your rhythm"
+  - Red → "You’ve fallen out of your rhythm — let’s get you back"
+
+Logic:
+- Compare selected cadence vs generated posts over the last 6 weeks
+- Do not show numbers — only status
+
+CTA (below status):
+"Want inspiration for a post?"
+
+On click:
+- Trigger content suggestion flow (future feature or placeholder)
+
+Infobox for this component:
+
+Your activity level
+
+This shows how closely you follow your own posting plan.
+
+It is always based on the cadence you selected in your role — not a fixed target.
+
+We compare your recent activity (last 6 weeks) with your chosen level.
+
+Content suggestions are based on your previous posts.
+We look at tone, variation, and patterns to suggest something relevant — not repetitive.
+
+UI requirements:
+- Keep component compact and always visible
+- Match design system
+- No charts, no numbers — only status + message
+- Use consistent info icon (circle with "i")
+
+GOAL
+
+Make it clear:
+- Where users define their cadence
+- How it is used
+- Where they see feedback
+
+The feature should feel simple, motivating, and always relevant.
