@@ -723,14 +723,9 @@ export function ProjectDialog({
                   const pdExt = pd as typeof pd & { audienceChips: readonly string[]; audienceAddPlaceholder: string };
                   return (
                     <div key={f.key} className="space-y-1.5">
-                      <div className="flex items-baseline gap-2">
-                        <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                          {fieldT.label}
-                        </Label>
-                        <span className="text-[10px] text-muted-foreground/50 normal-case tracking-normal font-normal">
-                          {fieldT.hint}
-                        </span>
-                      </div>
+                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {fieldT.label}
+                      </Label>
                       {/* Chips row: predefined toggles + custom chips + plus button */}
                       <div className="flex flex-wrap gap-1.5 items-center">
                         {(pdExt.audienceChips as readonly string[]).map((chip) => {
@@ -802,14 +797,9 @@ export function ProjectDialog({
                 }
                 return (
                   <div key={f.key} className="space-y-1.5">
-                    <div className="flex items-baseline gap-2">
-                      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        {fieldT.label}
-                      </Label>
-                      <span className="text-[10px] text-muted-foreground/50 normal-case tracking-normal font-normal">
-                        {fieldT.hint}
-                      </span>
-                    </div>
+                    <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      {fieldT.label}
+                    </Label>
                     <Textarea
                       placeholder={fieldT.placeholder}
                       className={`${f.minH} resize-y bg-background leading-relaxed text-sm placeholder:text-muted-foreground/35`}
