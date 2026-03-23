@@ -345,7 +345,7 @@ export function ProjectDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[660px] bg-card border-none shadow-2xl p-0 overflow-hidden">
+      <DialogContent className="sm:max-w-[800px] bg-card border-none shadow-2xl p-0 overflow-hidden">
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col max-h-[92vh]"
@@ -396,7 +396,9 @@ export function ProjectDialog({
             )}
           </DialogHeader>
 
-          <div className="px-6 py-5 overflow-y-auto space-y-6">
+          {/* ── ONE unified scroll container for all body content ── */}
+          <div className="flex-1 min-h-0 overflow-y-auto">
+          <div className="px-6 py-5 space-y-6">
             {/* Brand Identity Generation Section — only for new brands */}
             {!isEditing && (
               <div className="space-y-3">
@@ -665,175 +667,177 @@ export function ProjectDialog({
                 );
               })}
             </div>
-          </div>
 
-          {/* ── Kildemateriale ──────────────────────────────────── */}
-          <div className="px-6 space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
-                <Globe className="w-3.5 h-3.5" />
-              </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
-                {pd.sections.sourceText}
-              </span>
-              <InfoModal
-                title={t.infoModals.sourceText.title}
-                body={t.infoModals.sourceText.body}
-                secondary={t.infoModals.sourceText.secondary}
-              />
-            </div>
-            <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                {pd.sections.sourceTextIntro}
-              </p>
-              <div className="space-y-2.5">
-                <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-muted-foreground">{pd.website}</Label>
-                  <Input
-                    type="url"
-                    placeholder="https://..."
-                    value={sourceWebsite}
-                    onChange={(e) => setSourceWebsite(e.target.value)}
-                    className="bg-background text-sm placeholder:text-muted-foreground/40"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-muted-foreground">{pd.linkedinProfile}</Label>
-                  <Input
-                    type="url"
-                    placeholder="https://..."
-                    value={sourceLinkedin}
-                    onChange={(e) => setSourceLinkedin(e.target.value)}
-                    className="bg-background text-sm placeholder:text-muted-foreground/40"
-                  />
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-muted-foreground">{pd.cvLabel}</Label>
-                  <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50">
-                    <FileText className="w-3.5 h-3.5 shrink-0" />
-                    <span>{pd.uploadComingSoon}</span>
-                  </div>
-                </div>
-                <div className="space-y-1">
-                  <Label className="text-[11px] font-semibold text-muted-foreground">{pd.otherLink}</Label>
-                  <Input
-                    type="url"
-                    placeholder="https://..."
-                    value={sourceExtra}
-                    onChange={(e) => setSourceExtra(e.target.value)}
-                    className="bg-background text-sm placeholder:text-muted-foreground/40"
-                  />
-                </div>
+            {/* ── Kildemateriale ── */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
+                  <Globe className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
+                  {pd.sections.sourceText}
+                </span>
+                <InfoModal
+                  title={t.infoModals.sourceText.title}
+                  body={t.infoModals.sourceText.body}
+                  secondary={t.infoModals.sourceText.secondary}
+                />
               </div>
-            </div>
-          </div>
-
-          {/* ── Konkurrenter ────────────────────────────────────── */}
-          <div className="px-6 space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
-                <Link2 className="w-3.5 h-3.5" />
-              </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
-                {pd.sections.competitors}
-              </span>
-              <InfoModal
-                title={t.infoModals.competitors.title}
-                body={t.infoModals.competitors.body}
-                secondary={t.infoModals.competitors.secondary}
-              />
-            </div>
-            <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                {pd.sections.competitorsIntro}
-              </p>
-              <div className="space-y-2">
-                {competitors.map((val, i) => (
-                  <div key={i} className="space-y-1">
-                    <Label className="text-[11px] font-semibold text-muted-foreground">
-                      {pd.competitorLabel} {i + 1}
-                    </Label>
+              <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  {pd.sections.sourceTextIntro}
+                </p>
+                <div className="grid sm:grid-cols-2 gap-2.5">
+                  <div className="space-y-1">
+                    <Label className="text-[11px] font-semibold text-muted-foreground">{pd.website}</Label>
                     <Input
                       type="url"
                       placeholder="https://..."
-                      value={val}
-                      onChange={(e) => {
-                        const next = [...competitors];
-                        next[i] = e.target.value;
-                        setCompetitors(next);
-                      }}
+                      value={sourceWebsite}
+                      onChange={(e) => setSourceWebsite(e.target.value)}
                       className="bg-background text-sm placeholder:text-muted-foreground/40"
                     />
                   </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* ── Inspiration ─────────────────────────────────────── */}
-          <div className="px-6 space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
-                <Users className="w-3.5 h-3.5" />
-              </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
-                {pd.sections.inspiration}
-              </span>
-              <InfoModal
-                title={t.infoModals.inspiration.title}
-                body={t.infoModals.inspiration.body}
-                secondary={t.infoModals.inspiration.secondary}
-              />
-            </div>
-            <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                {pd.sections.inspirationIntro}
-              </p>
-              <div className="space-y-2">
-                {inspirations.map((val, i) => (
-                  <div key={i} className="space-y-1">
-                    <Label className="text-[11px] font-semibold text-muted-foreground">
-                      {pd.inspirationLabel} {i + 1}
-                    </Label>
+                  <div className="space-y-1">
+                    <Label className="text-[11px] font-semibold text-muted-foreground">{pd.linkedinProfile}</Label>
                     <Input
                       type="url"
                       placeholder="https://..."
-                      value={val}
-                      onChange={(e) => {
-                        const next = [...inspirations];
-                        next[i] = e.target.value;
-                        setInspirations(next);
-                      }}
+                      value={sourceLinkedin}
+                      onChange={(e) => setSourceLinkedin(e.target.value)}
                       className="bg-background text-sm placeholder:text-muted-foreground/40"
                     />
                   </div>
-                ))}
+                  <div className="space-y-1">
+                    <Label className="text-[11px] font-semibold text-muted-foreground">{pd.cvLabel}</Label>
+                    <div className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50">
+                      <FileText className="w-3.5 h-3.5 shrink-0" />
+                      <span>{pd.uploadComingSoon}</span>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[11px] font-semibold text-muted-foreground">{pd.otherLink}</Label>
+                    <Input
+                      type="url"
+                      placeholder="https://..."
+                      value={sourceExtra}
+                      onChange={(e) => setSourceExtra(e.target.value)}
+                      className="bg-background text-sm placeholder:text-muted-foreground/40"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
 
-          {/* ── Designmanual ────────────────────────────────────── */}
-          <div className="px-6 pb-2 space-y-3">
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
-                <ImageIcon className="w-3.5 h-3.5" />
-              </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
-                {pd.sections.brandGuide}
-              </span>
-              <InfoModal
-                title={t.infoModals.brandGuide.title}
-                body={t.infoModals.brandGuide.body}
-                secondary={t.infoModals.brandGuide.secondary}
-              />
-            </div>
-            <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
-              <div className="flex items-center gap-2 px-3 py-3 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50">
-                <Upload className="w-3.5 h-3.5 shrink-0" />
-                <span>{pd.uploadComingSoon}</span>
+            {/* ── Konkurrenter ── */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
+                  <Link2 className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
+                  {pd.sections.competitors}
+                </span>
+                <InfoModal
+                  title={t.infoModals.competitors.title}
+                  body={t.infoModals.competitors.body}
+                  secondary={t.infoModals.competitors.secondary}
+                />
+              </div>
+              <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  {pd.sections.competitorsIntro}
+                </p>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  {competitors.map((val, i) => (
+                    <div key={i} className="space-y-1">
+                      <Label className="text-[11px] font-semibold text-muted-foreground">
+                        {pd.competitorLabel} {i + 1}
+                      </Label>
+                      <Input
+                        type="url"
+                        placeholder="https://..."
+                        value={val}
+                        onChange={(e) => {
+                          const next = [...competitors];
+                          next[i] = e.target.value;
+                          setCompetitors(next);
+                        }}
+                        className="bg-background text-sm placeholder:text-muted-foreground/40"
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
+
+            {/* ── Inspiration ── */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
+                  <Users className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
+                  {pd.sections.inspiration}
+                </span>
+                <InfoModal
+                  title={t.infoModals.inspiration.title}
+                  body={t.infoModals.inspiration.body}
+                  secondary={t.infoModals.inspiration.secondary}
+                />
+              </div>
+              <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  {pd.sections.inspirationIntro}
+                </p>
+                <div className="grid sm:grid-cols-2 gap-2">
+                  {inspirations.map((val, i) => (
+                    <div key={i} className="space-y-1">
+                      <Label className="text-[11px] font-semibold text-muted-foreground">
+                        {pd.inspirationLabel} {i + 1}
+                      </Label>
+                      <Input
+                        type="url"
+                        placeholder="https://..."
+                        value={val}
+                        onChange={(e) => {
+                          const next = [...inspirations];
+                          next[i] = e.target.value;
+                          setInspirations(next);
+                        }}
+                        className="bg-background text-sm placeholder:text-muted-foreground/40"
+                      />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* ── Designmanual ── */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
+                  <ImageIcon className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
+                  {pd.sections.brandGuide}
+                </span>
+                <InfoModal
+                  title={t.infoModals.brandGuide.title}
+                  body={t.infoModals.brandGuide.body}
+                  secondary={t.infoModals.brandGuide.secondary}
+                />
+              </div>
+              <div className="bg-muted/40 border border-border/80 rounded-xl p-4">
+                <div className="flex items-center gap-2 px-3 py-3 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50">
+                  <Upload className="w-3.5 h-3.5 shrink-0" />
+                  <span>{pd.uploadComingSoon}</span>
+                </div>
+              </div>
+            </div>
+
+          </div>{/* end px-6 py-5 content */}
+          </div>{/* end unified scroll wrapper */}
 
           <DialogFooter className="px-6 py-4 border-t bg-muted/30 shrink-0 flex gap-2">
             <Button

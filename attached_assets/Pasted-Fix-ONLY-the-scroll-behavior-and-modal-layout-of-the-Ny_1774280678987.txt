@@ -1,0 +1,51 @@
+Fix ONLY the scroll behavior and modal layout of the “Ny rolle” dialog.
+
+Do not change anything else.
+
+Problem:
+Right now only a small top/outer area scrolls.
+Most of the modal content stays static.
+That is wrong.
+
+Required result:
+- The entire modal body/content area must scroll as ONE unified flow
+- All sections inside the modal must move together when scrolling
+- The header may stay fixed, but the full form content below it must scroll together
+- There must NOT be multiple nested scroll areas inside the modal body
+- Remove wrong overflow settings from inner wrappers
+- Put the scroll on the correct modal content container
+
+Layout:
+- Make the modal wider on desktop
+- Use a sensible two-column layout for simple fields on desktop only
+- Keep one-column layout on mobile
+- Reduce unnecessary vertical length
+
+Technical requirements:
+- Identify the real modal structure
+- Use exactly one main scroll container for the form body
+- Inner sections like “Kildemateriale” and “Konkurrenter” must be part of the same normal document flow
+- Remove conflicting overflow-y, fixed heights, sticky wrappers, or nested scroll containers inside the body
+- No section may scroll independently
+- No top strip/outer shell should be the only thing that scrolls
+
+Success criteria:
+- When I scroll inside the modal, ALL form sections move together
+- I can scroll from top to bottom through the entire form
+- The header is stable
+- The body is the scroll area
+- No inner mini-scroll areas remain
+- Desktop modal is wider
+- Desktop uses 2 columns where appropriate
+- Mobile remains usable
+
+Before finishing, verify all of this manually in the app:
+1. Open “Ny rolle”
+2. Scroll down
+3. Confirm that Kildemateriale, Konkurrenter, and everything below move together in one continuous flow
+4. Confirm there is only one usable scroll area for the form body
+5. Confirm the modal is wider on desktop
+6. Confirm simple fields are shown in 2 columns on desktop
+7. Confirm mobile is still one column
+
+Do not say the task is complete unless all 7 checks pass.

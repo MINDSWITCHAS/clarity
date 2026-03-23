@@ -118,6 +118,8 @@ export default function Home() {
   const { isChosen, getStoredRole } = useRoleSetup();
   const [showRoleChooser, setShowRoleChooser] = useState(false);
   const [rolePrefills, setRolePrefills] = useState<RolePrefills | null>(null);
+  // Increment to tell Sidebar to open its new-project dialog
+  const [openNewProjectKey, setOpenNewProjectKey] = useState(0);
 
   // After onboarding is dismissed, show role chooser if not yet chosen
   const handleOnboardingClose = () => {
@@ -334,6 +336,7 @@ export default function Home() {
         historyActive={showHistory}
         rolePrefills={localeRolePrefills}
         onRoleChange={() => setShowRoleChooser(true)}
+        openNewProjectKey={openNewProjectKey}
       />
 
       <main className="flex-1 overflow-hidden flex flex-col">
@@ -761,14 +764,12 @@ export default function Home() {
         onRolePicked={(_role, prefills) => {
           setRolePrefills(prefills.purpose ? prefills : null);
           setShowRoleChooser(false);
-          setEditingProject(null);
-          setIsProjectDialogOpen(true);
+          setOpenNewProjectKey(k => k + 1);
         }}
         onCreateBlank={() => {
           setRolePrefills(null);
-          setEditingProject(null);
           setShowRoleChooser(false);
-          setIsProjectDialogOpen(true);
+          setOpenNewProjectKey(k => k + 1);
         }}
       />
     </div>

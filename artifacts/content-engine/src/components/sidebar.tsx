@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useListProjects, Project } from "@workspace/api-client-react";
 import { useProjectMutations } from "@/hooks/use-project-mutations";
 import { ProjectDialog } from "./project-dialog";
@@ -47,6 +47,7 @@ interface SidebarProps {
   historyActive?: boolean;
   rolePrefills?: import("./role-chooser").RolePrefills | null;
   onRoleChange?: () => void;
+  openNewProjectKey?: number;
 }
 
 function voiceChip(project: Project): string {
@@ -58,7 +59,7 @@ function voiceChip(project: Project): string {
 
 const LOCALE_LABELS: Record<Locale, string> = { en: "Engelsk", da: "Dansk" };
 
-export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills, onRoleChange }: SidebarProps) {
+export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills, onRoleChange, openNewProjectKey }: SidebarProps) {
   const { data: projects, isLoading } = useListProjects();
   const { deleteProject, isDeleting, createProject } = useProjectMutations();
   const { locale, setLocale, t } = useI18n();
@@ -74,6 +75,17 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const [profileOpen, setProfileOpen] = useState(false);
   // Prefills from a clicked sidebar template (overrides parent-provided rolePrefills)
   const [pendingPrefills, setPendingPrefills] = useState<import("./role-chooser").RolePrefills | null>(null);
+
+  // When parent increments openNewProjectKey (e.g. from RoleChooser), open the new project dialog
+  const prevOpenKeyRef = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    if (openNewProjectKey !== undefined && openNewProjectKey !== prevOpenKeyRef.current) {
+      prevOpenKeyRef.current = openNewProjectKey;
+      setEditingProject(null);
+      setDuplicateSource(null);
+      setIsProjectDialogOpen(true);
+    }
+  }, [openNewProjectKey]);
 
   const tier = user?.tier ?? "trial";
   const isPro = tier === "pro";
