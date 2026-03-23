@@ -3,6 +3,8 @@ import { Info } from "lucide-react";
 import {
   Dialog,
   DialogContent,
+  DialogTitle,
+  DialogDescription,
 } from "@/components/ui/dialog";
 
 interface InfoModalProps {
@@ -40,12 +42,16 @@ export function InfoModal({ title, body, secondary, className }: InfoModalProps)
             <div className="w-7 h-7 rounded-xl bg-brand/10 flex items-center justify-center shrink-0">
               <Info className="w-3.5 h-3.5 text-brand" />
             </div>
-            <p className="text-sm font-semibold text-foreground leading-tight">{title}</p>
+            <DialogTitle className="text-sm font-semibold text-foreground leading-tight">
+              {title}
+            </DialogTitle>
           </div>
 
           {/* Body */}
           <div className="px-5 py-4 space-y-3">
-            <p className="text-[13px] text-foreground/80 leading-relaxed">{body}</p>
+            <DialogDescription className="text-[13px] text-foreground/80 leading-relaxed">
+              {body}
+            </DialogDescription>
             {secondary && (
               <p className="text-[12px] text-muted-foreground leading-relaxed border-t border-border/30 pt-3">
                 {secondary}

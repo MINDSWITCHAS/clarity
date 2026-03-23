@@ -671,6 +671,33 @@ export const translations = {
         },
       ],
     },
+    infoModals: {
+      roles: {
+        title: "What is a role?",
+        body: "A role collects everything the app needs about you — your angle, your message, and the material it works from.",
+        secondary: "You can have multiple roles, for example for different audiences, topics, or business areas.",
+      },
+      sourceText: {
+        title: "Source material",
+        body: "Source material gives the app something to work with. Add your website, LinkedIn profile, CV, or anything that describes you and what you offer.",
+        secondary: "The more relevant it is, the better the output.",
+      },
+      competitors: {
+        title: "Competitors",
+        body: "Adding competitors helps the app understand the market and the positioning you operate in.",
+        secondary: "It's not about copying. It's about making your own message sharper and more precise.",
+      },
+      inspiration: {
+        title: "Inspiration",
+        body: "Add profiles or companies that communicate in a way you think works well.",
+        secondary: "It helps the app pick up a style or tone you want to draw from — without copying directly.",
+      },
+      brandGuide: {
+        title: "Brand guide",
+        body: "A brand guide collects the visual rules for your brand — logo, colours, typography, and image style.",
+        secondary: "No brand guide yet? That's fine. You can always add it later.",
+      },
+    },
   },
   da: {
     app: { name: "CLARITY" },
@@ -1341,6 +1368,33 @@ export const translations = {
           undgaaChipIndices: [4, 1],
         },
       ],
+    },
+    infoModals: {
+      roles: {
+        title: "Hvad er en rolle?",
+        body: "En rolle samler alt det, appen skal vide om dig — din vinkel, dit budskab og det materiale, den arbejder ud fra.",
+        secondary: "Du kan have flere roller, fx til forskellige målgrupper, emner eller forretningsområder.",
+      },
+      sourceText: {
+        title: "Kildemateriale",
+        body: "Kildemateriale giver appen noget at arbejde med. Tilføj din hjemmeside, LinkedIn-profil, CV eller andet, der fortæller om dig og dit tilbud.",
+        secondary: "Jo mere relevant det er, jo bedre bliver indholdet.",
+      },
+      competitors: {
+        title: "Konkurrenter",
+        body: "Konkurrenter hjælper appen med at forstå markedet og den positionering, du arbejder i.",
+        secondary: "Det handler ikke om at kopiere. Det handler om at gøre dit eget budskab skarpere og mere præcist.",
+      },
+      inspiration: {
+        title: "Inspiration",
+        body: "Tilføj profiler eller virksomheder, som kommunikerer på en måde du synes virker godt.",
+        secondary: "Det hjælper appen med at fange en stil eller tone, du gerne vil trække på — uden at kopiere direkte.",
+      },
+      brandGuide: {
+        title: "Designmanual",
+        body: "En designmanual samler de visuelle regler for dit brand — logo, farver, typografi og billedstil.",
+        secondary: "Har du ikke en designmanual endnu, er det helt fint. Du kan altid tilføje den senere.",
+      },
     },
   },
 } as const;

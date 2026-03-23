@@ -617,9 +617,9 @@ export function ProjectDialog({
                 Kildemateriale
               </span>
               <InfoModal
-                title="Hvad er kildemateriale?"
-                body="Kildemateriale er det indhold, appen bruger til at forstå dig, din virksomhed og det du tilbyder. Det kan være din hjemmeside, din LinkedIn-profil, dit CV eller andre relevante links."
-                secondary="Jo bedre baggrund du giver, jo lettere er det for appen at foreslå indhold, der passer til din rolle og din kommunikation."
+                title={t.infoModals.sourceText.title}
+                body={t.infoModals.sourceText.body}
+                secondary={t.infoModals.sourceText.secondary}
               />
             </div>
             <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
@@ -678,9 +678,9 @@ export function ProjectDialog({
                 Konkurrenter
               </span>
               <InfoModal
-                title="Hvorfor tilføje konkurrenter?"
-                body="Når appen kender dine konkurrenter, får den mere domæneviden om markedet, sproget og den type positionering, du arbejder i."
-                secondary="Det handler ikke om at kopiere. Det handler om at forstå konteksten bedre, så dit indhold kan blive tydeligere, mere relevant og bedre positioneret."
+                title={t.infoModals.competitors.title}
+                body={t.infoModals.competitors.body}
+                secondary={t.infoModals.competitors.secondary}
               />
             </div>
             <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
@@ -720,9 +720,9 @@ export function ProjectDialog({
                 Inspiration
               </span>
               <InfoModal
-                title="Hvad bruges inspiration til?"
-                body="Her kan du tilføje personer eller virksomheder, som kommunikerer på en måde du synes fungerer godt."
-                secondary="Det hjælper appen med at forstå hvilken stil, klarhed eller tone du gerne vil læne dig op ad — uden at kopiere direkte."
+                title={t.infoModals.inspiration.title}
+                body={t.infoModals.inspiration.body}
+                secondary={t.infoModals.inspiration.secondary}
               />
             </div>
             <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">
@@ -762,9 +762,9 @@ export function ProjectDialog({
                 Designmanual
               </span>
               <InfoModal
-                title="Hvad er en designmanual?"
-                body="En designmanual er en guide til hvordan din visuelle identitet skal bruges. Den kan fx indeholde logo, farver, typografi, billedstil og regler for hvordan dit brand skal se ud."
-                secondary="Hvis du ikke har en designmanual, er det helt fint. Du kan altid tilføje den senere."
+                title={t.infoModals.brandGuide.title}
+                body={t.infoModals.brandGuide.body}
+                secondary={t.infoModals.brandGuide.secondary}
               />
             </div>
             <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-3">

@@ -1,0 +1,145 @@
+You are working directly in an existing Replit codebase.
+
+Your task is to fix all inconsistent language usage across the entire app so that Danish is the default language and English is a clean, fully supported alternative.
+
+This must be done systematically, not as scattered fixes.
+
+==================================================
+GOAL
+==================================================
+
+The app must feel:
+
+- fully Danish by default
+- clean and consistent (no mixed language)
+- premium and intentional
+- correctly switchable to English
+
+Right now there is a problem:
+- Danish and English are mixed randomly
+- Some UI is half-English
+- Some labels are inconsistent
+
+Fix this globally.
+
+==================================================
+CORE RULES
+==================================================
+
+1. Danish is default
+- All UI text must be Danish when app loads
+- No English words mixed into Danish UI
+
+2. English is optional
+- All UI text must have a proper English version
+- Switching language must fully switch all visible text
+
+3. No mixed language
+- NEVER show:
+  - half Danish / half English sentences
+  - English labels in Danish mode
+  - Danish labels in English mode
+
+==================================================
+SCOPE (WHAT TO FIX)
+==================================================
+
+Audit and fix ALL user-facing text:
+
+- navigation
+- buttons
+- labels
+- headings
+- placeholders
+- helper text
+- info modals
+- empty states
+- error messages
+- tooltips
+- onboarding text
+- role flow (all sections)
+- settings
+- Stripe/payment UI (where controllable)
+
+==================================================
+IMPLEMENTATION APPROACH
+==================================================
+
+1. Identify all hardcoded strings in the UI
+
+2. Move them into a structured translation system:
+- use existing i18n setup if present
+- otherwise introduce a simple, clean translation structure
+
+Example structure:
+- da (Danish)
+- en (English)
+
+3. Replace all inline text with translation keys
+
+4. Ensure all keys exist in both languages
+
+==================================================
+QUALITY REQUIREMENTS
+==================================================
+
+Danish:
+- natural
+- short
+- premium
+- no direct translations from English
+- no awkward phrasing
+
+English:
+- clean
+- correct
+- not overly formal
+- not word-for-word Danish
+
+==================================================
+COMMON PROBLEMS TO FIX
+==================================================
+
+- "New role" instead of "Ny rolle"
+- mixed labels like "Upload kommer i næste version"
+- English placeholders in Danish UI
+- inconsistent naming (Brand vs Rolle)
+- inconsistent casing (capitalization differences)
+- duplicate meanings with different wording
+
+==================================================
+LANGUAGE SWITCH
+==================================================
+
+Ensure:
+
+- language toggle works everywhere
+- switching language updates UI immediately
+- no reload issues unless absolutely necessary
+- no leftover strings from previous language
+
+==================================================
+DO NOT DO THIS
+==================================================
+
+Do NOT:
+- leave partial translations
+- fallback randomly between languages
+- mix languages in same component
+- translate blindly without context
+- break existing UI logic
+
+==================================================
+SUCCESS CRITERIA
+==================================================
+
+The task is complete when:
+
+- app is fully Danish by default
+- English works everywhere via toggle
+- no mixed-language UI exists
+- all text feels consistent and premium
+- terminology is consistent (Rolle, ikke Brand)
+
+Make the fix directly in the existing codebase.
+Do it systematically, not as one-off patches.

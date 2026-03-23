@@ -177,9 +177,9 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
             {t.sidebar.brands}
           </p>
           <InfoModal
-            title="Hvad er en rolle?"
-            body="En rolle er den identitet appen bruger, når den genererer indhold for dig. Den samler din vinkel, din målgruppe, din tone og det materiale, appen skal arbejde ud fra."
-            secondary="Du kan oprette flere roller, hvis du vil kommunikere forskelligt til forskellige målgrupper eller forretningsområder."
+            title={t.infoModals.roles.title}
+            body={t.infoModals.roles.body}
+            secondary={t.infoModals.roles.secondary}
           />
         </div>
       </div>
