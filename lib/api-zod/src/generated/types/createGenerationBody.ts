@@ -13,4 +13,5 @@ export interface CreateGenerationBody {
   inputText: string;
   language: string;
   outputs: GeneratedContentItem[];
+  roleSlug?: string;
 }

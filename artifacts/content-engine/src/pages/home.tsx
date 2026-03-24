@@ -98,8 +98,17 @@ export default function Home() {
   const generateMutation = useGenerateContent();
   const createGenerationMutation = useCreateGeneration();
 
-  // Compute post type performance scores from history for hook ordering
-  const { data: generationsHistory } = useListGenerations();
+  // Role chooser (must be before useListGenerations so activeRole is available)
+  const { isChosen, getStoredRole } = useRoleSetup();
+  const [showRoleChooser, setShowRoleChooser] = useState(false);
+  const [rolePrefills, setRolePrefills] = useState<RolePrefills | null>(null);
+
+  // Active role — getStoredRole() reads localStorage; re-runs on every render after a role change
+  // because rolePrefills state change triggers a re-render, giving getStoredRole() the new value
+  const activeRole = getStoredRole() ?? undefined;
+
+  // Compute post type performance scores from history for hook ordering (scoped to active role)
+  const { data: generationsHistory } = useListGenerations(activeRole);
   const postTypeScores = useMemo(() => {
     if (!generationsHistory) return {};
     const acc: Record<string, { sum: number; count: number }> = {};
@@ -136,11 +145,6 @@ export default function Home() {
 
   // Onboarding
   const onboarding = useOnboarding();
-
-  // Role chooser
-  const { isChosen, getStoredRole } = useRoleSetup();
-  const [showRoleChooser, setShowRoleChooser] = useState(false);
-  const [rolePrefills, setRolePrefills] = useState<RolePrefills | null>(null);
   // Increment to tell Sidebar to open its new-project dialog
   const [openNewProjectKey, setOpenNewProjectKey] = useState(0);
 
@@ -302,6 +306,7 @@ export default function Home() {
           inputText: data.inputText,
           language: data.language,
           outputs: response.items,
+          roleSlug: getStoredRole() ?? undefined,
         },
       });
     } catch (err: unknown) {

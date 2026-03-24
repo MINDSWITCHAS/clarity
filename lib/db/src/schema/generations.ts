@@ -14,6 +14,7 @@ export const generationsTable = pgTable("generations", {
     .notNull(),
   postType: text("post_type"),
   performanceSignal: text("performance_signal"),
+  roleSlug: text("role_slug"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

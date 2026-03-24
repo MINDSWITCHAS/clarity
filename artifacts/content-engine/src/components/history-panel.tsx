@@ -32,6 +32,7 @@ import {
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useI18n } from "@/i18n/use-i18n";
+import { useRoleSetup } from "@/components/role-chooser";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -671,7 +672,9 @@ interface HistoryPanelProps {
 export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
   const { t, locale } = useI18n();
   const rt = t.history.relativeTime;
-  const { data: generations, isLoading, refetch } = useListGenerations();
+  const { getStoredRole } = useRoleSetup();
+  const activeRole = getStoredRole() ?? undefined;
+  const { data: generations, isLoading, refetch } = useListGenerations(activeRole);
   const deleteGeneration = useDeleteGeneration();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [localPostTypes, setLocalPostTypes] = useState<Record<number, string>>({});

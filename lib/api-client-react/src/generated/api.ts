@@ -621,27 +621,29 @@ export const useGenerateContent = <
 /**
  * @summary List all saved generations
  */
-export const getListGenerationsUrl = () => {
-  return `/api/generations`;
+export const getListGenerationsUrl = (roleSlug?: string) => {
+  const base = `/api/generations`;
+  return roleSlug ? `${base}?roleSlug=${encodeURIComponent(roleSlug)}` : base;
 };
 
 export const listGenerations = async (
+  roleSlug?: string,
   options?: RequestInit,
 ): Promise<Generation[]> => {
-  return customFetch<Generation[]>(getListGenerationsUrl(), {
+  return customFetch<Generation[]>(getListGenerationsUrl(roleSlug), {
     ...options,
     method: "GET",
   });
 };
 
-export const getListGenerationsQueryKey = () => {
-  return [`/api/generations`] as const;
+export const getListGenerationsQueryKey = (roleSlug?: string) => {
+  return [`/api/generations`, roleSlug ?? ""] as const;
 };
 
 export const getListGenerationsQueryOptions = <
   TData = Awaited<ReturnType<typeof listGenerations>>,
   TError = ErrorType<unknown>,
->(options?: {
+>(roleSlug?: string, options?: {
   query?: UseQueryOptions<
     Awaited<ReturnType<typeof listGenerations>>,
     TError,
@@ -651,11 +653,11 @@ export const getListGenerationsQueryOptions = <
 }) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListGenerationsQueryKey();
+  const queryKey = queryOptions?.queryKey ?? getListGenerationsQueryKey(roleSlug);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listGenerations>>> = ({
     signal,
-  }) => listGenerations({ signal, ...requestOptions });
+  }) => listGenerations(roleSlug, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof listGenerations>>,
@@ -676,7 +678,7 @@ export type ListGenerationsQueryError = ErrorType<unknown>;
 export function useListGenerations<
   TData = Awaited<ReturnType<typeof listGenerations>>,
   TError = ErrorType<unknown>,
->(options?: {
+>(roleSlug?: string, options?: {
   query?: UseQueryOptions<
     Awaited<ReturnType<typeof listGenerations>>,
     TError,
@@ -684,7 +686,7 @@ export function useListGenerations<
   >;
   request?: SecondParameter<typeof customFetch>;
 }): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getListGenerationsQueryOptions(options);
+  const queryOptions = getListGenerationsQueryOptions(roleSlug, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

@@ -14,5 +14,8 @@ export interface Generation {
   inputText: string;
   language: string;
   outputs: GeneratedContentItem[];
+  postType: string | null;
+  performanceSignal: string | null;
+  roleSlug: string | null;
   createdAt: string;
 }

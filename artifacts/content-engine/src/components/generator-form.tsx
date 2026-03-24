@@ -7,6 +7,7 @@ import {
   ContentOutputRequest,
   useListGenerations,
 } from "@workspace/api-client-react";
+import { useRoleSetup } from "@/components/role-chooser";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -213,8 +214,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const { files, isUploading, upload, remove } = useProjectFiles(project.id);
 
-  // Activity gauge — compare recent generations to the chosen posting cadence
-  const { data: allGenerations } = useListGenerations();
+  // Activity gauge — compare recent generations to the chosen posting cadence (scoped to active role)
+  const { getStoredRole } = useRoleSetup();
+  const { data: allGenerations } = useListGenerations(getStoredRole() ?? undefined);
   const activityGauge = useMemo(() => {
     const cadence = (project.postingCadence ?? "consistent") as "low" | "consistent" | "high";
     const weeklyTarget = cadence === "low" ? 1 : cadence === "high" ? 4 : 2.5;
