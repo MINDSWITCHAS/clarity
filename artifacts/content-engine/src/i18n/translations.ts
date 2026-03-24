@@ -34,6 +34,7 @@ export const translations = {
       resettingPassword: "Saving…",
       resetSuccess: "Your password has been updated. You are now signed in.",
       resetTokenInvalid: "This reset link has expired or already been used. Request a new one.",
+      rememberMe: "Remember me",
       valueProp: {
         headline: "Turn thoughts into clear, on-brand content. Every time.",
         sub: "CLARITY helps you structure your thoughts and turn them into clear, professional content.",
@@ -1016,6 +1017,7 @@ export const translations = {
       resettingPassword: "Gemmer…",
       resetSuccess: "Din adgangskode er opdateret. Du er nu logget ind.",
       resetTokenInvalid: "Dette nulstillingslink er udløbet eller allerede brugt. Anmod om et nyt.",
+      rememberMe: "Husk mig",
       valueProp: {
         headline: "Omsæt dine tanker til klart og on-brand indhold. Hver gang.",
         sub: "CLARITY hjælper dig med at strukturere dine tanker og omsætte dem til klart, professionelt indhold.",

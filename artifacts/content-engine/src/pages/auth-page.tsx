@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Zap, AlertCircle, CheckCircle2, ArrowLeft, Mail, Check, Tag, Eye, EyeOff } from "lucide-react";
+
 import { PromoCodeInput } from "@/components/promo-code-input";
+
+const REMEMBER_EMAIL_KEY = "ce-remembered-email";
 
 type AuthMode = "login" | "signup" | "forgot" | "reset" | "verify-sent" | "verifying" | "verified";
 
@@ -34,7 +37,8 @@ export default function AuthPage() {
     return "login";
   });
 
-  const [email, setEmail] = useState("");
+  const [email, setEmail] = useState(() => localStorage.getItem(REMEMBER_EMAIL_KEY) ?? "");
+  const [rememberMe, setRememberMe] = useState(() => !!localStorage.getItem(REMEMBER_EMAIL_KEY));
   const [password, setPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [error, setError] = useState("");
@@ -86,6 +90,11 @@ export default function AuthPage() {
     try {
       if (mode === "login") {
         await login(email, password);
+        if (rememberMe) {
+          localStorage.setItem(REMEMBER_EMAIL_KEY, email.trim().toLowerCase());
+        } else {
+          localStorage.removeItem(REMEMBER_EMAIL_KEY);
+        }
       } else if (mode === "signup") {
         const result = await signup(email, password);
         if (result.requiresVerification) {
@@ -482,6 +491,25 @@ export default function AuthPage() {
                     </button>
                   </div>
                 </div>
+
+                {mode === "login" && (
+                  <label className="flex items-center gap-2.5 cursor-pointer select-none w-fit">
+                    <button
+                      type="button"
+                      role="checkbox"
+                      aria-checked={rememberMe}
+                      onClick={() => setRememberMe((v) => !v)}
+                      className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 transition-colors ${
+                        rememberMe
+                          ? "bg-brand border-brand"
+                          : "bg-background border-border hover:border-brand/60"
+                      }`}
+                    >
+                      {rememberMe && <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />}
+                    </button>
+                    <span className="text-[12px] text-muted-foreground">{ta.rememberMe}</span>
+                  </label>
+                )}
 
                 {error && (
                   <div className="space-y-2">
