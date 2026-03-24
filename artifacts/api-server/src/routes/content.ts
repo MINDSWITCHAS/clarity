@@ -137,15 +137,40 @@ Output rules:
 
   linkedin_post: `Write a LinkedIn post.
 
-FIRST — generate exactly 4 distinct hook options. Output them in this exact format before the post:
+FIRST — generate exactly 4 distinct hook options, each from a different post type. Choose 4 different types from this list: Personal, Professional insight, Sales, Case, Opinion, Educational, Behind the scenes, Offer / campaign.
+
+Output the hooks in this exact format before the post:
 
 HOOKS:
-• [hook 1 — counterintuitive claim, max 14 words]
-• [hook 2 — names something people feel but haven't said out loud]
-• [hook 3 — starts mid-scene or mid-consequence, not at the beginning]
-• [hook 4 — delivers a contrast: what people assume vs what's actually true]
+[Post type name]
+• [hook — max 14 words, written in the style of that post type]
+
+[Post type name]
+• [hook — max 14 words, written in the style of that post type]
+
+[Post type name]
+• [hook — max 14 words, written in the style of that post type]
+
+[Post type name]
+• [hook — max 14 words, written in the style of that post type]
 
 ---
+
+Post type style rules:
+- Personal → specific lived moment, story-driven, mid-experience open — never a general reflection
+- Professional insight → sharp claim that reframes thinking, challenges an assumption, no gentle observations
+- Sales → names the reader's exact problem first — not the solution, not urgency
+- Case → leads with a concrete result, number, or before/after — evidence first, no preamble
+- Opinion → strongest, most direct stance — no hedging, no "I think", a stake in the ground
+- Educational → most counterintuitive useful thing — delivered as a statement, never a question or setup
+- Behind the scenes → specific unpolished moment, immediate and unprocessed, no narrative packaging
+- Offer / campaign → precision-targeted: names who it's for and the exact moment they need it
+
+Hook quality rules — every hook must:
+- Create tension or curiosity in under 14 words
+- Avoid: "I've been thinking about", "We need to talk about", "Here's the thing", "In today's world", "After X years I learned"
+- Be specific enough to name something, broad enough to land with many readers
+- Make the reader slightly uncomfortable — like they were thinking it but didn't want to admit it
 
 THEN — write the full LinkedIn post, opening with the strongest hook from the list above.
 
@@ -153,12 +178,6 @@ Post structure:
 - Line 1: The strongest hook from above. One sentence. No warm-up.
 - Body (4–8 paragraphs): Each paragraph is 1–3 sentences. Build tension, not argument. Use contrast. Short sentence after a long one. Let contradictions breathe. Every line earns the next — cut any that exist only to fill space.
 - Final line: The ending is the whole point. It must reframe everything above it, land like a gut punch, or leave the reader with a thought they can't easily dismiss. Not "let me know your thoughts." Not a summary. Not a question. The thing you've been building toward.
-
-Hook quality rules — each hook must:
-- Create tension or curiosity in under 14 words
-- Avoid: "I've been thinking about", "We need to talk about", "Here's the thing", "In today's world", "After X years I learned"
-- Be specific enough to name something, broad enough to land with many readers
-- Make the reader slightly uncomfortable — like they were thinking it but didn't want to admit it
 
 Post quality rules:
 - No bullet points. No emojis. No transition sentences.
@@ -187,14 +206,28 @@ Rules:
 
   instagram_caption: `Write an Instagram caption.
 
-FIRST — generate 3 distinct hook options. Output them in this exact format before the caption:
+FIRST — generate 3 distinct hook options, each from a different post type. Choose 3 different types from: Personal, Professional insight, Opinion, Educational, Behind the scenes.
+
+Output in this exact format before the caption:
 
 HOOKS:
-• [hook 1 — a line that stops the scroll by naming something specific and real]
-• [hook 2 — starts with a contrast: what they expect vs what's true]
-• [hook 3 — a single sentence that sounds like someone finally said the quiet part loud]
+[Post type name]
+• [hook — a line that stops the scroll, written in the style of that post type, max 14 words]
+
+[Post type name]
+• [hook — max 14 words, in the style of that post type]
+
+[Post type name]
+• [hook — max 14 words, in the style of that post type]
 
 ---
+
+Post type style rules:
+- Personal → specific lived moment, story-driven, mid-experience open
+- Professional insight → sharp claim that reframes, no gentle observations
+- Opinion → strongest direct stance, no hedging
+- Educational → most counterintuitive useful thing, statement not question
+- Behind the scenes → specific unpolished moment, immediate, no narrative packaging
 
 THEN — write the full Instagram caption, opening with the strongest hook above.
 

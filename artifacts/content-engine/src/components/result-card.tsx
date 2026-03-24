@@ -20,6 +20,13 @@ import {
   Package2,
   Zap,
   Layers,
+  User,
+  Briefcase,
+  Tag,
+  FileText,
+  MessageSquare,
+  Camera,
+  GraduationCap,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx, type ClassValue } from "clsx";
@@ -85,22 +92,55 @@ const BRIEF_LABELS: Record<string, string> = {
 const BRIEF_SEPARATOR_RE = /\n?---\n+VISUAL BRIEF:\n/;
 const HOOKS_BLOCK_RE = /^HOOKS:\n([\s\S]*?)\n---\n/;
 
+type TypedHook = { type: string; text: string };
+
+const POST_TYPE_ICONS: Record<string, React.ElementType> = {
+  Personal: User,
+  "Professional insight": Briefcase,
+  Sales: Tag,
+  Case: FileText,
+  Opinion: MessageSquare,
+  "Behind the scenes": Camera,
+  Educational: GraduationCap,
+  "Offer / campaign": Tag,
+};
+
+function parseTypedHooks(block: string): TypedHook[] | null {
+  const hooks: TypedHook[] = [];
+  const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+  let currentType = "";
+  for (const line of lines) {
+    const typeMatch = line.match(/^\[(.+)\]$/);
+    if (typeMatch) {
+      currentType = typeMatch[1].trim();
+    } else {
+      const text = line.replace(/^[•\-*]\s*/, "").trim();
+      if (text && currentType) {
+        hooks.push({ type: currentType, text });
+        currentType = "";
+      }
+    }
+  }
+  if (hooks.length > 0) return hooks;
+  // Legacy fallback: plain bullet list
+  const plain = lines
+    .map((l) => l.replace(/^[•\-*]\s*/, "").trim())
+    .filter(Boolean);
+  if (plain.length > 0) return plain.map((text) => ({ type: "", text }));
+  return null;
+}
+
 function parseContent(raw: string): {
   text: string;
-  hooks: string[] | null;
+  hooks: TypedHook[] | null;
   brief: Array<{ key: string; value: string }> | null;
 } {
-  let hooks: string[] | null = null;
+  let hooks: TypedHook[] | null = null;
   let rest = raw;
 
   const hooksMatch = raw.match(HOOKS_BLOCK_RE);
   if (hooksMatch) {
-    const hooksBlock = hooksMatch[1];
-    const parsed = hooksBlock
-      .split("\n")
-      .map((l) => l.replace(/^[•\-*]\s*/, "").trim())
-      .filter(Boolean);
-    if (parsed.length > 0) hooks = parsed;
+    hooks = parseTypedHooks(hooksMatch[1]);
     rest = raw.slice(hooksMatch[0].length).trim();
   }
 
@@ -197,46 +237,87 @@ function CopyButton({ text, labelKey, size = "sm", className }: { text: string; 
   );
 }
 
-function HookRow({ index, text }: { index: number; text: string }) {
+function HookRow({
+  hook,
+  index,
+  selected,
+  onSelect,
+}: {
+  hook: TypedHook;
+  index: number;
+  selected: boolean;
+  onSelect: () => void;
+}) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
-  const { copied, copy } = useCopy(text);
+  const { copied, copy } = useCopy(hook.text);
+  const TypeIcon = hook.type ? (POST_TYPE_ICONS[hook.type] ?? FileText) : null;
+
+  const handleClick = () => {
+    if (isRestricted) return;
+    onSelect();
+    copy();
+  };
+
   return (
     <button
       type="button"
-      onClick={isRestricted ? undefined : copy}
+      onClick={handleClick}
       disabled={isRestricted}
       className={cn(
-        "w-full flex items-start gap-3 px-3 py-2.5 rounded-lg text-left transition-all group/hook",
-        copied
+        "w-full flex flex-col gap-1.5 px-3 py-2.5 rounded-lg text-left transition-all group/hook",
+        selected && !copied
+          ? "bg-primary/5 border border-primary/25 ring-1 ring-primary/15"
+          : copied
           ? "bg-success-muted border border-success-border/60"
           : "bg-card/60 border border-border/60 hover:bg-upgrade-muted/30 hover:border-upgrade-border/50 active:scale-[0.99]",
         isRestricted && "cursor-default opacity-60"
       )}
     >
-      <span className={cn(
-        "mt-0.5 shrink-0 w-5 h-5 rounded border-2 flex items-center justify-center transition-all",
-        copied
-          ? "bg-success border-success"
-          : "border-muted-foreground/30 bg-card group-hover/hook:border-upgrade/60"
-      )}>
-        {copied
-          ? <CheckCircle2 className="w-3 h-3 text-white" />
-          : <Copy className="w-3 h-3 text-muted-foreground/40 opacity-0 group-hover/hook:opacity-100 transition-opacity" />
-        }
-      </span>
-      <p className={cn(
-        "flex-1 text-sm leading-snug transition-colors",
-        copied ? "text-success" : "text-foreground/80 group-hover/hook:text-foreground"
-      )}>
-        {text}
-      </p>
-      <span className={cn(
-        "text-[10px] font-semibold shrink-0 mt-0.5 transition-colors tabular-nums",
-        copied ? "text-success" : "text-muted-foreground/50"
-      )}>
-        {copied ? rc.copied.toLowerCase() : index + 1}
-      </span>
+      {TypeIcon && hook.type && (
+        <div className={cn(
+          "flex items-center gap-1 transition-colors",
+          selected ? "text-primary/70" : copied ? "text-success" : "text-muted-foreground/50 group-hover/hook:text-muted-foreground/70"
+        )}>
+          <TypeIcon className="w-3 h-3 shrink-0" />
+          <span className="text-[10px] font-semibold uppercase tracking-wide leading-none">
+            {hook.type}
+          </span>
+        </div>
+      )}
+      <div className="flex items-start gap-3">
+        <span className={cn(
+          "mt-0.5 shrink-0 w-4 h-4 rounded border-2 flex items-center justify-center transition-all",
+          selected && !copied
+            ? "bg-primary border-primary"
+            : copied
+            ? "bg-success border-success"
+            : "border-muted-foreground/30 bg-card group-hover/hook:border-upgrade/60"
+        )}>
+          {selected && !copied
+            ? <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+            : copied
+            ? <CheckCircle2 className="w-2.5 h-2.5 text-white" />
+            : <Copy className="w-2.5 h-2.5 text-muted-foreground/40 opacity-0 group-hover/hook:opacity-100 transition-opacity" />
+          }
+        </span>
+        <p className={cn(
+          "flex-1 text-sm leading-snug transition-colors",
+          selected && !copied
+            ? "text-foreground font-medium"
+            : copied
+            ? "text-success"
+            : "text-foreground/80 group-hover/hook:text-foreground"
+        )}>
+          {hook.text}
+        </p>
+        <span className={cn(
+          "text-[10px] font-semibold shrink-0 mt-0.5 transition-colors tabular-nums",
+          copied ? "text-success" : "text-muted-foreground/40"
+        )}>
+          {copied ? rc.copied.toLowerCase() : index + 1}
+        </span>
+      </div>
     </button>
   );
 }
@@ -871,6 +952,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
   const Icon = config.icon;
   const { text, hooks, brief } = parseContent(item.content);
   const [hooksExpanded, setHooksExpanded] = useState(true);
+  const [selectedHookIdx, setSelectedHookIdx] = useState<number | null>(null);
 
   const handleCopy = () => {
     if (isRestricted) return;
@@ -948,6 +1030,15 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
               <span className="text-[11px] font-semibold text-upgrade/80">
                 {rc.hookOptions}
               </span>
+              {selectedHookIdx !== null && hooks[selectedHookIdx]?.type && (
+                <span className="flex items-center gap-1 text-[10px] text-primary/70 bg-primary/8 border border-primary/15 rounded-full px-2 py-0.5 font-medium">
+                  {(() => {
+                    const SelIcon = POST_TYPE_ICONS[hooks[selectedHookIdx!].type];
+                    return SelIcon ? <SelIcon className="w-2.5 h-2.5 shrink-0" /> : null;
+                  })()}
+                  {hooks[selectedHookIdx].type}
+                </span>
+              )}
             </div>
             {hooksExpanded
               ? <ChevronUp className="w-3.5 h-3.5 text-upgrade/50" />
@@ -964,7 +1055,13 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
               >
                 <div className="px-3 py-2 grid grid-cols-2 gap-1.5 bg-upgrade-muted/20">
                   {hooks.slice(0, 4).map((hook, i) => (
-                    <HookRow key={i} index={i} text={hook} />
+                    <HookRow
+                      key={i}
+                      hook={hook}
+                      index={i}
+                      selected={selectedHookIdx === i}
+                      onSelect={() => setSelectedHookIdx(i === selectedHookIdx ? null : i)}
+                    />
                   ))}
                 </div>
               </motion.div>
