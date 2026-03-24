@@ -1,0 +1,120 @@
+Make hook generation structured, transparent, and recommendation-driven.
+
+PART 1 — HOOK DISPLAY
+
+When showing generated hooks:
+- Each hook must display its associated post type
+- Show post type as a small badge above or next to each hook
+- Use icon + label (same post type system as history)
+- Keep styling subtle and consistent
+- Ensure hooks are easy to scan and compare
+
+Format example:
+[Personal]
+"Most people think..."
+
+[Professional insight]
+"The real problem is..."
+
+PART 2 — HOOK GENERATION LOGIC
+
+Each hook must be generated based on a specific post type.
+
+Rules:
+- Do not generate generic hooks
+- Each hook must clearly reflect its post type
+- Hook style must match the type
+
+Examples:
+- Personal → relatable, story-driven, human
+- Professional insight → sharp, perspective-driven
+- Sales → direct, value-focused
+- Case → concrete, results-oriented
+- Opinion → strong stance, slightly provocative
+- Educational → structured, informative
+- Behind the scenes → observational, authentic, process-oriented
+
+PART 3 — HOOK VARIATION
+
+When generating multiple hooks (e.g. 4):
+- Ensure variation in post types
+- Avoid generating 4 hooks with the same angle or tone
+- Prioritize diversity across content directions
+
+Example mix:
+- Hook 1 → Personal
+- Hook 2 → Professional insight
+- Hook 3 → Opinion
+- Hook 4 → Educational
+
+PART 4 — PERFORMANCE-BASED ORDERING
+
+Sort generated hooks by predicted usefulness based on:
+- post type performance in the user’s history
+- need for variation
+- recent content mix
+- recommendation readiness level
+
+Ordering rules:
+- Show the strongest recommended hook first
+- If historical learning is weak, fall back to balanced diversity
+- If historical learning is strong, prioritize hook types that tend to perform better in the user’s history
+- If one post type is overused, reduce its priority unless performance clearly supports it
+
+Use soft recommendation logic:
+- never claim certainty
+- rank based on tendencies, not fixed truths
+
+PART 5 — USER INTERACTION
+
+When the user selects a hook:
+- Lock in the associated post type
+- Use this post type to guide full content generation
+- Preserve the selected hook as the opening direction
+
+Allow:
+- user can still override post type manually afterward
+- user can regenerate hooks if needed
+
+PART 6 — LEARNING INTEGRATION
+
+Use post type as a core signal in the recommendation loop:
+- generate
+- classify
+- evaluate
+- learn
+- recommend
+
+The system should learn from:
+- post type
+- performance classification
+- frequency
+- content variation
+- cadence patterns
+
+Examples of future recommendation behavior:
+- "Your personal posts often perform better than your sales posts"
+- "You tend to get stronger response from professional insight posts"
+- "You often get better results when you vary your post types"
+
+Always use soft language:
+- "often"
+- "tends to"
+- "in your history"
+- "seems to"
+
+PART 7 — UX PRINCIPLES
+
+- Make post type visible but not dominant
+- Make hook selection feel like choosing a direction, not just a sentence
+- Reinforce the logic: post type → hook → content
+- Keep the UI lightweight, clear, and non-technical
+- Do not expose model language or internal scoring
+
+GOAL
+
+Turn hook generation into a structured recommendation layer:
+- users see different strategic directions
+- hooks are tied to post type
+- hooks are ordered by expected relevance
+- the selected hook improves downstream content quality

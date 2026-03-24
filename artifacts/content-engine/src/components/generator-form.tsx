@@ -33,7 +33,16 @@ import {
   Layers,
   Lock,
   ArrowRight,
+  User,
+  Briefcase,
+  Tag,
+  MessageSquare,
+  GraduationCap,
+  Camera,
+  Lightbulb,
 } from "lucide-react";
+import { computeSuggestion } from "@/lib/post-type-suggestion";
+import type { Generation } from "@workspace/api-client-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { motion, AnimatePresence } from "framer-motion";
@@ -253,7 +262,14 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const [speechError, setSpeechError] = useState<string | null>(null);
   const [selectedChannel, setSelectedChannel] = useState<string>("linkedin");
+  const [dismissedSuggestion, setDismissedSuggestion] = useState(false);
   const { open: openFeaturePriority } = useFeaturePriority();
+
+  const postTypeSuggestion = useMemo(() => {
+    if (dismissedSuggestion) return null;
+    const gens = (allGenerations ?? []) as Generation[];
+    return computeSuggestion(gens);
+  }, [allGenerations, dismissedSuggestion]);
 
   const appendTranscript = useCallback((text: string) => {
     setSpeechError(null);
@@ -547,6 +563,41 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 )}
               </div>
             )}
+
+            {/* Post type suggestion hint */}
+            {postTypeSuggestion && (() => {
+              const suggI18n = (t.history as Record<string, unknown>).suggestion as Record<string, unknown>;
+              const reasons = suggI18n.reasons as Record<string, string>;
+              const SUGGESTION_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+                Personal: User, "Professional insight": Briefcase, Sales: Tag, Case: FileText,
+                Opinion: MessageSquare, "Behind the scenes": Camera, Educational: GraduationCap, "Offer / campaign": Tag,
+              };
+              const Icon = SUGGESTION_ICONS[postTypeSuggestion.type] ?? Lightbulb;
+              const labels = t.history.postTypeLabels as Record<string, string>;
+              const label = labels[postTypeSuggestion.type] ?? postTypeSuggestion.type;
+              const reason = reasons[postTypeSuggestion.reason] ?? "";
+              return (
+                <div className="flex items-center gap-2 px-3.5 py-2.5 bg-brand/5 border border-brand/15 rounded-xl text-[11.5px]">
+                  <Lightbulb className="w-3.5 h-3.5 text-brand/60 shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <span className="text-muted-foreground/70">{String(suggI18n.prefix)}: </span>
+                    <span className="font-semibold text-foreground/80 inline-flex items-center gap-1">
+                      <Icon className="w-3 h-3" />
+                      {label}
+                    </span>
+                    {reason && <span className="text-muted-foreground/55"> · {reason}</span>}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDismissedSuggestion(true)}
+                    className="text-muted-foreground/40 hover:text-muted-foreground/70 transition-colors text-[10px] shrink-0"
+                    title={String(suggI18n.dismiss)}
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              );
+            })()}
 
             <Textarea
               placeholder={getRolePlaceholder(t.form.rolePlaceholders as Record<string, string>, t.form.steps.sourceTextPlaceholder)}

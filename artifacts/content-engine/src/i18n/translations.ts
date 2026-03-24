@@ -455,6 +455,14 @@ export const translations = {
         Educational: "Educational",
         "Offer / campaign": "Offer / campaign",
       },
+      performance: {
+        label: "Result",
+        notSet: "Mark result",
+        underperformer: "Underperformed",
+        expected: "As expected",
+        overperformer: "Outperformed",
+        prompt: "How did this post perform after publishing?",
+      },
       patterns: {
         title: "Your content patterns",
         subtitle: "Based on your last {count} posts",
@@ -463,6 +471,18 @@ export const translations = {
         diversityHigh: "You vary your post types well — this tends to keep content fresh.",
         diversityLow: "You tend to repeat the same post type. Varying types often improves reach.",
         comingSoon: "Pattern insights will appear here once you have more history.",
+        performanceTitle: "What tends to work",
+        performanceEmpty: "Mark how posts perform after publishing to unlock pattern insights.",
+      },
+      suggestion: {
+        prefix: "Suggested direction",
+        reasons: {
+          overperformer: "tends to perform well in your history",
+          underused: "you haven't tried this type recently",
+          variation: "your content is leaning one-sided — try varying",
+        },
+        dismiss: "Ignore",
+        use: "Use this",
       },
     },
     trial: {
@@ -1408,6 +1428,14 @@ export const translations = {
         Educational: "Guide / uddannelse",
         "Offer / campaign": "Tilbud / kampagne",
       },
+      performance: {
+        label: "Resultat",
+        notSet: "Marker resultat",
+        underperformer: "Underpræsterede",
+        expected: "Som forventet",
+        overperformer: "Overpræsterede",
+        prompt: "Hvordan klarede dette indlæg sig efter publicering?",
+      },
       patterns: {
         title: "Dine indholdsmønstre",
         subtitle: "Baseret på dine seneste {count} indlæg",
@@ -1416,6 +1444,18 @@ export const translations = {
         diversityHigh: "Du varierer dine indlægstyper godt — det holder typisk indholdet frisk.",
         diversityLow: "Du gentager ofte den samme indlægstype. Variation hjælper typisk på rækkevidden.",
         comingSoon: "Mønstre vil vises her, når du har mere historik.",
+        performanceTitle: "Hvad klarer sig typisk godt",
+        performanceEmpty: "Marker, hvordan indlæg klarer sig efter publicering, for at låse op for mønstre.",
+      },
+      suggestion: {
+        prefix: "Foreslået retning",
+        reasons: {
+          overperformer: "klarer sig typisk godt i din historik",
+          underused: "du har ikke prøvet denne type for nylig",
+          variation: "dit indhold er lidt ensidigt — prøv at variere",
+        },
+        dismiss: "Ignorér",
+        use: "Brug denne",
       },
     },
     trial: {

@@ -12,7 +12,6 @@ const POST_TYPE_RULES: Array<{ type: string; regex: RegExp }> = [
   { type: "Behind the scenes", regex: /bag kuliss|behind the scenes|\bhverdagen\b|\bdagligdag\b|\bbackstage\b/i },
   { type: "Educational", regex: /\blær\b|\bhow to\b|\bguide\b|\btrin for trin\b|\bstep by step\b|\btutorial\b|\buddan\b|\bexplain\b|\bintroduc\b/i },
   { type: "Personal", regex: /\bpersonlig\b|\bmin oplevelse\b|\bmy journey\b|\bmy story\b|\bpersonal experience\b|\bI realized\b|\bjeg lærte\b/i },
-  { type: "Offer / campaign", regex: /\btilbud\b|\bkampagne\b|\bpromotion\b|\blaunch\b|\bnye\b.*\b(produkt|service|feature)\b/i },
 ];
 
 function classifyPostType(inputText: string): string {
@@ -56,11 +55,19 @@ router.patch("/generations/:id", requireAuth, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid id" });
-    const { postType } = req.body as { postType: string };
-    if (!postType) return res.status(400).json({ error: "postType required" });
+    const { postType, performanceSignal } = req.body as {
+      postType?: string;
+      performanceSignal?: string;
+    };
+    if (!postType && !performanceSignal) {
+      return res.status(400).json({ error: "postType or performanceSignal required" });
+    }
+    const updates: Partial<{ postType: string; performanceSignal: string }> = {};
+    if (postType) updates.postType = postType;
+    if (performanceSignal) updates.performanceSignal = performanceSignal;
     await db
       .update(generationsTable)
-      .set({ postType })
+      .set(updates)
       .where(and(eq(generationsTable.id, id), eq(generationsTable.userId, req.user!.id)));
     res.json({ ok: true });
   } catch (err) {

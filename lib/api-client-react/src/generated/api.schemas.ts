@@ -145,6 +145,7 @@ export interface Generation {
   language: string;
   outputs: GeneratedContentItem[];
   postType?: string | null;
+  performanceSignal?: string | null;
   createdAt: string;
 }
 
