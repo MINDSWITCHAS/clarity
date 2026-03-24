@@ -385,13 +385,23 @@ export default function Home() {
           />
         </div>
 
-        {/* ── Col 2: Main content ───────────────────────────────── */}
-        <main className={`flex-1 min-w-0 overflow-hidden flex flex-col${showHistory ? " border-r border-border/60" : ""}`}>
+        {/* ── Col 2: Main content (2/3 in history mode) ────────── */}
+        <main className="flex-1 min-w-0 overflow-hidden flex flex-col relative">
         {showHistory ? (
-          <HistoryPanel
-            onClose={() => setShowHistory(false)}
-            onReuseInput={handleReuseInput}
-          />
+          <>
+            <HistoryPanel
+              onClose={() => setShowHistory(false)}
+              onReuseInput={handleReuseInput}
+            />
+            {/* Insights overlay — bottom-right corner of the 2/3 history area */}
+            <div className="absolute bottom-0 right-0 w-1/3 max-h-[55%] overflow-y-auto border-l border-t border-border/60 bg-background/95 backdrop-blur-sm shadow-xl z-10 rounded-tl-2xl">
+              <InsightsColumn
+                postTypeScores={postTypeScores}
+                generationsHistory={generationsHistory}
+                activeProject={activeProject}
+              />
+            </div>
+          </>
         ) : isInitializing ? (
           <div className="flex-1 flex items-center justify-center p-12">
             <div className="flex flex-col items-center gap-4">
@@ -783,17 +793,6 @@ export default function Home() {
           </>
         )}
       </main>
-
-        {/* ── Col 3: Insights — only visible in history view ───── */}
-        {showHistory && (
-          <div className="flex-1 min-w-0 overflow-hidden flex flex-col">
-            <InsightsColumn
-              postTypeScores={postTypeScores}
-              generationsHistory={generationsHistory}
-              activeProject={activeProject}
-            />
-          </div>
-        )}
 
       </div>{/* end max-w-[1440px] wrapper */}
 
