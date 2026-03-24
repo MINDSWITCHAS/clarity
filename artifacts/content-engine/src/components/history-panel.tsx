@@ -667,9 +667,10 @@ function HistoryCard({
 interface HistoryPanelProps {
   onClose: () => void;
   onReuseInput: (projectId: number, projectName: string, inputText: string) => void;
+  hideAnalysisSections?: boolean;
 }
 
-export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
+export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = false }: HistoryPanelProps) {
   const { t, locale } = useI18n();
   const rt = t.history.relativeTime;
   const { getStoredRole } = useRoleSetup();
@@ -859,40 +860,44 @@ export function HistoryPanel({ onClose, onReuseInput }: HistoryPanelProps) {
             </div>
           ) : (
             <div className="p-6 space-y-5 max-w-6xl mx-auto w-full">
-              {/* Readiness + Patterns row */}
-              <div
-                className={cn(
-                  "grid gap-4",
-                  count >= PATTERNS_MIN ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1"
-                )}
-              >
-                <ReadinessBar count={count} t={t} />
-                {count >= PATTERNS_MIN && (
-                  <PatternInsights
-                    generations={gens}
-                    localPostTypes={localPostTypes}
-                    localPerformance={localPerformance}
-                    t={t}
-                  />
-                )}
-              </div>
+              {!hideAnalysisSections && (
+                <>
+                  {/* Readiness + Patterns row */}
+                  <div
+                    className={cn(
+                      "grid gap-4",
+                      count >= PATTERNS_MIN ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1"
+                    )}
+                  >
+                    <ReadinessBar count={count} t={t} />
+                    {count >= PATTERNS_MIN && (
+                      <PatternInsights
+                        generations={gens}
+                        localPostTypes={localPostTypes}
+                        localPerformance={localPerformance}
+                        t={t}
+                      />
+                    )}
+                  </div>
 
-              {/* Legend with InfoModals */}
-              <div className="flex items-center gap-4 px-1">
-                <div className="flex items-center gap-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/40">
-                    {t.history.postTypeLabel}
-                  </span>
-                  <InfoModal title={postTypeInfo.title} body={postTypeInfo.body} />
-                </div>
-                <span className="text-muted-foreground/20">·</span>
-                <div className="flex items-center gap-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/40">
-                    {perf.label}
-                  </span>
-                  <InfoModal title={perf.infoTitle} body={perf.infoBody} />
-                </div>
-              </div>
+                  {/* Legend with InfoModals */}
+                  <div className="flex items-center gap-4 px-1">
+                    <div className="flex items-center gap-1">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/40">
+                        {t.history.postTypeLabel}
+                      </span>
+                      <InfoModal title={postTypeInfo.title} body={postTypeInfo.body} />
+                    </div>
+                    <span className="text-muted-foreground/20">·</span>
+                    <div className="flex items-center gap-1">
+                      <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/40">
+                        {perf.label}
+                      </span>
+                      <InfoModal title={perf.infoTitle} body={perf.infoBody} />
+                    </div>
+                  </div>
+                </>
+              )}
 
               {/* Cards grid */}
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
