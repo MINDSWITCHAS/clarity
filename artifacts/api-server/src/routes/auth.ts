@@ -387,4 +387,22 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
   });
 });
 
+// ── Temporary magic login (one-time use, expires after first access) ────────────
+const MAGIC_TOKEN = "b6a06898938932d1317a2f6f1c4653b80d523e5c63a8d20d";
+let magicUsed = false;
+
+router.get("/auth/magic", async (req, res): Promise<void> => {
+  const { token } = req.query;
+  if (magicUsed || token !== MAGIC_TOKEN) {
+    res.status(403).send("Link er ugyldigt eller allerede brugt.");
+    return;
+  }
+  magicUsed = true;
+  const [user] = await db.select().from(usersTable).where(eq(usersTable.id, 7));
+  if (!user) { res.status(404).send("Bruger ikke fundet."); return; }
+  const jwtToken = makeToken({ id: user.id, email: user.email });
+  res.cookie("token", jwtToken, COOKIE_OPTS);
+  res.redirect("/");
+});
+
 export default router;
