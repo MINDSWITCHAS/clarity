@@ -1,0 +1,71 @@
+Extend the learning system to actively suggest the next post type based on user patterns.
+
+PART 1 — NEXT POST TYPE RECOMMENDATION
+
+After analyzing post history and performance, the system should suggest the next post type.
+
+Trigger points:
+- When user opens the generator
+- When user clicks "create new post"
+- When user is behind on cadence
+- When showing activity-level CTA ("Want inspiration for a post?")
+
+PART 2 — RECOMMENDATION LOGIC
+
+Base recommendations on:
+- Post type frequency
+- Performance classification (Underperformer / Performs as expected / Overperformer)
+- Need for variation
+
+Examples:
+- If one type dominates → suggest variation
+- If one type performs better → suggest that type more often
+- If content is repetitive → suggest a different type
+
+PART 3 — EXAMPLES OF OUTPUT
+
+- "You’ve mostly posted Personal content — try a Professional insight next"
+- "Your Personal posts tend to perform better — consider doing another one"
+- "You haven’t posted a Case in a while — this could be a good time"
+- "You often get better results when you mix types"
+
+Important:
+- Always use soft language:
+  - "try"
+  - "consider"
+  - "you tend to"
+  - "you haven’t in a while"
+- Never force the recommendation
+
+PART 4 — UI IMPLEMENTATION
+
+When generating a new post:
+- Show a small suggestion above or near the input area
+
+Example:
+"Suggested direction: Personal"
+
+- Make it clickable
+- On click:
+  - Pre-fill post type
+  - Adjust prompt context accordingly
+
+Also:
+- Allow user to ignore or override suggestion at any time
+
+PART 5 — UX PRINCIPLES
+
+- Keep suggestions subtle, not dominant
+- Do not block user flow
+- Do not require acceptance
+- Make it feel like helpful guidance, not instruction
+
+PART 6 — DATA USAGE
+
+- Continuously update recommendations as more posts are added
+- Improve accuracy over time
+- Use recommendation readiness threshold before showing strong guidance
+
+GOAL
+
+Turn insights into action by guiding users toward better-performing and more balanced content — without removing user control.
