@@ -386,7 +386,7 @@ export default function Home() {
         </div>
 
         {/* ── Col 2: Main content ───────────────────────────────── */}
-        <main className="flex-1 min-w-0 overflow-hidden flex flex-col border-r border-border/60">
+        <main className={`flex-1 min-w-0 overflow-hidden flex flex-col${showHistory ? " border-r border-border/60" : ""}`}>
         {showHistory ? (
           <HistoryPanel
             onClose={() => setShowHistory(false)}
@@ -784,14 +784,16 @@ export default function Home() {
         )}
       </main>
 
-        {/* ── Col 3: Insights ───────────────────────────────────── */}
-        <div className="flex-1 min-w-0 overflow-hidden flex flex-col">
-          <InsightsColumn
-            postTypeScores={postTypeScores}
-            generationsHistory={generationsHistory}
-            activeProject={activeProject}
-          />
-        </div>
+        {/* ── Col 3: Insights — only visible in history view ───── */}
+        {showHistory && (
+          <div className="flex-1 min-w-0 overflow-hidden flex flex-col">
+            <InsightsColumn
+              postTypeScores={postTypeScores}
+              generationsHistory={generationsHistory}
+              activeProject={activeProject}
+            />
+          </div>
+        )}
 
       </div>{/* end max-w-[1440px] wrapper */}
 
