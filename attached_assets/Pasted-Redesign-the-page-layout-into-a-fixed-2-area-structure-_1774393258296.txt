@@ -1,0 +1,61 @@
+Redesign the page layout into a fixed 2-area structure with a preserved left sidebar and a structured right content area.
+
+GOAL
+
+Create a clear, stable layout with:
+- an unchanged left sidebar
+- a right-side content area split into one large top panel and three stacked bottom panels
+
+LAYOUT STRUCTURE
+
+1. LEFT SIDEBAR
+- Keep the current left black sidebar exactly as it is in content and function
+- Width: 33.333% of the main layout
+- Do not change its internal content, spacing, or hierarchy
+
+2. RIGHT CONTENT AREA
+- Width: 66.666% of the main layout
+- Height: full available content height
+- Split this area vertically into 2 equal halves
+
+TOP HALF OF RIGHT AREA
+- Width: 100% of the right content area
+- Height: 50% of the right content area
+- Use this section for the context content
+- This should be a single full-width panel
+
+BOTTOM HALF OF RIGHT AREA
+- Width: 100% of the right content area
+- Height: 50% of the right content area
+- Split this section vertically into 3 equal stacked panels
+- Each panel must have equal height
+
+BOTTOM PANEL CONTENT
+- Panel 1: Insights
+- Panel 2: Recommendations
+- Panel 3: Development
+
+VISUAL RULES
+- Keep the layout clean and structured
+- Align all panel edges consistently
+- Use consistent internal padding across the right-side panels
+- Avoid ad hoc spacing or floating containers
+- Make the structure feel intentional and easy to scan
+
+RESPONSIVENESS
+- Preserve this layout on desktop
+- On smaller screens, stack intelligently if necessary
+- Do not let any panel become unusably small
+
+IMPLEMENTATION NOTES
+- The left sidebar remains unchanged in content
+- Only the overall page structure and right-side layout should be reorganized
+- Use a reusable layout system rather than page-specific hacks
+
+FINAL GOAL
+
+The page should have:
+- left sidebar = 1/3 width
+- right content area = 2/3 width
+- top-right = context, full width, half height
+- bottom-right = 3 equal stacked sections for insights, recommendations, and development

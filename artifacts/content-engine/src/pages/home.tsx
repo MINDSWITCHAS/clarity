@@ -27,7 +27,7 @@ import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { AutosaveBadge } from "@/components/autosave-badge";
 import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
 import { useQuickStart, isQuickStartDone, isHintDismissed, dismissHint } from "@/hooks/use-quick-start";
-import { InsightsColumn } from "@/components/insights-column";
+import { HistoryBottomPanels } from "@/components/history-bottom-panels";
 
 const TYPE_LABELS: Record<string, string> = {
   linkedin_post: "LinkedIn",
@@ -385,23 +385,27 @@ export default function Home() {
           />
         </div>
 
-        {/* ── Col 2: Main content (2/3 in history mode) ────────── */}
-        <main className="flex-1 min-w-0 overflow-hidden flex flex-col relative">
+        {/* ── Col 2: Main content ───────────────────────────────── */}
+        <main className="flex-1 min-w-0 overflow-hidden flex flex-col">
         {showHistory ? (
-          <>
-            <HistoryPanel
-              onClose={() => setShowHistory(false)}
-              onReuseInput={handleReuseInput}
-            />
-            {/* Insights overlay — bottom-right corner of the 2/3 history area */}
-            <div className="absolute bottom-0 right-0 w-1/3 max-h-[55%] overflow-y-auto border-l border-t border-border/60 bg-background/95 backdrop-blur-sm shadow-xl z-10 rounded-tl-2xl">
-              <InsightsColumn
+          /* ── History view: top 50% list + bottom 50% three panels ── */
+          <div className="flex-1 flex flex-col min-h-0">
+            {/* Top half — history list */}
+            <div className="flex-1 min-h-0 border-b border-border/60 overflow-hidden">
+              <HistoryPanel
+                onClose={() => setShowHistory(false)}
+                onReuseInput={handleReuseInput}
+              />
+            </div>
+            {/* Bottom half — Insights / Recommendations / Development */}
+            <div className="flex-1 min-h-0 overflow-hidden">
+              <HistoryBottomPanels
                 postTypeScores={postTypeScores}
                 generationsHistory={generationsHistory}
                 activeProject={activeProject}
               />
             </div>
-          </>
+          </div>
         ) : isInitializing ? (
           <div className="flex-1 flex items-center justify-center p-12">
             <div className="flex flex-col items-center gap-4">
