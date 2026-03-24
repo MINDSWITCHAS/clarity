@@ -456,6 +456,10 @@ export const translations = {
         Educational: "Educational",
         "Offer / campaign": "Offer / campaign",
       },
+      postTypeInfo: {
+        title: "Post type",
+        body: "Each post is assigned a content type.\n\nThis helps the system understand what kind of content you create and what tends to work best in your history.\n\nExamples of post types:\n- Personal\n- Professional insight\n- Sales\n- Case\n- Opinion\n- Educational\n- Behind the scenes\n\nThe system suggests a type automatically, but you can always change it.",
+      },
       performance: {
         label: "Result",
         notSet: "Mark result",
@@ -463,7 +467,11 @@ export const translations = {
         expected: "As expected",
         overperformer: "Outperformed",
         prompt: "How did this post perform after publishing?",
+        infoTitle: "Performance status",
+        infoBody: "Here you mark how the post performed after it was published.\n\nThis is a simple signal that helps the system learn over time.\n\nUse:\n- Underperformed\n- As expected\n- Outperformed\n\nThis is not meant to be perfect analytics. It is a lightweight way to tell the system what worked better or worse than expected.\n\nOver time, these signals help improve future recommendations.",
       },
+      viewPost: "View post",
+      backToHistory: "Back",
       patterns: {
         title: "Your content patterns",
         subtitle: "Based on your last {count} posts",
@@ -1430,6 +1438,10 @@ export const translations = {
         Educational: "Guide / uddannelse",
         "Offer / campaign": "Tilbud / kampagne",
       },
+      postTypeInfo: {
+        title: "Indlægstype",
+        body: "Hvert indlæg tildeles en indholdstype.\n\nDet hjælper systemet med at forstå, hvilken type indhold du laver, og hvad der typisk fungerer bedst i din historik.\n\nEksempler på indlægstyper:\n- Personlig\n- Faglig indsigt\n- Salg\n- Case\n- Holdning\n- Guide / uddannelse\n- Bag kulisserne\n\nSystemet foreslår en type automatisk, men du kan altid ændre den.",
+      },
       performance: {
         label: "Resultat",
         notSet: "Marker resultat",
@@ -1437,7 +1449,11 @@ export const translations = {
         expected: "Som forventet",
         overperformer: "Overpræsterede",
         prompt: "Hvordan klarede dette indlæg sig efter publicering?",
+        infoTitle: "Performancestatus",
+        infoBody: "Her markerer du, hvordan indlægget klarede sig efter publicering.\n\nDet er et simpelt signal, der hjælper systemet med at lære over tid.\n\nBrug:\n- Underpræsterede\n- Som forventet\n- Overpræsterede\n\nDet er ikke beregnet til at være præcis analyse. Det er en nem måde at fortælle systemet, hvad der fungerede bedre eller dårligere end forventet.\n\nOver tid hjælper disse signaler med at forbedre fremtidige anbefalinger.",
       },
+      viewPost: "Se indlæg",
+      backToHistory: "Tilbage",
       patterns: {
         title: "Dine indholdsmønstre",
         subtitle: "Baseret på dine seneste {count} indlæg",
