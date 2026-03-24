@@ -1,0 +1,77 @@
+Redesign the feature-priority modal so ranking is clearer, faster, and automatically persisted.
+
+Problem:
+- The current interaction is unclear
+- Users do not understand how to assign priority
+- The explicit "Submit priority" button adds friction
+- The modal currently feels like a UI-only survey instead of a real product signal
+
+New interaction model:
+- When the user opens the modal, show all feature options clearly
+- The user should be able to assign priority 1, 2, and 3 in an obvious way
+- Add a fourth optional input: "Other wish" / "Something else you would like"
+
+Feature options:
+1. Post directly to your LinkedIn profile
+2. Create content for multiple channels (LinkedIn, Instagram, Facebook, etc.)
+3. Upload icon image
+4. Optional free-text feature request
+
+Interaction requirements:
+- Use an explicit ranking UI, not hidden logic
+- Each feature card should have a visible priority selector:
+  - either small buttons: 1 / 2 / 3
+  - or a dropdown with 1 / 2 / 3
+- The same priority cannot be assigned twice
+- The user must assign 1, 2, and 3 across the three predefined features
+- The optional free-text request does not need ranking
+
+Save behavior:
+- Remove the "Submit priority" button completely
+- As soon as the user completes a valid ranking, auto-save it
+- After save, show a small success confirmation:
+  - "Saved"
+  - or "Thanks, we’ve saved your priorities"
+- Then automatically close the modal after a short delay
+
+Optional free-text:
+- Include a text input at the bottom:
+  Label: "Anything else you would like us to build?"
+- This field is optional
+- If the user writes something here, save it together with the ranking
+
+Backend / data persistence:
+Create real persistence for this feature request flow.
+
+Store:
+- user_id
+- role_id (if relevant)
+- triggered_from_feature
+- priority_1_feature
+- priority_2_feature
+- priority_3_feature
+- custom_feature_text (nullable)
+- created_at
+- updated_at
+
+Behavior:
+- Save immediately when ranking is complete
+- If the same user updates their priorities later, update the existing record instead of creating duplicates
+- Track which unavailable feature triggered the modal
+- Make the saved data available for later product analysis
+
+Analytics goals:
+- Count how often each feature is ranked #1
+- Count how often each feature is ranked at all
+- Track how often users add their own custom request
+- Track which unavailable feature led to the ranking modal
+
+UX requirements:
+- Make the ranking interaction visually obvious
+- Avoid unclear minus icons or ambiguous selection states
+- Make the modal feel lightweight and fast
+- No unnecessary confirmation step
+- Keep styling consistent with the existing design system
+
+Goal:
+Turn the modal from a vague feature teaser into a real prioritization tool with clear UX and real backend persistence.

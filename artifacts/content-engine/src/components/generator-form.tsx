@@ -43,7 +43,7 @@ import { useI18n } from "@/i18n/use-i18n";
 import { useAuth } from "@/hooks/use-auth";
 import { BrainpoolingPanel } from "@/components/brainpooling-panel";
 import { InfoModal } from "@/components/info-modal";
-import { ChannelPriorityModal } from "@/components/channel-priority-modal";
+import { useFeaturePriority } from "@/components/feature-priority-modal";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -253,7 +253,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const [speechError, setSpeechError] = useState<string | null>(null);
   const [selectedChannel, setSelectedChannel] = useState<string>("linkedin");
-  const [channelModalOpen, setChannelModalOpen] = useState(false);
+  const { open: openFeaturePriority } = useFeaturePriority();
 
   const appendTranscript = useCallback((text: string) => {
     setSpeechError(null);
@@ -612,7 +612,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                         type="button"
                         onClick={() => {
                           if (soon) {
-                            setChannelModalOpen(true);
+                            openFeaturePriority(id);
                           } else {
                             setSelectedChannel(id);
                           }
@@ -709,8 +709,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               );
             })()}
           </section>
-
-          <ChannelPriorityModal open={channelModalOpen} onClose={() => setChannelModalOpen(false)} />
 
           <div className="h-2" />
         </div>

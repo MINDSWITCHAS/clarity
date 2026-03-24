@@ -7,20 +7,69 @@ const router: IRouter = Router();
 
 router.post("/feature-priorities", requireAuth, async (req, res) => {
   try {
-    const { rankings } = req.body as { rankings: Record<string, number> };
-    if (!rankings || typeof rankings !== "object") {
-      return res.status(400).json({ error: "rankings required" });
+    const { priority1, priority2, priority3, customText, triggeredFrom } = req.body as {
+      priority1?: string;
+      priority2?: string;
+      priority3?: string;
+      customText?: string;
+      triggeredFrom?: string;
+    };
+
+    const existing = await db
+      .select({ id: featurePrioritiesTable.id })
+      .from(featurePrioritiesTable)
+      .where(eq(featurePrioritiesTable.userId, req.user!.id))
+      .limit(1);
+
+    if (existing.length > 0) {
+      await db
+        .update(featurePrioritiesTable)
+        .set({
+          priority1Feature: priority1 ?? null,
+          priority2Feature: priority2 ?? null,
+          priority3Feature: priority3 ?? null,
+          customFeatureText: customText || null,
+          triggeredFrom: triggeredFrom ?? null,
+          updatedAt: new Date(),
+        })
+        .where(eq(featurePrioritiesTable.userId, req.user!.id));
+    } else {
+      await db.insert(featurePrioritiesTable).values({
+        userId: req.user!.id,
+        priority1Feature: priority1 ?? null,
+        priority2Feature: priority2 ?? null,
+        priority3Feature: priority3 ?? null,
+        customFeatureText: customText || null,
+        triggeredFrom: triggeredFrom ?? null,
+      });
     }
 
-    await db.insert(featurePrioritiesTable).values({
-      userId: req.user!.id,
-      rankings,
-    });
-
-    res.status(201).json({ ok: true });
+    res.status(200).json({ ok: true });
   } catch (err) {
     console.error("[feature-priorities] POST error:", err);
     res.status(500).json({ error: "Failed to save priorities" });
+  }
+});
+
+router.get("/feature-priorities/mine", requireAuth, async (req, res) => {
+  try {
+    const [row] = await db
+      .select()
+      .from(featurePrioritiesTable)
+      .where(eq(featurePrioritiesTable.userId, req.user!.id))
+      .limit(1);
+
+    if (!row) return res.json(null);
+
+    res.json({
+      priority1: row.priority1Feature,
+      priority2: row.priority2Feature,
+      priority3: row.priority3Feature,
+      customText: row.customFeatureText,
+    });
+  } catch (err) {
+    console.error("[feature-priorities] GET mine error:", err);
+    res.status(500).json({ error: "Failed to fetch priorities" });
   }
 });
 
@@ -31,17 +80,21 @@ router.get("/feature-priorities/summary", requireAuth, async (req, res) => {
       .from(featurePrioritiesTable)
       .orderBy(desc(featurePrioritiesTable.createdAt));
 
-    const counts: Record<string, number> = {};
+    const rank1Count: Record<string, number> = {};
+    const totalCount: Record<string, number> = {};
+    let withCustomText = 0;
+
     for (const row of rows) {
-      const rankings = row.rankings as Record<string, number>;
-      for (const [featureId, rank] of Object.entries(rankings)) {
-        if (rank === 1) {
-          counts[featureId] = (counts[featureId] ?? 0) + 1;
-        }
-      }
+      if (row.customFeatureText) withCustomText++;
+      const features = [row.priority1Feature, row.priority2Feature, row.priority3Feature];
+      features.forEach((f, i) => {
+        if (!f) return;
+        totalCount[f] = (totalCount[f] ?? 0) + 1;
+        if (i === 0) rank1Count[f] = (rank1Count[f] ?? 0) + 1;
+      });
     }
 
-    res.json({ totalSubmissions: rows.length, topPriorityCount: counts });
+    res.json({ totalSubmissions: rows.length, rank1Count, totalCount, withCustomText });
   } catch (err) {
     console.error("[feature-priorities] GET summary error:", err);
     res.status(500).json({ error: "Failed to fetch summary" });
