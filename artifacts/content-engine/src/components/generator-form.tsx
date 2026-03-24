@@ -585,6 +585,55 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             </p>
           </section>
 
+          {/* Channel / Medie selector */}
+          {(() => {
+            const cs = t.channelSelector;
+            const channels = [
+              { id: "linkedin",   Icon: Linkedin,  label: cs.channels.linkedin },
+              { id: "x",          Icon: Twitter,   label: cs.channels.x },
+              { id: "instagram",  Icon: Instagram, label: cs.channels.instagram },
+              { id: "facebook",   Icon: Facebook,  label: cs.channels.facebook },
+              { id: "vip",        Icon: Crown,     label: cs.channels.vip },
+              { id: "newsletter", Icon: Mail,      label: cs.channels.newsletter },
+            ];
+            const comingSoon = new Set(["x", "instagram", "facebook", "vip", "newsletter"]);
+            return (
+              <section className="px-6 py-3 border-b border-border/50">
+                <label className="block text-sm font-semibold text-foreground/80 uppercase tracking-widest mb-3">
+                  {cs.label}
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {channels.map(({ id, Icon, label }) => {
+                    const active = selectedChannel === id;
+                    const soon = comingSoon.has(id);
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => {
+                          if (soon) {
+                            setChannelModalOpen(true);
+                          } else {
+                            setSelectedChannel(id);
+                          }
+                        }}
+                        className={cn(
+                          "flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border transition-all font-medium",
+                          active
+                            ? "bg-brand text-brand-foreground border-brand"
+                            : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                        )}
+                      >
+                        <Icon className="w-3 h-3 shrink-0" />
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })()}
+
           {/* ── Længde ── */}
           <section className={sectionFadeClass()}>
             <div className="flex items-center gap-2 mb-3">
@@ -660,55 +709,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               );
             })()}
           </section>
-
-          {/* Channel / Medie selector */}
-          {(() => {
-            const cs = t.channelSelector;
-            const channels = [
-              { id: "linkedin",   Icon: Linkedin,  label: cs.channels.linkedin },
-              { id: "x",          Icon: Twitter,   label: cs.channels.x },
-              { id: "instagram",  Icon: Instagram, label: cs.channels.instagram },
-              { id: "facebook",   Icon: Facebook,  label: cs.channels.facebook },
-              { id: "vip",        Icon: Crown,     label: cs.channels.vip },
-              { id: "newsletter", Icon: Mail,      label: cs.channels.newsletter },
-            ];
-            const comingSoon = new Set(["x", "instagram", "facebook", "vip", "newsletter"]);
-            return (
-              <section className="px-6 py-3 border-b border-border/50">
-                <label className="block text-sm font-semibold text-foreground/80 uppercase tracking-widest mb-2.5">
-                  {cs.label}
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {channels.map(({ id, Icon, label }) => {
-                    const active = selectedChannel === id;
-                    const soon = comingSoon.has(id);
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => {
-                          if (soon) {
-                            setChannelModalOpen(true);
-                          } else {
-                            setSelectedChannel(id);
-                          }
-                        }}
-                        className={cn(
-                          "flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border transition-all font-medium",
-                          active
-                            ? "bg-brand text-brand-foreground border-brand"
-                            : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
-                        )}
-                      >
-                        <Icon className="w-3 h-3 shrink-0" />
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })()}
 
           <ChannelPriorityModal open={channelModalOpen} onClose={() => setChannelModalOpen(false)} />
 
