@@ -372,8 +372,8 @@ export default function Home() {
       {/* Max-width 3-column centred container */}
       <div className="flex flex-1 min-w-0 w-full max-w-[1440px] mx-auto h-full">
 
-        {/* ── Col 1: Navigation / Sidebar ───────────────────────── */}
-        <div className="flex-1 min-w-0 border-r border-border/60 overflow-hidden flex flex-col">
+        {/* ── Col 1: Navigation / Sidebar — always 1/3 ─────────── */}
+        <div className="w-1/3 shrink-0 border-r border-border/60 overflow-hidden flex flex-col">
           <Sidebar
             activeProjectId={activeProjectId}
             onSelectProject={handleSelectProject}
