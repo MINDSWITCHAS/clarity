@@ -587,73 +587,74 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
           {/* ── Længde ── */}
           <section className={sectionFadeClass()}>
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex items-center gap-2 mb-3">
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.lengthLabel}
               </span>
               <InfoModal title={t.infoModals.fields.laengde.title} body={t.infoModals.fields.laengde.body} />
             </div>
-            {/* Slider: 50% centered */}
             {(() => {
               const pct = (length - LENGTH_MIN) / (LENGTH_MAX - LENGTH_MIN);
               const zone = getLengthZone(length);
-              const shortW = ((LENGTH_SHORT_MAX - LENGTH_MIN) / (LENGTH_MAX - LENGTH_MIN)) * 100;
-              const standardW = ((LENGTH_STANDARD_MAX - LENGTH_SHORT_MAX) / (LENGTH_MAX - LENGTH_MIN)) * 100;
-              const thumbOffset = `calc(${pct * 100}% + ${10 - pct * 20}px)`;
+              const fillPct = pct * 100;
               return (
-                <div className="flex justify-center">
-                  <div className="w-1/2">
-                    {/* Character count above thumb */}
-                    <div className="relative h-5 mb-2 select-none pointer-events-none">
-                      <span
-                        className="absolute -translate-x-1/2 text-[11px] font-semibold text-brand tabular-nums whitespace-nowrap"
-                        style={{ left: thumbOffset }}
-                      >
-                        {t.form.lengthChars.replace("{n}", length.toString())}
-                      </span>
-                    </div>
-                    {/* Track */}
-                    <div className="relative h-3">
-                      {/* Colored zone backgrounds */}
-                      <div className="absolute inset-0 flex rounded-full overflow-hidden border border-border/40">
-                        <div style={{ width: `${shortW}%` }} className="bg-rose-100 dark:bg-rose-950/50" />
-                        <div style={{ width: `${standardW}%` }} className="bg-emerald-100 dark:bg-emerald-950/50" />
-                        <div className="flex-1 bg-rose-100 dark:bg-rose-950/50" />
-                      </div>
-                      {/* Native range input — transparent track, styled thumb */}
-                      <input
-                        type="range"
-                        min={LENGTH_MIN}
-                        max={LENGTH_MAX}
-                        step={25}
-                        value={length}
-                        onChange={(e) => setLength(Number(e.target.value))}
-                        className="absolute inset-0 w-full h-full appearance-none cursor-pointer bg-transparent outline-none
-                          [&::-webkit-slider-runnable-track]:appearance-none [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-runnable-track]:h-3 [&::-webkit-slider-runnable-track]:rounded-full
-                          [&::-moz-range-track]:bg-transparent [&::-moz-range-track]:h-3 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:border-0
-                          [&::-moz-range-progress]:bg-transparent
-                          [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-5 [&::-webkit-slider-thumb]:h-5 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-brand [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow-md [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:relative [&::-webkit-slider-thumb]:z-10
-                          [&::-moz-range-thumb]:w-5 [&::-moz-range-thumb]:h-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-brand [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:shadow-md [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:appearance-none"
-                      />
-                    </div>
-                    {/* Zone labels */}
-                    <div className="flex mt-1.5 text-[10px] font-medium select-none">
-                      <div className="text-center transition-colors duration-150" style={{ width: `${shortW}%` }}>
-                        <span className={zone === "short" ? "text-brand" : "text-muted-foreground/40"}>
-                          {t.form.lengthZoneShort}
-                        </span>
-                      </div>
-                      <div className="text-center transition-colors duration-150" style={{ width: `${standardW}%` }}>
-                        <span className={zone === "standard" ? "text-brand font-semibold" : "text-muted-foreground/40"}>
-                          {t.form.lengthZoneStandard}
-                        </span>
-                      </div>
-                      <div className="flex-1 text-center transition-colors duration-150">
-                        <span className={zone === "long" ? "text-brand" : "text-muted-foreground/40"}>
-                          {t.form.lengthZoneLong}
-                        </span>
-                      </div>
-                    </div>
+                <div className="mx-auto max-w-[560px]">
+                  {/* Character count — centered, prominent */}
+                  <div className="text-center mb-4 select-none">
+                    <span className="text-2xl font-bold text-foreground tabular-nums">
+                      {t.form.lengthChars.split("{n}")[0].trim()} {length.toLocaleString()}
+                    </span>
+                    <span className="ml-1.5 text-sm text-muted-foreground font-medium">
+                      {t.form.lengthChars.split("{n}")[1]?.trim()}
+                    </span>
+                  </div>
+
+                  {/* Track + thumb */}
+                  <div className="relative flex items-center" style={{ height: "28px" }}>
+                    {/* Background track */}
+                    <div className="absolute inset-y-0 my-auto h-[5px] w-full rounded-full bg-border/50" />
+                    {/* Filled portion */}
+                    <div
+                      className="absolute inset-y-0 my-auto h-[5px] rounded-full bg-brand/40 transition-none"
+                      style={{ width: `${fillPct}%` }}
+                    />
+                    {/* Range input */}
+                    <input
+                      type="range"
+                      min={LENGTH_MIN}
+                      max={LENGTH_MAX}
+                      step={25}
+                      value={length}
+                      onChange={(e) => setLength(Number(e.target.value))}
+                      className="absolute inset-0 w-full h-full appearance-none cursor-pointer bg-transparent outline-none
+                        [&::-webkit-slider-runnable-track]:appearance-none [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-runnable-track]:h-[5px]
+                        [&::-moz-range-track]:bg-transparent [&::-moz-range-track]:h-[5px] [&::-moz-range-track]:border-0
+                        [&::-moz-range-progress]:bg-transparent
+                        [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-brand [&::-webkit-slider-thumb]:border-[2.5px] [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow-[0_2px_8px_rgba(0,0,0,0.18)] [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:active:cursor-grabbing
+                        [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:bg-brand [&::-moz-range-thumb]:border-[2.5px] [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:shadow-[0_2px_8px_rgba(0,0,0,0.18)] [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:appearance-none"
+                    />
+                  </div>
+
+                  {/* Zone labels */}
+                  <div className="flex justify-between mt-3 select-none">
+                    <span className={cn(
+                      "text-xs font-semibold transition-colors duration-150",
+                      zone === "short" ? "text-brand" : "text-muted-foreground/35"
+                    )}>
+                      {t.form.lengthZoneShort}
+                    </span>
+                    <span className={cn(
+                      "text-xs font-semibold transition-colors duration-150",
+                      zone === "standard" ? "text-brand" : "text-muted-foreground/35"
+                    )}>
+                      {t.form.lengthZoneStandard}
+                    </span>
+                    <span className={cn(
+                      "text-xs font-semibold transition-colors duration-150",
+                      zone === "long" ? "text-brand" : "text-muted-foreground/35"
+                    )}>
+                      {t.form.lengthZoneLong}
+                    </span>
                   </div>
                 </div>
               );
