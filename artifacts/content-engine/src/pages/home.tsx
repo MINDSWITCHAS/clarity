@@ -27,6 +27,7 @@ import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { AutosaveBadge } from "@/components/autosave-badge";
 import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
 import { useQuickStart, isQuickStartDone, isHintDismissed, dismissHint } from "@/hooks/use-quick-start";
+import { InsightsColumn } from "@/components/insights-column";
 
 const TYPE_LABELS: Record<string, string> = {
   linkedin_post: "LinkedIn",
@@ -367,18 +368,25 @@ export default function Home() {
   const isBoth = lastLanguage === "both";
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      <Sidebar
-        activeProjectId={activeProjectId}
-        onSelectProject={handleSelectProject}
-        onShowHistory={handleShowHistory}
-        historyActive={showHistory}
-        rolePrefills={localeRolePrefills}
-        onRoleChange={() => setShowRoleChooser(true)}
-        openNewProjectKey={openNewProjectKey}
-      />
+    <div className="h-screen overflow-hidden bg-background flex">
+      {/* Max-width 3-column centred container */}
+      <div className="flex flex-1 min-w-0 w-full max-w-[1440px] mx-auto h-full">
 
-      <main className="flex-1 overflow-hidden flex flex-col">
+        {/* ── Col 1: Navigation / Sidebar ───────────────────────── */}
+        <div className="flex-1 min-w-0 border-r border-border/60 overflow-hidden flex flex-col">
+          <Sidebar
+            activeProjectId={activeProjectId}
+            onSelectProject={handleSelectProject}
+            onShowHistory={handleShowHistory}
+            historyActive={showHistory}
+            rolePrefills={localeRolePrefills}
+            onRoleChange={() => setShowRoleChooser(true)}
+            openNewProjectKey={openNewProjectKey}
+          />
+        </div>
+
+        {/* ── Col 2: Main content ───────────────────────────────── */}
+        <main className="flex-1 min-w-0 overflow-hidden flex flex-col border-r border-border/60">
         {showHistory ? (
           <HistoryPanel
             onClose={() => setShowHistory(false)}
@@ -775,6 +783,17 @@ export default function Home() {
           </>
         )}
       </main>
+
+        {/* ── Col 3: Insights ───────────────────────────────────── */}
+        <div className="flex-1 min-w-0 overflow-hidden flex flex-col">
+          <InsightsColumn
+            postTypeScores={postTypeScores}
+            generationsHistory={generationsHistory}
+            activeProject={activeProject}
+          />
+        </div>
+
+      </div>{/* end max-w-[1440px] wrapper */}
 
       {/* Upgrade dialog */}
       {upgradeOpen && (
