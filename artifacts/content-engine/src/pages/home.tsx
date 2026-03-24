@@ -388,22 +388,22 @@ export default function Home() {
         {/* ── Col 2: Main content ───────────────────────────────── */}
         <main className="flex-1 min-w-0 overflow-hidden flex flex-col relative">
         {showHistory ? (
-          /* ── History view: top 50% list + bottom 50% three panels ── */
+          /* ── History view: 3×1/6 panels top + 1/2 history cards bottom ── */
           <div className="absolute inset-0 flex flex-col">
-            {/* Top half — history cards only (analysis sections live below) */}
-            <div className="h-1/2 overflow-hidden border-b border-border/60">
-              <HistoryPanel
-                onClose={() => setShowHistory(false)}
-                onReuseInput={handleReuseInput}
-                hideAnalysisSections
-              />
-            </div>
-            {/* Bottom half — Insights / Recommendations / Development */}
+            {/* Top half — 3 analytics panels (Development / Readiness / Insights) */}
             <div className="h-1/2 overflow-hidden">
               <HistoryBottomPanels
                 postTypeScores={postTypeScores}
                 generationsHistory={generationsHistory}
                 activeProject={activeProject}
+              />
+            </div>
+            {/* Bottom half — history cards (context/content) */}
+            <div className="h-1/2 overflow-hidden border-t border-border/60">
+              <HistoryPanel
+                onClose={() => setShowHistory(false)}
+                onReuseInput={handleReuseInput}
+                hideAnalysisSections
               />
             </div>
           </div>

@@ -1,0 +1,69 @@
+Restructure the page layout exactly as follows.
+
+GLOBAL LAYOUT
+
+The page must be split into 2 main vertical areas:
+
+1. Left sidebar
+2. Right content area
+
+LEFT SIDEBAR
+- Width: 33.333% of the total layout width
+- Height: 100% of the available page height
+- Keep the existing sidebar exactly as it is
+- Do not change its content, spacing, styling, or hierarchy
+
+RIGHT CONTENT AREA
+- Width: 66.666% of the total layout width
+- Height: 100% of the available page height
+- Stack 4 full-width horizontal sections from top to bottom
+
+RIGHT AREA SECTION ORDER (TOP TO BOTTOM)
+
+1. Development section
+- Label/content: "Din udvikling"
+- Width: 100% of the right content area
+- Height: 16.666% of the right content area
+
+2. Recommendation readiness section
+- Label/content: "Anbefalingsparathed"
+- Width: 100% of the right content area
+- Height: 16.666% of the right content area
+
+3. Insight section
+- Label/content: "Indsigt"
+- Width: 100% of the right content area
+- Height: 16.666% of the right content area
+
+4. Context / content section
+- Label/content: the written content / context area
+- Width: 100% of the right content area
+- Height: 50% of the right content area
+
+IMPORTANT
+- The three top sections must each be exactly 1/6 of the total page height
+- The bottom context section must be exactly 1/2 of the total page height
+- All four right-side sections must align perfectly and use the full width of the right content area
+- No floating cards or uneven widths
+- No side-by-side split inside this layout unless explicitly added later
+
+VISUAL RULES
+- Keep the layout clean and structured
+- Use consistent internal padding inside each section
+- Align all section edges perfectly
+- Avoid arbitrary spacing or different widths between sections
+
+RESPONSIVENESS
+- Preserve this layout on desktop
+- On smaller screens, stack intelligently if necessary
+- Do not change the desktop proportions
+
+GOAL
+Create a strict layout system where:
+- the left sidebar stays unchanged at 1/3 width
+- the right side is 2/3 width
+- the right side is divided vertically into:
+  - 1/6 Development
+  - 1/6 Recommendation readiness
+  - 1/6 Insight
+  - 1/2 Context/content
