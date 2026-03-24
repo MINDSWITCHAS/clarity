@@ -702,11 +702,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                       >
                         <Icon className="w-3 h-3 shrink-0" />
                         {label}
-                        {soon && (
-                          <span className="ml-0.5 text-[9px] font-semibold uppercase tracking-wide opacity-60">
-                            {cs.comingSoon}
-                          </span>
-                        )}
                       </button>
                     );
                   })}
