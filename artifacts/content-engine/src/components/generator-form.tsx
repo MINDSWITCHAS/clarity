@@ -145,6 +145,7 @@ interface GeneratorFormProps {
     language: GenerateContentBodyLanguage;
     ctaPreset: GenerateContentBodyCtaPreset | null;
     outputs: ContentOutputRequest[];
+    preferredPostType?: string;
   }) => void;
   isGenerating: boolean;
   demoInputText?: string;
@@ -382,6 +383,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
         type: type as ContentOutputType,
         count,
       })),
+      preferredPostType: postTypeSuggestion?.type ?? undefined,
     });
   };
 

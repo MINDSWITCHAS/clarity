@@ -154,6 +154,7 @@ export const GenerateContentBody = zod.object({
   ctaPreset: zod
     .enum(["reflective", "challenging", "subtle_authority"])
     .optional(),
+  preferredPostType: zod.string().optional(),
   outputs: zod.array(
     zod.object({
       type: zod.enum([

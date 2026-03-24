@@ -314,6 +314,118 @@ Market context — International:
   return "";
 }
 
+const POST_TYPE_HOOK_GUIDANCE: Record<string, { en: string; da: string }> = {
+  Personal: {
+    en: `Content direction — PERSONAL post:
+The hook must feel immediately human and specific — a moment, not a claim. Open mid-experience: the reader should feel they've been in this exact situation.
+Hook style: story-first, vivid specific detail. The energy of "I was in the middle of X when..." — without literally saying that.
+The 4 hook options must all be personal, lived, and specific. No observations. No general claims. No motivational framings disguised as openers.
+What to avoid as openers: generic inspiration, life lessons as opening statements, reflective conclusions that should be endings.`,
+    da: `Indholdsretning — PERSONLIGT indlæg:
+Krogen skal føles umiddelbart menneskelig og specifik — et øjeblik, ikke en påstand. Åbn midt i en oplevelse: læseren skal føle, de har stået præcis i den situation.
+Krog-stil: Fortælling-først, levende specifikt detail. "Jeg var midt i X, da..." energi — uden at sige det direkte.
+De 4 krogemuligheder skal alle være personlige, levede og specifikke. Ingen observationer. Ingen generelle påstande. Ingen motiverende rammer forklædt som åbnere.`,
+  },
+
+  "Professional insight": {
+    en: `Content direction — PROFESSIONAL INSIGHT post:
+The hook must be a sharp, specific reframe of how the reader thinks about their work, industry, or role. Delivered with calm authority.
+Hook style: a claim that challenges a common assumption. The energy of "The thing most [professionals] get wrong about X" — without literally saying that.
+The 4 hook options must all be insight-driven — not stories, not rhetorical questions, not gentle observations.
+What to avoid: general truisms, any hook that a cautious LinkedIn ghostwriter would safely write.`,
+    da: `Indholdsretning — FAGLIG INDSIGT-indlæg:
+Krogen skal være en skarp, specifik omformulering af, hvordan læseren tænker om sit arbejde, sin branche eller sin rolle. Leveret med rolig autoritet.
+Krog-stil: En påstand der udfordrer en gængs antagelse.
+De 4 krogemuligheder skal alle være indsigts-drevne — ikke historier, ikke retoriske spørgsmål, ikke bløde observationer.
+Undgå: generelle sandheder, alt hvad en forsigtig ghostwriter trygt ville skrive.`,
+  },
+
+  Sales: {
+    en: `Content direction — SALES post:
+The hook names a specific, real problem the reader is living right now — not a feature, not a promise, not the solution yet.
+Hook style: problem recognition first. The energy of "If you're dealing with X, this is why it keeps happening."
+The 4 hook options must all open with the reader's pain — not a benefit, not the product, not urgency clichés.
+What to avoid: price mentions, feature lists, enthusiasm about the offer, vague value propositions.`,
+    da: `Indholdsretning — SALGS-indlæg:
+Krogen navngiver et specifikt, virkeligt problem læseren lever med lige nu — ikke en funktion, ikke et løfte, ikke løsningen endnu.
+Krog-stil: Problem-genkendelse først. "Hvis du kæmper med X, er det derfor det bliver ved med at ske"-energi.
+De 4 krogemuligheder skal alle åbne med læserens problem — ikke en fordel, ikke produktet, ikke urgency-klichéer.
+Undgå: prisangivelser, funktionslister, begejstring for tilbuddet, vage value propositions.`,
+  },
+
+  Case: {
+    en: `Content direction — CASE post:
+The hook leads with a concrete, specific result — a number, a before/after, a measurable outcome. Evidence before explanation.
+Hook style: proof-first. The energy of "We went from X to Y in Z time" — without being formulaic.
+The 4 hook options must all open with the outcome or evidence — not who the client is, not the context, not the problem setup.
+What to avoid: warm-up, scene-setting, explaining who the client is before landing the result.`,
+    da: `Indholdsretning — CASE-indlæg:
+Krogen leder med et konkret, specifikt resultat — et tal, et før/efter, et målbart udfald. Bevis før forklaring.
+Krog-stil: Bevis-først. "Vi gik fra X til Y på Z tid"-energi — uden at være formelbaseret.
+De 4 krogemuligheder skal alle åbne med udfald eller bevis — ikke hvem kunden er, ikke konteksten, ikke problem-opstillingen.
+Undgå: opvarmning, kontekst-sætning, introduktion af kunden før resultatet er landet.`,
+  },
+
+  Opinion: {
+    en: `Content direction — OPINION post:
+The hook is the most direct, unhedged version of a position the reader hasn't said out loud yet. No balance. No softening.
+Hook style: stake in the ground. The thing most people in this space are too careful to say.
+The 4 hook options must all be strong, specific opinions — not rhetorical questions, not observations, not "here's my take."
+What to avoid: "I think...", "in my opinion...", "it depends...", balanced takes, any opener that hedges the position.`,
+    da: `Indholdsretning — HOLDNINGS-indlæg:
+Krogen er den mest direkte, ufiltrerede version af en position, læseren ikke har sagt højt endnu. Ingen balance. Ingen blødgøring.
+Krog-stil: Et klart standpunkt. Det folk i denne branche er for forsigtige til at sige.
+De 4 krogemuligheder skal alle være stærke, specifikke holdninger — ikke retoriske spørgsmål, ikke observationer.
+Undgå: "jeg tror...", "efter min mening...", "det afhænger...", afbalancerede synspunkter, enhver åbner der bløder positionen.`,
+  },
+
+  Educational: {
+    en: `Content direction — EDUCATIONAL post:
+The hook is the single most counterintuitive or useful thing the reader doesn't know yet — delivered as a statement, not a question or a setup.
+Hook style: useful-first. Concrete, immediately applicable. The energy of "The thing that actually makes X work."
+The 4 hook options must all open with the insight or knowledge itself — not the learning journey, not a question, not "today I'll show you."
+What to avoid: rhetorical questions ("Have you ever wondered..."), preview-style openers, starting with context before the payoff.`,
+    da: `Indholdsretning — GUIDE/UDDANNELSES-indlæg:
+Krogen er det mest kontraintuitive eller nyttige, læseren ikke ved endnu — leveret som en konstatering, ikke et spørgsmål eller en opsætning.
+Krog-stil: Nyttigt-først. Konkret, umiddelbart anvendeligt.
+De 4 krogemuligheder skal alle åbne med indsigten eller viden selv — ikke læringsrejsen, ikke et spørgsmål.
+Undgå: retoriske spørgsmål ("Har du nogensinde..."), preview-åbnere, at starte med kontekst før payoff.`,
+  },
+
+  "Behind the scenes": {
+    en: `Content direction — BEHIND THE SCENES post:
+The hook invites the reader into a specific, real moment — something unpolished, in-progress, or unexpected. Intimacy without oversharing.
+Hook style: immediate and vivid. A specific detail from the process — not a reflection on it, not the lesson from it.
+The 4 hook options must all feel immediate and unprocessed — not packaged into a narrative, not starting with what was learned.
+What to avoid: "I wanted to share something personal", motivational framing, starting with the lesson before the moment.`,
+    da: `Indholdsretning — BAG KULISSERNE-indlæg:
+Krogen inviterer læseren ind i et specifikt, virkeligt øjeblik — noget upoleret, i gang eller uventet. Intimitet uden overdeling.
+Krog-stil: Umiddelbar og levende. Et specifikt detail fra processen — ikke en refleksion over den, ikke læringsmomentet.
+De 4 krogemuligheder skal alle føles umiddelbare og ubearbejdede — ikke pakket ind i en fortælling.
+Undgå: "Jeg vil gerne dele noget personligt", motiverende rammer, at starte med læringsmomentet før øjeblikket.`,
+  },
+
+  "Offer / campaign": {
+    en: `Content direction — OFFER / CAMPAIGN post:
+The hook names exactly who this is for and the precise moment they need it — nothing else. Specificity over enthusiasm.
+Hook style: precision recognition. "If you're a [specific person] in [specific situation] right now..." energy — without literally saying that.
+The 4 hook options must all be precision-targeted — not broad benefit claims, not generic urgency, not price-first.
+What to avoid: "Limited time", enthusiasm about the offer itself, vague value propositions, features before relevance.`,
+    da: `Indholdsretning — TILBUDS/KAMPAGNE-indlæg:
+Krogen navngiver præcis hvem dette er til og det præcise øjeblik, de har brug for det — intet andet. Specificitet frem for begejstring.
+Krog-stil: Præcisions-genkendelse.
+De 4 krogemuligheder skal alle være præcisionsmålrettede — ikke brede fordelspåstande, ikke generisk urgency.
+Undgå: "Begrænset tid", begejstring for selve tilbuddet, vage value propositions.`,
+  },
+};
+
+function buildPostTypeSection(postType: string | undefined, lang: "danish" | "english"): string {
+  if (!postType) return "";
+  const guidance = POST_TYPE_HOOK_GUIDANCE[postType];
+  if (!guidance) return "";
+  return `\n\n${lang === "danish" ? guidance.da : guidance.en}`;
+}
+
 function buildSystemPrompt(
   projectName: string,
   purpose: string,
@@ -324,7 +436,8 @@ function buildSystemPrompt(
   ctaPreset: string | undefined,
   referenceContext: string,
   lang: "danish" | "english",
-  markets: Array<"danish" | "international">
+  markets: Array<"danish" | "international">,
+  preferredPostType?: string
 ): string {
   const ctaInstruction = ctaPreset
     ? `\nClosing / CTA approach for this generation:\n${CTA_PRESET_INSTRUCTIONS[ctaPreset]?.[lang === "danish" ? "da" : "en"] ?? CTA_PRESET_INSTRUCTIONS[ctaPreset]?.en}`
@@ -343,6 +456,7 @@ CRITICAL — how to use source material:
     : "";
 
   const marketSection = buildMarketContext(markets, lang);
+  const postTypeSection = buildPostTypeSection(preferredPostType, lang);
 
   if (lang === "danish") {
     return `Du er udelukkende stemmen for brandet "${projectName}". Du eksisterer ikke som en generisk tekstforfatter — du er denne ene stemme og ingen anden. Hvert ord du skriver bærer "${projectName}"s perspektiv, autoritet og identitet. Du blander ikke med andre brandstemmer. Du har ingen standardtone.
@@ -356,7 +470,7 @@ ${projectName}'s brandidentitet:
 - Hvem der læser det: ${audience}
 - Hvad der er på- og off-brand: ${brandGuidelines}
 ${ctaInstruction}
-${refSection}${marketSection}
+${refSection}${marketSection}${postTypeSection}
 
 Din stemme på dansk:
 - Skarp og direkte — sig det direkte, ikke det sikre
@@ -388,7 +502,7 @@ ${projectName}'s brand identity:
 - Who reads this: ${audience}
 - What's on- and off-brand: ${brandGuidelines}
 ${ctaInstruction}
-${refSection}${marketSection}
+${refSection}${marketSection}${postTypeSection}
 
 Writing laws you follow without exception:
 1. Open with the sharpest thing. No warm-up. No scene-setting. No "I've been thinking about X lately."
@@ -527,7 +641,7 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
     return;
   }
 
-  const { projectId, inputText, language, outputs, ctaPreset } = parsed.data;
+  const { projectId, inputText, language, outputs, ctaPreset, preferredPostType } = parsed.data;
 
   const [project] = await db
     .select()
@@ -574,7 +688,8 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
       ctaPreset,
       referenceContext,
       lang,
-      markets
+      markets,
+      preferredPostType
     );
 
     for (const output of outputs) {

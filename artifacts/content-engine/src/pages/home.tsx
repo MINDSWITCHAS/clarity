@@ -238,6 +238,7 @@ export default function Home() {
     language: GenerateContentBodyLanguage;
     ctaPreset: GenerateContentBodyCtaPreset | null;
     outputs: ContentOutputRequest[];
+    preferredPostType?: string;
   }) => {
     if (!activeProjectId || !activeProject) return;
     // Dismiss first-run hint
@@ -260,6 +261,7 @@ export default function Home() {
           inputText: enrichedInputText,
           language: data.language,
           ...(data.ctaPreset ? { ctaPreset: data.ctaPreset } : {}),
+          ...(data.preferredPostType ? { preferredPostType: data.preferredPostType } : {}),
           outputs: data.outputs,
         },
       });

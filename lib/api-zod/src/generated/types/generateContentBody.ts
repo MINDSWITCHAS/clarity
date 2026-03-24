@@ -14,5 +14,6 @@ export interface GenerateContentBody {
   inputText: string;
   language: GenerateContentBodyLanguage;
   ctaPreset?: GenerateContentBodyCtaPreset;
+  preferredPostType?: string;
   outputs: ContentOutputRequest[];
 }
