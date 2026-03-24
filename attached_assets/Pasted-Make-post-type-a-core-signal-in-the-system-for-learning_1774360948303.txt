@@ -1,0 +1,85 @@
+Make post type a core signal in the system for learning and future recommendations.
+
+PART 1 — POST TYPE AS STRUCTURED DATA
+
+Each post must have a post type.
+
+Behavior:
+- Automatically assign a post type when content is generated
+- Allow the user to override and edit the post type at any time
+- Store the final post type as part of the post data
+
+Post types:
+- Personal
+- Professional insight
+- Sales
+- Case
+- Opinion
+- Educational
+- Behind the scenes
+
+PART 2 — UI IN HISTORY
+
+- Display post type on each history card as:
+  - icon + label badge
+- Badge must be clickable
+- On click, open a simple selector to change the post type
+- Keep interaction fast and lightweight
+
+PART 3 — PERFORMANCE SIGNAL
+
+Each post must allow a simple performance classification:
+
+Options:
+- Underperformer
+- Performs as expected
+- Overperformer
+
+Behavior:
+- User selects this after posting (manual input)
+- Store performance together with post type
+
+PART 4 — LEARNING LAYER
+
+Create a lightweight pattern recognition layer based on:
+- post type
+- performance classification
+- frequency over time
+
+Logic:
+- Aggregate performance by post type
+- Identify tendencies (not absolute truths)
+
+Examples:
+- If Personal posts are often marked as Overperformer → mark as strong pattern
+- If Sales posts are often Underperformer → mark as weaker pattern
+
+PART 5 — RECOMMENDATION OUTPUT
+
+When enough data exists (based on recommendation readiness threshold):
+
+Allow system to generate insights such as:
+- "Your personal posts often perform better than your sales posts"
+- "You tend to get stronger response from [post type]"
+- "Your content performs better when you vary between [types]"
+
+Important:
+- Always use soft language:
+  - "often"
+  - "tends to"
+  - "in your history"
+- Never present as guaranteed truth
+
+PART 6 — UX PRINCIPLES
+
+- Keep everything lightweight and non-technical
+- No dashboards or complex charts
+- Focus on clarity and usefulness
+- Make learning feel like guidance, not analytics
+
+GOAL
+
+Turn post types into a core feedback loop:
+- Generate → classify → evaluate → learn → recommend
+
+This should gradually improve content quality and user retention.
