@@ -143,7 +143,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   };
 
   return (
-    <aside className="w-[120px] bg-sidebar border-r border-border/60 flex flex-col h-screen shrink-0">
+    <aside className="w-60 bg-sidebar border-r border-border/60 flex flex-col h-screen shrink-0">
       {/* Logo */}
       <div className="px-4 py-3 border-b border-border/50 flex items-center gap-2">
         <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
