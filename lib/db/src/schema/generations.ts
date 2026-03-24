@@ -12,6 +12,7 @@ export const generationsTable = pgTable("generations", {
   outputs: jsonb("outputs")
     .$type<Array<{ type: string; index: number; content: string; language: string }>>()
     .notNull(),
+  postType: text("post_type"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

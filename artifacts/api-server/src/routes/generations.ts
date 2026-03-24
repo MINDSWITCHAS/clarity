@@ -5,6 +5,23 @@ import { requireAuth } from "../middleware/auth";
 
 const router: IRouter = Router();
 
+const POST_TYPE_RULES: Array<{ type: string; regex: RegExp }> = [
+  { type: "Case", regex: /\bcase\b|case study|kundecas|kundehistorie|customer story/i },
+  { type: "Sales", regex: /\btilbud\b|\bsalgstilbud\b|\boffer\b|\bkøb\b|\bbuy now\b|\bkampagne\b|\bcampaign\b|\bdiscount\b|\brabat\b/i },
+  { type: "Opinion", regex: /\bmin mening\b|\bholdning\b|\bopinion\b|\bsynes jeg\b|\bi think\b|\bi believe\b|\btror jeg\b|\bstandpoint\b/i },
+  { type: "Behind the scenes", regex: /bag kuliss|behind the scenes|\bhverdagen\b|\bdagligdag\b|\bbackstage\b/i },
+  { type: "Educational", regex: /\blær\b|\bhow to\b|\bguide\b|\btrin for trin\b|\bstep by step\b|\btutorial\b|\buddan\b|\bexplain\b|\bintroduc\b/i },
+  { type: "Personal", regex: /\bpersonlig\b|\bmin oplevelse\b|\bmy journey\b|\bmy story\b|\bpersonal experience\b|\bI realized\b|\bjeg lærte\b/i },
+  { type: "Offer / campaign", regex: /\btilbud\b|\bkampagne\b|\bpromotion\b|\blaunch\b|\bnye\b.*\b(produkt|service|feature)\b/i },
+];
+
+function classifyPostType(inputText: string): string {
+  for (const { type, regex } of POST_TYPE_RULES) {
+    if (regex.test(inputText)) return type;
+  }
+  return "Professional insight";
+}
+
 router.get("/generations", requireAuth, async (req, res) => {
   try {
     const rows = await db
@@ -23,14 +40,32 @@ router.get("/generations", requireAuth, async (req, res) => {
 router.post("/generations", requireAuth, async (req, res) => {
   try {
     const { projectId, projectName, inputText, language, outputs } = req.body;
+    const postType = classifyPostType(inputText ?? "");
     const [row] = await db
       .insert(generationsTable)
-      .values({ projectId, projectName, inputText, language, outputs, userId: req.user!.id })
+      .values({ projectId, projectName, inputText, language, outputs, userId: req.user!.id, postType })
       .returning();
     res.status(201).json(row);
   } catch (err) {
     console.error("[generations] POST error:", err);
     res.status(500).json({ error: "Failed to save generation" });
+  }
+});
+
+router.patch("/generations/:id", requireAuth, async (req, res) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid id" });
+    const { postType } = req.body as { postType: string };
+    if (!postType) return res.status(400).json({ error: "postType required" });
+    await db
+      .update(generationsTable)
+      .set({ postType })
+      .where(and(eq(generationsTable.id, id), eq(generationsTable.userId, req.user!.id)));
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[generations] PATCH error:", err);
+    res.status(500).json({ error: "Failed to update generation" });
   }
 });
 

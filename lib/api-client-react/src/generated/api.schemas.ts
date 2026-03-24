@@ -144,6 +144,7 @@ export interface Generation {
   inputText: string;
   language: string;
   outputs: GeneratedContentItem[];
+  postType?: string | null;
   createdAt: string;
 }
 

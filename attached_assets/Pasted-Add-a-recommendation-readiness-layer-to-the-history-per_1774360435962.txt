@@ -1,0 +1,121 @@
+Add a recommendation-readiness layer to the history/performance experience.
+
+GOAL
+Help users understand when the system has enough historical data to start giving useful content recommendations.
+
+PART 1 — RECOMMENDATION READINESS UI
+
+Add a compact progress component at the top of the history/performance area.
+
+Label:
+"Recommendation readiness"
+
+Progress logic:
+- Base readiness on the number of analyzed posts
+- Use 25 posts as the default threshold for recommendation readiness
+
+Suggested states:
+- 0–9 posts: early stage
+- 10–24 posts: building signal
+- 25+ posts: ready for pattern-based recommendations
+
+Display:
+- Show progress visually with a progress bar
+- Show current count clearly, e.g. "17 / 25 posts analyzed"
+- Keep the component visible and easy to understand
+
+Microcopy by state:
+
+Early stage:
+"We need a bit more history before we can start showing what tends to work best for you."
+
+Building signal:
+"We’re starting to see patterns in your content. A bit more history will improve the recommendations."
+
+Ready:
+"We now have enough history to start identifying useful patterns in your content."
+
+PART 2 — INFObOX
+
+Add a large info box to this component.
+
+Infobox content:
+
+Recommendation readiness
+
+This shows how much historical data we have to learn from your content.
+
+The system looks at patterns across your previous posts, such as:
+- post type
+- tone
+- length
+- variation
+- channel
+- market
+
+The goal is not to guess perfectly, but to identify tendencies over time.
+
+Recommendations become more useful when there is enough history.
+As a rule of thumb, we start to provide more reliable guidance when we have around 25 analyzed posts.
+
+Before that point, the system may still suggest patterns, but the signal is weaker.
+
+Important:
+Recommendations are based on patterns in your own history — not fixed truths.
+
+That means external factors can still affect performance, such as:
+- timing
+- seasonality
+- topic
+- audience behavior
+- visual quality of the post
+
+Because of that, the system should never present recommendations as guarantees.
+It should frame them as tendencies, such as:
+- "This often performs better in your history"
+- "You tend to get better response from..."
+- "Your content history suggests..."
+
+PART 3 — POST TYPE CLASSIFICATION
+
+Every post in history should have a post type.
+
+Behavior:
+- Automatically suggest a post type for each generated post
+- Let the user override and edit the type manually
+
+Examples of post types:
+- Personal
+- Professional insight
+- Sales
+- Case
+- Opinion
+- Behind the scenes
+- Educational
+- Offer / campaign
+
+The suggested type should feel helpful, not locked.
+
+PART 4 — FUTURE RECOMMENDATION BEHAVIOR
+
+When enough history exists, allow the system to generate recommendation-style insights such as:
+- "Your personal posts often perform better than your sales posts"
+- "Shorter posts seem to get stronger response in your history"
+- "You tend to get better results when you vary post types"
+
+Important:
+Use careful language.
+Do not present any recommendation as a certainty.
+
+Use phrasing like:
+- "seems to"
+- "often"
+- "in your history"
+- "tends to"
+
+UX REQUIREMENTS
+- Keep the readiness component simple and motivating
+- Do not make it look like a technical analytics dashboard
+- Make the infobox large and readable
+- Make the post type suggestion automatic, but editable
+- Keep the design aligned with the existing UI system
