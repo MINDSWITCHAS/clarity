@@ -1,4 +1,4 @@
-import { useState, createContext, useContext } from "react";
+import { useState, useMemo, createContext, useContext } from "react";
 import { GeneratedContentItem } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
@@ -27,6 +27,7 @@ import {
   MessageSquare,
   Camera,
   GraduationCap,
+  Sparkles,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx, type ClassValue } from "clsx";
@@ -41,14 +42,14 @@ const useRestricted = () => useContext(RestrictedCtx);
 
 type RcStrings = {
   copy: string; copied: string; copyAll: string; copiedAll: string;
-  copyBrief: string; visualBrief: string; hookOptions: string;
+  copyBrief: string; visualBrief: string; hookOptions: string; hookRecommended: string;
   linkedInAngles: string; anglesSubtitle: string; angleDescriptions: string[];
   restrictedMessage: string; upgrade: string; variation: string;
   shortVersion: string; presentation: string; contentPackSubtitle: string;
 };
 const RcI18nCtx = createContext<RcStrings>({
   copy: "Copy", copied: "Copied", copyAll: "Copy all", copiedAll: "Copied!",
-  copyBrief: "Copy brief", visualBrief: "Visual brief", hookOptions: "Hook options",
+  copyBrief: "Copy brief", visualBrief: "Visual brief", hookOptions: "Hook options", hookRecommended: "Tends to work for you",
   linkedInAngles: "3 LinkedIn Angles", anglesSubtitle: "Post · Short version · Slides · Visual brief",
   angleDescriptions: ["Insight-based", "Contrarian", "Practical"],
   restrictedMessage: "Upgrade to see all content and enable copy", upgrade: "Upgrade", variation: "Variation",
@@ -241,11 +242,13 @@ function HookRow({
   hook,
   index,
   selected,
+  isRecommended,
   onSelect,
 }: {
   hook: TypedHook;
   index: number;
   selected: boolean;
+  isRecommended?: boolean;
   onSelect: () => void;
 }) {
   const isRestricted = useRestricted();
@@ -270,21 +273,32 @@ function HookRow({
           ? "bg-primary/5 border border-primary/25 ring-1 ring-primary/15"
           : copied
           ? "bg-success-muted border border-success-border/60"
+          : isRecommended
+          ? "bg-emerald-50/40 border border-emerald-200/60 hover:bg-emerald-50/70 hover:border-emerald-300/70"
           : "bg-card/60 border border-border/60 hover:bg-upgrade-muted/30 hover:border-upgrade-border/50 active:scale-[0.99]",
         isRestricted && "cursor-default opacity-60"
       )}
     >
-      {TypeIcon && hook.type && (
-        <div className={cn(
-          "flex items-center gap-1 transition-colors",
-          selected ? "text-primary/70" : copied ? "text-success" : "text-muted-foreground/50 group-hover/hook:text-muted-foreground/70"
-        )}>
-          <TypeIcon className="w-3 h-3 shrink-0" />
-          <span className="text-[10px] font-semibold uppercase tracking-wide leading-none">
-            {hook.type}
+      {/* Type label row with optional recommendation tag */}
+      <div className="flex items-center justify-between gap-1">
+        {TypeIcon && hook.type ? (
+          <div className={cn(
+            "flex items-center gap-1 transition-colors",
+            selected ? "text-primary/70" : copied ? "text-success" : isRecommended ? "text-emerald-600/80" : "text-muted-foreground/50 group-hover/hook:text-muted-foreground/70"
+          )}>
+            <TypeIcon className="w-3 h-3 shrink-0" />
+            <span className="text-[10px] font-semibold uppercase tracking-wide leading-none">
+              {hook.type}
+            </span>
+          </div>
+        ) : <div />}
+        {isRecommended && !selected && !copied && (
+          <span className="flex items-center gap-0.5 text-[9px] font-semibold text-emerald-600 uppercase tracking-wide shrink-0">
+            <Sparkles className="w-2.5 h-2.5 shrink-0" />
+            {rc.hookRecommended}
           </span>
-        </div>
-      )}
+        )}
+      </div>
       <div className="flex items-start gap-3">
         <span className={cn(
           "mt-0.5 shrink-0 w-4 h-4 rounded border-2 flex items-center justify-center transition-all",
@@ -935,11 +949,12 @@ export interface ResultCardProps {
   showLanguage?: boolean;
   onAdjust?: (percent: number) => Promise<void>;
   isAdjusting?: boolean;
+  postTypeScores?: Record<string, number>;
 }
 
 // ─── StandardResultCard ───────────────────────────────────────────────────────
 
-function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
+function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t, locale } = useI18n();
@@ -953,6 +968,23 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
   const { text, hooks, brief } = parseContent(item.content);
   const [hooksExpanded, setHooksExpanded] = useState(true);
   const [selectedHookIdx, setSelectedHookIdx] = useState<number | null>(null);
+
+  // Sort hooks by post type performance score (descending); stable order preserved for ties
+  const sortedHooks = useMemo(() => {
+    if (!hooks) return null;
+    const hasScores = postTypeScores && Object.keys(postTypeScores).length > 0;
+    if (!hasScores) return hooks;
+    return [...hooks].sort((a, b) => {
+      const scoreA = postTypeScores![a.type] ?? 0;
+      const scoreB = postTypeScores![b.type] ?? 0;
+      return scoreB - scoreA;
+    });
+  }, [hooks, postTypeScores]);
+
+  // The top hook gets a "recommended" badge only if it has a meaningfully positive score
+  const topHookType = sortedHooks?.[0]?.type ?? "";
+  const topScore = postTypeScores?.[topHookType] ?? null;
+  const showTopRecommended = topScore !== null && topScore > 0.4;
 
   const handleCopy = () => {
     if (isRestricted) return;
@@ -1054,12 +1086,13 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
                 className="overflow-hidden"
               >
                 <div className="px-3 py-2 grid grid-cols-2 gap-1.5 bg-upgrade-muted/20">
-                  {hooks.slice(0, 4).map((hook, i) => (
+                  {(sortedHooks ?? []).slice(0, 4).map((hook, i) => (
                     <HookRow
-                      key={i}
+                      key={`${hook.type}-${i}`}
                       hook={hook}
                       index={i}
                       selected={selectedHookIdx === i}
+                      isRecommended={i === 0 && showTopRecommended}
                       onSelect={() => setSelectedHookIdx(i === selectedHookIdx ? null : i)}
                     />
                   ))}
@@ -1171,7 +1204,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
 
 // ─── ResultCard (dispatcher) ──────────────────────────────────────────────────
 
-export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
+export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores }: ResultCardProps) {
   const { user } = useAuth();
   const { t } = useI18n();
   const tier = user?.tier ?? "trial";
@@ -1181,7 +1214,7 @@ export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, is
     ? <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />
     : item.type === "linkedin_angles"
     ? <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />
-    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />;
+    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} postTypeScores={postTypeScores} />;
 
   return (
     <RestrictedCtx.Provider value={isRestricted}>

@@ -1,6 +1,7 @@
 import {
   useGenerateContent,
   useCreateGeneration,
+  useListGenerations,
   GenerateContentBodyCtaPreset,
   GeneratedContentItem,
   ContentOutputRequest,
@@ -96,6 +97,27 @@ export default function Home() {
   const activeProject = projects?.find((p) => p.id === activeProjectId) ?? null;
   const generateMutation = useGenerateContent();
   const createGenerationMutation = useCreateGeneration();
+
+  // Compute post type performance scores from history for hook ordering
+  const { data: generationsHistory } = useListGenerations();
+  const postTypeScores = useMemo(() => {
+    if (!generationsHistory) return {};
+    const acc: Record<string, { sum: number; count: number }> = {};
+    for (const gen of generationsHistory) {
+      const pt = gen.postType;
+      const sig = gen.performanceSignal;
+      if (!pt || !sig) continue;
+      if (!acc[pt]) acc[pt] = { sum: 0, count: 0 };
+      acc[pt].sum += sig === "overperformer" ? 2 : sig === "underperformer" ? -1 : 0;
+      acc[pt].count++;
+    }
+    // Only return scores for types with ≥2 evaluated posts (avoid noise from single data points)
+    return Object.fromEntries(
+      Object.entries(acc)
+        .filter(([, { count }]) => count >= 2)
+        .map(([pt, { sum, count }]) => [pt, sum / count])
+    );
+  }, [generationsHistory]);
 
   // ── Quick Start ─────────────────────────────────────────────────────────────
   const { isInitializing, justInitialized } = useQuickStart({
@@ -664,6 +686,7 @@ export default function Home() {
                                       showLanguage={false}
                                       onAdjust={(percent) => handleAdjust(item, percent)}
                                       isAdjusting={adjustingKey === `${item.language}-${item.type}-${item.index}`}
+                                      postTypeScores={postTypeScores}
                                     />
                                   </div>
                                 ))}

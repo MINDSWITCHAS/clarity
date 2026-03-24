@@ -1,0 +1,256 @@
+Redesign the history view so it becomes a lightweight learning surface instead of just a list of old posts.
+
+GOAL
+
+Turn history into a feedback loop:
+post → classify → evaluate → learn → recommend
+
+Keep the first version simple, useful, and easy to scan.
+Do not build a heavy analytics dashboard.
+
+PART 1 — HISTORY LAYOUT
+
+Use the full available width of the content area for the history view.
+
+Requirements:
+- The history view should no longer feel narrow or compressed
+- Match the width of the main content container
+- Use a clean card-based layout
+- Keep spacing generous and readable
+
+Each history card should show:
+- channel
+- language
+- post type
+- performance status
+- date
+- short preview of the post
+
+PART 2 — POST TYPE
+
+Every post must have a post type.
+
+Post types:
+- Personal
+- Professional insight
+- Sales
+- Case
+- Opinion
+- Educational
+- Behind the scenes
+
+Behavior:
+- Automatically suggest a post type for each generated post
+- Let the user override it at any time
+- Store the final post type as part of the post record
+
+UI:
+- Show post type as a small clickable badge on each history card
+- Use icon + label
+- Keep icons simple and consistent
+- No color coding by type
+
+PART 3 — PERFORMANCE STATUS
+
+Each post must support a simple performance evaluation.
+
+Options:
+- Underperformer
+- Performs as expected
+- Overperformer
+
+Behavior:
+- User selects one of the three directly on the history card
+- Save automatically on click
+- No submit button
+- User can change it later
+- Always update the existing value, never create duplicates
+
+UI:
+- Show the selected status as a subtle badge or segmented control
+- Keep it visible but not dominant
+- Do not use red/yellow/green traffic-light styling
+
+PART 4 — RECOMMENDATION READINESS
+
+Add a compact readiness component at the top of the history view.
+
+Label:
+"Recommendation readiness"
+
+Logic:
+- Base readiness on number of analyzed posts
+- Use 25 posts as the default threshold
+
+States:
+- 0–9 posts → early stage
+- 10–24 posts → building signal
+- 25+ posts → ready
+
+Display:
+- Show a progress bar
+- Show current count, e.g. "17 / 25 posts analyzed"
+
+Microcopy:
+Early stage:
+"We need a bit more history before we can start showing what tends to work best for you."
+
+Building signal:
+"We’re starting to see patterns in your content. A bit more history will improve the recommendations."
+
+Ready:
+"We now have enough history to start identifying useful patterns in your content."
+
+PART 5 — INSIGHT AREA
+
+When enough data exists, show lightweight recommendation insights above the history cards.
+
+Examples:
+- "Your personal posts often perform better than your sales posts"
+- "You tend to get stronger response from professional insight posts"
+- "You often get better results when you vary your post types"
+
+Rules:
+- Always use soft language
+- Never present anything as guaranteed truth
+- Only show insights when there is enough historical signal
+
+Use phrases like:
+- "often"
+- "tends to"
+- "in your history"
+- "seems to"
+
+PART 6 — NEXT-STEP GUIDANCE
+
+Use the learning layer to suggest what kind of post to make next.
+
+Examples:
+- "You’ve mostly posted Personal content — try a Professional insight next"
+- "Your Personal posts tend to perform better — consider doing another one"
+- "You haven’t posted a Case in a while — this could be a good time"
+
+UI:
+- Show this as a subtle recommendation block near the generator entry point
+- Make it feel helpful, not controlling
+- User can ignore it
+
+PART 7 — INFOBOXES
+
+Add working info icons with centered infoboxes for:
+- Recommendation readiness
+- Performance status
+- Post type
+
+Use the existing info icon system:
+- circle with lowercase "i"
+- same style everywhere
+- clickable
+- same modal component everywhere
+
+Infobox requirements:
+- centered modal
+- no internal scrolling
+- expand naturally to fit content
+- generous padding
+- same typography and spacing as the rest of the info system
+
+Infobox content for Recommendation readiness:
+
+Recommendation readiness
+
+This shows how much historical data we have to learn from your content.
+
+The system looks at patterns across your previous posts, such as:
+- post type
+- tone
+- length
+- variation
+- channel
+- market
+
+The goal is not to guess perfectly, but to identify tendencies over time.
+
+Recommendations become more useful when there is enough history.
+As a rule of thumb, we start to provide more reliable guidance when we have around 25 analyzed posts.
+
+Before that point, the system may still suggest patterns, but the signal is weaker.
+
+Important:
+Recommendations are based on patterns in your own history — not fixed truths.
+
+That means external factors can still affect performance, such as:
+- timing
+- seasonality
+- topic
+- audience behavior
+- visual quality of the post
+
+Because of that, the system should never present recommendations as guarantees.
+It should frame them as tendencies, such as:
+- "This often performs better in your history"
+- "You tend to get better response from..."
+- "Your content history suggests..."
+
+Infobox content for Performance status:
+
+Performance status
+
+Here you mark how the post performed after it was published.
+
+This is a simple signal that helps the system learn over time.
+
+Use:
+- Underperformer
+- Performs as expected
+- Overperformer
+
+This is not meant to be perfect analytics.
+It is a lightweight way to tell the system what worked better or worse than expected.
+
+Over time, these signals help improve future recommendations.
+
+Infobox content for Post type:
+
+Post type
+
+Each post is assigned a content type.
+
+This helps the system understand what kind of content you create and what tends to work best in your history.
+
+Examples of post types:
+- Personal
+- Professional insight
+- Sales
+- Case
+- Opinion
+- Educational
+- Behind the scenes
+
+The system suggests a type automatically, but you can always change it.
+
+PART 8 — DATA MODEL
+
+Store and update at minimum:
+- post_id
+- role_id
+- channel
+- language
+- post_type
+- performance_status
+- created_at
+- updated_at
+
+Recommendation readiness should be calculated from posts that have enough structured data to be useful for learning.
+
+PART 9 — UX PRINCIPLES
+
+- Keep the experience simple and motivating
+- Do not make it feel like a reporting tool
+- Keep everything readable and lightweight
+- Make the history page useful at a glance
+- Let the system gradually become smarter as more data is added
+
+FINAL GOAL
+
+Transform history from passive archive into an active learning surface that helps users understand what works and what to do next.
