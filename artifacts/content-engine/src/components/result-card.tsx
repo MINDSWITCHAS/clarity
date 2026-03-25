@@ -46,6 +46,8 @@ type RcStrings = {
   linkedInAngles: string; anglesSubtitle: string; angleDescriptions: string[];
   restrictedMessage: string; upgrade: string; variation: string;
   shortVersion: string; presentation: string; contentPackSubtitle: string;
+  briefLabels: Record<string, string>;
+  postTypeLabels: Record<string, string>;
 };
 const RcI18nCtx = createContext<RcStrings>({
   copy: "Copy", copied: "Copied", copyAll: "Copy all", copiedAll: "Copied!",
@@ -54,6 +56,8 @@ const RcI18nCtx = createContext<RcStrings>({
   angleDescriptions: ["Insight-based", "Contrarian", "Practical"],
   restrictedMessage: "Upgrade to see all content and enable copy", upgrade: "Upgrade", variation: "Variation",
   shortVersion: "Short version", presentation: "Presentation", contentPackSubtitle: "Carousel · Post text · Short text · Visual look",
+  briefLabels: { Style: "Style", Colors: "Colors", Typography: "Type", Layout: "Layout", "Visual elements": "Visuals", Mood: "Mood" },
+  postTypeLabels: { Personal: "Personal", "Professional insight": "Professional insight", Sales: "Sales", Case: "Case", Opinion: "Opinion", "Behind the scenes": "Behind the scenes", Educational: "Educational", "Offer / campaign": "Offer / campaign" },
 });
 const useRcI18n = () => useContext(RcI18nCtx);
 
@@ -83,11 +87,6 @@ const TYPE_CONFIG = {
   presentation_outline: { label: "Presentation", icon: Presentation, color: "text-violet-400", bg: "bg-violet-500/10" },
   content_pack: { label: "Content Pack", icon: Package2, color: "text-primary", bg: "bg-primary/10" },
   linkedin_angles: { label: "3 Angles", icon: Layers, color: "text-[#0A66C2]", bg: "bg-[#0A66C2]/10" },
-};
-
-const BRIEF_LABELS: Record<string, string> = {
-  Style: "Style", Colors: "Colors", Typography: "Type",
-  Layout: "Layout", "Visual elements": "Visuals", Mood: "Mood",
 };
 
 const BRIEF_SEPARATOR_RE = /\n?---\n+VISUAL BRIEF:\n/;
@@ -288,7 +287,7 @@ function HookRow({
           )}>
             <TypeIcon className="w-3 h-3 shrink-0" />
             <span className="text-[10px] font-semibold uppercase tracking-wide leading-none">
-              {hook.type}
+              {rc.postTypeLabels[hook.type] ?? hook.type}
             </span>
           </div>
         ) : <div />}
@@ -380,7 +379,7 @@ function VisualBriefPanel({ raw }: { raw: string }) {
               {lines.map(({ key, value }) => (
                 <div key={key} className="min-w-0">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-0.5">
-                    {BRIEF_LABELS[key] ?? key}
+                    {rc.briefLabels[key] ?? key}
                   </p>
                   <p className="text-xs text-foreground/75 leading-snug">{value}</p>
                 </div>
@@ -1068,7 +1067,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
                     const SelIcon = POST_TYPE_ICONS[hooks[selectedHookIdx!].type];
                     return SelIcon ? <SelIcon className="w-2.5 h-2.5 shrink-0" /> : null;
                   })()}
-                  {hooks[selectedHookIdx].type}
+                  {rc.postTypeLabels[hooks[selectedHookIdx].type] ?? hooks[selectedHookIdx].type}
                 </span>
               )}
             </div>
@@ -1160,7 +1159,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
                   {brief.map(({ key, value }) => (
                     <div key={key} className="min-w-0">
                       <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-0.5">
-                        {BRIEF_LABELS[key] ?? key}
+                        {rc.briefLabels[key] ?? key}
                       </p>
                       <p className="text-xs text-foreground/75 leading-snug">{value}</p>
                     </div>

@@ -485,6 +485,20 @@ export const translations = {
       shortVersion: "Short version",
       presentation: "Presentation",
       contentPackSubtitle: "Carousel · Post text · Short text · Visual look",
+      briefLabels: {
+        Style: "Style", Colors: "Colors", Typography: "Type",
+        Layout: "Layout", "Visual elements": "Visuals", Mood: "Mood",
+      } as Record<string, string>,
+      postTypeLabels: {
+        Personal: "Personal",
+        "Professional insight": "Professional insight",
+        Sales: "Sales",
+        Case: "Case",
+        Opinion: "Opinion",
+        "Behind the scenes": "Behind the scenes",
+        Educational: "Educational",
+        "Offer / campaign": "Offer / campaign",
+      } as Record<string, string>,
     },
     lengthAdjuster: {
       title: "Adjust length",
@@ -1653,6 +1667,20 @@ export const translations = {
       shortVersion: "Kort version",
       presentation: "Præsentation",
       contentPackSubtitle: "Carousel · Posttekst · Kort tekst · Visuelt look",
+      briefLabels: {
+        Style: "Stil", Colors: "Farver", Typography: "Skrifttype",
+        Layout: "Layout", "Visual elements": "Visuelle elementer", Mood: "Stemning",
+      } as Record<string, string>,
+      postTypeLabels: {
+        Personal: "Personlig",
+        "Professional insight": "Faglig indsigt",
+        Sales: "Salg",
+        Case: "Case",
+        Opinion: "Holdning",
+        "Behind the scenes": "Bag kulisserne",
+        Educational: "Guide / uddannelse",
+        "Offer / campaign": "Tilbud / kampagne",
+      } as Record<string, string>,
     },
     lengthAdjuster: {
       title: "Tilpas længde",
