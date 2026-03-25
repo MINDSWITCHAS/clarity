@@ -81,10 +81,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange }: 
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-52">
                   <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col gap-0.5">
-                      <span className="text-[11px] font-semibold text-foreground truncate">{user.email}</span>
-                      <span className="text-[11px] text-muted-foreground capitalize">{tierLabel}</span>
-                    </div>
+                    <span className="text-[11px] text-muted-foreground capitalize">{tierLabel}</span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={() => setProfileOpen(true)}>
