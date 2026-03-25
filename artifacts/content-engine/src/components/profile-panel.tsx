@@ -123,7 +123,7 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -24 }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="fixed left-56 top-0 bottom-0 z-50 w-[28rem] max-w-[calc(100vw-14rem)] bg-card border-r border-border shadow-2xl flex flex-col"
+            className="fixed left-56 top-0 bottom-0 z-50 w-[36rem] max-w-[calc(100vw-14rem)] bg-card border-r border-border shadow-2xl flex flex-col"
           >
             {/* Header */}
             <div className="px-5 py-4 border-b border-border/50 flex items-center justify-between">
@@ -140,8 +140,8 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-5">
-              <div className="space-y-5">
+            <div className="flex-1 p-5">
+              <div className="grid grid-cols-2 gap-5 h-full">
 
                 <Section icon={Mail} label={tp.accountInfo}>
                   <div className="bg-muted/40 rounded-xl px-4 py-1">
