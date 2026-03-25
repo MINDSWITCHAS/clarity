@@ -1,4 +1,4 @@
-import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -28,9 +28,15 @@ function AppRoutes() {
   const hasResetToken = searchParams.has("reset");
   const hasVerifyToken = searchParams.has("verify");
 
-  const isDashboard = location === "/dashboard";
+  const isPublicLanding = location === "/" || location === "/home";
+  const isAuthRoute = location === "/auth";
+  const isLegacyDashboard = location === "/dashboard";
 
-  if (isDashboard) {
+  if (isLegacyDashboard) {
+    return <Redirect to="/" />;
+  }
+
+  if (isPublicLanding) {
     return <Dashboard />;
   }
 
@@ -42,14 +48,20 @@ function AppRoutes() {
     );
   }
 
-  if (!user || hasResetToken || hasVerifyToken) {
+  if (isAuthRoute || hasResetToken || hasVerifyToken) {
+    if (user && !hasResetToken && !hasVerifyToken) {
+      return <Redirect to="/app" />;
+    }
+    return <AuthPage />;
+  }
+
+  if (!user) {
     return <AuthPage />;
   }
 
   return (
     <Switch>
-      <Route path="/" component={Home} />
-      <Route path="/dashboard" component={Dashboard} />
+      <Route path="/app" component={Home} />
       <Route component={NotFound} />
     </Switch>
   );

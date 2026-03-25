@@ -58,7 +58,7 @@ export default function Dashboard() {
           {d.heroSubheading}
         </p>
         <button
-          onClick={() => navigate(user ? "/" : "/auth")}
+          onClick={() => navigate(user ? "/app" : "/auth")}
           className="mt-8 rounded-xl px-8 py-3 text-base font-semibold text-white shadow-lg transition-all hover:scale-[1.02] hover:shadow-xl active:scale-[0.98]"
           style={{ backgroundColor: "#4C6FFF" }}
         >
