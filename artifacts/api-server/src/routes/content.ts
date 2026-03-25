@@ -604,7 +604,7 @@ VISUAL BRIEF:
 • Visual elements: [ét kort udtryk]
 • Mood: [ét kort udtryk]
 
-The visual brief must reflect this brand's specific identity and the tone of the content above. Write it in English regardless of content language. Be concrete and Canva-ready — no vague advice.
+Det visuelle brief skal afspejle dette brands specifikke identitet og tonen i indholdet ovenfor. Skriv det på dansk. Vær konkret og Canva-klar — ingen vage råd. Hver linje er kun én kort sætning.
 
 DESIGN PRIORITY: The brand's Design Guidelines (stated in the system prompt under "on- and off-brand" / "Hvad der er på- og off-brand") are the SOLE source of truth for all design decisions — colors, typography, style, mood. They override any visual cues from source material, uploaded files, or websites. If specific colors (e.g. hex codes) are stated in the guidelines, use them exactly. The website may be outdated — the Design Guidelines are not.`
       : `
