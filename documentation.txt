@@ -1,0 +1,654 @@
+================================================================================
+                    CLARITY - PROJECT DOCUMENTATION
+                 Brand Content Generation SaaS Platform
+================================================================================
+
+PROJECT OVERVIEW
+================================================================================
+
+CORE IDEA:
+Clarity is a full-stack SaaS application designed to help businesses and content 
+creators generate high-quality brand content for multiple social media platforms 
+and presentations. The app leverages AI to create tailored content that matches 
+a brand's voice, audience, and guidelines.
+
+WORKING MECHANISM:
+1. Users create projects with brand identity details (tone, audience, guidelines, CTA style)
+2. Users input content ideas or topics
+3. The AI generates multiple content variations across channels:
+   - LinkedIn Posts
+   - X (Twitter) Posts
+   - Instagram Captions
+   - Facebook Posts
+   - Presentation Outlines
+   - Content Packs (bundled content)
+   - LinkedIn Angles (multiple perspectives on same topic)
+4. Users can rate generated content (Overperformer/Underperformer/Normal)
+5. The system learns from ratings and provides insights and recommendations
+6. Users can export content directly to Word documents
+7. Analytics track performance patterns and recommendations
+
+KEY FEATURES:
+- Multi-channel content generation (5+ social platforms)
+- Project-based organization with brand identity management
+- Performance signal tracking (ratings influence recommendations)
+- Development analytics dashboard (progress, readiness, insights)
+- Trial tier system with upgrade paths via Stripe
+- Danish-first UI with English language toggle
+- Email notifications via Resend
+- JWT-based authentication with email verification
+- Responsive design optimized for 1440px layout
+
+================================================================================
+TECH STACK
+================================================================================
+
+FRONTEND (Content Engine):
+- React 18+ (UI framework)
+- Vite (build tool & dev server)
+- TypeScript (type safety)
+- Tailwind CSS (styling, custom brand color #4C6FFF)
+- Radix UI (component primitives)
+- React Hook Form + Zod (forms & validation)
+- TanStack React Query (data fetching & caching)
+- Wouter (lightweight client-side routing)
+- Framer Motion (animations)
+- Recharts (data visualization)
+- Lucide React (icons)
+- Sonner (toast notifications)
+- DM Sans font (15px baseline)
+
+BACKEND (API Server):
+- Express.js 5 (HTTP server)
+- Node.js with TypeScript (tsx runner)
+- PostgreSQL 15+ (relational database)
+- Drizzle ORM (type-safe database queries)
+- JWT (authentication via jsonwebtoken)
+- bcryptjs (password hashing)
+- Stripe SDK (payment processing)
+- Resend (email service)
+- Multer (file uploads)
+- pdf-parse (PDF processing)
+- OpenAI API integration (content generation)
+
+DATABASE:
+- PostgreSQL with Drizzle ORM
+- Tables: users, projects, generations, feature-priorities, promo-codes, etc.
+- Migrations managed via Drizzle Push
+
+INFRASTRUCTURE:
+- pnpm monorepo (workspace management)
+- Git version control
+- Environment variables for secrets (API keys, database URL, Stripe keys)
+
+INTEGRATIONS:
+- OpenAI GPT (content generation engine)
+- Stripe (subscription billing & webhooks)
+- Resend (email delivery)
+
+================================================================================
+PROJECT ARCHITECTURE
+================================================================================
+
+ROOT DIRECTORY STRUCTURE:
+```
+/home/runner/workspace/
+├── artifacts/                   # Artifact services (registered apps)
+│   ├── content-engine/          # Main React SPA web app
+│   ├── api-server/              # Express.js backend API
+│   └── mockup-sandbox/          # Component preview server (Storybook-like)
+├── lib/                         # Shared libraries (monorepo packages)
+│   ├── db/                      # Database schema & migrations
+│   ├── api-client-react/        # React hooks for API calls
+│   ├── api-zod/                 # Zod validation schemas (generated)
+│   ├── api-spec/                # OpenAPI specification
+│   └── integrations-openai-ai-server/  # OpenAI integration
+├── scripts/                     # Build & deployment scripts
+├── package.json                 # Root workspace config
+├── tsconfig.json                # TypeScript base config
+└── documentation.txt            # This file
+
+================================================================================
+ARTIFACTS (Services)
+================================================================================
+
+1. CONTENT-ENGINE (Web Application)
+   Location: /artifacts/content-engine/
+   Type: React + Vite SPA
+   Port: 18298 (development)
+   
+   Structure:
+   - src/
+     ├── pages/
+     │   ├── home.tsx          # Main application page (3-panel layout + history)
+     │   ├── auth-page.tsx     # Login, signup, password reset flows
+     │   └── not-found.tsx     # 404 page
+     ├── components/           # React components (100+ UI & feature components)
+     │   ├── ui/               # Primitive components (from Radix UI)
+     │   ├── sidebar.tsx       # Left navigation & project selector
+     │   ├── generator-form.tsx  # Content generation input form
+     │   ├── result-card.tsx   # Display single generated content item
+     │   ├── history-panel.tsx # View past generations with ratings
+     │   ├── history-bottom-panels.tsx  # Analytics panels (Development/Readiness/Insights)
+     │   ├── insights-column.tsx  # Detailed insights view
+     │   ├── billing-panel.tsx # Stripe subscription management
+     │   ├── onboarding-modal.tsx  # First-time user onboarding
+     │   ├── export-button.tsx # Export to Word document (.docx)
+     │   ├── feature-priority-modal.tsx  # Feature prioritization UI
+     │   ├── project-dialog.tsx  # Create/edit brand projects
+     │   └── ...               # 70+ more components
+     ├── hooks/                # Custom React hooks
+     │   ├── use-auth.tsx      # Authentication state & JWT handling
+     │   ├── use-local-storage.tsx  # Persistent local state
+     │   ├── use-toast.tsx     # Toast notification hook
+     │   └── use-quick-start.tsx  # Onboarding progress tracking
+     ├── i18n/                 # Internationalization
+     │   ├── context.tsx       # I18n provider & context
+     │   ├── use-i18n.tsx      # useI18n hook
+     │   └── translations.ts   # DA/EN translations (1000+ strings)
+     ├── lib/                  # Utility libraries
+     │   └── cn.ts             # CSS class merging utility
+     ├── utils/                # Utility functions
+     └── index.css             # Global Tailwind CSS
+
+   KEY PAGES:
+   - / (home) — Main dashboard with generator form, results, sidebar, analytics
+   - /auth (auth-page) — Login, signup, password reset, email verification
+
+   STYLING:
+   - Tailwind CSS with custom colors
+   - Design tokens: --brand: 228 100% 65% (#4C6FFF)
+   - Max layout width: 1440px
+   - Responsive for desktop (mobile support planned)
+   - Dark theme with light accent colors
+
+   AUTHENTICATION FLOW:
+   - Sign up: email + password → verification email
+   - Login: email + password → JWT cookie (credentials: include)
+   - Password reset: email token → new password
+   - Protected routes: redirect to auth-page if not logged in
+
+2. API SERVER (Backend)
+   Location: /artifacts/api-server/
+   Type: Express.js REST API
+   Port: 8080 (development)
+   
+   Structure:
+   - src/
+     ├── index.ts              # Entry point & server setup
+     ├── app.ts                # Express app configuration
+     ├── middleware/           # Express middleware
+     ├── middlewares/          # Additional middleware
+     ├── routes/               # API endpoint implementations
+     │   ├── auth.ts           # Auth endpoints (login, signup, password reset, verify)
+     │   ├── content.ts        # Content generation endpoint (main feature)
+     │   ├── generations.ts    # List/rate past generations, performance signals
+     │   ├── projects.ts       # Create/list/update brand projects
+     │   ├── account.ts        # User profile & account settings
+     │   ├── billing.ts        # Subscription & trial status
+     │   ├── stripe-webhook.ts # Stripe event processing
+     │   ├── brand-identity.ts # Brand guidelines management
+     │   ├── files.ts          # File upload & processing
+     │   ├── promo.ts          # Promo code validation
+     │   ├── feature-priorities.ts  # Feature priority tracking
+     │   ├── transcribe.ts     # Audio transcription (via external API)
+     │   └── health.ts         # Health check endpoint
+     └── lib/
+         └── email.ts          # Resend email helper functions
+
+   KEY ENDPOINTS:
+   POST   /api/auth/signup              — User registration
+   POST   /api/auth/login               — User login (JWT)
+   POST   /api/auth/logout              — Clear auth cookie
+   POST   /api/auth/password-reset      — Initiate password reset
+   POST   /api/auth/verify-email        — Verify email token
+   POST   /api/content/generate         — Generate content (OpenAI)
+   POST   /api/generations              — Save generation to database
+   GET    /api/generations              — List user's generations
+   PATCH  /api/generations/:id          — Rate generation (performance signal)
+   POST   /api/projects                 — Create brand project
+   GET    /api/projects                 — List user's projects
+   PATCH  /api/projects/:id             — Update project
+   DELETE /api/projects/:id             — Delete project
+   GET    /api/account/profile          — Get user profile
+   PATCH  /api/account/profile          — Update user profile
+   GET    /api/billing/subscription     — Get subscription status
+   POST   /api/billing/create-checkout  — Create Stripe checkout
+   POST   /api/stripe-webhook           — Stripe webhook receiver
+   POST   /api/promo/validate           — Validate promo code
+   GET    /api/health                   — Health check
+
+   AUTHENTICATION:
+   - JWT stored in httpOnly cookie (path-based routing compatibility)
+   - Cookie name: "auth_token"
+   - Protected routes require valid JWT
+   - Password hashed with bcryptjs (salt rounds: 12)
+
+3. MOCKUP SANDBOX (Component Preview)
+   Location: /artifacts/mockup-sandbox/
+   Type: Design preview server
+   Port: 8081 (development)
+   Purpose: Storybook-like environment for component development
+
+================================================================================
+SHARED LIBRARIES (/lib)
+================================================================================
+
+1. @workspace/db (Database)
+   Location: /lib/db/
+   Purpose: Shared database schema & migrations
+   
+   Schema Tables:
+   - users            — User accounts, auth, subscription status
+   - projects         — Brand identity projects with guidelines
+   - generations      — Generated content items with ratings
+   - project-files    — Uploaded files for brand context
+   - password-reset-tokens  — Email password reset tokens
+   - promo-codes      — Promotional discount codes
+   - feature-priorities  — Feature voting/priority tracking
+   
+   Database Design:
+   - PostgreSQL with Drizzle ORM
+   - Type-safe schema with Zod validation
+   - Migrations via drizzle-kit push
+   - Timestamps (createdAt, updatedAt) on most tables
+
+2. @workspace/api-client-react (API Client)
+   Location: /lib/api-client-react/
+   Purpose: React hooks for API communication
+   
+   Exports:
+   - useAuth()              — Current user & login/logout
+   - useCreateGeneration()  — POST /api/generations
+   - useListGenerations()   — GET /api/generations
+   - useGenerateContent()   — POST /api/content/generate (OpenAI)
+   - useListProjects()      — GET /api/projects
+   - useCreateProject()     — POST /api/projects
+   - useUpdateProject()     — PATCH /api/projects/:id
+   - ... (20+ hooks total)
+   
+   Pattern: All hooks use TanStack React Query for caching & state
+
+3. @workspace/api-zod (Validation)
+   Location: /lib/api-zod/
+   Purpose: Zod schemas for API request/response validation
+   
+   Exports:
+   - Type definitions (generated from API spec)
+   - Request body schemas
+   - Response schemas
+   - Enum definitions (languages, post types, etc.)
+
+4. @workspace/api-spec (OpenAPI)
+   Location: /lib/api-spec/
+   Purpose: OpenAPI 3.0 specification
+   Used for: API documentation, client generation (via orval)
+
+5. @workspace/integrations-openai-ai-server (OpenAI)
+   Location: /lib/integrations-openai-ai-server/
+   Purpose: OpenAI GPT integration for content generation
+   Uses: OpenAI SDK for chat completions
+   Handles: Prompt engineering, response parsing, streaming (optional)
+
+================================================================================
+DATABASE SCHEMA
+================================================================================
+
+USERS TABLE:
+- id (serial, PK)
+- email (text, unique)
+- passwordHash (text)
+- createdAt (timestamp)
+- promoCode, promoDiscount, promoUnlocked (promo system)
+- subscriptionStatus (active, canceled, trialing, past_due)
+- subscriptionPlan (free, pro_monthly, pro_annual)
+- stripeCustomerId, stripeSubscriptionId (Stripe integration)
+- subscriptionCurrentPeriodEnd (subscription expiry)
+- emailVerified, emailVerificationToken, emailVerificationExpires (email verification)
+- bonusGenerations (trial/promo generations counter)
+
+PROJECTS TABLE:
+- id (serial, PK)
+- userId (FK to users)
+- name (text) — Project title
+- purpose (text) — What the brand does
+- toneOfVoice (text) — Brand voice/personality
+- audience (text) — Target audience description
+- brandGuidelines (text) — Brand rules & style
+- ctaStyle (text) — Call-to-action approach
+- markets (text) — Geographic markets (default: "dansk")
+- sourceWebsite, sourceLinkedin, sourceExtra (reference sources)
+- competitor1, competitor2 (competitive context)
+- inspiration1, inspiration2 (inspiration examples)
+- postingCadence (text) — Posting frequency
+- createdAt, updatedAt (timestamps)
+
+GENERATIONS TABLE:
+- id (serial, PK)
+- userId, projectId (FK to users/projects)
+- projectName (text snapshot of project name)
+- inputText (text) — User's content idea/input
+- language (text) — "danish" or "english"
+- outputs (jsonb) — Array of generated content:
+  [
+    {
+      type: "linkedin_post" | "x_post" | "instagram_caption" | etc.,
+      index: 0,
+      content: "Generated text",
+      language: "danish" | "english"
+    }
+  ]
+- postType (text) — Primary post type for this generation
+- performanceSignal (text) — "overperformer" | "underperformer" | null (user rating)
+- roleSlug (text) — Used role/persona (optional)
+- createdAt (timestamp)
+
+PROMO_CODES TABLE:
+- id (serial, PK)
+- code (text, unique) — Promo code
+- discountPercent (integer) — Discount %
+- isActive (boolean)
+- maxUses, currentUses (usage limits)
+- expiresAt (timestamp)
+
+PASSWORD_RESET_TOKENS TABLE:
+- token (text, PK)
+- userId (FK)
+- expiresAt (timestamp)
+
+FEATURE_PRIORITIES TABLE:
+- id (serial, PK)
+- userId (FK)
+- featureId (text)
+- score (integer) — User's priority vote
+- createdAt (timestamp)
+
+PROJECT_FILES TABLE:
+- id (serial, PK)
+- projectId (FK)
+- filename, mimeType (file metadata)
+- filePath (text) — Storage location
+- uploadedAt (timestamp)
+
+================================================================================
+API COMMUNICATION PATTERN
+================================================================================
+
+REQUEST FLOW:
+1. Frontend: useGenerateContent() hook called with input
+2. Frontend: TanStack React Query sends POST /api/content/generate
+3. Backend: Express receives request, validates JWT
+4. Backend: Extracts user ID from JWT payload
+5. Backend: Calls OpenAI API with user's brand context + input
+6. Backend: Returns generated content items (multiple channels)
+7. Frontend: React Query caches result, UI updates
+8. User can rate content → PATCH /api/generations/:id with performanceSignal
+
+AUTHENTICATION:
+- JWT stored in httpOnly cookie (name: "auth_token")
+- All API requests include credentials: "include"
+- Backend verifies JWT signature on protected routes
+- Invalid JWT → 401 Unauthorized → redirect to auth-page
+
+RESPONSE FORMAT (Example):
+{
+  "success": true,
+  "data": {
+    "id": 42,
+    "projectId": 1,
+    "inputText": "New product launch",
+    "language": "danish",
+    "outputs": [
+      {
+        "type": "linkedin_post",
+        "content": "Generated LinkedIn post text...",
+        "language": "danish"
+      },
+      {
+        "type": "x_post",
+        "content": "Generated tweet text...",
+        "language": "danish"
+      }
+    ]
+  }
+}
+
+================================================================================
+INTERNATIONALIZATION (I18N)
+================================================================================
+
+LANGUAGE SUPPORT:
+- Danish (da) — Primary/default language
+- English (en) — Secondary language
+
+IMPLEMENTATION:
+- Context-based I18n provider (no heavy library)
+- All UI strings in /src/i18n/translations.ts
+- Key structure:
+  {
+    "da": {
+      "common": { "save": "Gem", "cancel": "Annuller" },
+      "sidebar": { "newProject": "Nyt projekt" },
+      ...
+    },
+    "en": {
+      "common": { "save": "Save", "cancel": "Cancel" },
+      ...
+    }
+  }
+
+USAGE:
+const { t, locale, toggleLanguage } = useI18n()
+// t.sidebar.newProject → "Nyt projekt" (if locale is "da")
+// toggleLanguage() → switches to "en"
+
+PERSISTENT:
+- Language preference stored in localStorage ("clarity_language")
+- Restored on app reload
+
+================================================================================
+BILLING & SUBSCRIPTION
+================================================================================
+
+PLANS:
+1. Free Trial (7 days)
+   - Limited generations per month (e.g., 25)
+   - All channel access
+   - No payment required initially
+
+2. Pro Monthly ($29/month)
+   - Unlimited generations
+   - All features
+   - Stripe subscription
+
+3. Pro Annual ($290/year = ~$24/month)
+   - Unlimited generations
+   - 20% discount vs monthly
+   - Stripe subscription
+
+IMPLEMENTATION:
+- Stripe for payment processing
+- Webhook listener at POST /api/stripe-webhook
+- Stripe event handling: invoice.payment_succeeded, invoice.payment_failed, customer.subscription.updated
+- Promo codes reduce cost (via promoDiscount in users table)
+- Trial status tracked by subscriptionCurrentPeriodEnd timestamp
+- Generation quota enforced in /api/content/generate endpoint
+
+SUBSCRIPTION STATUS VALUES:
+- "free" — Trial period active
+- "active" — Active paid subscription
+- "trialing" — Trial period (before first payment)
+- "past_due" — Payment failed, retry pending
+- "canceled" — Subscription canceled
+
+================================================================================
+PERFORMANCE & ANALYTICS
+================================================================================
+
+USER ANALYTICS:
+- Development Panel: Shows progress, generated post count, rating percentage
+- Readiness Panel: Progress toward 25-generation recommendation threshold
+- Insights Panel: Top/bottom performing post types, recent activity timeline
+- All data cached & computed from generations history
+
+PERFORMANCE SIGNALS:
+Users rate each generation:
+- Overperformer: High engagement/quality post type
+- Underperformer: Low engagement/quality post type
+- None/Neutral: Standard performance (no rating)
+
+INSIGHTS DERIVED:
+- Which post types perform best for this brand
+- Recommendation readiness (25+ generations threshold)
+- Content patterns & trends
+- Channel effectiveness
+
+================================================================================
+DEPLOYMENT & ENVIRONMENT
+================================================================================
+
+ENVIRONMENT VARIABLES:
+Backend (.env or runtime):
+- DATABASE_URL        — PostgreSQL connection string
+- STRIPE_SECRET_KEY   — Stripe API key (sk_test_* or sk_live_*)
+- STRIPE_WEBHOOK_SECRET  — Stripe webhook signing key
+- RESEND_API_KEY      — Resend email API key
+- OPENAI_API_KEY      — OpenAI API key
+- PORT                — Server port (8080 for api-server)
+
+Frontend (.env.local):
+- VITE_API_BASE_URL   — Backend API base (e.g., http://localhost:8080)
+
+DEPLOYMENT NOTES:
+- Express.js requires PORT environment variable
+- Stripe key prefix checked at startup (test vs live mode)
+- All secrets should be secure/encrypted in production
+- Drizzle migrations must run before backend startup
+
+================================================================================
+DEVELOPMENT WORKFLOW
+================================================================================
+
+MONOREPO STRUCTURE:
+Commands run from root (/home/runner/workspace/):
+
+pnpm install               — Install all dependencies
+pnpm run build             — Build all packages & artifacts
+pnpm run typecheck         — TypeScript checking
+
+Per-artifact commands:
+pnpm --filter @workspace/content-engine run dev   — Start web app (Vite)
+pnpm --filter @workspace/api-server run dev       — Start backend (Express)
+pnpm --filter @workspace/mockup-sandbox run dev   — Start component preview
+
+DATABASE:
+pnpm --filter @workspace/db run push              — Migrate database
+pnpm --filter @workspace/db run studio            — Drizzle Studio (visual DB editor)
+
+LINT & FORMAT:
+pnpm prettier --write .                           — Format code
+
+GIT:
+Standard git workflow (commit, push, pull)
+Automated commit handling by Replit
+
+================================================================================
+KEY DESIGN DECISIONS
+================================================================================
+
+1. PATH-BASED ROUTING:
+   - Artifacts served via unique paths (/api, /, /mockup)
+   - Enables multiple services in single Replit instance
+   - Frontend uses BASE_URL for relative URLs (not root-relative /api/...)
+
+2. MONOREPO WITH PNPM:
+   - Single repository for all services & shared libs
+   - Faster development iteration
+   - Shared types & validation (api-zod)
+   - Easier refactoring across packages
+
+3. JWT IN HTTPONLY COOKIE:
+   - Secure against XSS (JavaScript can't access)
+   - Automatic inclusion in requests (credentials: include)
+   - Path-based routing compatible
+   - No localStorage for sensitive data
+
+4. CLIENT-SIDE I18N:
+   - No backend i18n overhead
+   - All translations shipped with frontend
+   - Fast language switching
+   - localStorage for persistence
+
+5. DRIZZLE ORM:
+   - Type-safe database queries
+   - Automatic schema inference
+   - Schema-as-source-of-truth
+   - Zero-cost abstractions
+
+6. TANSTACK REACT QUERY:
+   - Server state management
+   - Automatic caching & deduplication
+   - Background refetch & updates
+   - Network error handling
+
+================================================================================
+COMMON TASKS
+================================================================================
+
+ADD NEW API ENDPOINT:
+1. Create route file in /artifacts/api-server/src/routes/
+2. Export handler function(s)
+3. Import & register in /artifacts/api-server/src/app.ts
+4. Add Zod validation schema in /lib/api-zod/src/
+5. Create React hook in /lib/api-client-react/src/
+6. Update OpenAPI spec in /lib/api-spec/
+
+ADD NEW COMPONENT:
+1. Create .tsx file in /artifacts/content-engine/src/components/
+2. Export React component
+3. Use existing UI primitives from /components/ui/
+4. Style with Tailwind CSS (max-w-[1440px] for layout)
+5. Add i18n strings to /src/i18n/translations.ts if needed
+6. Import & use in page or parent component
+
+UPDATE DATABASE SCHEMA:
+1. Edit schema file in /lib/db/src/schema/
+2. Run: pnpm --filter @workspace/db run push
+3. Drizzle auto-generates migrations
+4. Update /lib/api-zod types if needed
+5. Regenerate client hooks (or manually update)
+
+================================================================================
+TROUBLESHOOTING
+================================================================================
+
+BLANK PREVIEW PANE:
+- Check workflow status (should be RUNNING)
+- Check browser console for errors
+- Verify dev server is listening on PORT
+- Hard refresh (Cmd+Shift+R) if cache issues
+
+JWT AUTHENTICATION FAILURES:
+- Check JWT cookie in dev tools (Application → Cookies)
+- Verify credentials: "include" in fetch calls
+- Check JWT expiry timestamp
+- Ensure CORS allows credentials
+
+DATABASE CONNECTION ERRORS:
+- Verify DATABASE_URL environment variable
+- Check PostgreSQL is running
+- Run migrations: pnpm --filter @workspace/db run push
+- Use Drizzle Studio for visual debugging
+
+OPENAI API RATE LIMITS:
+- Check OPENAI_API_KEY is valid
+- Monitor token usage in OpenAI dashboard
+- Implement request queuing if needed
+- Add exponential backoff for retries
+
+================================================================================
+END OF DOCUMENTATION
+================================================================================
+Version: 1.0
+Last Updated: March 25, 2026
+Project: CLARITY (Brand Content Generation SaaS)
