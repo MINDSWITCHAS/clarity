@@ -30,7 +30,8 @@ function computeTier(user: typeof usersTable.$inferSelect, generationsUsed: numb
 // ── Signup ─────────────────────────────────────────────────────────────────────
 
 router.post("/auth/signup", async (req, res): Promise<void> => {
-  const { email, password } = req.body ?? {};
+  const { email, password, locale } = req.body ?? {};
+  const emailLocale = locale === "en" ? "en" : "da";
   if (!email || !password) {
     res.status(400).json({ error: "Email and password are required" });
     return;
@@ -69,7 +70,7 @@ router.post("/auth/signup", async (req, res): Promise<void> => {
 
   // Send verification email (non-blocking — user gets the success response even if email fails)
   try {
-    await sendVerificationEmail(emailLower, plainToken);
+    await sendVerificationEmail(emailLower, plainToken, emailLocale);
   } catch (err) {
     console.error("Failed to send verification email during signup:", err);
   }
@@ -169,7 +170,8 @@ router.get("/auth/verify-email", async (req, res): Promise<void> => {
 // ── Resend verification ────────────────────────────────────────────────────────
 
 router.post("/auth/resend-verification", async (req, res): Promise<void> => {
-  const { email } = req.body ?? {};
+  const { email, locale } = req.body ?? {};
+  const emailLocale = locale === "en" ? "en" : "da";
   if (!email || typeof email !== "string") {
     res.status(400).json({ error: "Email is required" });
     return;
@@ -197,7 +199,7 @@ router.post("/auth/resend-verification", async (req, res): Promise<void> => {
       .where(eq(usersTable.id, user.id));
 
     try {
-      await sendVerificationEmail(emailLower, plainToken);
+      await sendVerificationEmail(emailLower, plainToken, emailLocale);
     } catch (err) {
       console.error("Failed to resend verification email:", err);
     }
@@ -209,7 +211,8 @@ router.post("/auth/resend-verification", async (req, res): Promise<void> => {
 // ── Forgot password ────────────────────────────────────────────────────────────
 
 router.post("/auth/forgot-password", async (req, res): Promise<void> => {
-  const { email } = req.body ?? {};
+  const { email, locale } = req.body ?? {};
+  const emailLocale = locale === "en" ? "en" : "da";
   if (!email || typeof email !== "string") {
     res.status(400).json({ error: "Email is required" });
     return;
@@ -243,7 +246,7 @@ router.post("/auth/forgot-password", async (req, res): Promise<void> => {
     console.log(`[DEV] Password reset link for ${emailLower}: ${resetUrl}`);
 
     try {
-      await sendPasswordResetEmail(emailLower, plainToken);
+      await sendPasswordResetEmail(emailLower, plainToken, emailLocale);
     } catch (err) {
       console.error("Failed to send password reset email (link logged above):", err);
     }

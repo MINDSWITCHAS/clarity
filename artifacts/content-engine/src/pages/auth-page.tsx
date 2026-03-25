@@ -25,7 +25,7 @@ function clearUrlParam(key: string) {
 
 export default function AuthPage() {
   const { login, signup, refreshUsage } = useAuth();
-  const { t } = useI18n();
+  const { t, locale, setLocale } = useI18n();
   const ta = t.auth;
 
   const resetToken = getUrlParam("reset");
@@ -96,7 +96,7 @@ export default function AuthPage() {
           localStorage.removeItem(REMEMBER_EMAIL_KEY);
         }
       } else if (mode === "signup") {
-        const result = await signup(email, password);
+        const result = await signup(email, password, locale);
         if (result.requiresVerification) {
           setMode("verify-sent");
         }
@@ -121,7 +121,7 @@ export default function AuthPage() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+        body: JSON.stringify({ email: email.trim().toLowerCase(), locale }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({})) as { error?: string };
@@ -171,7 +171,7 @@ export default function AuthPage() {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim().toLowerCase() }),
+        body: JSON.stringify({ email: email.trim().toLowerCase(), locale }),
       });
     } catch {
       // fail silently — user already sees "sent" state
@@ -191,7 +191,16 @@ export default function AuthPage() {
   const vp = ta.valueProp;
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10">
+    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10 relative">
+      <div className="absolute top-4 right-20">
+        <button
+          type="button"
+          onClick={() => setLocale(locale === "da" ? "en" : "da")}
+          className="rounded-lg border border-border/50 px-3 py-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+        >
+          {locale === "da" ? "EN" : "DA"}
+        </button>
+      </div>
       <div className={`w-full ${showValueProp ? "max-w-3xl flex flex-col sm:flex-row rounded-2xl overflow-hidden shadow-lg border border-border/40 bg-card" : "max-w-sm"}`}>
 
       {/* ── LEFT: Brand hero — split layout (sm+) ── */}

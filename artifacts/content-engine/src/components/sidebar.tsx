@@ -145,8 +145,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
     <aside className="w-full h-full bg-sidebar flex flex-col overflow-hidden">
       {/* Logo */}
       <div className="px-4 py-3 border-b border-border/50 flex items-center gap-2">
-        <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
-        <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground flex-1">CLARITY</span>
+        <a href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+          <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
+          <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
+        </a>
+        <div className="flex-1" />
         <div className="flex gap-1">
           {(["da", "en"] as Locale[]).map((l) => (
             <button

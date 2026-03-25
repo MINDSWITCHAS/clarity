@@ -18,9 +18,16 @@ function getAppUrl(): string {
   );
 }
 
-function baseTemplate(title: string, preheader: string, body: string): string {
+type Locale = "en" | "da";
+
+const footerText: Record<Locale, string> = {
+  da: "Du modtager denne email fra CLARITY. Hvis du ikke har oprettet en konto, kan du ignorere denne email.",
+  en: "You received this email from CLARITY. If you did not create an account, you can safely ignore this email.",
+};
+
+function baseTemplate(title: string, preheader: string, body: string, locale: Locale = "da"): string {
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="${locale}">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -60,7 +67,7 @@ function baseTemplate(title: string, preheader: string, body: string): string {
       ${body}
     </div>
     <div class="footer">
-      <p>Du modtager denne email fra CLARITY. Hvis du ikke har oprettet en konto, kan du ignorere denne email.</p>
+      <p>${footerText[locale]}</p>
     </div>
   </div>
 </div>
@@ -68,26 +75,74 @@ function baseTemplate(title: string, preheader: string, body: string): string {
 </html>`;
 }
 
-export async function sendPasswordResetEmail(to: string, token: string): Promise<void> {
-  const resetUrl = `${getAppUrl()}/auth?reset=${token}`;
-  const html = baseTemplate(
-    "Nulstil din adgangskode — CLARITY",
-    "Klik på linket herunder for at nulstille din adgangskode.",
-    `
+const resetEmailContent: Record<Locale, { subject: string; title: string; preheader: string; body: (url: string) => string }> = {
+  da: {
+    subject: "Nulstil din adgangskode",
+    title: "Nulstil din adgangskode — CLARITY",
+    preheader: "Klik på linket herunder for at nulstille din adgangskode.",
+    body: (resetUrl) => `
     <h1>Nulstil din adgangskode</h1>
     <p>Vi har modtaget en anmodning om at nulstille adgangskoden til din CLARITY-konto. Klik på knappen herunder for at vælge en ny adgangskode.</p>
     <a href="${resetUrl}" class="cta">Nulstil adgangskode</a>
     <p>Linket er gyldigt i <strong>1 time</strong>. Hvis du ikke har anmodet om dette, kan du ignorere denne email — din konto er sikker.</p>
     <div class="divider"></div>
     <p class="link-fallback">Virker knappen ikke? Kopiér dette link i din browser:<br/><a href="${resetUrl}">${resetUrl}</a></p>
-    `
-  );
+    `,
+  },
+  en: {
+    subject: "Reset your password",
+    title: "Reset your password — CLARITY",
+    preheader: "Click the link below to reset your password.",
+    body: (resetUrl) => `
+    <h1>Reset your password</h1>
+    <p>We received a request to reset the password for your CLARITY account. Click the button below to choose a new password.</p>
+    <a href="${resetUrl}" class="cta">Reset password</a>
+    <p>This link is valid for <strong>1 hour</strong>. If you did not request this, you can ignore this email — your account is safe.</p>
+    <div class="divider"></div>
+    <p class="link-fallback">Button not working? Copy this link into your browser:<br/><a href="${resetUrl}">${resetUrl}</a></p>
+    `,
+  },
+};
+
+const verifyEmailContent: Record<Locale, { subject: string; title: string; preheader: string; body: (url: string) => string }> = {
+  da: {
+    subject: "Bekræft din email — CLARITY",
+    title: "Bekræft din email — CLARITY",
+    preheader: "Ét klik og du er klar til at bruge CLARITY.",
+    body: (verifyUrl) => `
+    <h1>Velkommen til CLARITY</h1>
+    <p>Tak fordi du oprettede en konto. Klik på knappen herunder for at bekræfte din email og aktivere din konto.</p>
+    <a href="${verifyUrl}" class="cta">Bekræft min email</a>
+    <p>Linket er gyldigt i <strong>24 timer</strong>. Hvis du ikke har oprettet en konto, kan du ignorere denne email.</p>
+    <div class="divider"></div>
+    <p class="link-fallback">Virker knappen ikke? Kopiér dette link i din browser:<br/><a href="${verifyUrl}">${verifyUrl}</a></p>
+    `,
+  },
+  en: {
+    subject: "Verify your email — CLARITY",
+    title: "Verify your email — CLARITY",
+    preheader: "One click and you're ready to use CLARITY.",
+    body: (verifyUrl) => `
+    <h1>Welcome to CLARITY</h1>
+    <p>Thanks for creating an account. Click the button below to verify your email and activate your account.</p>
+    <a href="${verifyUrl}" class="cta">Verify my email</a>
+    <p>This link is valid for <strong>24 hours</strong>. If you did not create an account, you can ignore this email.</p>
+    <div class="divider"></div>
+    <p class="link-fallback">Button not working? Copy this link into your browser:<br/><a href="${verifyUrl}">${verifyUrl}</a></p>
+    `,
+  },
+};
+
+export async function sendPasswordResetEmail(to: string, token: string, locale: Locale = "da"): Promise<void> {
+  const resetUrl = `${getAppUrl()}/auth?reset=${token}`;
+  const content = resetEmailContent[locale];
+  const html = baseTemplate(content.title, content.preheader, content.body(resetUrl), locale);
 
   const resend = getResend();
   const { error } = await resend.emails.send({
     from: getFrom(),
     to,
-    subject: "Nulstil din adgangskode",
+    subject: content.subject,
     html,
   });
 
@@ -97,26 +152,16 @@ export async function sendPasswordResetEmail(to: string, token: string): Promise
   }
 }
 
-export async function sendVerificationEmail(to: string, token: string): Promise<void> {
+export async function sendVerificationEmail(to: string, token: string, locale: Locale = "da"): Promise<void> {
   const verifyUrl = `${getAppUrl()}/auth?verify=${token}`;
-  const html = baseTemplate(
-    "Bekræft din email — CLARITY",
-    "Ét klik og du er klar til at bruge CLARITY.",
-    `
-    <h1>Velkommen til CLARITY</h1>
-    <p>Tak fordi du oprettede en konto. Klik på knappen herunder for at bekræfte din email og aktivere din konto.</p>
-    <a href="${verifyUrl}" class="cta">Bekræft min email</a>
-    <p>Linket er gyldigt i <strong>24 timer</strong>. Hvis du ikke har oprettet en konto, kan du ignorere denne email.</p>
-    <div class="divider"></div>
-    <p class="link-fallback">Virker knappen ikke? Kopiér dette link i din browser:<br/><a href="${verifyUrl}">${verifyUrl}</a></p>
-    `
-  );
+  const content = verifyEmailContent[locale];
+  const html = baseTemplate(content.title, content.preheader, content.body(verifyUrl), locale);
 
   const resend = getResend();
   const { error } = await resend.emails.send({
     from: getFrom(),
     to,
-    subject: "Bekræft din email — CLARITY",
+    subject: content.subject,
     html,
   });
 

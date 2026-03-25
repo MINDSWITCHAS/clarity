@@ -1,7 +1,7 @@
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
 import { useLocation } from "wouter";
-import { Sparkles, BarChart2, Globe } from "lucide-react";
+import { Sparkles, BarChart2, Globe, Zap } from "lucide-react";
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
@@ -16,9 +16,10 @@ export default function Dashboard() {
       {/* ── Header ── */}
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-6">
-          <span className="text-lg font-bold" style={{ color: "#4C6FFF" }}>
-            Clarity
-          </span>
+          <div className="flex items-center gap-2">
+            <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
+            <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
+          </div>
           <div className="flex items-center gap-3">
             <button
               onClick={toggleLanguage}

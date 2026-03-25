@@ -29,7 +29,7 @@ export interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
-  signup: (email: string, password: string) => Promise<{ requiresVerification: boolean }>;
+  signup: (email: string, password: string, locale?: string) => Promise<{ requiresVerification: boolean }>;
   logout: () => Promise<void>;
   refreshUsage: () => Promise<void>;
 }
@@ -81,11 +81,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await refreshUsage();
   };
 
-  const signup = async (email: string, password: string): Promise<{ requiresVerification: boolean }> => {
+  const signup = async (email: string, password: string, locale?: string): Promise<{ requiresVerification: boolean }> => {
     const r = await fetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, locale }),
       credentials: "include",
     });
     const data = await r.json();
