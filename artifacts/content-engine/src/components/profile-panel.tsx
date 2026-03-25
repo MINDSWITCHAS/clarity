@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, User, KeyRound, Eye, EyeOff, CheckCircle2, AlertCircle, Mail } from "lucide-react";
+import {
+  X,
+  User,
+  KeyRound,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  AlertCircle,
+  Mail,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,7 +27,15 @@ interface ProfilePanelProps {
   onClose: () => void;
 }
 
-function Section({ icon: Icon, label, children }: { icon: React.ElementType; label: string; children: React.ReactNode }) {
+function Section({
+  icon: Icon,
+  label,
+  children,
+}: {
+  icon: React.ElementType;
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="rounded-xl border border-border/50 bg-muted/20 p-5">
       <div className="flex items-center gap-2.5 mb-4">
@@ -35,7 +52,9 @@ function Section({ icon: Icon, label, children }: { icon: React.ElementType; lab
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between py-2.5 border-b border-border/30 last:border-0">
-      <span className="text-[11px] text-muted-foreground font-medium">{label}</span>
+      <span className="text-[11px] text-muted-foreground font-medium">
+        {label}
+      </span>
       <span className="text-[13px] font-medium text-foreground">{value}</span>
     </div>
   );
@@ -58,16 +77,21 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
 
   const memberSince = new Date(user.createdAt ?? Date.now()).toLocaleDateString(
     locale === "da" ? "da-DK" : "en-GB",
-    { year: "numeric", month: "long" }
+    { year: "numeric", month: "long" },
   );
 
   const tierLabel = () => {
     switch (user.tier) {
-      case "pro": return tp.tierLabels.pro;
-      case "promo": return tp.tierLabels.promo;
-      case "trial": return tp.tierLabels.trial;
-      case "limited": return tp.tierLabels.limited;
-      default: return tp.tierLabels.locked;
+      case "pro":
+        return tp.tierLabels.pro;
+      case "promo":
+        return tp.tierLabels.promo;
+      case "trial":
+        return tp.tierLabels.trial;
+      case "limited":
+        return tp.tierLabels.limited;
+      default:
+        return tp.tierLabels.locked;
     }
   };
 
@@ -93,7 +117,7 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ currentPassword, newPassword }),
       });
-      const data = await res.json() as { ok?: boolean; error?: string };
+      const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok) {
         setError(data.error ?? tp.errors.general);
         return;
@@ -143,7 +167,6 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
 
             <div className="p-6 max-h-[72vh] overflow-y-auto">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-
                 <Section icon={Mail} label={tp.accountInfo}>
                   <div className="bg-muted/40 rounded-xl px-4 py-1">
                     <InfoRow label={tp.email} value={user.email} />
@@ -177,7 +200,11 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
                           className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                           tabIndex={-1}
                         >
-                          {showCurrent ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          {showCurrent ? (
+                            <EyeOff className="w-3.5 h-3.5" />
+                          ) : (
+                            <Eye className="w-3.5 h-3.5" />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -202,7 +229,11 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
                           className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
                           tabIndex={-1}
                         >
-                          {showNew ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                          {showNew ? (
+                            <EyeOff className="w-3.5 h-3.5" />
+                          ) : (
+                            <Eye className="w-3.5 h-3.5" />
+                          )}
                         </button>
                       </div>
                     </div>
@@ -231,7 +262,6 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
                     </Button>
                   </form>
                 </Section>
-
               </div>
             </div>
           </motion.div>
