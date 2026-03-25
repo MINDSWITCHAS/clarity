@@ -1,0 +1,61 @@
+Create a new file at this exact path:
+/artifacts/content-engine/src/pages/dashboard.tsx
+
+This is a public Dashboard page for the Clarity SaaS app.
+
+TECH STACK (match existing project):
+- React 18 + TypeScript
+- Tailwind CSS (brand color: #4C6FFF)
+- Wouter for routing
+- DM Sans font (already configured globally)
+- useAuth() hook from /hooks/use-auth.tsx to detect login state
+- useI18n() hook from /i18n/use-i18n.tsx for Danish/English language toggle
+
+ROUTING:
+- Register /dashboard as a public route in the existing router file
+- No auth guard — both guests and logged-in users can access it
+
+PAGE LAYOUT:
+
+1. HEADER (sticky, top of page):
+   - Left: "Clarity" brand title in #4C6FFF, bold
+   - Right:
+     * Language toggle button: shows "EN" when locale is "da", shows "DA" when locale is "en" — calls toggleLanguage() from useI18n()
+     * If NOT logged in: "Log ind" (DA) / "Sign In" (EN) button → navigates to /auth
+     * If logged in: show user email + "Log ud" / "Sign out" button
+
+2. HERO SECTION (centered, full-width):
+   - Heading: "Velkommen til Clarity" / "Welcome to Clarity"
+   - Subheading: "Din AI-drevne indholdsmaskine til sociale medier" / "Your AI-powered content engine for social media"
+   - If NOT logged in: primary CTA button "Kom i gang gratis" / "Get started free" → /auth
+   - If logged in: primary CTA button "Gå til generator" / "Go to generator" → /
+
+3. FEATURE CARDS (3 cards, responsive grid):
+   - Card 1: "5+ Platforme" / "5+ Platforms" — LinkedIn, X, Instagram, Facebook og mere / and more
+   - Card 2: "AI-drevet indhold" / "AI-powered content" — Indhold tilpasset dit brand / Content tailored to your brand
+   - Card 3: "Præstationsindsigt" / "Performance insights" — Lær hvad der virker / Learn what works
+   - Style: rounded-xl, subtle border, shadow, hover effect with #4C6FFF border
+
+4. HOW IT WORKS (3 numbered steps, horizontal on desktop):
+   - Step 1: "Opret dit brandprojekt" / "Create your brand project"
+   - Step 2: "Indtast din indholdside" / "Enter your content idea"
+   - Step 3: "Generer og eksporter" / "Generate and export"
+   - Each step: number badge in #4C6FFF + title + short description in both languages
+
+5. FOOTER:
+   - "© 2026 Clarity. Alle rettigheder forbeholdes." / "© 2026 Clarity. All rights reserved."
+
+TRANSLATIONS:
+Add all new text strings into the existing file:
+/artifacts/content-engine/src/i18n/translations.ts
+Add them under a new "dashboard" key inside both "da" and "en" objects.
+
+STYLING:
+- Dark theme matching existing app
+- Max width 1440px, horizontally centered
+- Responsive: 3 cols (desktop) → 2 cols (tablet) → 1 col (mobile)
+- Smooth transitions on hover for all buttons and cards
+- Language toggle re-renders all text instantly without page reload
+
+Do not create any new files other than dashboard.tsx.
+Only modify translations.ts and the router file.
