@@ -131,7 +131,7 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
               animate={{ opacity: 1, x: 0 }}
               exit={{ opacity: 0, x: -24 }}
               transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-              className="fixed left-56 top-0 bottom-0 z-50 w-[56rem] max-w-[calc(100vw-14rem)] bg-card border-r border-border shadow-2xl flex flex-col"
+              className="fixed left-56 top-0 bottom-0 z-50 w-[28rem] max-w-[calc(100vw-14rem)] bg-card border-r border-border shadow-2xl flex flex-col"
             >
               {/* Header */}
               <div className="px-5 py-4 border-b border-border/50 flex items-center justify-between shrink-0">
@@ -149,11 +149,8 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
                 </button>
               </div>
 
-              {/* Two-column body — no scroll */}
-              <div className="flex-1 p-5 grid grid-cols-2 gap-5 min-h-0">
-
-                {/* ── LEFT COLUMN ─────────────────────────── */}
-                <div className="space-y-4 min-h-0">
+              <div className="flex-1 overflow-y-auto p-5">
+                <div className="space-y-4">
 
                   {/* Mine data */}
                   <Section icon={Database} label={tp.myData} desc={tp.myDataDesc}>
@@ -251,11 +248,6 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
                     </div>
                     <p className="text-[10px] text-muted-foreground/50 mt-2 leading-relaxed">{tp.gdpr.requestNote}</p>
                   </Section>
-
-                </div>
-
-                {/* ── RIGHT COLUMN ────────────────────────── */}
-                <div className="space-y-4 min-h-0">
 
                   {/* Eksportér */}
                   <Section icon={Download} label={tp.exportData} desc={tp.exportDataDesc}>

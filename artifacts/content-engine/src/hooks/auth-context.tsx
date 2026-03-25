@@ -110,6 +110,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     queryClient.clear();
     localStorage.removeItem("ce-active-project");
+    window.location.href = "/auth";
   };
 
   return (
