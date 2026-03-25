@@ -274,11 +274,11 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     return computeSuggestion(gens);
   }, [allGenerations, dismissedSuggestion]);
 
-  const appendTranscript = useCallback((text: string) => {
+  const replaceTranscript = useCallback((text: string) => {
     setSpeechError(null);
     setState((s) => ({
       ...s,
-      inputText: s.inputText ? s.inputText + " " + text : text,
+      inputText: text,
     }));
   }, []);
 
@@ -288,8 +288,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     else if (err === "transcription-failed") setSpeechError(t.form.speechErrorFailed);
   }, [t.form.speechErrorPermission, t.form.speechErrorEmpty, t.form.speechErrorFailed]);
 
+  const speechLang = language === "english" ? "en-US" : "da-DK";
   const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech } =
-    useSpeechRecognition({ onTranscript: appendTranscript, onError: handleSpeechError });
+    useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError, lang: speechLang });
 
   const setInputText = useCallback((text: string) =>
     setState((s) => ({ ...s, inputText: text })), []);

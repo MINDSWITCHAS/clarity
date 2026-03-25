@@ -29,10 +29,13 @@ router.post("/api/transcribe", requireAuth, upload.single("audio"), async (req, 
 
     const audioFile = new File([file.buffer], `recording.${ext}`, { type: file.mimetype });
 
+    const langParam = (req.body?.language as string) || "da";
+    const whisperLang = langParam === "en" ? "en" : "da";
+
     const result = await openai.audio.transcriptions.create({
       file: audioFile,
       model: "whisper-1",
-      language: "da",
+      language: whisperLang,
     });
 
     res.json({ text: result.text });

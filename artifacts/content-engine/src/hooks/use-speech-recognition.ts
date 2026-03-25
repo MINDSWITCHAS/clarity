@@ -17,11 +17,10 @@ export type SpeechError =
 interface Options {
   onTranscript: (text: string) => void;
   onError: (err: SpeechError) => void;
+  lang?: string;
 }
 
-const LANG = "da-DK";
-
-export function useSpeechRecognition({ onTranscript, onError }: Options) {
+export function useSpeechRecognition({ onTranscript, onError, lang = "da-DK" }: Options) {
   const [isListening, setIsListening] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
 
@@ -46,9 +45,9 @@ export function useSpeechRecognition({ onTranscript, onError }: Options) {
   const startWebSpeech = useCallback(() => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SR();
-    recognition.continuous = true;
+    recognition.continuous = false;
     recognition.interimResults = false;
-    recognition.lang = LANG;
+    recognition.lang = lang;
 
     recognition.onresult = (event) => {
       const transcript = Array.from(event.results)
@@ -75,7 +74,7 @@ export function useSpeechRecognition({ onTranscript, onError }: Options) {
     recognitionRef.current = recognition;
     recognition.start();
     setIsListening(true);
-  }, [onTranscript, onError]);
+  }, [onTranscript, onError, lang]);
 
   const startMediaRecorder = useCallback(async () => {
     let stream: MediaStream;
@@ -115,6 +114,7 @@ export function useSpeechRecognition({ onTranscript, onError }: Options) {
       try {
         const formData = new FormData();
         formData.append("audio", blob, "recording.webm");
+        formData.append("language", lang.split("-")[0]);
 
         const res = await fetch("/api/transcribe", {
           method: "POST",
@@ -137,7 +137,7 @@ export function useSpeechRecognition({ onTranscript, onError }: Options) {
     mediaRecorderRef.current = recorder;
     recorder.start();
     setIsListening(true);
-  }, [onTranscript, onError, stopStream]);
+  }, [onTranscript, onError, stopStream, lang]);
 
   const start = useCallback(() => {
     if (hasSpeechAPI) startWebSpeech();
