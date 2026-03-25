@@ -240,7 +240,7 @@ export default function AuthPage() {
           {mode === "verifying" && (
             <div className="flex flex-col items-center gap-3 py-4">
               <span className="w-5 h-5 border-2 border-brand/30 border-t-brand rounded-full animate-spin" />
-              <p className="text-sm text-muted-foreground">Bekræfter din email…</p>
+              <p className="text-sm text-muted-foreground">{ta.verifying}</p>
             </div>
           )}
 
@@ -250,8 +250,8 @@ export default function AuthPage() {
               <div className="flex items-start gap-3 text-sm bg-green-500/10 border border-green-500/20 rounded-xl px-4 py-3.5">
                 <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0 mt-0.5" />
                 <div>
-                  <p className="font-semibold text-green-700 mb-0.5">Email bekræftet</p>
-                  <p className="text-green-700/80">Din konto er aktiv. Du er nu logget ind.</p>
+                  <p className="font-semibold text-green-700 mb-0.5">{ta.verifiedTitle}</p>
+                  <p className="text-green-700/80">{ta.verifiedBody}</p>
                 </div>
               </div>
 
@@ -268,12 +268,12 @@ export default function AuthPage() {
               {promoApplied && (
                 <div className="flex items-center gap-2 px-4 py-3 bg-green-50 border border-green-200/60 rounded-xl">
                   <CheckCircle2 className="w-4 h-4 text-green-600 shrink-0" />
-                  <p className="text-[12px] font-semibold text-green-800">Kode aktiveret!</p>
+                  <p className="text-[12px] font-semibold text-green-800">{ta.promoActivated}</p>
                 </div>
               )}
 
               <Button className="w-full h-10 font-semibold" onClick={() => window.location.reload()}>
-                Gå til app
+                {ta.goToApp}
               </Button>
             </div>
           )}
@@ -284,21 +284,21 @@ export default function AuthPage() {
               <div className="flex items-start gap-3 px-4 py-4 bg-brand/[0.06] border border-brand/20 rounded-2xl">
                 <Mail className="w-4.5 h-4.5 text-brand shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-sm font-semibold text-foreground mb-1">Tjek din inbox</p>
+                  <p className="text-sm font-semibold text-foreground mb-1">{ta.checkInbox}</p>
                   <p className="text-[13px] text-muted-foreground leading-relaxed">
-                    Vi har sendt et bekræftelseslink til <strong>{email}</strong>. Klik på linket for at aktivere din konto.
+                    {ta.verifySentBody.split("{email}")[0]}<strong>{email}</strong>{ta.verifySentBody.split("{email}")[1]}
                   </p>
                 </div>
               </div>
               <p className="text-center text-xs text-muted-foreground">
-                Ikke modtaget?{" "}
+                {ta.notReceived}{" "}
                 <button
                   type="button"
                   disabled={resendSent}
                   onClick={handleResendVerification}
                   className="font-semibold text-foreground hover:text-primary transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  {resendSent ? "Sendt ✓" : "Send igen"}
+                  {resendSent ? ta.resendSent : ta.resendAgain}
                 </button>
               </p>
               <button
@@ -307,7 +307,7 @@ export default function AuthPage() {
                 className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mx-auto"
               >
                 <ArrowLeft className="w-3 h-3" />
-                Tilbage til login
+                {ta.backToLoginShort}
               </button>
             </div>
           )}
@@ -519,14 +519,14 @@ export default function AuthPage() {
                     </div>
                     {isNotVerified && email && (
                       <div className="flex items-center justify-between px-3 py-2 bg-muted/50 border border-border/50 rounded-lg">
-                        <p className="text-[11px] text-muted-foreground">Ikke modtaget?</p>
+                        <p className="text-[11px] text-muted-foreground">{ta.notReceived}</p>
                         <button
                           type="button"
                           disabled={resendSent}
                           onClick={handleResendVerification}
                           className="text-[11px] font-semibold text-brand hover:text-brand/80 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
-                          {resendSent ? "Sendt ✓" : "Send bekræftelsesmail igen"}
+                          {resendSent ? ta.resendSent : ta.resendVerification}
                         </button>
                       </div>
                     )}

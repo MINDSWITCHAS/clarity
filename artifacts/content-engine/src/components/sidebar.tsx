@@ -35,6 +35,7 @@ import { twMerge } from "tailwind-merge";
 import { useI18n } from "@/i18n/use-i18n";
 import type { Locale } from "@/i18n/translations";
 
+
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
@@ -55,8 +56,6 @@ function voiceChip(project: Project): string {
   const first = tone.split(/[.,\n]/)[0].trim();
   return first.length > 42 ? first.slice(0, 42) + "…" : first;
 }
-
-const LOCALE_LABELS: Record<Locale, string> = { en: "Engelsk", da: "Dansk" };
 
 export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills, onRoleChange, openNewProjectKey }: SidebarProps) {
   const { data: projects, isLoading } = useListProjects();
@@ -161,7 +160,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                   : "text-foreground/45 border-transparent hover:text-brand hover:bg-brand/10 hover:border-brand/40"
               )}
             >
-              {LOCALE_LABELS[l]}
+              {t.sidebar.localeLabels[l]}
             </button>
           ))}
         </div>
@@ -303,31 +302,34 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
             {t.sidebar.templates}
           </p>
           <div className="space-y-0.5">
-            {DANISH_TEMPLATES.map((tpl) => (
-              <button
-                key={tpl.key}
-                type="button"
-                onClick={() => {
-                  setPendingPrefills(tpl.prefills);
-                  setEditingProject(null);
-                  setDuplicateSource(null);
-                  setIsProjectDialogOpen(true);
-                }}
-                className={cn(
-                  "group w-full box-border flex items-center gap-2",
-                  "pl-2.5 pr-2.5 py-2 rounded-lg cursor-pointer text-left",
-                  "overflow-hidden border border-transparent transition-colors duration-150",
-                  "text-foreground/60 hover:border-border/60 hover:bg-muted/50 hover:text-foreground"
-                )}
-              >
-                <span className="text-base leading-none shrink-0">{tpl.icon}</span>
-                <div className="flex-1 min-w-0 overflow-hidden flex flex-col gap-0.5">
-                  <p className="text-sm font-medium leading-tight truncate">{tpl.name}</p>
-                  <p className="text-[11px] leading-tight truncate text-muted-foreground">{tpl.tagline}</p>
-                </div>
-                <Plus className="w-3 h-3 shrink-0 opacity-0 group-hover:opacity-50 transition-opacity" />
-              </button>
-            ))}
+            {DANISH_TEMPLATES.map((tpl) => {
+              const tplT = t.roleChooser.templates[tpl.key as keyof typeof t.roleChooser.templates];
+              return (
+                <button
+                  key={tpl.key}
+                  type="button"
+                  onClick={() => {
+                    setPendingPrefills(tpl.prefills);
+                    setEditingProject(null);
+                    setDuplicateSource(null);
+                    setIsProjectDialogOpen(true);
+                  }}
+                  className={cn(
+                    "group w-full box-border flex items-center gap-2",
+                    "pl-2.5 pr-2.5 py-2 rounded-lg cursor-pointer text-left",
+                    "overflow-hidden border border-transparent transition-colors duration-150",
+                    "text-foreground/60 hover:border-border/60 hover:bg-muted/50 hover:text-foreground"
+                  )}
+                >
+                  <span className="text-base leading-none shrink-0">{tpl.icon}</span>
+                  <div className="flex-1 min-w-0 overflow-hidden flex flex-col gap-0.5">
+                    <p className="text-sm font-medium leading-tight truncate">{tplT?.name ?? tpl.name}</p>
+                    <p className="text-[11px] leading-tight truncate text-muted-foreground">{tplT?.tagline ?? tpl.tagline}</p>
+                  </div>
+                  <Plus className="w-3 h-3 shrink-0 opacity-0 group-hover:opacity-50 transition-opacity" />
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>{/* end native scroll container */}

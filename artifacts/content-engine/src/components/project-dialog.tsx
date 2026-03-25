@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -51,16 +51,18 @@ type MarketOption = typeof MARKET_OPTIONS[number];
 const CADENCE_OPTIONS = ["low", "consistent", "high"] as const;
 type CadenceOption = typeof CADENCE_OPTIONS[number];
 
-const projectSchema = z.object({
-  name: z.string().min(1, "Rollenavn er påkrævet"),
-  purpose: z.string().min(1, "Faglig identitet er påkrævet"),
-  toneOfVoice: z.string().min(1, "Tone og stil er påkrævet"),
-  audience: z.string().min(1, "Vælg mindst ét segment"),
-  brandGuidelines: z.string().optional().default(""),
-  ctaStyle: z.string().optional().default(""),
-  markets: z.string().default("dansk"),
-  postingCadence: z.string().default("consistent"),
-});
+function makeProjectSchema(v: { nameRequired: string; purposeRequired: string; toneRequired: string; audienceRequired: string }) {
+  return z.object({
+    name: z.string().min(1, v.nameRequired),
+    purpose: z.string().min(1, v.purposeRequired),
+    toneOfVoice: z.string().min(1, v.toneRequired),
+    audience: z.string().min(1, v.audienceRequired),
+    brandGuidelines: z.string().optional().default(""),
+    ctaStyle: z.string().optional().default(""),
+    markets: z.string().default("dansk"),
+    postingCadence: z.string().default("consistent"),
+  });
+}
 
 // Lenient schema for autosave — saves partial data without blocking on empty required fields
 const autosaveSchema = z.object({
@@ -74,7 +76,7 @@ const autosaveSchema = z.object({
   postingCadence: z.string().optional().default("consistent"),
 });
 
-type ProjectFormValues = z.infer<typeof projectSchema>;
+type ProjectFormValues = z.infer<ReturnType<typeof makeProjectSchema>>;
 
 export interface ProjectInitialValues {
   purpose?: string;
@@ -133,6 +135,7 @@ export function ProjectDialog({
   const { open: openFeaturePriority } = useFeaturePriority();
   const pd = t.projectDialog;
   const big = t.brandIdentityGen;
+  const projectSchema = useMemo(() => makeProjectSchema(pd.validation), [pd.validation]);
 
   // Silent mutations — no toast, no dialog close
   const silentUpdateMutation = useUpdateProject();

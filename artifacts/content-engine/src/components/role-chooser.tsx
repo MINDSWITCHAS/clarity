@@ -422,6 +422,7 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
             <div className="px-4 pb-4 grid grid-cols-2 gap-2">
               {DANISH_TEMPLATES.map((template) => {
                 const isHovered = hoveredKey === template.key;
+                const tplT = rc.templates[template.key as keyof typeof rc.templates];
                 return (
                   <button
                     key={template.key}
@@ -445,11 +446,11 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
                           isHovered ? "text-brand" : "text-foreground"
                         )}
                       >
-                        {template.name}
+                        {tplT?.name ?? template.name}
                       </p>
                     </div>
                     <p className="text-[11px] text-muted-foreground leading-tight">
-                      {template.tagline}
+                      {tplT?.tagline ?? template.tagline}
                     </p>
                     <span
                       className={cn(

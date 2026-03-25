@@ -12,31 +12,7 @@ interface HelpDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const STEPS_EN = [
-  "Select a project",
-  "Paste input or transcript",
-  "Choose language",
-  "Choose outputs",
-  "Click Generate",
-  "Copy into Canva or another design tool",
-];
-
-const STEPS_DK = [
-  "Vælg projekt",
-  "Indsæt input eller transcript",
-  "Vælg sprog",
-  "Vælg outputs",
-  "Klik Generate",
-  "Copy output over i Canva eller andet designværktøj",
-];
-
-const OUTPUTS = [
-  { icon: Linkedin, label: "LinkedIn posts", labelDk: "LinkedIn opslag" },
-  { icon: Instagram, label: "Social content", labelDk: "SoMe content" },
-  { icon: Presentation, label: "Presentation outlines", labelDk: "Præsentationer" },
-  { icon: Globe, label: "Website / blog text", labelDk: "Website / blog tekst" },
-  { icon: Layout, label: "Visual briefs for Canva", labelDk: "Visual briefs til Canva" },
-];
+const OUTPUT_ICONS = [Linkedin, Instagram, Presentation, Globe, Layout];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -49,7 +25,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function BulletList({ items }: { items: string[] }) {
+function BulletList({ items }: { items: readonly string[] }) {
   return (
     <ul className="space-y-1.5">
       {items.map((item, i) => (
@@ -62,7 +38,7 @@ function BulletList({ items }: { items: string[] }) {
   );
 }
 
-function NumberedList({ items }: { items: string[] }) {
+function NumberedList({ items }: { items: readonly string[] }) {
   return (
     <ol className="space-y-1.5">
       {items.map((item, i) => (
@@ -77,72 +53,52 @@ function NumberedList({ items }: { items: string[] }) {
   );
 }
 
-function OutputList({ dk }: { dk: boolean }) {
+function OutputList({ outputs }: { outputs: readonly string[] }) {
   return (
     <ul className="space-y-1.5">
-      {OUTPUTS.map(({ icon: Icon, label, labelDk }) => (
-        <li key={label} className="flex items-center gap-2 text-sm text-foreground/75">
-          <Icon className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
-          <span>{dk ? labelDk : label}</span>
-        </li>
-      ))}
+      {outputs.map((label, i) => {
+        const Icon = OUTPUT_ICONS[i] ?? Globe;
+        return (
+          <li key={i} className="flex items-center gap-2 text-sm text-foreground/75">
+            <Icon className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0" />
+            <span>{label}</span>
+          </li>
+        );
+      })}
     </ul>
   );
 }
 
-function LangColumn({ lang }: { lang: "en" | "dk" }) {
-  const dk = lang === "dk";
+function LangColumn({ lang }: { lang: "en" | "da" }) {
+  const { t: tEn } = useI18n("en");
+  const { t: tDa } = useI18n("da");
+  const hd = lang === "da" ? tDa.helpDialog : tEn.helpDialog;
+  const dk = lang === "da";
+
   return (
     <div className="flex-1 min-w-0 space-y-5">
-      {/* Flag + label */}
       <div className="flex items-center gap-2">
         <span className="text-lg">{dk ? "🇩🇰" : "🇬🇧"}</span>
         <span className="text-sm font-bold">{dk ? "Dansk" : "English"}</span>
       </div>
 
-      <Section title={dk ? "Hvad engine'en gør" : "What it does"}>
-        <BulletList
-          items={
-            dk
-              ? [
-                  "Omdanner rå input (voice, noter, transcript) til struktureret content",
-                  "Genererer content packs for det valgte projekt/brand",
-                  "Hjælper dig fra idé til færdigt content hurtigt",
-                ]
-              : [
-                  "Turns raw input (voice notes, transcripts, rough text) into structured content",
-                  "Generates content packs for the selected brand/project",
-                  "Helps you go from idea to ready-to-use content fast",
-                ]
-          }
-        />
+      <Section title={hd.whatItDoes}>
+        <BulletList items={hd.whatItDoesItems} />
       </Section>
 
-      <Section title={dk ? "Hvad du kan bruge den til" : "What to use it for"}>
-        <OutputList dk={dk} />
+      <Section title={hd.useItFor}>
+        <OutputList outputs={hd.outputs} />
       </Section>
 
-      <Section title={dk ? "Sådan bruger du den" : "How to use"}>
-        <NumberedList items={dk ? STEPS_DK : STEPS_EN} />
+      <Section title={hd.howTo}>
+        <NumberedList items={hd.steps} />
       </Section>
 
       <div className="rounded-xl bg-muted/50 border border-border/50 px-3.5 py-3 space-y-1.5">
         <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">
-          {dk ? "Vigtigt" : "Important"}
+          {hd.important}
         </p>
-        <BulletList
-          items={
-            dk
-              ? [
-                  "Engine'en laver tekst, struktur og visuel retning",
-                  "Canva (eller lignende) bruges til design og grafik",
-                ]
-              : [
-                  "This engine generates text, structure, and visual direction",
-                  "Canva (or similar) is used for final design",
-                ]
-          }
-        />
+        <BulletList items={hd.importantItems} />
       </div>
     </div>
   );
@@ -163,10 +119,9 @@ export function HelpDialog({ open, onOpenChange }: HelpDialogProps) {
         <div className="px-6 py-5 flex gap-8 overflow-y-auto max-h-[85vh]">
           <LangColumn lang="en" />
 
-          {/* Divider */}
           <div className="w-px bg-border/50 shrink-0 self-stretch" />
 
-          <LangColumn lang="dk" />
+          <LangColumn lang="da" />
         </div>
       </DialogContent>
     </Dialog>

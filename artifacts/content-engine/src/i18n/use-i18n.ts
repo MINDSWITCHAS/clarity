@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { I18nContext, type I18nContextValue } from "./context";
-import { translations } from "./translations";
+import { translations, type Locale } from "./translations";
 
 const FALLBACK: I18nContextValue = {
   locale: "en",
@@ -8,7 +8,11 @@ const FALLBACK: I18nContextValue = {
   setLocale: () => {},
 };
 
-export function useI18n(): I18nContextValue {
+export function useI18n(forceLocale?: Locale): I18nContextValue {
   const ctx = useContext(I18nContext);
-  return ctx ?? FALLBACK;
+  const base = ctx ?? FALLBACK;
+  if (forceLocale && forceLocale !== base.locale) {
+    return { ...base, locale: forceLocale, t: translations[forceLocale] };
+  }
+  return base;
 }

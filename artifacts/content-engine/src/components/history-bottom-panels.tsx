@@ -36,27 +36,24 @@ const CHANNEL_ICON: Record<string, React.ReactNode> = {
   linkedin_angles:      <Linkedin className="w-3 h-3" />,
 };
 
-const CHANNEL_LABEL: Record<string, string> = {
-  linkedin_post:        "LinkedIn",
-  x_post:               "X",
-  instagram_caption:    "Instagram",
-  facebook_post:        "Facebook",
-  presentation_outline: "Slides",
-  content_pack:         "Pack",
-  linkedin_angles:      "3 vinkler",
-};
+function getChannelLabel(type: string, anglesLabel: string): string {
+  const labels: Record<string, string> = {
+    linkedin_post:        "LinkedIn",
+    x_post:               "X",
+    instagram_caption:    "Instagram",
+    facebook_post:        "Facebook",
+    presentation_outline: "Slides",
+    content_pack:         "Pack",
+    linkedin_angles:      anglesLabel,
+  };
+  return labels[type] ?? "Post";
+}
 
-function formatRelativeDate(iso: string, locale: string): string {
+function formatRelativeDate(iso: string, hp: { today: string; yesterday: string }): string {
   const diff = Date.now() - new Date(iso).getTime();
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  if (locale === "da") {
-    if (days === 0) return "I dag";
-    if (days === 1) return "I går";
-    if (days < 7) return `${days}d`;
-    return `${Math.floor(days / 7)}u`;
-  }
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
+  if (days === 0) return hp.today;
+  if (days === 1) return hp.yesterday;
   if (days < 7) return `${days}d`;
   return `${Math.floor(days / 7)}w`;
 }
@@ -78,8 +75,6 @@ interface PanelsProps {
   activeProject: Project | null;
 }
 
-// ─── 1. DIN UDVIKLING ─────────────────────────────────────────────────────────
-
 function DevelopmentPanel({
   generationsHistory,
   activeProject,
@@ -87,7 +82,8 @@ function DevelopmentPanel({
   generationsHistory: Generation[] | undefined;
   activeProject: Project | null;
 }) {
-  const { locale } = useI18n();
+  const { t } = useI18n();
+  const hp = t.historyPanels;
   const gens = generationsHistory ?? [];
   const total = gens.length;
   const rated = gens.filter((g) => g.performanceSignal).length;
@@ -97,64 +93,51 @@ function DevelopmentPanel({
     if (total === 0)
       return {
         icon: <Sparkles className="w-3.5 h-3.5 text-brand shrink-0" />,
-        text: locale === "da"
-          ? "Generer dit første indhold for at starte din rejse"
-          : "Generate your first content to start your journey",
+        text: hp.suggestions.first,
       };
     if (unrated >= 2)
       return {
         icon: <CheckCircle2 className="w-3.5 h-3.5 text-amber-500 shrink-0" />,
-        text: locale === "da"
-          ? `${unrated} uvurderede posts — vurder dem for at låse anbefalinger op`
-          : `${unrated} unrated posts — rate them to unlock recommendations`,
+        text: hp.suggestions.unrated.replace("{count}", String(unrated)),
       };
     if (total < 5)
       return {
         icon: <Rocket className="w-3.5 h-3.5 text-brand shrink-0" />,
-        text: locale === "da"
-          ? "Fortsæt med at generere for at bygge et stærkere mønster"
-          : "Keep generating to build a stronger pattern",
+        text: hp.suggestions.keep,
       };
     return {
       icon: <TrendingUp className="w-3.5 h-3.5 text-emerald-500 shrink-0" />,
-      text: locale === "da"
-        ? "Du er godt i gang — eksperimenter med nye formater"
-        : "You're doing great — experiment with new formats",
+      text: hp.suggestions.great,
     };
-  }, [total, unrated, locale]);
-
-  const devLabel = locale === "da" ? "Din udvikling" : "Development";
+  }, [total, unrated, hp]);
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden border-b border-border/60">
-      <PanelHeader icon={<Rocket className="w-3.5 h-3.5" />} label={devLabel} />
+      <PanelHeader icon={<Rocket className="w-3.5 h-3.5" />} label={hp.development} />
       <div className="flex-1 overflow-hidden px-5 py-0 flex items-center gap-6">
-        {/* Active project */}
         {activeProject && (
           <div className="shrink-0 min-w-0 max-w-[200px]">
             <p className="text-[10px] font-semibold text-muted-foreground/50 uppercase tracking-wider mb-0.5">
-              {locale === "da" ? "Aktivt projekt" : "Active project"}
+              {hp.activeProject}
             </p>
             <p className="text-sm font-semibold text-foreground truncate">{activeProject.name}</p>
             {activeProject.audience && (
-              <p className="text-[10.5px] text-muted-foreground truncate">{activeProject.audience}</p>
+              <p className="text-[11px] leading-tight truncate text-muted-foreground">{activeProject.audience}</p>
             )}
           </div>
         )}
 
-        {/* Suggestion */}
         <div className="flex items-center gap-2 flex-1 min-w-0 bg-card border border-border/50 rounded-xl px-3 py-2">
           <span className="shrink-0">{suggestion.icon}</span>
           <p className="text-[11px] text-foreground/80 truncate">{suggestion.text}</p>
         </div>
 
-        {/* Progress bars */}
         {total > 0 && (
           <div className="shrink-0 w-36 space-y-2">
             <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider font-semibold">
-                  {locale === "da" ? "Fremgang" : "Progress"}
+                  {hp.progress}
                 </p>
                 <p className="text-[10px] text-muted-foreground">{total}/{READINESS_THRESHOLD}</p>
               </div>
@@ -168,7 +151,7 @@ function DevelopmentPanel({
             <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider font-semibold">
-                  {locale === "da" ? "Vurderet" : "Rated"}
+                  {hp.rated}
                 </p>
                 <p className="text-[10px] text-muted-foreground">{rated}/{total}</p>
               </div>
@@ -185,8 +168,6 @@ function DevelopmentPanel({
     </div>
   );
 }
-
-// ─── 2. ANBEFALINGSPARATHED ───────────────────────────────────────────────────
 
 function ReadinessPanel({ generationsHistory }: { generationsHistory: Generation[] | undefined }) {
   const { t } = useI18n();
@@ -208,7 +189,6 @@ function ReadinessPanel({ generationsHistory }: { generationsHistory: Generation
     <div className="flex-1 flex flex-col overflow-hidden border-b border-border/60">
       <PanelHeader icon={<Lightbulb className="w-3.5 h-3.5" />} label={rd.title} />
       <div className="flex-1 overflow-hidden px-5 py-0 flex items-center gap-8">
-        {/* Progress bar */}
         <div className="flex-1 min-w-0 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] text-muted-foreground">
@@ -228,7 +208,6 @@ function ReadinessPanel({ generationsHistory }: { generationsHistory: Generation
           </div>
         </div>
 
-        {/* State description */}
         <div className="shrink-0 max-w-xs">
           <p className="text-[11.5px] text-muted-foreground/80 leading-relaxed">
             {rd.states[state]}
@@ -239,10 +218,10 @@ function ReadinessPanel({ generationsHistory }: { generationsHistory: Generation
   );
 }
 
-// ─── 3. INDSIGT ───────────────────────────────────────────────────────────────
-
 function InsightsPanel({ generationsHistory }: { generationsHistory: Generation[] | undefined }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
+  const hp = t.historyPanels;
+  const ins = t.insights;
   const gens = generationsHistory ?? [];
   const total = gens.length;
   const rated = gens.filter((g) => g.performanceSignal).length;
@@ -256,25 +235,22 @@ function InsightsPanel({ generationsHistory }: { generationsHistory: Generation[
     [gens]
   );
 
-  const ins = (t as unknown as Record<string, unknown>).insights as Record<string, string>;
-
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
-      <PanelHeader icon={<BarChart2 className="w-3.5 h-3.5" />} label={ins?.title ?? "Indsigt"} />
+      <PanelHeader icon={<BarChart2 className="w-3.5 h-3.5" />} label={ins.title} />
       <div className="flex-1 overflow-hidden px-5 py-0 flex items-center gap-6">
         {total === 0 ? (
           <p className="text-xs text-muted-foreground">
-            {locale === "da" ? "Generer indhold for at se indsigt" : "Generate content to see insights"}
+            {hp.emptyInsight}
           </p>
         ) : (
           <>
-            {/* Performance stats */}
             <div className="flex gap-3 shrink-0">
               {[
-                { label: ins?.total ?? "Total", value: total },
-                { label: ins?.evaluated ?? "Vurderet", value: rated },
+                { label: ins.total, value: total },
+                { label: ins.evaluated, value: rated },
                 {
-                  label: ins?.topPosts ?? "Top",
+                  label: ins.topPosts,
                   value: top,
                   highlight: top > 0,
                   down: gens.filter((g) => g.performanceSignal === "underperformer").length,
@@ -292,11 +268,10 @@ function InsightsPanel({ generationsHistory }: { generationsHistory: Generation[
               ))}
             </div>
 
-            {/* Recent activity */}
             {recent.length > 0 && (
               <div className="flex-1 min-w-0">
                 <p className="text-[10px] font-semibold text-muted-foreground/50 uppercase tracking-wider mb-1.5">
-                  {ins?.recentActivity ?? "Seneste aktivitet"}
+                  {ins.recentActivity}
                 </p>
                 <div className="flex gap-1.5 flex-wrap">
                   {recent.map((gen) => (
@@ -308,10 +283,10 @@ function InsightsPanel({ generationsHistory }: { generationsHistory: Generation[
                         {CHANNEL_ICON[gen.outputs[0]?.type ?? ""] ?? <Minus className="w-3 h-3" />}
                       </span>
                       <span className="text-[10px] text-foreground/70 max-w-[56px] truncate">
-                        {CHANNEL_LABEL[gen.outputs[0]?.type ?? ""] ?? "Post"}
+                        {getChannelLabel(gen.outputs[0]?.type ?? "", hp.channelAngles)}
                       </span>
                       <span className="text-[10px] text-muted-foreground/40 shrink-0">
-                        {formatRelativeDate(gen.createdAt, locale)}
+                        {formatRelativeDate(gen.createdAt, hp)}
                       </span>
                       {gen.performanceSignal && (
                         <span
@@ -337,7 +312,6 @@ function InsightsPanel({ generationsHistory }: { generationsHistory: Generation[
               </div>
             )}
 
-            {/* Top/bottom type hints */}
             <div className="shrink-0 space-y-1">
               {gens.some((g) => g.performanceSignal === "overperformer") && (
                 <div className="flex items-center gap-1.5">
@@ -363,8 +337,6 @@ function InsightsPanel({ generationsHistory }: { generationsHistory: Generation[
   );
 }
 
-// ─── Export ───────────────────────────────────────────────────────────────────
-
 export function HistoryBottomPanels({
   postTypeScores: _postTypeScores,
   generationsHistory,
@@ -372,11 +344,8 @@ export function HistoryBottomPanels({
 }: PanelsProps) {
   return (
     <div className="flex flex-col h-full">
-      {/* 1/6 — Din Udvikling */}
       <DevelopmentPanel generationsHistory={generationsHistory} activeProject={activeProject} />
-      {/* 1/6 — Anbefalingsparathed */}
       <ReadinessPanel generationsHistory={generationsHistory} />
-      {/* 1/6 — Indsigt */}
       <InsightsPanel generationsHistory={generationsHistory} />
     </div>
   );
