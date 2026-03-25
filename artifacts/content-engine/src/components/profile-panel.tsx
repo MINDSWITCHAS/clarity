@@ -20,10 +20,12 @@ interface ProfilePanelProps {
 
 function Section({ icon: Icon, label, children }: { icon: React.ElementType; label: string; children: React.ReactNode }) {
   return (
-    <div>
-      <div className="flex items-center gap-2 mb-3">
-        <Icon className="w-4 h-4 text-muted-foreground" />
-        <h3 className="text-sm font-semibold">{label}</h3>
+    <div className="rounded-xl border border-border/50 bg-muted/20 p-5">
+      <div className="flex items-center gap-2.5 mb-4">
+        <div className="w-7 h-7 rounded-lg bg-muted flex items-center justify-center shrink-0">
+          <Icon className="w-3.5 h-3.5 text-muted-foreground" />
+        </div>
+        <h3 className="text-[13px] font-semibold">{label}</h3>
       </div>
       {children}
     </div>
@@ -32,7 +34,7 @@ function Section({ icon: Icon, label, children }: { icon: React.ElementType; lab
 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between py-2 border-b border-border/40 last:border-0">
+    <div className="flex items-center justify-between py-2.5 border-b border-border/30 last:border-0">
       <span className="text-[11px] text-muted-foreground font-medium">{label}</span>
       <span className="text-[13px] font-medium text-foreground">{value}</span>
     </div>
@@ -110,26 +112,25 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
   return (
     <AnimatePresence>
       {open && (
-        <>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-black/30 backdrop-blur-sm"
+            className="absolute inset-0 bg-black/40 backdrop-blur-sm"
             onClick={onClose}
           />
           <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -24 }}
+            initial={{ opacity: 0, scale: 0.97, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 10 }}
             transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-            className="fixed left-56 top-0 bottom-0 z-50 w-[36rem] max-w-[calc(100vw-14rem)] bg-card border-r border-border shadow-2xl flex flex-col"
+            className="relative z-10 bg-card rounded-2xl border border-border shadow-2xl w-full sm:max-w-[800px] overflow-hidden"
           >
-            {/* Header */}
-            <div className="px-5 py-4 border-b border-border/50 flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <User className="w-4 h-4 text-muted-foreground" />
-                <h2 className="text-sm font-bold">{tp.title}</h2>
+            <div className="px-6 py-5 border-b border-border/50 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <User className="w-4.5 h-4.5 text-muted-foreground" />
+                <h2 className="text-base font-bold">{tp.title}</h2>
               </div>
               <button
                 type="button"
@@ -140,8 +141,8 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
               </button>
             </div>
 
-            <div className="flex-1 p-5">
-              <div className="grid grid-cols-2 gap-5 h-full">
+            <div className="p-6 max-h-[72vh] overflow-y-auto">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
 
                 <Section icon={Mail} label={tp.accountInfo}>
                   <div className="bg-muted/40 rounded-xl px-4 py-1">
@@ -234,7 +235,7 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
               </div>
             </div>
           </motion.div>
-        </>
+        </div>
       )}
     </AnimatePresence>
   );

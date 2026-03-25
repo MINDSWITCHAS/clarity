@@ -3,9 +3,11 @@ import {
   useContext,
   useState,
   useEffect,
+  useCallback,
   type ReactNode,
 } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 
 export type UserTier = "trial" | "limited" | "locked" | "promo" | "pro";
 export type SubscriptionStatus = "pro_active" | "pro_past_due" | "pro_canceled";
@@ -48,6 +50,7 @@ async function fetchMe(): Promise<AuthUser | null> {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const [, navigate] = useLocation();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const queryClient = useQueryClient();
@@ -102,7 +105,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { requiresVerification: false };
   };
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     await fetch("/api/auth/logout", {
       method: "POST",
       credentials: "include",
@@ -110,8 +113,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     queryClient.clear();
     localStorage.removeItem("ce-active-project");
-    window.location.href = "/auth";
-  };
+    navigate("/auth");
+  }, [navigate, queryClient]);
 
   return (
     <AuthContext.Provider value={{ user, isLoading, login, signup, logout, refreshUsage }}>
