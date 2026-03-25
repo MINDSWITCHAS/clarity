@@ -56,7 +56,7 @@ function AppRoutes() {
   }
 
   if (!user) {
-    return <AuthPage />;
+    return <Redirect to="/auth" />;
   }
 
   return (
