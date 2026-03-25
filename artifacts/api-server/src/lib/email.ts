@@ -69,7 +69,7 @@ function baseTemplate(title: string, preheader: string, body: string): string {
 }
 
 export async function sendPasswordResetEmail(to: string, token: string): Promise<void> {
-  const resetUrl = `${getAppUrl()}/?reset=${token}`;
+  const resetUrl = `${getAppUrl()}/auth?reset=${token}`;
   const html = baseTemplate(
     "Nulstil din adgangskode — CLARITY",
     "Klik på linket herunder for at nulstille din adgangskode.",
@@ -98,7 +98,7 @@ export async function sendPasswordResetEmail(to: string, token: string): Promise
 }
 
 export async function sendVerificationEmail(to: string, token: string): Promise<void> {
-  const verifyUrl = `${getAppUrl()}/?verify=${token}`;
+  const verifyUrl = `${getAppUrl()}/auth?verify=${token}`;
   const html = baseTemplate(
     "Bekræft din email — CLARITY",
     "Ét klik og du er klar til at bruge CLARITY.",

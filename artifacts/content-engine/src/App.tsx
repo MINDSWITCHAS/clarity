@@ -36,6 +36,11 @@ function AppRoutes() {
     return <Redirect to="/" />;
   }
 
+  if (isPublicLanding && (hasResetToken || hasVerifyToken)) {
+    const qs = window.location.search;
+    return <Redirect to={`/auth${qs}`} />;
+  }
+
   if (isPublicLanding) {
     return <Dashboard />;
   }
