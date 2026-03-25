@@ -115,123 +115,12 @@ export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
   },
 };
 
-export const DANISH_TEMPLATES: Array<{
-  key: DanishTemplateKey;
-  name: string;
-  tagline: string;
-  icon: string;
-  prefills: RolePrefills;
-}> = [
-  {
-    key: "konsulent",
-    name: "Konsulent",
-    tagline: "Thought leadership og ekspertindhold",
-    icon: "💡",
-    prefills: {
-      templateName: "Konsulent",
-      purpose:
-        "Jeg kommunikerer min faglighed, min metode og den værdi jeg skaber for mine kunder. Jeg hjælper med at skabe klarhed, retning og konkrete resultater inden for mit fagområde.",
-      toneOfVoice: "Tydelig, troværdig, skarp og professionel.",
-      audience:
-        "Jeg vil gerne ramme beslutningstagere, kunder og potentielle samarbejdspartnere, som har brug for min ekspertise.",
-      brandGuidelines:
-        "Undgå: for meget buzzword-sprog, for brede formuleringer og indhold uden konkret værdi.",
-      ctaStyle:
-        "Afslut med en lavkonflikt invitation — 'Lyder det bekendt, så tag fat i mig' eller et tankevækkende spørgsmål.",
-      inputPlaceholder:
-        "Indsæt noter, case-beskrivelser, indsigter eller idéer til dit næste opslag…",
-      demoInputText:
-        "Mange virksomheder investerer i vækst, inden de har løst de strukturelle udfordringer, der begrænser skalerbarheden. I mit seneste arbejde med en kunde så vi, at uklar ejerskab, fragmenteret rapportering og svage prioriteringer bremsede væksten mere end markedet gjorde.",
-    },
-  },
-  {
-    key: "b2b",
-    name: "B2B virksomhed",
-    tagline: "Services, tilbud og forretningsindhold",
-    icon: "🤝",
-    prefills: {
-      templateName: "B2B virksomhed",
-      purpose:
-        "Jeg kommunikerer hvad vi tilbyder, hvilken forretningsværdi vi skaber, og hvorfor vores løsning er relevant. Vi hjælper virksomheder med at løse konkrete forretningsudfordringer mere effektivt og med bedre resultater.",
-      toneOfVoice: "Klar, kompetent, professionel og værdidrevet.",
-      audience:
-        "Jeg vil gerne ramme beslutningstagere, ledere og fagpersoner i virksomheder, som kan købe eller påvirke et køb.",
-      brandGuidelines:
-        "Undgå: uklare budskaber, fluffy marketing-sprog og generiske claims uden substans.",
-      ctaStyle:
-        "Afslut med en klar forretningshandling — book en demo, anmod om tilbud, eller kom i kontakt.",
-      inputPlaceholder:
-        "Indsæt servicebeskrivelse, case-studie, kundeopdatering eller forretningstanker…",
-      demoInputText:
-        "Vi hjælper industrivirksomheder med at forbedre den operationelle performance gennem struktureret procesoptimering, bedre rapportering og stærkere eksekveringsdisciplin.",
-    },
-  },
-  {
-    key: "detailhandel",
-    name: "Detailhandel",
-    tagline: "Produktindhold og konvertering",
-    icon: "🛍️",
-    prefills: {
-      templateName: "Detailhandel",
-      purpose:
-        "Jeg kommunikerer vores produkter, vores forskel, og hvorfor det er nemt og trygt at handle hos os. Vi gør det lettere for kunder at finde de rigtige produkter og føle sig trygge i deres køb.",
-      toneOfVoice: "Enkel, tillidsvækkende, inspirerende og tydelig.",
-      audience:
-        "Jeg vil gerne ramme potentielle kunder, tidligere kunder og personer, der er tæt på at købe.",
-      brandGuidelines:
-        "Undgå: for meget salgssnak, overdrivelser og utydelige produktbudskaber.",
-      ctaStyle:
-        "Afslut med en klar og konkret opfordring: 'Shop nu', 'Link i bio', 'Begrænset lager' eller 'Bestil i dag'.",
-      inputPlaceholder:
-        "Indsæt produktbeskrivelse, kampagnetekst, lanceringsnoter eller sæsonpromovering…",
-      demoInputText:
-        "Vores nye hverdagstaske er designet til folk, der vil have noget praktisk, holdbart og minimalistisk. Den er lavet af tungt organisk bomuld, har forstærkede stropper og fungerer til arbejde, shopping og rejser.",
-    },
-  },
-  {
-    key: "kreativ",
-    name: "Kreativ / marketing",
-    tagline: "Idéer, kampagner og kreativt indhold",
-    icon: "🎨",
-    prefills: {
-      templateName: "Kreativ / marketing",
-      purpose:
-        "Jeg kommunikerer kreative idéer, kampagner og cases fra mit arbejde. Jeg hjælper med at gøre budskaber mere fængende, relevante og visuelt stærke.",
-      toneOfVoice: "Kreativ, engagerende, frisk og nytænkende — men aldrig tom.",
-      audience:
-        "Jeg vil gerne ramme kunder, følgere og samarbejdspartnere, der sætter pris på kreativitet og stærke budskaber.",
-      brandGuidelines:
-        "Undgå: generisk marketingsprog, tomme slogans og indhold uden konkret idé bag.",
-      ctaStyle:
-        "Afslut med en invitation til dialog, et engagement-spørgsmål eller et konkret næste skridt.",
-      inputPlaceholder:
-        "Indsæt kampagneidé, kreativ brief, case fra et projekt eller tanker om et emne…",
-      demoInputText:
-        "Den bedste kreative idé er ikke nødvendigvis den mest originale — det er den, der passer præcist til konteksten og rammer modtageren på det rigtige tidspunkt. Vi har arbejdet med en kampagne, der startede som en simpel observation og endte med at skabe markant mere engagement end alt vi havde testet før.",
-    },
-  },
-  {
-    key: "jobsogende",
-    name: "Ledig / studerende",
-    tagline: "Synlighed og personlig profil",
-    icon: "🎯",
-    prefills: {
-      templateName: "Ledig / studerende",
-      purpose:
-        "Jeg kommunikerer hvem jeg er, hvad jeg kan, og hvilken værdi jeg kan skabe i mit næste job eller studie. Jeg viser hvordan mine erfaringer, kompetencer og resultater kan bruges i en konkret rolle eller virksomhed.",
-      toneOfVoice: "Professionel, personlig, skarp og troværdig.",
-      audience:
-        "Jeg vil gerne ramme arbejdsgivere, rekrutteringsansvarlige og relevante personer i mit netværk.",
-      brandGuidelines:
-        "Undgå: standardsprog fra CV'er, for vage formuleringer og indhold uden retning.",
-      ctaStyle:
-        "Afslut med en åben, specifik invitation — DM meget gerne, eller link til portefølje/profil.",
-      inputPlaceholder:
-        "Indsæt noter om din baggrund, kompetencer, resultater eller hvad du søger…",
-      demoInputText:
-        "Jeg har de seneste 5 år arbejdet med projektledelse i tech-branchen, primært med digital transformation og implementering af nye systemer. Jeg trives i rollen som bindeleddet mellem forretning og teknik.",
-    },
-  },
+export const TEMPLATE_KEYS: Array<{ key: DanishTemplateKey; icon: string }> = [
+  { key: "konsulent", icon: "💡" },
+  { key: "b2b", icon: "🤝" },
+  { key: "detailhandel", icon: "🛍️" },
+  { key: "kreativ", icon: "🎨" },
+  { key: "jobsogende", icon: "🎯" },
 ];
 
 const LS_KEY = "ce-role-chosen";
@@ -291,9 +180,10 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
     onClose();
   };
 
-  const handleTemplateSelect = (template: (typeof DANISH_TEMPLATES)[number]) => {
-    storeRole(template.key);
-    onRolePicked(template.key, template.prefills);
+  const handleTemplateSelect = (key: DanishTemplateKey) => {
+    storeRole(key);
+    const tpl = rc.templates[key];
+    onRolePicked(key, tpl.prefills);
     onClose();
   };
 
@@ -420,14 +310,14 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
 
             {/* ── Template grid ── */}
             <div className="px-4 pb-4 grid grid-cols-2 gap-2">
-              {DANISH_TEMPLATES.map((template) => {
+              {TEMPLATE_KEYS.map((template) => {
                 const isHovered = hoveredKey === template.key;
-                const tplT = rc.templates[template.key as keyof typeof rc.templates];
+                const tpl = rc.templates[template.key as keyof typeof rc.templates];
                 return (
                   <button
                     key={template.key}
                     type="button"
-                    onClick={() => handleTemplateSelect(template)}
+                    onClick={() => handleTemplateSelect(template.key)}
                     onMouseEnter={() => setHoveredKey(template.key)}
                     onMouseLeave={() => setHoveredKey(null)}
                     className={cn(
@@ -446,11 +336,11 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
                           isHovered ? "text-brand" : "text-foreground"
                         )}
                       >
-                        {tplT?.name ?? template.name}
+                        {tpl.name}
                       </p>
                     </div>
                     <p className="text-[11px] text-muted-foreground leading-tight">
-                      {tplT?.tagline ?? template.tagline}
+                      {tpl.tagline}
                     </p>
                     <span
                       className={cn(

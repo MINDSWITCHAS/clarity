@@ -36,26 +36,18 @@ const CHANNEL_ICON: Record<string, React.ReactNode> = {
   linkedin_angles:      <Linkedin className="w-3 h-3" />,
 };
 
-function getChannelLabel(type: string, anglesLabel: string): string {
-  const labels: Record<string, string> = {
-    linkedin_post:        "LinkedIn",
-    x_post:               "X",
-    instagram_caption:    "Instagram",
-    facebook_post:        "Facebook",
-    presentation_outline: "Slides",
-    content_pack:         "Pack",
-    linkedin_angles:      anglesLabel,
-  };
-  return labels[type] ?? "Post";
+function getChannelLabel(type: string, anglesLabel: string, channelLabels: Record<string, string>): string {
+  if (type === "linkedin_angles") return anglesLabel;
+  return channelLabels[type] ?? channelLabels.fallback ?? "Post";
 }
 
-function formatRelativeDate(iso: string, hp: { today: string; yesterday: string }): string {
+function formatRelativeDate(iso: string, hp: { today: string; yesterday: string; daysAgo: string; weeksAgo: string }): string {
   const diff = Date.now() - new Date(iso).getTime();
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
   if (days === 0) return hp.today;
   if (days === 1) return hp.yesterday;
-  if (days < 7) return `${days}d`;
-  return `${Math.floor(days / 7)}w`;
+  if (days < 7) return hp.daysAgo.replace("{n}", String(days));
+  return hp.weeksAgo.replace("{n}", String(Math.floor(days / 7)));
 }
 
 function PanelHeader({ icon, label }: { icon: React.ReactNode; label: string }) {
@@ -283,7 +275,7 @@ function InsightsPanel({ generationsHistory }: { generationsHistory: Generation[
                         {CHANNEL_ICON[gen.outputs[0]?.type ?? ""] ?? <Minus className="w-3 h-3" />}
                       </span>
                       <span className="text-[10px] text-foreground/70 max-w-[56px] truncate">
-                        {getChannelLabel(gen.outputs[0]?.type ?? "", hp.channelAngles)}
+                        {getChannelLabel(gen.outputs[0]?.type ?? "", hp.channelAngles, hp.channelLabels)}
                       </span>
                       <span className="text-[10px] text-muted-foreground/40 shrink-0">
                         {formatRelativeDate(gen.createdAt, hp)}

@@ -7,7 +7,7 @@ import { BillingPanel } from "./billing-panel";
 import { PrivacyPanel } from "./privacy-panel";
 import { ProfilePanel } from "./profile-panel";
 import { InfoModal } from "./info-modal";
-import { DANISH_TEMPLATES } from "./role-chooser";
+import { TEMPLATE_KEYS } from "./role-chooser";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut, Crown, AlertTriangle, Shield, User, CreditCard, ChevronUp } from "lucide-react";
@@ -302,14 +302,14 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
             {t.sidebar.templates}
           </p>
           <div className="space-y-0.5">
-            {DANISH_TEMPLATES.map((tpl) => {
+            {TEMPLATE_KEYS.map((tpl) => {
               const tplT = t.roleChooser.templates[tpl.key as keyof typeof t.roleChooser.templates];
               return (
                 <button
                   key={tpl.key}
                   type="button"
                   onClick={() => {
-                    setPendingPrefills(tpl.prefills);
+                    setPendingPrefills(tplT.prefills);
                     setEditingProject(null);
                     setDuplicateSource(null);
                     setIsProjectDialogOpen(true);
@@ -323,8 +323,8 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                 >
                   <span className="text-base leading-none shrink-0">{tpl.icon}</span>
                   <div className="flex-1 min-w-0 overflow-hidden flex flex-col gap-0.5">
-                    <p className="text-sm font-medium leading-tight truncate">{tplT?.name ?? tpl.name}</p>
-                    <p className="text-[11px] leading-tight truncate text-muted-foreground">{tplT?.tagline ?? tpl.tagline}</p>
+                    <p className="text-sm font-medium leading-tight truncate">{tplT.name}</p>
+                    <p className="text-[11px] leading-tight truncate text-muted-foreground">{tplT.tagline}</p>
                   </div>
                   <Plus className="w-3 h-3 shrink-0 opacity-0 group-hover:opacity-50 transition-opacity" />
                 </button>

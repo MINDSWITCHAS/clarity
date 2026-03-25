@@ -79,7 +79,7 @@ function LangColumn({ lang }: { lang: "en" | "da" }) {
     <div className="flex-1 min-w-0 space-y-5">
       <div className="flex items-center gap-2">
         <span className="text-lg">{dk ? "🇩🇰" : "🇬🇧"}</span>
-        <span className="text-sm font-bold">{dk ? "Dansk" : "English"}</span>
+        <span className="text-sm font-bold">{hd.langLabel}</span>
       </div>
 
       <Section title={hd.whatItDoes}>
