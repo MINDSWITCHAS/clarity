@@ -1,54 +1,18 @@
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
 import { useLocation } from "wouter";
-import { Sparkles, BarChart2, Globe, Zap } from "lucide-react";
+import { Sparkles, BarChart2, Globe } from "lucide-react";
+import { AppHeader } from "@/components/app-header";
 
 export default function Dashboard() {
-  const { user, logout } = useAuth();
-  const { t, locale, setLocale } = useI18n();
+  const { user } = useAuth();
+  const { t } = useI18n();
   const [, navigate] = useLocation();
   const d = t.dashboard;
 
-  const toggleLanguage = () => setLocale(locale === "da" ? "en" : "da");
-
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col">
-      {/* ── Header ── */}
-      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-6">
-          <div className="flex items-center gap-2">
-            <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
-            <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
-          </div>
-          <div className="flex items-center gap-3">
-            <button
-              onClick={toggleLanguage}
-              className="rounded-lg border border-border/50 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              {locale === "da" ? "EN" : "DA"}
-            </button>
-            {user ? (
-              <div className="flex items-center gap-3">
-                <span className="text-sm text-muted-foreground">{user.email}</span>
-                <button
-                  onClick={() => logout()}
-                  className="rounded-lg border border-border/50 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-                >
-                  {d.signOut}
-                </button>
-              </div>
-            ) : (
-              <button
-                onClick={() => navigate("/auth")}
-                className="rounded-lg px-4 py-1.5 text-sm font-semibold text-white transition-all hover:opacity-90"
-                style={{ backgroundColor: "#4C6FFF" }}
-              >
-                {d.signIn}
-              </button>
-            )}
-          </div>
-        </div>
-      </header>
+      <AppHeader />
 
       {/* ── Hero ── */}
       <section className="flex flex-col items-center justify-center px-6 py-20 text-center">

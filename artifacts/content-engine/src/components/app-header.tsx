@@ -1,0 +1,127 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { Zap, User, CreditCard, Shield, LogOut, ChevronDown } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { useI18n } from "@/i18n/use-i18n";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { ProfilePanel } from "./profile-panel";
+import { BillingPanel } from "./billing-panel";
+import { PrivacyPanel } from "./privacy-panel";
+
+interface AppHeaderProps {
+  billingOpenExternal?: boolean;
+  onBillingOpenExternalChange?: (open: boolean) => void;
+}
+
+export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange }: AppHeaderProps = {}) {
+  const { user, logout, refreshUsage } = useAuth();
+  const { t, locale, setLocale } = useI18n();
+  const [, navigate] = useLocation();
+  const d = t.dashboard;
+  const s = t.sidebar;
+
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [billingOpenInternal, setBillingOpenInternal] = useState(false);
+  const [privacyOpen, setPrivacyOpen] = useState(false);
+
+  const billingOpen = billingOpenExternal ?? billingOpenInternal;
+  const setBillingOpen = onBillingOpenExternalChange ?? setBillingOpenInternal;
+
+  const toggleLanguage = () => setLocale(locale === "da" ? "en" : "da");
+
+  const tier = user?.tier ?? "trial";
+  const tierLabel =
+    tier === "pro" ? s.planLabels.pro
+    : tier === "promo" ? s.planLabels.promo
+    : tier === "limited" ? s.planLabels.limited
+    : tier === "locked" ? s.planLabels.locked
+    : s.planLabels.trial;
+
+  return (
+    <>
+      <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-6">
+          <a href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+            <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
+            <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
+          </a>
+          <div className="flex items-center gap-3">
+            <button
+              onClick={toggleLanguage}
+              className="rounded-lg border border-border/50 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              {locale === "da" ? "EN" : "DA"}
+            </button>
+            {user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex items-center gap-2 rounded-lg border border-border/50 px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                  >
+                    <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                      <span className="text-[9px] font-bold text-primary uppercase">
+                        {user.email[0]}
+                      </span>
+                    </div>
+                    <span className="text-xs">{user.email}</span>
+                    <ChevronDown className="w-3 h-3 text-muted-foreground/60" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-[11px] font-semibold text-foreground truncate">{user.email}</span>
+                      <span className="text-[11px] text-muted-foreground capitalize">{tierLabel}</span>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => setProfileOpen(true)}>
+                    <User className="text-muted-foreground" />
+                    {s.myAccount}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setBillingOpen(true)}>
+                    <CreditCard className="text-muted-foreground" />
+                    {s.billing}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setPrivacyOpen(true)}>
+                    <Shield className="text-muted-foreground" />
+                    {s.privacyAndData}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => logout()} className="text-destructive focus:text-destructive">
+                    <LogOut className="text-destructive" />
+                    {s.signOut}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <button
+                onClick={() => navigate("/auth")}
+                className="rounded-lg px-4 py-1.5 text-sm font-semibold text-white transition-all hover:opacity-90"
+                style={{ backgroundColor: "#4C6FFF" }}
+              >
+                {d.signIn}
+              </button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <ProfilePanel open={profileOpen} onClose={() => setProfileOpen(false)} />
+      <BillingPanel
+        open={billingOpen}
+        onClose={() => setBillingOpen(false)}
+        onPromoSuccess={async () => { await refreshUsage(); }}
+      />
+      <PrivacyPanel open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+    </>
+  );
+}

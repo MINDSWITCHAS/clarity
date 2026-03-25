@@ -3,22 +3,11 @@ import { useListProjects, Project } from "@workspace/api-client-react";
 import { useProjectMutations } from "@/hooks/use-project-mutations";
 import { ProjectDialog } from "./project-dialog";
 import { HelpDialog } from "./help-dialog";
-import { BillingPanel } from "./billing-panel";
-import { PrivacyPanel } from "./privacy-panel";
-import { ProfilePanel } from "./profile-panel";
 import { InfoModal } from "./info-modal";
 import { TEMPLATE_KEYS } from "./role-chooser";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Zap, Copy, HelpCircle, Clock, LogOut, Crown, AlertTriangle, Shield, User, CreditCard, ChevronUp } from "lucide-react";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import { Plus, Pencil, Trash2, Copy, HelpCircle, Clock, Crown, AlertTriangle, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import {
   AlertDialog,
@@ -33,7 +22,6 @@ import {
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useI18n } from "@/i18n/use-i18n";
-import type { Locale } from "@/i18n/translations";
 
 
 function cn(...inputs: ClassValue[]) {
@@ -48,6 +36,7 @@ interface SidebarProps {
   rolePrefills?: import("./role-chooser").RolePrefills | null;
   onRoleChange?: () => void;
   openNewProjectKey?: number;
+  onUpgrade?: () => void;
 }
 
 function voiceChip(project: Project): string {
@@ -57,20 +46,17 @@ function voiceChip(project: Project): string {
   return first.length > 42 ? first.slice(0, 42) + "…" : first;
 }
 
-export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills, onRoleChange, openNewProjectKey }: SidebarProps) {
+export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills, onRoleChange, openNewProjectKey, onUpgrade }: SidebarProps) {
   const { data: projects, isLoading } = useListProjects();
   const { deleteProject, isDeleting, createProject } = useProjectMutations();
-  const { locale, setLocale, t } = useI18n();
-  const { user, logout, refreshUsage } = useAuth();
+  const { t } = useI18n();
+  const { user } = useAuth();
 
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [duplicateSource, setDuplicateSource] = useState<Project | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
-  const [billingOpen, setBillingOpen] = useState(false);
-  const [privacyOpen, setPrivacyOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
   // Prefills from a clicked sidebar template (overrides parent-provided rolePrefills)
   const [pendingPrefills, setPendingPrefills] = useState<import("./role-chooser").RolePrefills | null>(null);
 
@@ -88,18 +74,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const tier = user?.tier ?? "trial";
   const isPro = tier === "pro";
   const isPromo = tier === "promo";
-  const isLimited = tier === "limited";
-  const isLocked = tier === "locked";
-
-  const planBadge = isPro
-    ? { label: t.billing.pro, color: "bg-success-muted text-success border-success-border" }
-    : isPromo
-    ? { label: t.billing.promo, color: "bg-success-muted text-success border-success-border" }
-    : isLimited
-    ? { label: t.billing.trialLimited, color: "bg-upgrade-muted text-upgrade border-upgrade-border" }
-    : isLocked
-    ? { label: t.billing.locked, color: "bg-destructive/10 text-destructive border-destructive/20" }
-    : { label: t.billing.trialActive, color: "bg-brand-muted text-brand border-brand-border" };
 
   const handleEdit = (project: Project, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -143,32 +117,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
 
   return (
     <aside className="w-full h-full bg-sidebar flex flex-col overflow-hidden">
-      {/* Logo */}
-      <div className="px-4 py-3 border-b border-border/50 flex items-center gap-2">
-        <a href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-          <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
-          <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
-        </a>
-        <div className="flex-1" />
-        <div className="flex gap-1">
-          {(["da", "en"] as Locale[]).map((l) => (
-            <button
-              key={l}
-              type="button"
-              onClick={() => setLocale(l)}
-              className={cn(
-                "px-1.5 py-0.5 rounded text-[10px] font-semibold transition-all duration-150 border",
-                locale === l
-                  ? "bg-brand/15 text-brand border-brand/40"
-                  : "text-foreground/45 border-transparent hover:text-brand hover:bg-brand/10 hover:border-brand/40"
-              )}
-            >
-              {t.sidebar.localeLabels[l]}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* New brand */}
       <div className="px-3 py-3 border-b border-border/50">
         <Button
@@ -343,7 +291,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         {!isPro && !isPromo && (
           <button
             type="button"
-            onClick={() => setBillingOpen(true)}
+            onClick={() => onUpgrade?.()}
             className="w-full flex items-center justify-center gap-1.5 px-3 py-2 mb-1.5 bg-brand text-brand-foreground rounded-xl text-xs font-bold hover:bg-brand/90 transition-colors shadow-sm [box-shadow:0_2px_8px_rgba(37,99,235,0.22)]"
           >
             <Zap className="w-3 h-3" />
@@ -376,82 +324,9 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
           {t.sidebar.howToUse}
         </button>
 
-        {/* User menu */}
-        {user && (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="ui-nav-item w-full flex items-center gap-2 px-2 py-1.5 mt-1 bg-muted/40 text-left"
-              >
-                <div className="w-6 h-6 rounded-full bg-brand-muted flex items-center justify-center shrink-0">
-                  <span className="text-[10px] font-bold text-brand uppercase">
-                    {user.email[0]}
-                  </span>
-                </div>
-                <span className="text-[13px] text-foreground/70 flex-1 font-medium leading-tight">
-                  {t.sidebar.account}
-                </span>
-                <span className={cn("text-[9px] font-bold px-1.5 py-0.5 rounded border uppercase tracking-wide shrink-0", planBadge.color)}>
-                  {isPro || isPromo ? "Pro" : (isLocked ? "!" : "Trial")}
-                </span>
-                <ChevronUp className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent side="top" align="start" className="w-52 mb-1">
-              <DropdownMenuLabel className="font-normal">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-[11px] font-semibold text-foreground truncate">{user.email}</span>
-                  <span className="text-[11px] text-muted-foreground capitalize">
-                    {user.tier === "pro"
-                      ? t.sidebar.planLabels.pro
-                      : user.tier === "promo"
-                      ? t.sidebar.planLabels.promo
-                      : user.tier === "limited"
-                      ? t.sidebar.planLabels.limited
-                      : user.tier === "locked"
-                      ? t.sidebar.planLabels.locked
-                      : t.sidebar.planLabels.trial}
-                  </span>
-                </div>
-              </DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => setProfileOpen(true)}>
-                <User className="text-muted-foreground" />
-                {t.sidebar.myAccount}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setBillingOpen(true)}>
-                <CreditCard className="text-muted-foreground" />
-                {t.sidebar.billing}
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setPrivacyOpen(true)}>
-                <Shield className="text-muted-foreground" />
-                {t.sidebar.privacyAndData}
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={logout} className="text-destructive focus:text-destructive">
-                <LogOut className="text-destructive" />
-                {t.sidebar.signOut}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
       </div>
 
-      <ProfilePanel open={profileOpen} onClose={() => setProfileOpen(false)} />
-
       <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
-
-      <BillingPanel
-        open={billingOpen}
-        onClose={() => setBillingOpen(false)}
-        onPromoSuccess={async () => { await refreshUsage(); }}
-      />
-
-      <PrivacyPanel
-        open={privacyOpen}
-        onClose={() => setPrivacyOpen(false)}
-      />
 
       <ProjectDialog
         open={isProjectDialogOpen}

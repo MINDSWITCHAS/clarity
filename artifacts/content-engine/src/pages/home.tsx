@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useI18n } from "@/i18n/use-i18n";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { AppHeader } from "@/components/app-header";
 import { AutosaveBadge } from "@/components/autosave-badge";
 import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
 import { useQuickStart, isQuickStartDone, isHintDismissed, dismissHint } from "@/hooks/use-quick-start";
@@ -367,9 +368,12 @@ export default function Home() {
   const grouped = groupResults(results, lastLanguage);
   const isBoth = lastLanguage === "both";
 
+  const [sidebarBillingOpen, setSidebarBillingOpen] = useState(false);
+
   return (
-    <div className="h-screen overflow-hidden bg-background flex">
-      {/* Max-width 3-column centred container */}
+    <div className="h-screen overflow-hidden bg-background flex flex-col">
+      <AppHeader billingOpenExternal={sidebarBillingOpen} onBillingOpenExternalChange={setSidebarBillingOpen} />
+      <div className="flex flex-1 min-w-0 overflow-hidden">
       <div className="flex flex-1 min-w-0 w-full max-w-[1440px] mx-auto h-full">
 
         {/* ── Col 1: Navigation / Sidebar — always 1/3 ─────────── */}
@@ -382,6 +386,7 @@ export default function Home() {
             rolePrefills={localeRolePrefills}
             onRoleChange={() => setShowRoleChooser(true)}
             openNewProjectKey={openNewProjectKey}
+            onUpgrade={() => setSidebarBillingOpen(true)}
           />
         </div>
 
@@ -839,6 +844,7 @@ export default function Home() {
           setOpenNewProjectKey(k => k + 1);
         }}
       />
+    </div>
     </div>
   );
 }
