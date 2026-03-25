@@ -23,7 +23,7 @@ interface AppHeaderProps {
 export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange }: AppHeaderProps = {}) {
   const { user, logout, refreshUsage } = useAuth();
   const { t, locale, setLocale } = useI18n();
-  const [, navigate] = useLocation();
+  const [location, navigate] = useLocation();
   const d = t.dashboard;
   const s = t.sidebar;
 
@@ -48,10 +48,14 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange }: 
     <>
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-6">
-          <a href="/" className="flex items-center gap-2 hover:opacity-80 transition-opacity">
+          <button
+            type="button"
+            onClick={() => { if (location !== "/") navigate("/"); }}
+            className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer bg-transparent border-none p-0"
+          >
             <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
             <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
-          </a>
+          </button>
           <div className="flex items-center gap-3">
             <button
               onClick={toggleLanguage}
