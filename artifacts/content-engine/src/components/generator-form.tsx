@@ -50,6 +50,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useProjectFiles } from "@/hooks/use-project-files";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { useI18n } from "@/i18n/use-i18n";
+import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { BrainpoolingPanel } from "@/components/brainpooling-panel";
 import { InfoModal } from "@/components/info-modal";
@@ -198,6 +199,7 @@ function getRolePlaceholder(rolePlaceholders: Record<string, string>, fallback: 
 
 export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText, onAnyChange }: GeneratorFormProps) {
   const { t } = useI18n();
+  const { toast } = useToast();
   const { user } = useAuth();
   const tier = user?.tier ?? "trial";
   const generationsUsed = user?.generationsUsed ?? 0;
@@ -357,6 +359,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     if (result.draftText) {
       setInputText(result.draftText);
       onAnyChange?.();
+    }
+    if (result.truncated) {
+      toast({ description: t.form.fileTruncated });
     }
   };
 

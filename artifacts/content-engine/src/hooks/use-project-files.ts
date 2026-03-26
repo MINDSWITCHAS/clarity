@@ -11,6 +11,7 @@ export interface ProjectFile {
 export interface UploadResult {
   success: boolean;
   draftText: string | null;
+  truncated: boolean;
 }
 
 export function useProjectFiles(projectId: number) {
@@ -42,10 +43,10 @@ export function useProjectFiles(projectId: number) {
       if (res.ok) {
         const data = await res.json();
         await load();
-        return { success: true, draftText: data.draftText ?? null };
+        return { success: true, draftText: data.draftText ?? null, truncated: !!data.truncated };
       }
-      return { success: false, draftText: null };
-    } catch { return { success: false, draftText: null }; }
+      return { success: false, draftText: null, truncated: false };
+    } catch { return { success: false, draftText: null, truncated: false }; }
     finally { setIsUploading(false); }
   }, [projectId, load]);
 

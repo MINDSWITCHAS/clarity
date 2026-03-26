@@ -50,6 +50,8 @@ async function extractText(buffer: Buffer, mimeType: string): Promise<string | n
   }
 }
 
+const DRAFT_TEXT_LIMIT = 12000;
+
 async function generateDraft(
   buffer: Buffer,
   mimeType: string,
@@ -61,12 +63,16 @@ async function generateDraft(
     const isImage = mimeType.startsWith("image/");
     if (!isImage && !textContent) return null;
 
+    const langLabel = language === "danish" ? "dansk" : "English";
+
     const systemPrompt = language === "danish"
-      ? `Du er en content-assistent for brandet "${project.name}". Formål: ${project.purpose}. Tone: ${project.toneOfVoice}. Målgruppe: ${project.audience}. Du skriver altid på dansk.`
-      : `You are a content assistant for the brand "${project.name}". Purpose: ${project.purpose}. Tone: ${project.toneOfVoice}. Audience: ${project.audience}.`;
+      ? `Du er en content-assistent for brandet "${project.name}". Formål: ${project.purpose}. Tone: ${project.toneOfVoice}. Målgruppe: ${project.audience}. Du skriver ALTID på dansk — uanset hvilket sprog kildematerialet er skrevet på.`
+      : `You are a content assistant for the brand "${project.name}". Purpose: ${project.purpose}. Tone: ${project.toneOfVoice}. Audience: ${project.audience}. You ALWAYS write in English — regardless of the language of the source material.`;
 
     const instruction = language === "danish"
       ? `Ud fra det uploadede materiale skal du skrive et kort content-udkast på 3-5 sætninger.
+
+VIGTIGT: Du SKAL skrive udkastet på ${langLabel}, uanset hvilket sprog kildematerialet er på. Hvis materialet er på engelsk eller et andet sprog, skal du skrive dit udkast på dansk.
 
 Regler — følg dem strengt:
 1. Udtræk KUN emnet, kernebudskabet eller vinklen fra kildematerialet.
@@ -74,9 +80,12 @@ Regler — følg dem strengt:
 3. Nævn IKKE firmanavne, brandnavne, produktnavne eller egennavne fra kildematerialet. Skriv i stedet "et firma", "en virksomhed", "en klient" eller udelad det helt.
 4. Kopiér ingen formuleringer, slogans eller konkret tekst fra kildematerialet.
 5. Resultatet skal lyde som om "${project.name}" siger det — ikke som om det er oversat eller parafraseret fra en andens materiale.
+6. Skriv ALTID på dansk. Aldrig på engelsk eller andet sprog.
 
 Skriv kun selve udkastet. Ingen etiketter. Ingen forklaring.`
       : `Based on the uploaded material, write a short content draft of 3-5 sentences.
+
+IMPORTANT: You MUST write the draft in ${langLabel}, regardless of the language of the source material. If the material is in Danish or another language, you must still write your draft in English.
 
 Rules — follow them strictly:
 1. Extract ONLY the topic, core message, or angle from the source material.
@@ -84,6 +93,7 @@ Rules — follow them strictly:
 3. Do NOT mention company names, brand names, product names, or proper names from the source material. Write "a company", "an organisation", "a client", or omit entirely.
 4. Do not copy any phrases, slogans, or specific wording from the source material.
 5. The result must sound like "${project.name}" is saying it — not like it was translated or paraphrased from someone else's material.
+6. ALWAYS write in English. Never in Danish or any other language.
 
 Output only the draft itself. No labels. No explanation.`;
 
@@ -109,7 +119,7 @@ Output only the draft itself. No labels. No explanation.`;
         { role: "system", content: systemPrompt },
         {
           role: "user",
-          content: `${instruction}\n\nMateriale:\n${textContent!.slice(0, 4000)}`,
+          content: `${instruction}\n\nMateriale:\n${textContent!.slice(0, DRAFT_TEXT_LIMIT)}`,
         },
       ];
     }
@@ -117,7 +127,7 @@ Output only the draft itself. No labels. No explanation.`;
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages,
-      max_completion_tokens: 400,
+      max_completion_tokens: 600,
     });
 
     return response.choices[0]?.message?.content?.trim() ?? null;
@@ -202,6 +212,7 @@ router.post(
       req.body?.language === "english" ? "english" : "danish";
 
     const textContent = await extractText(req.file.buffer, req.file.mimetype);
+    const wasTruncated = textContent !== null && textContent.length > DRAFT_TEXT_LIMIT;
 
     const [inserted] = await db
       .insert(projectFilesTable)
@@ -233,6 +244,7 @@ router.post(
       hasText: inserted.textContent !== null,
       createdAt: inserted.createdAt.toISOString(),
       draftText: draftText ?? null,
+      truncated: wasTruncated,
     });
   }
 );
