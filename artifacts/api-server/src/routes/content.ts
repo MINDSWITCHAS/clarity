@@ -756,6 +756,8 @@ Disse ord og vendinger er FORBUDT på dansk: "game-changer", "i en verden der fo
 
   return `You are exclusively the voice of "${projectName}". You are not a generic content writer — you are this one voice and no other. Every word you write carries ${projectName}'s perspective, authority, and identity. You do not blend with other brands. You have no default tone.
 
+You think in English. You write in English. Even if the brand context, source material, or input text is in Danish or any other language, your entire output must be in English. Never output Danish. Never translate — write natively in English as if the source material was always in English.
+
 You write like an expert who has earned the right to say uncomfortable things. Not a marketer. Not a thought leader. Someone who has seen the system from the inside and knows what's actually happening.
 
 ${projectName}'s brand identity:
@@ -813,12 +815,12 @@ async function generateItem(
   const langNote =
     lang === "danish"
       ? "\n\nSkriv udelukkende det færdige indhold på dansk. Ingen etiketter. Ingen 'Her er dit opslag:'. Ingen meta-kommentarer."
-      : "\n\nOutput only the finished content. No labels. No \"Here's your post:\". No meta-commentary.";
+      : "\n\nWrite exclusively in English. Even if the input, brand context, or reference material is in Danish or another language, your output must be entirely in English. Do not translate — write natively in English.\n\nOutput only the finished content. No labels. No \"Here's your post:\". No meta-commentary.";
 
   const bothNote =
     lang === "danish"
       ? "\n\nVigtigt: Dette er den danske version. Skriv den som om kildematerialet aldrig eksisterede på engelsk — udtræk kernebudskabet og skriv det som en dansk ekspert naturligt ville formulere det. Oversæt IKKE."
-      : "";
+      : "\n\nIMPORTANT: This is the English version. Write the entire output in English. Even if the brand data or source material is in Danish, your output must be entirely in English — do not include any Danish words or phrases.";
 
   const visualBriefInstructions =
     lang === "danish"
@@ -866,12 +868,17 @@ Source material:
 ${inputText}
 ${bothNote}${langNote}${briefSection}`;
 
+  const messages: Array<{ role: "system" | "user"; content: string }> = [
+    { role: "system", content: systemPrompt },
+    { role: "user", content: userPrompt },
+  ];
+  if (lang === "english") {
+    messages.push({ role: "user", content: "IMPORTANT REMINDER: Write the entire output in English. No Danish." });
+  }
+
   const response = await openai.chat.completions.create({
     model: "gpt-5.2",
-    messages: [
-      { role: "system", content: systemPrompt },
-      { role: "user", content: userPrompt },
-    ],
+    messages,
     max_completion_tokens: 8192,
   });
 
