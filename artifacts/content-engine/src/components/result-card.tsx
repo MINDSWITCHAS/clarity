@@ -57,7 +57,7 @@ const RcI18nCtx = createContext<RcStrings>({
   restrictedMessage: "Upgrade to see all content and enable copy", upgrade: "Upgrade", variation: "Variation",
   shortVersion: "Short version", presentation: "Presentation", contentPackSubtitle: "Carousel · Post text · Short text · Visual look",
   briefLabels: { Style: "Style", Colors: "Colors", Typography: "Type", Layout: "Layout", "Visual elements": "Visuals", Mood: "Mood" },
-  postTypeLabels: { Personal: "Personal", "Professional insight": "Professional insight", Sales: "Sales", Case: "Case", Opinion: "Opinion", "Behind the scenes": "Behind the scenes", Educational: "Educational", "Offer / campaign": "Offer / campaign" },
+  postTypeLabels: { Personal: "Personal", "Professional insight": "Professional insight", Sales: "Sales", Case: "Case", Opinion: "Opinion", "Behind the scenes": "Behind the scenes", Educational: "Educational", "Offer / campaign": "Offer / campaign", Personlig: "Personal", "Faglig indsigt": "Professional insight", Salg: "Sales", Holdning: "Opinion", "Bag kulisserne": "Behind the scenes", Uddannende: "Educational", "Tilbud / kampagne": "Offer / campaign" },
 });
 const useRcI18n = () => useContext(RcI18nCtx);
 
@@ -103,6 +103,13 @@ const POST_TYPE_ICONS: Record<string, React.ElementType> = {
   "Behind the scenes": Camera,
   Educational: GraduationCap,
   "Offer / campaign": Tag,
+  Personlig: User,
+  "Faglig indsigt": Briefcase,
+  Salg: Tag,
+  Holdning: MessageSquare,
+  "Bag kulisserne": Camera,
+  Uddannende: GraduationCap,
+  "Tilbud / kampagne": Tag,
 };
 
 function parseTypedHooks(block: string): TypedHook[] | null {
@@ -417,11 +424,11 @@ function parseLinkedInAngles(raw: string): LinkedInAnglesData {
       .trim();
     const content = firstNewline === -1 ? "" : trimmed.slice(firstNewline + 1).trim();
 
-    if (/^ANGLE\s*\d+/i.test(headerRaw)) {
+    if (/^(ANGLE|VINKEL)\s*\d+/i.test(headerRaw)) {
       angles.push({ header: headerRaw, text: content });
-    } else if (/^SHORT VERSION/i.test(headerRaw)) {
+    } else if (/^(SHORT VERSION|KORT VERSION)/i.test(headerRaw)) {
       shortVersion = content;
-    } else if (/^PRESENTATION/i.test(headerRaw)) {
+    } else if (/^(PRESENTATION|PRÆSENTATION)/i.test(headerRaw)) {
       presentation = content
         .split("\n")
         .map((l) => l.trim())
@@ -691,6 +698,10 @@ const PACK_SECTION_CONFIG: Record<string, { icon: React.ElementType; color: stri
   "MAIN POST (LinkedIn)": { icon: Linkedin, color: "text-[#0A66C2]", bg: "bg-[#0A66C2]/10" },
   "SHORT POSTS": { icon: Twitter, color: "text-foreground", bg: "bg-foreground/8" },
   "PRESENTATION": { icon: Presentation, color: "text-violet-600", bg: "bg-violet-50" },
+  "CANVA KARRUSEL": { icon: Presentation, color: "text-violet-600", bg: "bg-violet-50" },
+  "CANVA INDLÆGSTEKST": { icon: Linkedin, color: "text-[#0A66C2]", bg: "bg-[#0A66C2]/10" },
+  "CANVA KORT TEKST": { icon: Twitter, color: "text-foreground", bg: "bg-foreground/8" },
+  "PRÆSENTATION": { icon: Presentation, color: "text-violet-600", bg: "bg-violet-50" },
 };
 
 function CarouselLines({ raw }: { raw: string }) {
@@ -702,7 +713,7 @@ function CarouselLines({ raw }: { raw: string }) {
   return (
     <div className="space-y-2">
       {lines.map((line, i) => {
-        const text = line.replace(/^Slide\s*\d+[:.]\s*/i, "").trim();
+        const text = line.replace(/^(Slide|Dias)\s*\d+[:.]\s*/i, "").trim();
         if (!text) return null;
         return (
           <div key={i} className="flex items-start gap-2 group/slide">
@@ -716,8 +727,8 @@ function CarouselLines({ raw }: { raw: string }) {
   );
 }
 
-const VISUAL_SECTION_HEADERS = new Set(["VISUAL BRIEF", "VISUAL STYLE (for Canva)"]);
-const CAROUSEL_SECTION_HEADERS = new Set(["CANVA CAROUSEL", "PRESENTATION"]);
+const VISUAL_SECTION_HEADERS = new Set(["VISUAL BRIEF", "VISUAL STYLE (for Canva)", "VISUEL STIL (til Canva)"]);
+const CAROUSEL_SECTION_HEADERS = new Set(["CANVA CAROUSEL", "CANVA KARRUSEL", "PRESENTATION", "PRÆSENTATION"]);
 
 function PackSectionPanel({ section, defaultOpen = true }: { section: PackSection; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -733,12 +744,12 @@ function PackSectionPanel({ section, defaultOpen = true }: { section: PackSectio
     ? section.raw.split("\n").map((l) => l.trim()).filter(Boolean).length
     : 0;
 
-  const displayLabel = section.header === "CANVA CAROUSEL"
-    ? "Canva Carousel"
-    : section.header === "CANVA POST TEXT"
-    ? "Canva Post Text"
-    : section.header === "CANVA SHORT TEXT"
-    ? "Canva Short Text"
+  const displayLabel = section.header === "CANVA CAROUSEL" || section.header === "CANVA KARRUSEL"
+    ? (section.header === "CANVA KARRUSEL" ? "Canva Karrusel" : "Canva Carousel")
+    : section.header === "CANVA POST TEXT" || section.header === "CANVA INDLÆGSTEKST"
+    ? (section.header === "CANVA INDLÆGSTEKST" ? "Canva Indlægstekst" : "Canva Post Text")
+    : section.header === "CANVA SHORT TEXT" || section.header === "CANVA KORT TEKST"
+    ? (section.header === "CANVA KORT TEKST" ? "Canva Kort Tekst" : "Canva Short Text")
     : section.header;
 
   return (

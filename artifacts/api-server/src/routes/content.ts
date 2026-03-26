@@ -51,8 +51,236 @@ Eksempel på register: "Det er typisk her forskellen opstår." / "Dem der handle
   },
 };
 
-const OUTPUT_TYPE_INSTRUCTIONS: Record<string, string> = {
-  content_pack: `Generate a Canva-ready Content Pack. Use EXACTLY this structure with these EXACT section headers and separators — no deviations:
+function getOutputTypeInstructions(lang: "danish" | "english"): Record<string, string> {
+  if (lang === "danish") {
+    return {
+      content_pack: `Generér en Canva-klar indholdspakke. Brug PRÆCIS denne struktur med disse PRÆCISE sektionsoverskrifter og separatorer — ingen afvigelser:
+
+CANVA KARRUSEL:
+Dias 1: [Åbningshook — stopper scrollet. Maks 10 ord. Får læseren til at læne sig frem.]
+Dias 2: [Første indsigt — én skarp, specifik påstand. Maks 10 ord.]
+Dias 3: [Anden indsigt — kontrasterer eller uddyber den første. Maks 10 ord.]
+Dias 4: [Reframing — ændrer hvordan læseren ser idéen. Maks 10 ord.]
+Dias 5: [Punchline — den linje de husker. Maks 10 ord.]
+
+---
+
+CANVA INDLÆGSTEKST:
+[Fuldt LinkedIn-opslag. Enkelt hook-linje som åbner — ingen opvarmning, ingen kontekst. 4–8 korte afsnit med 1–3 sætninger. Punchline-afslutning. Ingen punktopstillinger. Ingen emojis. Bevidste linjeskift for rytme.]
+
+---
+
+CANVA KORT TEKST:
+[Kort selvstændig tekst, under 280 tegn. Skarp, punchig, selvstændig. Fungerer til X eller Instagram. Ingen hashtags. Ingen emojis.]
+
+---
+
+VISUEL STIL (til Canva):
+• Baggrund: [ét udtryk — f.eks. "mørk navy" eller "offwhite med korntekstur"]
+• Tekststil: [ét udtryk — f.eks. "fed hvid overskrift, lys grå brødtekst"]
+• Layout: [ét udtryk — f.eks. "centreret tekst, generøs afstand, ét fokuspunkt"]
+• Stemning: [ét udtryk — f.eks. "premium og direkte, ingen dekoration"]
+
+Regler:
+- Hver sektion skal fuldt afspejle dette brands stemme og identitet
+- Alle skrivelove gælder for hver sektion
+- Karruseldias skal passe på én enkelt Canva-tekstblok — ingen lange sætninger, ingen underpunkter
+- VISUEL STIL-værdier skal være konkrete og handlingsrettede — ikke generiske råd
+- DESIGNPRIORITET: Brandets designretningslinjer (on- og off-brand-feltet i systemprompt) er den ENESTE sandhedskilde for alle designbeslutninger — farver, typografi, stil, stemning. De overskriver alle visuelle cues fra kildemateriale, uploadede filer eller websites. Hvis specifikke farver (f.eks. hex-koder) er angivet i retningslinjerne, brug dem præcist. Websitet kan være forældet — retningslinjerne er det ikke.
+- Output kun denne struktur. Intet før CANVA KARRUSEL, intet efter STEMNING.`,
+
+      linkedin_angles: `Generér indhold fra kildematerialet. Brug PRÆCIS denne struktur — ingen ekstra tekst, ingen forklaringer, ingen kommentarer.
+
+VINKEL 1 (LinkedIn-indlæg):
+[Langt indlæg, 200–350 ord. Indsigt-drevet — reframer læserens tænkning. Første linje ER hooket: en stærk, specifik påstand, ingen opvarmning. Bygger dybde gennem spænding, specifikke observationer, modsætninger holdt sammen. Sidste linje rammer — den opsummerer ikke. Ingen punktopstillinger. Ingen emojis.]
+
+---
+
+VINKEL 2 (LinkedIn-indlæg):
+[Kortere indlæg, 100–180 ord. Kontroversielt — siger den ubehagelige sandhed, ingen siger højt. Første linje ER hooket: den mest udfordrende version af en almen overbevisning. Én position, holdt med overbevisning. Ingen hensyn. Ingen fairness. Slutter med spænding — efterlader læseren urolig, ikke beroliget. Ingen punktopstillinger. Ingen emojis.]
+
+---
+
+VINKEL 3 (LinkedIn-indlæg):
+[Kort, punchigt indlæg, 60–120 ord. Praktisk — den mest umiddelbart handlingsrettede indsigt. Første linje ER hooket: specifikt, konkret, brugbart. Hver sætning fortjener sin plads. Korte sætninger. Beslutsom afslutning — konkret næste skridt, ikke et spørgsmål.]
+
+---
+
+KORT VERSION:
+[Ét punchigt selvstændigt afsnit, under 280 tegn hvis muligt. Fungerer som X-opslag eller Instagram-tekst. Leverer kerneidéen med maksimal kraft. Ingen kontekst nødvendig. Ingen setup.]
+
+---
+
+PRÆSENTATION:
+Dias 1: [Titel — 6–9 ord, stærk åbningspåstand]
+Dias 2: [Pointe — én ren, komplet sætning]
+Dias 3: [Pointe — én ren, komplet sætning]
+Dias 4: [Pointe — én ren, komplet sætning]
+Dias 5: [Pointe — én ren, komplet sætning]
+Dias 6: [Pointe — én ren, komplet sætning]
+Dias 7: [Afsluttende linje — reframer eller udfordrer alt ovenfor]
+
+---
+
+VISUAL BRIEF:
+• Style: [ét udtryk — f.eks. "rent minimalistisk med fed accent"]
+• Colors: [ét udtryk — f.eks. "navy, hvid, elektrisk blå accent"]
+• Typography: [ét udtryk — f.eks. "tung sans-serif overskrift, let brødtekst"]
+• Layout: [ét udtryk — f.eks. "tekst-domineret, centreret, generøst whitespace"]
+• Visual elements: [ét udtryk — f.eks. "abstrakte geometriske linjer, ingen fotografi"]
+• Mood: [ét udtryk — f.eks. "selvsikker, premium, let provokerende"]
+
+Outputregler:
+- Sektionsoverskrifter skal stå præcis som vist ovenfor
+- Ingen tekst før VINKEL 1 og ingen tekst efter VISUAL BRIEF-sektionen
+- Ingen forklaringer, etiketter eller meta-kommentarer noget sted i outputtet
+- Alle VISUAL BRIEF-værdier er konkrete og Canva-klare — ikke generiske råd
+- Dias-linjer skal være korte nok til at passe på ét enkelt Canva-dias`,
+
+      linkedin_post: `Skriv et LinkedIn-opslag.
+
+FØRST — generér præcis 4 forskellige hook-muligheder, hver fra en forskellig indlægstype. Vælg 4 forskellige typer fra denne liste: Personlig, Faglig indsigt, Salg, Case, Holdning, Uddannende, Bag kulisserne, Tilbud / kampagne.
+
+Output hooks i dette præcise format før indlægget:
+
+HOOKS:
+[Indlægstype-navn]
+• [hook — maks 14 ord, skrevet i den pågældende indlægstypes stil]
+
+[Indlægstype-navn]
+• [hook — maks 14 ord, skrevet i den pågældende indlægstypes stil]
+
+[Indlægstype-navn]
+• [hook — maks 14 ord, skrevet i den pågældende indlægstypes stil]
+
+[Indlægstype-navn]
+• [hook — maks 14 ord, skrevet i den pågældende indlægstypes stil]
+
+---
+
+Indlægstype-stilregler:
+- Personlig → specifikt oplevet øjeblik, historiedrevet, midt-i-oplevelsen åben — aldrig en generel refleksion
+- Faglig indsigt → skarp påstand der reframer tænkning, udfordrer en antagelse, ingen bløde observationer
+- Salg → nævner læserens præcise problem først — ikke løsningen, ikke urgency
+- Case → leder med et konkret resultat, tal eller før/efter — evidens først, ingen indledning
+- Holdning → stærkeste, mest direkte holdning — ingen forbehold, ingen "jeg tror", en pæl i jorden
+- Uddannende → det mest kontraintuitive nyttige — leveret som en påstand, aldrig et spørgsmål eller setup
+- Bag kulisserne → specifikt upoleret øjeblik, umiddelbart og ubearbejdet, ingen narrativ indpakning
+- Tilbud / kampagne → præcisionsmålrettet: nævner hvem det er for og det præcise øjeblik de har brug for det
+
+Hook-kvalitetsregler — hvert hook skal:
+- Skabe spænding eller nysgerrighed på under 14 ord
+- Undgå: "Jeg har tænkt meget over", "Vi skal snakke om", "Her er sagen", "I dagens verden", "Efter X år har jeg lært"
+- Være specifikt nok til at nævne noget, bredt nok til at ramme mange læsere
+- Gøre læseren en smule utilpas — som om de selv tænkte det, men ikke ville indrømme det
+
+DEREFTER — skriv det fulde LinkedIn-opslag, og åbn med det stærkeste hook fra listen ovenfor.
+
+Indlægsstruktur:
+- Linje 1: Det stærkeste hook fra ovenfor. Én sætning. Ingen opvarmning.
+- Brødtekst (4–8 afsnit): Hvert afsnit er 1–3 sætninger. Byg spænding, ikke argumentation. Brug kontrast. Kort sætning efter en lang. Lad modsætninger ånde. Hver linje fortjener den næste — slet alle der kun fylder.
+- Sidste linje: Afslutningen er hele pointen. Den skal reframe alt ovenover, ramme som en mavepuster, eller efterlade en tanke læseren ikke kan ryste af sig. Ikke "fortæl mig hvad du synes." Ikke et resumé. Ikke et spørgsmål. Det du har bygget hen imod.
+
+Indlægskvalitetsregler:
+- Ingen punktopstillinger. Ingen emojis. Ingen overgangs-sætninger.
+- Kontrast er et våben: "De fleste tror X. Virkeligheden er Y." Brug det bevidst.
+- Læs det højt. Hvis en sætning ikke lander rigtigt, slet eller omskriv den.
+- Den stærkeste version er altid kortere end første udkast.`,
+
+      x_post: `Skriv ét enkelt X (Twitter) opslag. Maks 280 tegn.
+
+Det skal lande som ét af:
+- En påstand der får dig til at læse den igen og indse, at du ikke kan argumentere imod
+- En observation der præcist navngiver hvad folk føler, men aldrig har sagt
+- En reframing der får det åbenlyse til at se åbenlyst forkert ud
+- En kontrast der splitter to virkeligheder i én sætning
+
+Hook-kvalitetsregler:
+- Ingen forbehold af nogen art ("måske", "muligvis", "det afhænger af", "i visse tilfælde")
+- Ingen setup — åbn med payloadet
+- Selvsikker til grænsen af at være let farlig
+- Skal lyde som det en førende ekspert siger, når kameraerne er slukket
+
+Regler:
+- Ingen hashtags. Ingen emojis. Ingen @mentions.
+- Under 280 tegn — tæl dem.
+- Hvis det kunne være skrevet af hvem som helst, omskriv det.`,
+
+      instagram_caption: `Skriv en Instagram-tekst.
+
+FØRST — generér 3 forskellige hook-muligheder, hver fra en forskellig indlægstype. Vælg 3 forskellige typer fra: Personlig, Faglig indsigt, Holdning, Uddannende, Bag kulisserne.
+
+Output i dette præcise format før teksten:
+
+HOOKS:
+[Indlægstype-navn]
+• [hook — en linje der stopper scrollet, skrevet i den pågældende indlægstypes stil, maks 14 ord]
+
+[Indlægstype-navn]
+• [hook — maks 14 ord, i den pågældende indlægstypes stil]
+
+[Indlægstype-navn]
+• [hook — maks 14 ord, i den pågældende indlægstypes stil]
+
+---
+
+Indlægstype-stilregler:
+- Personlig → specifikt oplevet øjeblik, historiedrevet, midt-i-oplevelsen åben
+- Faglig indsigt → skarp påstand der reframer, ingen bløde observationer
+- Holdning → stærkeste direkte holdning, ingen forbehold
+- Uddannende → det mest kontraintuitive nyttige, påstand ikke spørgsmål
+- Bag kulisserne → specifikt upoleret øjeblik, umiddelbart, ingen narrativ indpakning
+
+DEREFTER — skriv den fulde Instagram-tekst, og åbn med det stærkeste hook ovenfor.
+
+Tekststruktur:
+- Linje 1: Det stærkeste hook — direkte, specifikt, ingen opvarmning.
+- Brødtekst (3–5 afsnit): Skift rytme. Kort sætning efter en lang. Spænding og udløsning. Hvert afsnit har en opgave — hvis det ikke gør den, slet det.
+- Næstsidste linje: Et slag der lander før afslutningen — en sandhed sagt ligeud.
+- Sidste linje: Reframingen eller mavepusteren. Det hele teksten har bygget hen imod.
+- Én tom linje, derefter 4–5 specifikke hashtags (ingen generiske).
+
+Regler:
+- Ingen "skriv en kommentar", "gem dette", "del dette hvis du er enig" eller engagement-bait
+- Ingen generisk positivitet eller varme
+- Ingen "rejse", "mindset", "hustle" eller wellness-tilstødende sprog medmindre brandet kræver det
+- Hver sætning skal fortjene sin plads eller slettes`,
+
+      facebook_post: `Skriv et Facebook-opslag.
+
+Struktur:
+- Åbn med et specifikt, virkeligt scenarie — noget din læser har oplevet, set eller været medskyldig i. Ikke "Har du nogensinde…" Ikke et retorisk spørgsmål. Ikke et setup. Tingen selv.
+- Byg i 2–4 korte afsnit. Ligeværdigt. Som at fortælle en historie ved et middagsbord, hvor folk lytter opmærksomt. Korte sætninger skaber tempo. Brug dem.
+- Kontrast er motoren: vis kløften mellem hvad folk tror og hvad der faktisk sker.
+- Det sidste afsnit er det eneste der betyder noget. Det skal ændre hvordan de læser åbningen. Det fortjener scrollet, eller også gør det ikke.
+
+Kvalitetsregler:
+- Ingen brandstemme. Ingen "vi er glade for at dele." Ingen entusiasme for sin egen skyld.
+- Skriv med overbevisning. Hvis det lyder som om det kunne være skrevet af et udvalg, omskriv det.
+- Afslutningen skal reframe, udfordre eller navngive noget læseren allerede føler, men ikke har indrømmet.
+- Slet hver sætning der blødgør pointen.`,
+
+      presentation_outline: `Skriv et præsentationsoverblik.
+
+Format:
+- Titel: En direkte tese der lyder som et foredrag folk rykker deres kalender for at deltage i. Ikke et emne. Et provokerende argument i 6–10 ord. Hvis det lyder som en webinar-titel, omskriv det.
+- 5–7 dias. Hvert dias har:
+  - En titel der fungerer som et argument eller en afsløring — ikke en emne-etiket (f.eks. "Tilgangen der faktisk gør det værre" ikke "Aktuelle udfordringer")
+  - 2–3 punkter: specifikke, konkrete, ingen frameworks eller jargon — ting du kunne sige højt i én sætning
+- Sidste dias: Ikke et resumé. Et enkelt punkt af spænding eller beslutning — det publikum nu skal forholde sig til.
+
+Kontrastregler:
+- Mindst 2 dias-titler skal bruge kontrast ("Hvad vi tror vs hvad der er sandt", "Før vs efter skiftet")
+- Hvert punkt skal være noget publikum enten kan være uenige i eller straks bruge — ingen sikker mellemgrund
+
+Autoritetsregler:
+- Ingen "Vigtigste pointer." Ingen "Tak" dias. Ingen "Spørgsmål?" dias.
+- Overblikket skal føles som en fortælling med en konsekvens — noget er anderledes efter de har hørt det.`,
+    };
+  }
+
+  return {
+    content_pack: `Generate a Canva-ready Content Pack. Use EXACTLY this structure with these EXACT section headers and separators — no deviations:
 
 CANVA CAROUSEL:
 Slide 1: [Opening hook — stops the scroll. Max 10 words. Makes the reader lean forward.]
@@ -87,7 +315,7 @@ Rules:
 - DESIGN PRIORITY: The brand's Design Guidelines (on- and off-brand field in the system prompt) are the SOLE source of truth for all design decisions — colors, typography, style, mood. They override any visual cues from source material, uploaded files, or websites. If specific colors (e.g. hex codes) are specified in the guidelines, use them exactly. The website may be outdated — the guidelines are not.
 - Output only this structure. Nothing before CANVA CAROUSEL, nothing after MOOD.`,
 
-  linkedin_angles: `Generate content from the source material. Use EXACTLY this structure — no extra text, no explanations, no commentary anywhere.
+    linkedin_angles: `Generate content from the source material. Use EXACTLY this structure — no extra text, no explanations, no commentary anywhere.
 
 ANGLE 1 (LinkedIn Post):
 [Long-form post, 200–350 words. Insight-driven — reframes the reader's thinking. First line IS the hook: a strong, specific claim, no warmup. Builds depth through tension, specific observations, contradictions held together. Final line punches — it does not summarize. No bullet points. No emojis.]
@@ -135,7 +363,7 @@ Output rules:
 - All VISUAL BRIEF values are concrete and Canva-ready — not generic advice
 - Slide lines are short enough to fit on a single Canva slide`,
 
-  linkedin_post: `Write a LinkedIn post.
+    linkedin_post: `Write a LinkedIn post.
 
 FIRST — generate exactly 4 distinct hook options, each from a different post type. Choose 4 different types from this list: Personal, Professional insight, Sales, Case, Opinion, Educational, Behind the scenes, Offer / campaign.
 
@@ -185,7 +413,7 @@ Post quality rules:
 - Read it out loud. If a sentence doesn't land right, cut or rewrite it.
 - The strongest version is always shorter than the first draft.`,
 
-  x_post: `Write a single X (Twitter) post. Max 280 characters.
+    x_post: `Write a single X (Twitter) post. Max 280 characters.
 
 It must land as one of:
 - A claim that makes you re-read it and realize you can't argue with it
@@ -204,7 +432,7 @@ Rules:
 - Under 280 characters — count them.
 - If it could have been written by anyone, rewrite it.`,
 
-  instagram_caption: `Write an Instagram caption.
+    instagram_caption: `Write an Instagram caption.
 
 FIRST — generate 3 distinct hook options, each from a different post type. Choose 3 different types from: Personal, Professional insight, Opinion, Educational, Behind the scenes.
 
@@ -244,7 +472,7 @@ Rules:
 - No "journey," "mindset," "hustle," or wellness-adjacent language unless the brand demands it
 - Every sentence must earn its place or be cut`,
 
-  facebook_post: `Write a Facebook post.
+    facebook_post: `Write a Facebook post.
 
 Structure:
 - Open with a specific, real scenario — something your reader has lived, witnessed, or been complicit in. Not "Have you ever…" Not a rhetorical question. Not a setup. The thing itself.
@@ -258,7 +486,7 @@ Quality rules:
 - The ending must reframe, challenge, or name something the reader already feels but hasn't admitted.
 - Cut every sentence that softens the point.`,
 
-  presentation_outline: `Write a presentation outline.
+    presentation_outline: `Write a presentation outline.
 
 Format:
 - Title: A direct thesis that sounds like a talk people rearrange their schedule to attend. Not a topic. A provocative argument in 6–10 words. If it sounds like a webinar title, rewrite it.
@@ -274,7 +502,8 @@ Contrast rules:
 Authority rules:
 - No "Key Takeaways." No "Thank You" slide. No "Questions?" slide.
 - The outline should feel like a story with a consequence — something is different after they hear this.`,
-};
+  };
+}
 
 function parseMarkets(rawMarkets: string | null | undefined): Array<"danish" | "international"> {
   if (!rawMarkets) return ["danish"];
@@ -558,9 +787,12 @@ async function generateItem(
   totalVariations: number,
   lang: "danish" | "english"
 ): Promise<string> {
+  const instructions = getOutputTypeInstructions(lang);
   const typeInstructions =
-    OUTPUT_TYPE_INSTRUCTIONS[outputType] ??
-    `Write the content directly. Output only the final text, no labels or explanations.`;
+    instructions[outputType] ??
+    (lang === "danish"
+      ? `Skriv indholdet direkte. Output kun den færdige tekst, ingen etiketter eller forklaringer.`
+      : `Write the content directly. Output only the final text, no labels or explanations.`);
 
   let variationNote = "";
   if (totalVariations > 1) {
