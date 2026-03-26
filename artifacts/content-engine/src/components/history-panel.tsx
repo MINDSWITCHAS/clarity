@@ -727,7 +727,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
   };
 
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-background">
+    <div className={cn("flex flex-col bg-background", selected ? "min-h-full" : "h-full overflow-hidden")}>
       {/* Header */}
       <div className="shrink-0 border-b border-border/50 px-6 py-3.5 bg-card/60 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -777,7 +777,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
       {/* Body */}
       {selected ? (
         /* ── Detail view ── */
-        <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex flex-col">
           {/* Detail header */}
           <div className="shrink-0 border-b border-border/40 px-6 py-3.5 bg-card/50 flex items-center justify-between gap-4">
             <div className="min-w-0">
@@ -831,7 +831,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
           </div>
 
           {/* Results */}
-          <div className="flex-1 overflow-y-auto">
+          <div>
             <div className="p-5 max-w-5xl mx-auto">
               <GroupedResults
                 items={selected.outputs as GeneratedContentItem[]}

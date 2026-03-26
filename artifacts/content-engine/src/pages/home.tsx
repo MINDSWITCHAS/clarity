@@ -412,7 +412,7 @@ export default function Home() {
               />
             </div>
             {/* Content — 2/3 bred, 1/2 høj, fast hjørne nederste højre */}
-            <div className="absolute bottom-0 right-0 w-full h-1/2 overflow-hidden border-t border-border/60">
+            <div className="absolute bottom-0 right-0 w-full h-1/2 overflow-y-auto border-t border-border/60">
               <HistoryPanel
                 onClose={() => setShowHistory(false)}
                 onReuseInput={handleReuseInput}
