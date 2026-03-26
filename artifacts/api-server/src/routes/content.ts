@@ -809,7 +809,7 @@ async function generateItem(
     variationNote =
       lang === "danish"
         ? `\n\nDette er variation ${variationIndex} af ${totalVariations}. ${angleHint} (anvend dette på det danske indhold). Gør det strukturelt og tonalt forskelligt fra de andre variationer — forskellig hook, forskellig rytme, forskellig følelsesmæssig register.`
-        : `\n\nThis is variation ${variationIndex} of ${totalVariations}. ${angleHint}. Make it structurally and tonally distinct from the other variations — different hook, different rhythm, different emotional register.`;
+        : `\n\nThis is variation ${variationIndex} of ${totalVariations}. ${angleHint}. Make it structurally and tonally distinct from the other variations — different hook, different rhythm, different emotional register. Write entirely in English.`;
   }
 
   const langNote =
