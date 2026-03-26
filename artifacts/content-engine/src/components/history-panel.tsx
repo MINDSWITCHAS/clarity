@@ -254,7 +254,7 @@ function CardPerformanceToggle({
   ];
 
   return (
-    <div className="flex items-center rounded-lg border border-border/50 overflow-hidden">
+    <div className="flex items-center rounded-lg border border-border/50 overflow-hidden min-w-0">
       {options.map(({ val, label }, i) => (
         <button
           key={val}
@@ -264,7 +264,7 @@ function CardPerformanceToggle({
             onChange(genId, val);
           }}
           className={cn(
-            "px-2.5 py-1 text-[10.5px] font-medium transition-all leading-none",
+            "px-1.5 py-1 text-[10px] font-medium transition-all leading-none truncate",
             i > 0 && "border-l border-border/50",
             value === val
               ? "bg-foreground text-background"
@@ -569,7 +569,7 @@ function HistoryCard({
   const perf = (t.history as Record<string, unknown>).performance as Record<string, string>;
 
   return (
-    <div className="group bg-card border border-border/50 rounded-2xl p-4 flex flex-col gap-3 hover:border-border/80 hover:shadow-sm transition-all">
+    <div className="group bg-card border border-border/50 rounded-2xl p-4 flex flex-col gap-3 hover:border-border/80 hover:shadow-sm transition-all overflow-hidden">
       {/* Top: channels + date + delete */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-wrap gap-1">
@@ -612,8 +612,8 @@ function HistoryCard({
       </p>
 
       {/* Post type */}
-      <div className="flex items-center gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/40 w-12 shrink-0">
+      <div className="flex items-center gap-2 min-w-0">
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/40 shrink-0">
           {t.history.postTypeLabel}
         </span>
         <PostTypeBadge
@@ -625,8 +625,8 @@ function HistoryCard({
       </div>
 
       {/* Performance */}
-      <div className="flex items-center gap-2">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/40 w-12 shrink-0">
+      <div className="flex items-center gap-2 min-w-0">
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/40 shrink-0">
           {perf.label}
         </span>
         <CardPerformanceToggle
