@@ -814,7 +814,7 @@ export const translations = {
       create: "Create role",
       saving: "Saving…",
       autoSaveError: "Could not save",
-      audienceChips: ["Potentielle kunder", "Beslutningstagere", "Mit eget netværk", "HR / rekruttering", "Samarbejdspartnere", "Fagfæller / branchefolk"],
+      audienceChips: ["Potential customers", "Decision-makers", "My own network", "HR / recruitment", "Partners", "Peers / industry professionals"],
       audienceAddPlaceholder: "Type a segment and press Enter…",
       audienceAddLabel: "Add",
       audienceAddButton: "Write your own",
