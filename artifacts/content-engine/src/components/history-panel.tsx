@@ -850,7 +850,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
         /* ── Card grid view ── */
         <div className="flex-1 overflow-y-auto">
           {isLoading ? (
-            <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               {[1, 2, 3, 4, 5, 6].map((i) => (
                 <div key={i} className="h-52 bg-muted/60 rounded-2xl animate-pulse" />
               ))}
@@ -907,7 +907,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
               )}
 
               {/* Cards grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {gens.map((gen) => (
                   <HistoryCard
                     key={gen.id}
