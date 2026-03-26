@@ -1609,7 +1609,7 @@ export const translations = {
         instagram_caption: "Instagram",
         facebook_post: "Facebook",
         presentation_outline: "Slides",
-        content_pack: "Pack",
+        content_pack: "Pakke",
         linkedin_angles: "3 vinkler",
         fallback: "Opslag",
       },
