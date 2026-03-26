@@ -723,6 +723,7 @@ export const translations = {
       portalNote: "Change card, view invoices or cancel via Stripe.",
       renewalDate: "Renews {date}",
       welcomePro: "Welcome to Pro! Full access activated.",
+      paymentProcessing: "Payment received. Your account is being activated — this may take a moment.",
       promoCodeLabel: "Code",
       errors: {
         general: "Something went wrong. Try again.",
@@ -1935,6 +1936,7 @@ export const translations = {
       portalNote: "Skift kort, se fakturaer eller opsig abonnement via Stripe.",
       renewalDate: "Fornyes {date}",
       welcomePro: "Velkommen til Pro! Fuld adgang aktiveret.",
+      paymentProcessing: "Betaling modtaget. Din konto aktiveres — det kan tage et øjeblik.",
       promoCodeLabel: "Kode",
       errors: {
         general: "Noget gik galt. Prøv igen.",

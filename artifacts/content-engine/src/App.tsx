@@ -27,12 +27,15 @@ function BillingReturnHandler() {
   const { refreshUsage } = useAuth();
   const { t } = useI18n();
   const { toast } = useToast();
+  const [, navigate] = useLocation();
   const refreshRef = useRef(refreshUsage);
   const toastRef = useRef(toast);
   const tRef = useRef(t);
+  const navigateRef = useRef(navigate);
   refreshRef.current = refreshUsage;
   toastRef.current = toast;
   tRef.current = t;
+  navigateRef.current = navigate;
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -49,7 +52,7 @@ function BillingReturnHandler() {
     let cancelled = false;
 
     const pollForPro = async () => {
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 8; i++) {
         if (cancelled) return;
         try {
           const resp = await fetch("/api/auth/me", { credentials: "include" });
@@ -58,15 +61,17 @@ function BillingReturnHandler() {
             if (data?.user?.tier === "pro") {
               await refreshRef.current();
               toastRef.current({ description: tRef.current.billing.welcomePro });
+              navigateRef.current("/app");
               return;
             }
           }
         } catch {}
-        if (i < 4) await new Promise((r) => setTimeout(r, 2000));
+        if (i < 7) await new Promise((r) => setTimeout(r, 2000));
       }
       await refreshRef.current();
       if (!cancelled) {
-        toastRef.current({ description: tRef.current.billing.welcomePro });
+        toastRef.current({ description: tRef.current.billing.paymentProcessing });
+        navigateRef.current("/app");
       }
     };
 
