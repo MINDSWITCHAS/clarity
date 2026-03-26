@@ -744,7 +744,7 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
 });
 
 // ─── POST /adjust — regenerate a single item with length instruction ──────────
-router.post("/adjust", requireAuth, async (req: any, res: any) => {
+router.post("/content/adjust", requireAuth, async (req: any, res: any) => {
   const { projectId, type, inputText, language, lengthPercent, ctaPreset } = req.body ?? {};
 
   if (!projectId || !type || !inputText || !language || lengthPercent === undefined) {
