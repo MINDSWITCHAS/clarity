@@ -167,10 +167,6 @@ function loadFormState(projectId: number, demoInputText?: string): FormState {
       const parsed = JSON.parse(saved) as Partial<FormState> & { skipDemoFill?: boolean };
       if (parsed.language === "both") parsed.language = "danish";
       const skipDemo = parsed.skipDemoFill === true;
-      if (skipDemo) {
-        const { skipDemoFill: _, ...rest } = parsed;
-        localStorage.setItem(`ce-form-${projectId}`, JSON.stringify(rest));
-      }
       if (!parsed.inputText && demoInputText && !skipDemo) {
         return { ...DEFAULT_STATE, ...parsed, inputText: demoInputText };
       }

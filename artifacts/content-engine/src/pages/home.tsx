@@ -630,7 +630,15 @@ export default function Home() {
                 )}
 
                 {/* Results */}
-                <div className="flex-1 overflow-y-auto">
+                <div className="flex-1 overflow-y-auto relative">
+                  {generateMutation.isPending && (
+                    <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] z-20 flex items-center justify-center">
+                      <div className="flex flex-col items-center gap-3">
+                        <span className="w-7 h-7 border-2 border-brand/30 border-t-brand rounded-full animate-spin" />
+                        <p className="text-sm font-medium text-muted-foreground">{t.home.regenerating}</p>
+                      </div>
+                    </div>
+                  )}
                   <div className="px-4 py-3 space-y-2 pb-2">
 
                     {/* Aha banner — activation signal */}
