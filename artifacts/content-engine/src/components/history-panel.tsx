@@ -669,9 +669,10 @@ interface HistoryPanelProps {
   onClose: () => void;
   onReuseInput: (projectId: number, projectName: string, inputText: string) => void;
   hideAnalysisSections?: boolean;
+  onDetailViewChange?: (isDetailOpen: boolean) => void;
 }
 
-export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = false }: HistoryPanelProps) {
+export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = false, onDetailViewChange }: HistoryPanelProps) {
   const { t, locale } = useI18n();
   const rt = t.history.relativeTime;
   const { getStoredRole } = useRoleSetup();
@@ -686,10 +687,15 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
   const selected = gens.find((g) => g.id === selectedId) ?? null;
   const count = gens.length;
 
+  const setSelectedIdWithCallback = (id: number | null) => {
+    setSelectedId(id);
+    onDetailViewChange?.(id !== null);
+  };
+
   const handleDelete = async (id: number, e: React.MouseEvent) => {
     e.stopPropagation();
     await deleteGeneration.mutateAsync({ id });
-    if (selectedId === id) setSelectedId(null);
+    if (selectedId === id) setSelectedIdWithCallback(null);
   };
 
   const handlePostTypeChange = async (genId: number, postType: string) => {
@@ -734,7 +740,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
           {selected ? (
             <button
               type="button"
-              onClick={() => setSelectedId(null)}
+              onClick={() => setSelectedIdWithCallback(null)}
               className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -911,7 +917,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
                     onPostTypeChange={handlePostTypeChange}
                     onPerformanceChange={handlePerformanceChange}
                     onDelete={handleDelete}
-                    onView={(id) => setSelectedId(id)}
+                    onView={(id) => setSelectedIdWithCallback(id)}
                     onReuse={onReuseInput}
                     t={t}
                     rt={rt}

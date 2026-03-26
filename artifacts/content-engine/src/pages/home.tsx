@@ -94,6 +94,7 @@ export default function Home() {
   const [adjustingKey, setAdjustingKey] = useState<string | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [historyDetailOpen, setHistoryDetailOpen] = useState(false);
   const [formReuseKey, setFormReuseKey] = useState(0);
   const { toast } = useToast();
 
@@ -402,21 +403,22 @@ export default function Home() {
         <main className="flex-1 min-w-0 overflow-hidden flex flex-col relative">
         {showHistory ? (
           /* ── History view: 3×1/6 panels top + content anchored bottom-right ── */
-          <div className="absolute inset-0">
-            {/* Top half — 3 analytics panels (Development / Readiness / Insights) */}
-            <div className="absolute top-0 left-0 right-0 h-1/2 overflow-hidden">
-              <HistoryBottomPanels
-                postTypeScores={postTypeScores}
-                generationsHistory={generationsHistory}
-                activeProject={activeProject}
-              />
-            </div>
-            {/* Content — 2/3 bred, 1/2 høj, fast hjørne nederste højre */}
-            <div className="absolute bottom-0 right-0 w-full h-1/2 overflow-y-auto border-t border-border/60">
+          <div className="absolute inset-0 overflow-y-auto">
+            {!historyDetailOpen && (
+              <div className="h-1/2 min-h-0">
+                <HistoryBottomPanels
+                  postTypeScores={postTypeScores}
+                  generationsHistory={generationsHistory}
+                  activeProject={activeProject}
+                />
+              </div>
+            )}
+            <div className={historyDetailOpen ? "" : "h-1/2 border-t border-border/60"}>
               <HistoryPanel
-                onClose={() => setShowHistory(false)}
+                onClose={() => { setShowHistory(false); setHistoryDetailOpen(false); }}
                 onReuseInput={handleReuseInput}
                 hideAnalysisSections
+                onDetailViewChange={setHistoryDetailOpen}
               />
             </div>
           </div>
