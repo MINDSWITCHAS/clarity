@@ -557,6 +557,8 @@ export default function Home() {
                           language={lastLanguage}
                         />
                       )}
+                      {/* Hidden until regeneration feature is fully implemented */}
+                      {false && (
                       <Button
                         variant="outline"
                         size="sm"
@@ -570,6 +572,7 @@ export default function Home() {
                         <RotateCcw className="w-3.5 h-3.5" />
                         {t.home.regenerate}
                       </Button>
+                      )}
                       <Button
                         size="sm"
                         onClick={() => { setShowResults(false); setShowAhaBanner(false); }}
@@ -662,7 +665,7 @@ export default function Home() {
                               </p>
                             </div>
                             <div className="flex flex-wrap gap-2">
-                              {([t.feedback.option1, t.feedback.option2, t.feedback.option3] as string[]).map((opt) => (
+                              {([t.feedback.option2, t.feedback.option3] as string[]).map((opt) => (
                                 <button
                                   key={opt}
                                   type="button"
@@ -755,21 +758,8 @@ export default function Home() {
                             <p className="text-xs text-muted-foreground mt-0.5">{t.nextStep.microcopy}</p>
                           </div>
                         </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                          {/* Option 1: New version */}
-                          <button
-                            type="button"
-                            onClick={() => { setResults([]); setShowResults(false); setShowAhaBanner(false); }}
-                            className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
-                          >
-                            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                              <Repeat2 className="w-4 h-4 text-primary" />
-                            </div>
-                            <div>
-                              <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{t.nextStep.option1}</p>
-                            </div>
-                            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-primary/60 group-hover:translate-x-0.5 transition-all mt-auto" />
-                          </button>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {/* Option 1: New version — hidden until regeneration feature is fully implemented */}
 
                           {/* Option 2: New post same direction */}
                           <button
