@@ -91,6 +91,16 @@ export const translations = {
         limited: "Limited",
         locked: "Locked",
       },
+      roleToasts: {
+        created: "Role created",
+        updated: "Role updated",
+        deleted: "Role deleted",
+        createFailed: "Failed to create role",
+        updateFailed: "Failed to update role",
+        deleteFailed: "Failed to delete role",
+        unknownError: "An unknown error occurred",
+        brandGuideUploadFailed: "Could not extract text from file",
+      },
     },
     privacy: {
       title: "Privacy & data",
@@ -1289,6 +1299,16 @@ export const translations = {
         trial: "Prøveperiode",
         limited: "Begrænset",
         locked: "Låst",
+      },
+      roleToasts: {
+        created: "Rolle oprettet",
+        updated: "Rolle opdateret",
+        deleted: "Rolle slettet",
+        createFailed: "Kunne ikke oprette rolle",
+        updateFailed: "Kunne ikke opdatere rolle",
+        deleteFailed: "Kunne ikke slette rolle",
+        unknownError: "En ukendt fejl opstod",
+        brandGuideUploadFailed: "Kunne ikke udtrække tekst fra filen",
       },
     },
     privacy: {

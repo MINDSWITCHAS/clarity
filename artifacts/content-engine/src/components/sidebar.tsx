@@ -60,8 +60,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   // Prefills from a clicked sidebar template (overrides parent-provided rolePrefills)
   const [pendingPrefills, setPendingPrefills] = useState<import("./role-chooser").RolePrefills | null>(null);
 
-  // When parent increments openNewProjectKey (e.g. from RoleChooser), open the new project dialog
-  const prevOpenKeyRef = useRef<number | undefined>(undefined);
+  const prevOpenKeyRef = useRef<number | undefined>(openNewProjectKey);
   useEffect(() => {
     if (openNewProjectKey !== undefined && openNewProjectKey !== prevOpenKeyRef.current) {
       prevOpenKeyRef.current = openNewProjectKey;
@@ -109,9 +108,14 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
 
   const handleDelete = async () => {
     if (projectToDelete) {
-      await deleteProject({ id: projectToDelete });
-      if (activeProjectId === projectToDelete) onSelectProject(0);
+      const deletingId = projectToDelete;
       setProjectToDelete(null);
+      try {
+        await deleteProject({ id: deletingId });
+        if (activeProjectId === deletingId) onSelectProject(0);
+      } catch {
+        // handled by mutation toasts
+      }
     }
   };
 

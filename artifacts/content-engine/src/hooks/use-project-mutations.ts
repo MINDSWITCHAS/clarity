@@ -6,29 +6,27 @@ import {
   getListProjectsQueryKey
 } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
+import { useI18n } from "@/i18n/use-i18n";
 
-/**
- * Wrapper hook to provide easy-to-use mutations with automatic cache invalidation
- * and toast notifications for the Project resource.
- */
 export function useProjectMutations() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
+  const { t } = useI18n();
+  const rt = t.sidebar.roleToasts;
 
-  const invalidateProjects = () => {
+  const invalidateProjects = () =>
     queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
-  };
 
   const createMutation = useCreateProject({
     mutation: {
       onSuccess: () => {
         invalidateProjects();
-        toast({ title: "Project created successfully" });
+        toast({ title: rt.created });
       },
       onError: (error) => {
         toast({ 
-          title: "Failed to create project", 
-          description: error.data?.error || "An unknown error occurred",
+          title: rt.createFailed, 
+          description: error.data?.error || rt.unknownError,
           variant: "destructive"
         });
       }
@@ -39,12 +37,12 @@ export function useProjectMutations() {
     mutation: {
       onSuccess: () => {
         invalidateProjects();
-        toast({ title: "Project updated successfully" });
+        toast({ title: rt.updated });
       },
       onError: (error) => {
         toast({ 
-          title: "Failed to update project", 
-          description: error.data?.error || "An unknown error occurred",
+          title: rt.updateFailed, 
+          description: error.data?.error || rt.unknownError,
           variant: "destructive"
         });
       }
@@ -55,12 +53,12 @@ export function useProjectMutations() {
     mutation: {
       onSuccess: () => {
         invalidateProjects();
-        toast({ title: "Project deleted successfully" });
+        toast({ title: rt.deleted });
       },
       onError: (error) => {
         toast({ 
-          title: "Failed to delete project", 
-          description: error.data?.error || "An unknown error occurred",
+          title: rt.deleteFailed, 
+          description: error.data?.error || rt.unknownError,
           variant: "destructive"
         });
       }

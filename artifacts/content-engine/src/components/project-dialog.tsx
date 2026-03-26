@@ -2,8 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useQueryClient } from "@tanstack/react-query";
-import { Project, useListProjects, useCreateProject, useUpdateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
+import { Project, useListProjects, useUpdateProject } from "@workspace/api-client-react";
 import { useProjectMutations } from "@/hooks/use-project-mutations";
 import { useAutosave } from "@/hooks/use-autosave";
 import {
@@ -126,7 +125,6 @@ export function ProjectDialog({
   initialValues,
 }: ProjectDialogProps) {
   const isEditing = !!project;
-  const queryClient = useQueryClient();
   const { createProject, isCreating, updateProject, isUpdating } =
     useProjectMutations();
   const { data: projects } = useListProjects();
@@ -137,35 +135,14 @@ export function ProjectDialog({
   const big = t.brandIdentityGen;
   const projectSchema = useMemo(() => makeProjectSchema(pd.validation), [pd.validation]);
 
-  // Silent mutations — no toast, no dialog close
   const silentUpdateMutation = useUpdateProject();
   const silentUpdateRef = useRef(silentUpdateMutation.mutateAsync);
   useEffect(() => { silentUpdateRef.current = silentUpdateMutation.mutateAsync; });
 
-  const silentCreateMutation = useCreateProject();
-  const silentCreateRef = useRef(silentCreateMutation.mutateAsync);
-  useEffect(() => { silentCreateRef.current = silentCreateMutation.mutateAsync; });
-
-  // Tracks project ID: set from prop (edit mode) or from first auto-create (create mode)
-  const projectIdRef = useRef<number | undefined>(project?.id);
-  useEffect(() => { projectIdRef.current = project?.id ?? draftProjectIdRef.current ?? undefined; });
-
-  // Tracks the auto-created "draft" project ID in create mode (null = not yet created)
-  const draftProjectIdRef = useRef<number | null>(null);
-
   const autosave = useAutosave<ProjectFormValues>(
     async (values) => {
-      if (projectIdRef.current) {
-        // Edit mode OR create mode after first auto-create → PATCH
-        await silentUpdateRef.current({ id: projectIdRef.current, data: values });
-      } else {
-        // Create mode, first save: POST to create, then store ID for future PATCHes
-        if (!values.name) return;
-        const created = await silentCreateRef.current({ data: values });
-        draftProjectIdRef.current = created.id;
-        projectIdRef.current = created.id;
-        // Refresh the sidebar so the new role appears immediately
-        queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
+      if (project?.id) {
+        await silentUpdateRef.current({ id: project.id, data: values });
       }
     },
     1000,
@@ -207,7 +184,8 @@ export function ProjectDialog({
     try {
       const formData = new FormData();
       formData.append("file", file);
-      const res = await fetch("/api/extract-text", {
+      const base = import.meta.env.BASE_URL ?? "/";
+      const res = await fetch(`${base}api/extract-text`, {
         method: "POST",
         body: formData,
         credentials: "include",
@@ -218,12 +196,12 @@ export function ProjectDialog({
         form.setValue("brandGuidelines", data.text, { shouldDirty: true });
       }
     } catch {
-      // silent — user can still type manually
+      toast({ title: t.sidebar.roleToasts.brandGuideUploadFailed, variant: "destructive" });
     } finally {
       setBrandGuideUploading(false);
       if (brandGuideInputRef.current) brandGuideInputRef.current.value = "";
     }
-  }, [form]);
+  }, [form, toast, t]);
 
   // Market selection state — single choice: "dansk" or "international"
   const [selectedMarket, setSelectedMarket] = useState<MarketOption>("dansk");
@@ -371,22 +349,16 @@ export function ProjectDialog({
       if (project) autosave.markSaved();
       else autosave.reset();
     } else {
-      // Reset draft ref when dialog closes
-      draftProjectIdRef.current = null;
       autosave.reset();
     }
   }, [open, project, form]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Autosave subscription — watch form fields and trigger save on any change (both modes)
   useEffect(() => {
+    if (!isEditing) return;
     const { unsubscribe } = form.watch((values, { name: fieldName }) => {
-      // Skip the watch callback fired by form.reset() (fieldName is undefined on reset)
       if (!fieldName) return;
-      // Use lenient autosaveSchema so partial/empty fields never block saving
       const parsed = autosaveSchema.safeParse(values);
       if (!parsed.success) return;
-      // In create mode: only trigger when name is filled (need a name to save)
-      if (!isEditing && !parsed.data.name) return;
       autosave.trigger(parsed.data as ProjectFormValues);
     });
 
@@ -464,11 +436,8 @@ export function ProjectDialog({
 
       setGenStatus("success");
       setWasGenerated(true);
-      // Trigger autosave immediately after AI fills fields — ensures the badge appears
-      // without waiting for the user to type (watch subscription fires on setValue, but
-      // an explicit trigger here guarantees the badge is visible right after generation).
-      const currentValues = form.getValues();
-      if (currentValues.name) {
+      if (isEditing) {
+        const currentValues = form.getValues();
         const parsed = autosaveSchema.safeParse(currentValues);
         if (parsed.success) autosave.trigger(parsed.data as ProjectFormValues);
       }
@@ -484,8 +453,7 @@ export function ProjectDialog({
       (genMode === "linkedin" && linkedinUrl.trim().length > 5));
 
   const onSubmit = async (values: ProjectFormValues) => {
-    if (!isEditing && !draftProjectIdRef.current) {
-      // Only check for duplicates when creating fresh (not when draft was already auto-created)
+    if (!isEditing) {
       const duplicate = projects?.some(
         (p: any) =>
           p.name.trim().toLowerCase() === values.name.trim().toLowerCase()
@@ -494,9 +462,18 @@ export function ProjectDialog({
         form.setError("name", { message: pd.brandNameDuplicate });
         return;
       }
+    } else if (project) {
+      const duplicate = projects?.some(
+        (p: any) =>
+          p.id !== project.id &&
+          p.name.trim().toLowerCase() === values.name.trim().toLowerCase()
+      );
+      if (duplicate) {
+        form.setError("name", { message: pd.brandNameDuplicate });
+        return;
+      }
     }
 
-    // Merge source material fields (managed as local state) into the save payload
     const payload = {
       ...values,
       sourceWebsite: sourceWebsite || undefined,
@@ -511,9 +488,6 @@ export function ProjectDialog({
     try {
       if (isEditing && project) {
         await updateProject({ id: project.id, data: payload });
-      } else if (draftProjectIdRef.current) {
-        // Already auto-created via autosave — do final PATCH with latest values and close
-        await updateProject({ id: draftProjectIdRef.current, data: payload });
       } else {
         await createProject({ data: payload });
       }
@@ -558,8 +532,7 @@ export function ProjectDialog({
               {!isEditing && !wasGenerated && initialValues?.purpose && (
                 <InfoPopover content={pd.prefillNote} />
               )}
-              {/* Autosave status — always in edit mode; in create mode once saving has started */}
-              {(isEditing || autosave.status !== "idle") && (
+              {isEditing && (
                 <div className="shrink-0">
                   <AutosaveBadge
                     status={autosave.status}

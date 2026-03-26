@@ -159,10 +159,9 @@ export default function Home() {
     formSaveTimerRef.current = setTimeout(() => setFormSaveStatus("saved"), 1000);
   }, []);
 
-  // After onboarding is dismissed, show role chooser if not yet chosen
   const handleOnboardingClose = () => {
     onboarding.dismiss();
-    if (!isChosen()) setShowRoleChooser(true);
+    if (!isChosen() && (!projects || projects.length === 0)) setShowRoleChooser(true);
   };
 
   // Load role prefills from stored role on mount (if already set)
