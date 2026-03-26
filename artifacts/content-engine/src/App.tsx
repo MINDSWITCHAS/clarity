@@ -24,49 +24,53 @@ const queryClient = new QueryClient({
 });
 
 function BillingReturnHandler() {
-  const { user, refreshUsage } = useAuth();
+  const { refreshUsage } = useAuth();
   const { t } = useI18n();
   const { toast } = useToast();
-  const handled = useRef(false);
+  const refreshRef = useRef(refreshUsage);
+  const toastRef = useRef(toast);
+  const tRef = useRef(t);
+  refreshRef.current = refreshUsage;
+  toastRef.current = toast;
+  tRef.current = t;
 
   useEffect(() => {
-    if (handled.current) return;
     const params = new URLSearchParams(window.location.search);
     const billingParam = params.get("billing");
     if (!billingParam) return;
 
-    handled.current = true;
     params.delete("billing");
     const qs = params.toString();
     const cleanUrl = window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash;
     window.history.replaceState({}, "", cleanUrl);
 
-    if (billingParam === "success") {
-      if (user?.tier === "pro") {
-        toast({ description: t.billing.welcomePro });
-        return;
+    if (billingParam !== "success") return;
+
+    let cancelled = false;
+
+    const pollForPro = async () => {
+      for (let i = 0; i < 5; i++) {
+        if (cancelled) return;
+        const resp = await fetch("/api/auth/me", { credentials: "include" });
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        if (data?.user?.tier === "pro") {
+          await refreshRef.current();
+          toastRef.current({ description: tRef.current.billing.welcomePro });
+          return;
+        }
+        if (i < 4) await new Promise((r) => setTimeout(r, 2000));
       }
+      await refreshRef.current();
+      if (!cancelled) {
+        toastRef.current({ description: tRef.current.billing.welcomePro });
+      }
+    };
 
-      let cancelled = false;
+    pollForPro();
 
-      const pollForPro = async () => {
-        for (let i = 0; i < 5; i++) {
-          if (cancelled) return true;
-          await refreshUsage();
-          await new Promise((r) => setTimeout(r, 2000));
-        }
-        return false;
-      };
-
-      pollForPro().then(() => {
-        if (!cancelled) {
-          toast({ description: t.billing.welcomePro });
-        }
-      });
-
-      return () => { cancelled = true; };
-    }
-  }, [user, refreshUsage, t, toast]);
+    return () => { cancelled = true; };
+  }, []);
 
   return null;
 }
