@@ -400,6 +400,7 @@ export const translations = {
         facebook_post: "Facebook",
         presentation_outline: "Slides",
         content_pack: "Pack",
+        linkedin_angles: "3 Angles",
         fallback: "Post",
       },
       suggestions: {
@@ -1581,10 +1582,10 @@ export const translations = {
     insights: {
       title: "Indsigt",
       activeProject: "Aktivt projekt",
-      performance: "Performance",
-      total: "Total",
+      performance: "Præstation",
+      total: "I alt",
       evaluated: "Vurderet",
-      topPosts: "Top posts",
+      topPosts: "Top opslag",
       recommendations: "Anbefalinger",
       topTypeHint: "Performer godt — brug mere af denne type",
       bottomTypeHint: "Performer lavt — overvej at justere tilgangen",
@@ -1609,6 +1610,7 @@ export const translations = {
         facebook_post: "Facebook",
         presentation_outline: "Slides",
         content_pack: "Pack",
+        linkedin_angles: "3 vinkler",
         fallback: "Opslag",
       },
       suggestions: {

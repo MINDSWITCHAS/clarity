@@ -20,26 +20,6 @@ const CHANNEL_ICON: Record<string, React.ReactNode> = {
   linkedin_angles:       <Linkedin className="w-3 h-3" />,
 };
 
-const CHANNEL_LABEL: Record<string, string> = {
-  linkedin_post:         "LinkedIn",
-  x_post:                "X",
-  instagram_caption:     "Instagram",
-  facebook_post:         "Facebook",
-  presentation_outline:  "Presentation",
-  content_pack:          "Content Pack",
-  linkedin_angles:       "LinkedIn Angles",
-};
-
-const POST_TYPE_LABEL: Record<string, string> = {
-  "Personal":               "Personlig",
-  "Professional insight":   "Faglig indsigt",
-  "Sales":                  "Salg",
-  "Case":                   "Case",
-  "Opinion":                "Holdning",
-  "Behind the scenes":      "Behind the scenes",
-  "Educational":            "Uddannende",
-  "Offer / campaign":       "Tilbud / kampagne",
-};
 
 interface InsightsColumnProps {
   postTypeScores: Record<string, number>;
@@ -47,18 +27,21 @@ interface InsightsColumnProps {
   activeProject: Project | null;
 }
 
-function formatRelativeDate(iso: string): string {
+function formatRelativeDate(iso: string, hp: { today: string; yesterday: string; daysAgo: string; weeksAgo: string }): string {
   const diff = Date.now() - new Date(iso).getTime();
   const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-  if (days === 0) return "I dag";
-  if (days === 1) return "I går";
-  if (days < 7) return `${days} dage siden`;
-  if (days < 30) return `${Math.floor(days / 7)} uge${Math.floor(days / 7) > 1 ? "r" : ""} siden`;
-  return `${Math.floor(days / 30)} mdr. siden`;
+  if (days === 0) return hp.today;
+  if (days === 1) return hp.yesterday;
+  if (days < 7) return hp.daysAgo.replace("{n}", String(days));
+  return hp.weeksAgo.replace("{n}", String(Math.floor(days / 7)));
 }
 
 export function InsightsColumn({ postTypeScores, generationsHistory, activeProject }: InsightsColumnProps) {
   const { t } = useI18n();
+  const ins = t.insights;
+  const hp = t.historyPanels;
+  const postTypeLabels = t.history.postTypeLabels as Record<string, string>;
+  const channelLabels = hp.channelLabels as Record<string, string>;
 
   const topType = useMemo(() => {
     const entries = Object.entries(postTypeScores).filter(([, s]) => s > 0.4);
@@ -155,7 +138,7 @@ export function InsightsColumn({ postTypeScores, generationsHistory, activeProje
                   <TrendingUp className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
                   <div className="min-w-0">
                     <p className="text-[11px] font-semibold text-emerald-800">
-                      {POST_TYPE_LABEL[topType[0]] ?? topType[0]}
+                      {postTypeLabels[topType[0]] ?? topType[0]}
                     </p>
                     <p className="text-[11px] text-emerald-700/70 leading-snug mt-0.5">
                       {t.insights?.topTypeHint ?? "Performer godt — brug mere af denne type"}
@@ -168,7 +151,7 @@ export function InsightsColumn({ postTypeScores, generationsHistory, activeProje
                   <TrendingDown className="w-3.5 h-3.5 text-amber-600 shrink-0 mt-0.5" />
                   <div className="min-w-0">
                     <p className="text-[11px] font-semibold text-amber-800">
-                      {POST_TYPE_LABEL[bottomType[0]] ?? bottomType[0]}
+                      {postTypeLabels[bottomType[0]] ?? bottomType[0]}
                     </p>
                     <p className="text-[11px] text-amber-700/70 leading-snug mt-0.5">
                       {t.insights?.bottomTypeHint ?? "Performer lavt — overvej at justere tilgangen"}
@@ -197,11 +180,11 @@ export function InsightsColumn({ postTypeScores, generationsHistory, activeProje
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-medium text-foreground truncate">
-                      {CHANNEL_LABEL[gen.outputs[0]?.type ?? ""] ?? gen.outputs[0]?.type ?? "Post"}
+                      {channelLabels[gen.outputs[0]?.type ?? ""] ?? gen.outputs[0]?.type ?? channelLabels.fallback ?? "Post"}
                     </p>
                     <div className="flex items-center gap-1.5 mt-0.5">
                       <span className="text-[10px] text-muted-foreground/60">
-                        {formatRelativeDate(gen.createdAt)}
+                        {formatRelativeDate(gen.createdAt, hp)}
                       </span>
                       {gen.performanceSignal && (
                         <>

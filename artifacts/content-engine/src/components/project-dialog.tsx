@@ -650,8 +650,7 @@ export function ProjectDialog({
               </p>
             </div>
 
-            {/* Brand Identity Generation Section — only for new brands */}
-            {!isEditing && (
+            {/* Brand Identity Generation Section */}
               <div className="space-y-3">
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
                   {big.microcopy}
@@ -800,7 +799,6 @@ export function ProjectDialog({
                   </div>
                 )}
               </div>
-            )}
 
             {/* Divider — shown once name is set, or after AI generation */}
             {(hasName || wasGenerated) && (

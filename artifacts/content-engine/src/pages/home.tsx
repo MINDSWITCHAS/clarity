@@ -2,6 +2,7 @@ import {
   useGenerateContent,
   useCreateGeneration,
   useListGenerations,
+  getListGenerationsQueryKey,
   GenerateContentBodyCtaPreset,
   GeneratedContentItem,
   ContentOutputRequest,
@@ -24,6 +25,7 @@ import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useI18n } from "@/i18n/use-i18n";
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
 import { AutosaveBadge } from "@/components/autosave-badge";
 import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
@@ -97,6 +99,7 @@ export default function Home() {
 
   const { data: projects } = useListProjects();
   const activeProject = projects?.find((p) => p.id === activeProjectId) ?? null;
+  const queryClient = useQueryClient();
   const generateMutation = useGenerateContent();
   const createGenerationMutation = useCreateGeneration();
 
@@ -299,17 +302,23 @@ export default function Home() {
       // Refresh usage so tier transitions are detected
       await refreshUsage();
 
-      // Auto-save to history (non-critical — silent on failure)
-      createGenerationMutation.mutate({
-        data: {
-          projectId: activeProjectId,
-          projectName: activeProject.name,
-          inputText: data.inputText,
-          language: data.language,
-          outputs: response.items,
-          roleSlug: getStoredRole() ?? undefined,
+      createGenerationMutation.mutate(
+        {
+          data: {
+            projectId: activeProjectId,
+            projectName: activeProject.name,
+            inputText: data.inputText,
+            language: data.language,
+            outputs: response.items,
+            roleSlug: getStoredRole() ?? undefined,
+          },
         },
-      });
+        {
+          onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: getListGenerationsQueryKey(getStoredRole() ?? undefined) });
+          },
+        },
+      );
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Something went wrong";
       const isTrialLocked = typeof err === "object" && err !== null && "code" in err
