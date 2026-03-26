@@ -72,6 +72,10 @@ router.post("/billing/checkout", requireAuth, async (req, res): Promise<void> =>
     return;
   }
 
+  // NOTE: The env var names are swapped relative to the actual Stripe Price intervals.
+  // STRIPE_PRICE_MONTHLY_ID contains a yearly price (990 DKK/year).
+  // STRIPE_PRICE_ANNUAL_ID contains a monthly price (149 DKK/month).
+  // We map by the actual Stripe interval, not the env var name.
   const priceId = plan === "monthly"
     ? process.env.STRIPE_PRICE_ANNUAL_ID
     : process.env.STRIPE_PRICE_MONTHLY_ID;
