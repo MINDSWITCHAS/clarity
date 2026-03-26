@@ -100,7 +100,13 @@ interface TemplateCustom {
 
 function tplKey(id: string) { return `ce-tpl-custom-${id}`; }
 function loadTemplateCustom(id: string): TemplateCustom | null {
-  try { const raw = localStorage.getItem(tplKey(id)); return raw ? JSON.parse(raw) : null; } catch { return null; }
+  try {
+    const raw = localStorage.getItem(tplKey(id));
+    if (!raw) return null;
+    const data = JSON.parse(raw) as TemplateCustom;
+    if ((data.language as string) === "both") data.language = "danish";
+    return data;
+  } catch { return null; }
 }
 function saveTemplateCustom(id: string, data: TemplateCustom) {
   try { localStorage.setItem(tplKey(id), JSON.stringify(data)); } catch {}
