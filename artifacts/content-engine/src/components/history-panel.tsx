@@ -264,7 +264,7 @@ function CardPerformanceToggle({
             onChange(genId, val);
           }}
           className={cn(
-            "px-1.5 py-1 text-[10px] font-medium transition-all leading-none truncate",
+            "flex-1 min-w-0 px-1.5 py-1 text-[10px] font-medium transition-all leading-none truncate text-center",
             i > 0 && "border-l border-border/50",
             value === val
               ? "bg-foreground text-background"
