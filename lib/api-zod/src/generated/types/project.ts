@@ -16,6 +16,9 @@ export interface Project {
   ctaStyle: string;
   markets: string;
   postingCadence: string;
+  brandSourceMode?: string | null;
+  brandSourceLinkedinUrl?: string | null;
+  brandSourceCvFilename?: string | null;
   createdAt: string;
   updatedAt: string;
 }
