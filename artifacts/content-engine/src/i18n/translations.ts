@@ -721,6 +721,8 @@ export const translations = {
       openingPortal: "Opening portal…",
       loadingCheckout: "Loading checkout…",
       portalNote: "Change card, view invoices or cancel via Stripe.",
+      renewalDate: "Renews {date}",
+      welcomePro: "Welcome to Pro! Full access activated.",
       promoCodeLabel: "Code",
       errors: {
         general: "Something went wrong. Try again.",
@@ -1931,6 +1933,8 @@ export const translations = {
       openingPortal: "Åbner portal…",
       loadingCheckout: "Henter betaling…",
       portalNote: "Skift kort, se fakturaer eller opsig abonnement via Stripe.",
+      renewalDate: "Fornyes {date}",
+      welcomePro: "Velkommen til Pro! Fuld adgang aktiveret.",
       promoCodeLabel: "Kode",
       errors: {
         general: "Noget gik galt. Prøv igen.",

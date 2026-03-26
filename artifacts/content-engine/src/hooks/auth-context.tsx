@@ -25,6 +25,7 @@ export interface AuthUser {
   bonusGenerations: number;
   subscriptionStatus: SubscriptionStatus | null;
   subscriptionPlan: SubscriptionPlan | null;
+  subscriptionCurrentPeriodEnd: string | null;
 }
 
 export interface AuthContextValue {

@@ -146,6 +146,9 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                         {isPro && user.subscriptionStatus && (
                           <p className="text-[11px] opacity-70">
                             {tb.statusLabel[user.subscriptionStatus as keyof typeof tb.statusLabel] ?? user.subscriptionStatus}
+                            {user.subscriptionCurrentPeriodEnd && (
+                              <> &middot; {tb.renewalDate.replace("{date}", new Date(user.subscriptionCurrentPeriodEnd).toLocaleDateString(locale === "da" ? "da-DK" : "en-GB", { day: "numeric", month: "short", year: "numeric" }))}</>
+                            )}
                           </p>
                         )}
                         {isPromo && user.promoCode && (

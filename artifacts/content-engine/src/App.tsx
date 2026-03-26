@@ -1,9 +1,12 @@
+import { useEffect, useRef } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider } from "@/i18n/context";
+import { useI18n } from "@/i18n/use-i18n";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
 import { FeaturePriorityProvider } from "@/components/feature-priority-modal";
 import Home from "@/pages/home";
 import AuthPage from "@/pages/auth-page";
@@ -19,6 +22,48 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+function BillingReturnHandler() {
+  const { refreshUsage } = useAuth();
+  const { t } = useI18n();
+  const { toast } = useToast();
+  const handled = useRef(false);
+
+  useEffect(() => {
+    if (handled.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const billingParam = params.get("billing");
+    if (!billingParam) return;
+
+    handled.current = true;
+    params.delete("billing");
+    const qs = params.toString();
+    const cleanUrl = window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash;
+    window.history.replaceState({}, "", cleanUrl);
+
+    if (billingParam === "success") {
+      let cancelled = false;
+
+      const pollForPro = async () => {
+        for (let i = 0; i < 5; i++) {
+          if (cancelled) return;
+          await refreshUsage();
+          if (i < 4) await new Promise((r) => setTimeout(r, 2000));
+        }
+      };
+
+      pollForPro().then(() => {
+        if (!cancelled) {
+          toast({ description: t.billing.welcomePro });
+        }
+      });
+
+      return () => { cancelled = true; };
+    }
+  }, [refreshUsage, t, toast]);
+
+  return null;
+}
 
 function AppRoutes() {
   const { user, isLoading } = useAuth();
@@ -65,10 +110,13 @@ function AppRoutes() {
   }
 
   return (
-    <Switch>
-      <Route path="/app" component={Home} />
-      <Route component={NotFound} />
-    </Switch>
+    <>
+      <BillingReturnHandler />
+      <Switch>
+        <Route path="/app" component={Home} />
+        <Route component={NotFound} />
+      </Switch>
+    </>
   );
 }
 
