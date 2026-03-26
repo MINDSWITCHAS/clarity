@@ -40,9 +40,11 @@ function BillingReturnHandler() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const billingParam = params.get("billing");
+    const sessionId = params.get("session_id");
     if (!billingParam) return;
 
     params.delete("billing");
+    params.delete("session_id");
     const qs = params.toString();
     const cleanUrl = window.location.pathname + (qs ? `?${qs}` : "") + window.location.hash;
     window.history.replaceState({}, "", cleanUrl);
@@ -51,7 +53,29 @@ function BillingReturnHandler() {
 
     let cancelled = false;
 
-    const pollForPro = async () => {
+    const verifyAndActivate = async () => {
+      if (sessionId) {
+        try {
+          const resp = await fetch("/api/billing/verify-session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sessionId }),
+            credentials: "include",
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data?.verified) {
+              await refreshRef.current();
+              if (!cancelled) {
+                toastRef.current({ description: tRef.current.billing.welcomePro });
+                navigateRef.current("/app");
+              }
+              return;
+            }
+          }
+        } catch {}
+      }
+
       for (let i = 0; i < 8; i++) {
         if (cancelled) return;
         try {
@@ -75,7 +99,7 @@ function BillingReturnHandler() {
       }
     };
 
-    pollForPro();
+    verifyAndActivate();
 
     return () => { cancelled = true; };
   }, []);

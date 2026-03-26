@@ -99,7 +99,7 @@ router.post("/billing/checkout", requireAuth, async (req, res): Promise<void> =>
       mode: "subscription",
       payment_method_types: ["card"],
       line_items: [{ price: priceId, quantity: 1 }],
-      success_url: `${appUrl}/?billing=success`,
+      success_url: `${appUrl}/?billing=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${appUrl}/?billing=cancel`,
       metadata: {
         userId: String(req.user.id),
@@ -172,6 +172,64 @@ router.post("/billing/portal", requireAuth, async (req, res): Promise<void> => {
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Failed to open billing portal";
     console.error("Stripe portal error:", err);
+    res.status(500).json({ error: msg });
+  }
+});
+
+// ── Verify checkout session (immediate post-checkout confirmation) ─────────────
+
+router.post("/billing/verify-session", requireAuth, async (req, res): Promise<void> => {
+  const { sessionId } = req.body ?? {};
+
+  if (!sessionId || typeof sessionId !== "string") {
+    res.status(400).json({ error: "sessionId is required" });
+    return;
+  }
+
+  try {
+    const stripe = getStripe();
+    const session = await stripe.checkout.sessions.retrieve(sessionId, {
+      expand: ["subscription"],
+    });
+
+    const metaUserId = session.metadata?.userId ? Number(session.metadata.userId) : null;
+    if (metaUserId !== req.user.id) {
+      res.status(403).json({ error: "Session does not belong to this user" });
+      return;
+    }
+
+    if (session.payment_status !== "paid") {
+      res.json({ verified: false, reason: "payment_not_completed" });
+      return;
+    }
+
+    const customerId = typeof session.customer === "string"
+      ? session.customer
+      : session.customer?.id ?? null;
+    const plan = (session.metadata?.plan as "monthly" | "annual") ?? "monthly";
+
+    const updates: Partial<typeof usersTable.$inferInsert> = {
+      subscriptionStatus: "pro_active",
+      subscriptionPlan: plan,
+    };
+
+    if (customerId) {
+      updates.stripeCustomerId = customerId;
+    }
+
+    const sub = session.subscription;
+    if (sub && typeof sub === "object" && "current_period_end" in sub) {
+      updates.subscriptionCurrentPeriodEnd = new Date(sub.current_period_end * 1000);
+    }
+
+    await db.update(usersTable).set(updates).where(eq(usersTable.id, req.user.id));
+
+    console.log(`✅ verify-session — user ${req.user.id} confirmed Pro (session: ${sessionId})`);
+
+    res.json({ verified: true, tier: "pro" });
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : "Failed to verify session";
+    console.error("verify-session error:", err);
     res.status(500).json({ error: msg });
   }
 });
