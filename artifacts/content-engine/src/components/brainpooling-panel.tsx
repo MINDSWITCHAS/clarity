@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { RotateCcw, X, Pencil, ArrowRight, Plus } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n/use-i18n";
+import { translations } from "@/i18n/translations";
 import { InfoModal } from "@/components/info-modal";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -283,14 +284,35 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false, language, 
     setData({ ...EMPTY_DATA });
   }, [setData]);
 
-  // Re-apply active template in new locale whenever UI language changes.
-  // Skips "custom" / "skab_din_egen" to preserve user-edited content.
+  const prevLocaleRef = useRef(locale);
+
   useEffect(() => {
+    const prevLocale = prevLocaleRef.current;
+    prevLocaleRef.current = locale;
+    if (prevLocale === locale) return;
+
     const activeKey = data.skabelon_key;
-    if (activeKey === "custom" || activeKey === "skab_din_egen") return;
-    const meta = SKABELONER_META.find((m) => m.key === activeKey);
-    if (!meta) return;
-    applySkabelon(meta);
+
+    if (activeKey !== "custom" && activeKey !== "skab_din_egen") {
+      const meta = SKABELONER_META.find((m) => m.key === activeKey);
+      if (meta) applySkabelon(meta);
+      return;
+    }
+
+    const oldChips = translations[prevLocale].brainpooling;
+    const newChips = translations[locale].brainpooling;
+
+    const translateChips = (stored: string[], oldList: string[], newList: string[]): string[] =>
+      stored.map((chip) => {
+        const idx = oldList.indexOf(chip);
+        return idx >= 0 && idx < newList.length ? newList[idx] : chip;
+      });
+
+    const nextStil = translateChips(data.stil_chips, oldChips.stilChips, newChips.stilChips);
+    const nextUndgaa = translateChips(data.undgaa_dette_chips, oldChips.undgaaChips, newChips.undgaaChips);
+
+    const updated = { ...data, stil_chips: nextStil, undgaa_dette_chips: nextUndgaa };
+    setData(updated);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locale]);
 
