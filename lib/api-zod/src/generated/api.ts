@@ -35,6 +35,9 @@ export const ListProjectsResponseItem = zod.object({
   inspiration1: zod.string().nullable().optional(),
   inspiration2: zod.string().nullable().optional(),
   postingCadence: zod.string().default("consistent"),
+  brandSourceMode: zod.string().nullable().optional(),
+  brandSourceLinkedinUrl: zod.string().nullable().optional(),
+  brandSourceCvFilename: zod.string().nullable().optional(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -59,6 +62,9 @@ export const CreateProjectBody = zod.object({
   inspiration1: zod.string().optional(),
   inspiration2: zod.string().optional(),
   postingCadence: zod.string().optional().default("consistent"),
+  brandSourceMode: zod.string().optional(),
+  brandSourceLinkedinUrl: zod.string().optional(),
+  brandSourceCvFilename: zod.string().optional(),
 });
 
 /**
@@ -85,6 +91,9 @@ export const GetProjectResponse = zod.object({
   inspiration1: zod.string().nullable().optional(),
   inspiration2: zod.string().nullable().optional(),
   postingCadence: zod.string().default("consistent"),
+  brandSourceMode: zod.string().nullable().optional(),
+  brandSourceLinkedinUrl: zod.string().nullable().optional(),
+  brandSourceCvFilename: zod.string().nullable().optional(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -112,6 +121,9 @@ export const UpdateProjectBody = zod.object({
   inspiration1: zod.string().optional(),
   inspiration2: zod.string().optional(),
   postingCadence: zod.string().optional(),
+  brandSourceMode: zod.string().nullable().optional(),
+  brandSourceLinkedinUrl: zod.string().nullable().optional(),
+  brandSourceCvFilename: zod.string().nullable().optional(),
 });
 
 export const UpdateProjectResponse = zod.object({
@@ -131,6 +143,9 @@ export const UpdateProjectResponse = zod.object({
   inspiration1: zod.string().nullable().optional(),
   inspiration2: zod.string().nullable().optional(),
   postingCadence: zod.string().default("consistent"),
+  brandSourceMode: zod.string().nullable().optional(),
+  brandSourceLinkedinUrl: zod.string().nullable().optional(),
+  brandSourceCvFilename: zod.string().nullable().optional(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });

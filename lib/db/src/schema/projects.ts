@@ -20,6 +20,9 @@ export const projectsTable = pgTable("projects", {
   inspiration1: text("inspiration1"),
   inspiration2: text("inspiration2"),
   postingCadence: text("posting_cadence").notNull().default("consistent"),
+  brandSourceMode: text("brand_source_mode"),
+  brandSourceLinkedinUrl: text("brand_source_linkedin_url"),
+  brandSourceCvFilename: text("brand_source_cv_filename"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

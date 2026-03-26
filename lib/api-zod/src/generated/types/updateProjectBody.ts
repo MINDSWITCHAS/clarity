@@ -15,4 +15,7 @@ export interface UpdateProjectBody {
   ctaStyle?: string;
   markets?: string;
   postingCadence?: string;
+  brandSourceMode?: string | null;
+  brandSourceLinkedinUrl?: string | null;
+  brandSourceCvFilename?: string | null;
 }

@@ -15,4 +15,7 @@ export interface CreateProjectBody {
   ctaStyle: string;
   markets?: string;
   postingCadence?: string;
+  brandSourceMode?: string;
+  brandSourceLinkedinUrl?: string;
+  brandSourceCvFilename?: string;
 }

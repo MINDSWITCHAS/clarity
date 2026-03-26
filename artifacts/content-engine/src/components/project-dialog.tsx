@@ -169,6 +169,7 @@ export function ProjectDialog({
   // Brand identity generation state
   const [genMode, setGenMode] = useState<GenMode>("manual");
   const [cvFile, setCvFile] = useState<File | null>(null);
+  const [persistedCvFilename, setPersistedCvFilename] = useState<string | null>(null);
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [genStatus, setGenStatus] = useState<GenStatus>("idle");
   const [genError, setGenError] = useState<string | null>(null);
@@ -332,10 +333,12 @@ export function ProjectDialog({
         setAudienceAddInput("");
         setShowAudienceInput(false);
       }
-      // Reset generation state on open
-      setGenMode("manual");
+      // Restore persisted brand source mode / URL, or default to manual
+      const savedMode = (project?.brandSourceMode as GenMode) || "manual";
+      setGenMode(savedMode);
       setCvFile(null);
-      setLinkedinUrl("");
+      setPersistedCvFilename(project?.brandSourceCvFilename ?? null);
+      setLinkedinUrl(project?.brandSourceLinkedinUrl ?? "");
       setGenStatus("idle");
       setGenError(null);
       setWasGenerated(false);
@@ -436,10 +439,17 @@ export function ProjectDialog({
 
       setGenStatus("success");
       setWasGenerated(true);
-      if (isEditing) {
+      if (isEditing && project) {
         const currentValues = form.getValues();
         const parsed = autosaveSchema.safeParse(currentValues);
-        if (parsed.success) autosave.trigger(parsed.data as ProjectFormValues);
+        if (parsed.success) {
+          const brandSourcePayload: Record<string, string | null> = {
+            brandSourceMode: genMode !== "manual" ? genMode : null,
+            brandSourceLinkedinUrl: genMode === "linkedin" ? (linkedinUrl.trim() || null) : null,
+            brandSourceCvFilename: genMode === "cv" ? (cvFile ? cvFile.name : (persistedCvFilename || null)) : null,
+          };
+          silentUpdateRef.current({ id: project.id, data: { ...parsed.data, ...brandSourcePayload } });
+        }
       }
     } catch {
       setGenError(big.errorGeneral);
@@ -482,6 +492,11 @@ export function ProjectDialog({
       competitor2: competitors[1] || undefined,
       inspiration1: inspirations[0] || undefined,
       inspiration2: inspirations[1] || undefined,
+      brandSourceMode: genMode !== "manual" ? genMode : null,
+      brandSourceLinkedinUrl: genMode === "linkedin" ? (linkedinUrl.trim() || null) : null,
+      brandSourceCvFilename: genMode === "cv"
+        ? (cvFile ? cvFile.name : (persistedCvFilename || null))
+        : null,
     };
 
     try {
@@ -688,15 +703,15 @@ export function ProjectDialog({
                       </span>
                       <InfoPopover content={big.cvInfoText} />
                     </div>
-                    {cvFile ? (
+                    {(cvFile || persistedCvFilename) ? (
                       <div className="flex items-center justify-between px-3 py-2.5 rounded-lg bg-muted/50 border border-border">
                         <div className="flex items-center gap-2 text-xs text-foreground min-w-0">
                           <FileText className="w-3.5 h-3.5 text-brand shrink-0" />
-                          <span className="truncate font-medium">{cvFile.name}</span>
+                          <span className="truncate font-medium">{cvFile ? cvFile.name : persistedCvFilename}</span>
                         </div>
                         <button
                           type="button"
-                          onClick={() => { setCvFile(null); setGenStatus("idle"); setGenError(null); }}
+                          onClick={() => { setCvFile(null); setPersistedCvFilename(null); setGenStatus("idle"); setGenError(null); }}
                           className="ml-2 text-muted-foreground hover:text-foreground transition-colors shrink-0"
                         >
                           <X className="w-3.5 h-3.5" />

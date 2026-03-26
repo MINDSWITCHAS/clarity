@@ -30,6 +30,9 @@ export interface Project {
   inspiration1?: string | null;
   inspiration2?: string | null;
   postingCadence?: string;
+  brandSourceMode?: string | null;
+  brandSourceLinkedinUrl?: string | null;
+  brandSourceCvFilename?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -50,6 +53,9 @@ export interface CreateProjectBody {
   inspiration1?: string;
   inspiration2?: string;
   postingCadence?: string;
+  brandSourceMode?: string;
+  brandSourceLinkedinUrl?: string;
+  brandSourceCvFilename?: string;
 }
 
 export interface UpdateProjectBody {
@@ -68,6 +74,9 @@ export interface UpdateProjectBody {
   inspiration1?: string;
   inspiration2?: string;
   postingCadence?: string;
+  brandSourceMode?: string | null;
+  brandSourceLinkedinUrl?: string | null;
+  brandSourceCvFilename?: string | null;
 }
 
 export type ContentOutputType =
