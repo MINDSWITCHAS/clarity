@@ -492,11 +492,11 @@ export function ProjectDialog({
       competitor2: competitors[1] || undefined,
       inspiration1: inspirations[0] || undefined,
       inspiration2: inspirations[1] || undefined,
-      brandSourceMode: genMode !== "manual" ? genMode : null,
-      brandSourceLinkedinUrl: genMode === "linkedin" ? (linkedinUrl.trim() || null) : null,
+      brandSourceMode: genMode !== "manual" ? genMode : (isEditing ? null : undefined),
+      brandSourceLinkedinUrl: genMode === "linkedin" ? (linkedinUrl.trim() || (isEditing ? null : undefined)) : (isEditing ? null : undefined),
       brandSourceCvFilename: genMode === "cv"
-        ? (cvFile ? cvFile.name : (persistedCvFilename || null))
-        : null,
+        ? (cvFile ? cvFile.name : (persistedCvFilename || (isEditing ? null : undefined)))
+        : (isEditing ? null : undefined),
     };
 
     try {

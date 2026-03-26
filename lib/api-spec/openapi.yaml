@@ -264,6 +264,15 @@ components:
           type: string
         updatedAt:
           type: string
+        brandSourceMode:
+          type: string
+          nullable: true
+        brandSourceLinkedinUrl:
+          type: string
+          nullable: true
+        brandSourceCvFilename:
+          type: string
+          nullable: true
       required:
         - id
         - name
@@ -290,6 +299,12 @@ components:
           type: string
         ctaStyle:
           type: string
+        brandSourceMode:
+          type: string
+        brandSourceLinkedinUrl:
+          type: string
+        brandSourceCvFilename:
+          type: string
       required:
         - name
         - purpose
@@ -313,6 +328,15 @@ components:
           type: string
         ctaStyle:
           type: string
+        brandSourceMode:
+          type: string
+          nullable: true
+        brandSourceLinkedinUrl:
+          type: string
+          nullable: true
+        brandSourceCvFilename:
+          type: string
+          nullable: true
 
     ContentOutputType:
       type: string
