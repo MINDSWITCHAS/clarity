@@ -161,7 +161,7 @@ export default function Home() {
 
   const handleOnboardingClose = () => {
     onboarding.dismiss();
-    if (!isChosen() && (!projects || projects.length === 0)) setShowRoleChooser(true);
+    if (!isChosen() && projects !== undefined && projects.length === 0) setShowRoleChooser(true);
   };
 
   // Load role prefills from stored role on mount (if already set)
