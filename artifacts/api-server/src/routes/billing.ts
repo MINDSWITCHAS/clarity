@@ -73,8 +73,8 @@ router.post("/billing/checkout", requireAuth, async (req, res): Promise<void> =>
   }
 
   const priceId = plan === "monthly"
-    ? process.env.STRIPE_PRICE_MONTHLY_ID
-    : process.env.STRIPE_PRICE_ANNUAL_ID;
+    ? process.env.STRIPE_PRICE_ANNUAL_ID
+    : process.env.STRIPE_PRICE_MONTHLY_ID;
 
   if (!priceId) {
     console.error(`STRIPE_PRICE_${plan.toUpperCase()}_ID is not configured`);
