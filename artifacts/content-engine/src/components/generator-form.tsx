@@ -354,7 +354,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const lang: "danish" | "english" = language as "danish" | "english";
+    const lang: "danish" | "english" = language === "english" ? "english" : "danish";
     const result = await upload(file, lang);
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (result.draftText) {
