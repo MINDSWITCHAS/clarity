@@ -159,6 +159,7 @@ function loadFormState(projectId: number, demoInputText?: string): FormState {
     const saved = localStorage.getItem(`ce-form-${projectId}`);
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<FormState>;
+      if (parsed.language === "both") parsed.language = "danish";
       if (!parsed.inputText && demoInputText) {
         return { ...DEFAULT_STATE, ...parsed, inputText: demoInputText };
       }
@@ -353,7 +354,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const lang: "danish" | "english" = language === "both" ? "danish" : language as "danish" | "english";
+    const lang: "danish" | "english" = language as "danish" | "english";
     const result = await upload(file, lang);
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (result.draftText) {
@@ -453,7 +454,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               {t.form.steps.languageHint}
             </p>
             <div className="flex flex-wrap gap-1.5">
-              {(["danish", "english", "both"] as const).map((lang) => {
+              {(["danish", "english"] as const).map((lang) => {
                 const active = language === lang;
                 const label = t.form.steps.languageOptions[lang];
                 return (
@@ -473,11 +474,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 );
               })}
             </div>
-            {language === "both" && (
-              <p className="text-[11px] text-muted-foreground/60 mt-1.5 italic">
-                {t.form.steps.bothHint}
-              </p>
-            )}
           </section>
 
           {/* ── Har du noget, vi kan tage udgangspunkt i? ── */}
