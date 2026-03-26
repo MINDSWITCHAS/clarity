@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { useListProjects, Project } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useListProjects, Project, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { useProjectMutations } from "@/hooks/use-project-mutations";
 import { ProjectDialog } from "./project-dialog";
 import { HelpDialog } from "./help-dialog";
@@ -47,6 +48,7 @@ function voiceChip(project: Project): string {
 }
 
 export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, historyActive, rolePrefills, onRoleChange, openNewProjectKey, onUpgrade }: SidebarProps) {
+  const queryClient = useQueryClient();
   const { data: projects, isLoading } = useListProjects();
   const { deleteProject, isDeleting, createProject } = useProjectMutations();
   const { t } = useI18n();
@@ -110,11 +112,16 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
     if (projectToDelete) {
       const deletingId = projectToDelete;
       setProjectToDelete(null);
+      if (activeProjectId === deletingId) onSelectProject(0);
+      const queryKey = getListProjectsQueryKey();
+      const previous = queryClient.getQueryData<Project[]>(queryKey);
+      queryClient.setQueryData<Project[]>(queryKey, (old) =>
+        old ? old.filter((p) => p.id !== deletingId) : old
+      );
       try {
         await deleteProject({ id: deletingId });
-        if (activeProjectId === deletingId) onSelectProject(0);
       } catch {
-        // handled by mutation toasts
+        queryClient.setQueryData(queryKey, previous);
       }
     }
   };

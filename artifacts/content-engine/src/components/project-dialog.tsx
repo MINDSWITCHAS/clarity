@@ -453,10 +453,10 @@ export function ProjectDialog({
       (genMode === "linkedin" && linkedinUrl.trim().length > 5));
 
   const onSubmit = async (values: ProjectFormValues) => {
+    const nameLower = values.name.trim().toLowerCase();
     if (!isEditing) {
       const duplicate = projects?.some(
-        (p: any) =>
-          p.name.trim().toLowerCase() === values.name.trim().toLowerCase()
+        (p: Project) => p.name.trim().toLowerCase() === nameLower
       );
       if (duplicate) {
         form.setError("name", { message: pd.brandNameDuplicate });
@@ -464,9 +464,8 @@ export function ProjectDialog({
       }
     } else if (project) {
       const duplicate = projects?.some(
-        (p: any) =>
-          p.id !== project.id &&
-          p.name.trim().toLowerCase() === values.name.trim().toLowerCase()
+        (p: Project) =>
+          p.id !== project.id && p.name.trim().toLowerCase() === nameLower
       );
       if (duplicate) {
         form.setError("name", { message: pd.brandNameDuplicate });
