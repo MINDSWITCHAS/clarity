@@ -259,6 +259,7 @@ function CardPerformanceToggle({
         <button
           key={val}
           type="button"
+          title={label}
           onClick={(e) => {
             e.stopPropagation();
             onChange(genId, val);
