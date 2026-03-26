@@ -441,6 +441,45 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       <div className="flex-1 overflow-y-auto">
         <div className="px-4 py-1.5 divide-y divide-border/30 [&>section]:py-1.5 [&>section:first-child]:pt-0">
 
+          {/* ── Content language selector ── */}
+          <section>
+            <div className="flex items-center gap-1.5 mb-1">
+              <span className="text-sm font-semibold text-foreground/90">
+                {t.form.steps.language}
+              </span>
+              <InfoModal title={t.infoModals.fields.sprog.title} body={t.infoModals.fields.sprog.body} />
+            </div>
+            <p className="text-xs text-muted-foreground mb-2.5 leading-relaxed">
+              {t.form.steps.languageHint}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {(["danish", "english", "both"] as const).map((lang) => {
+                const active = language === lang;
+                const label = t.form.steps.languageOptions[lang];
+                return (
+                  <button
+                    key={lang}
+                    type="button"
+                    onClick={() => setLanguage(lang)}
+                    className={cn(
+                      "text-xs px-2.5 py-1 rounded-full border transition-all font-medium",
+                      active
+                        ? "bg-brand text-brand-foreground border-brand"
+                        : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                    )}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            {language === "both" && (
+              <p className="text-[11px] text-muted-foreground/60 mt-1.5 italic">
+                {t.form.steps.bothHint}
+              </p>
+            )}
+          </section>
+
           {/* ── Har du noget, vi kan tage udgangspunkt i? ── */}
           <section>
             <div className="flex items-center gap-2 mb-2">
