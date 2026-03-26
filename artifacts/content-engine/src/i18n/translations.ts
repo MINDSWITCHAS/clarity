@@ -488,6 +488,9 @@ export const translations = {
       briefLabels: {
         Style: "Style", Colors: "Colors", Typography: "Type",
         Layout: "Layout", "Visual elements": "Visuals", Mood: "Mood",
+        Baggrund: "Background", Tekststil: "Text style", Stemning: "Mood",
+        Stil: "Style", Farver: "Colors", Typografi: "Type",
+        "Visuelle elementer": "Visuals",
       } as Record<string, string>,
       postTypeLabels: {
         Personal: "Personal",
@@ -1685,6 +1688,8 @@ export const translations = {
         Style: "Stil", Colors: "Farver", Typography: "Skrifttype",
         Layout: "Layout", "Visual elements": "Visuelle elementer", Mood: "Stemning",
         Baggrund: "Baggrund", Tekststil: "Tekststil", Stemning: "Stemning",
+        Stil: "Stil", Farver: "Farver", Typografi: "Typografi",
+        "Visuelle elementer": "Visuelle elementer",
       } as Record<string, string>,
       postTypeLabels: {
         Personal: "Personlig",

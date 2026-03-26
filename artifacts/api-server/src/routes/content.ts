@@ -122,19 +122,19 @@ Dias 7: [Afsluttende linje — reframer eller udfordrer alt ovenfor]
 
 ---
 
-VISUAL BRIEF:
-• Style: [ét udtryk — f.eks. "rent minimalistisk med fed accent"]
-• Colors: [ét udtryk — f.eks. "navy, hvid, elektrisk blå accent"]
-• Typography: [ét udtryk — f.eks. "tung sans-serif overskrift, let brødtekst"]
+VISUEL BRIEF:
+• Stil: [ét udtryk — f.eks. "rent minimalistisk med fed accent"]
+• Farver: [ét udtryk — f.eks. "navy, hvid, elektrisk blå accent"]
+• Typografi: [ét udtryk — f.eks. "tung sans-serif overskrift, let brødtekst"]
 • Layout: [ét udtryk — f.eks. "tekst-domineret, centreret, generøst whitespace"]
-• Visual elements: [ét udtryk — f.eks. "abstrakte geometriske linjer, ingen fotografi"]
-• Mood: [ét udtryk — f.eks. "selvsikker, premium, let provokerende"]
+• Visuelle elementer: [ét udtryk — f.eks. "abstrakte geometriske linjer, ingen fotografi"]
+• Stemning: [ét udtryk — f.eks. "selvsikker, premium, let provokerende"]
 
 Outputregler:
 - Sektionsoverskrifter skal stå præcis som vist ovenfor
-- Ingen tekst før VINKEL 1 og ingen tekst efter VISUAL BRIEF-sektionen
+- Ingen tekst før VINKEL 1 og ingen tekst efter VISUEL BRIEF-sektionen
 - Ingen forklaringer, etiketter eller meta-kommentarer noget sted i outputtet
-- Alle VISUAL BRIEF-værdier er konkrete og Canva-klare — ikke generiske råd
+- Alle VISUEL BRIEF-værdier er konkrete og Canva-klare — ikke generiske råd
 - Dias-linjer skal være korte nok til at passe på ét enkelt Canva-dias`,
 
       linkedin_post: `Skriv et LinkedIn-opslag.
@@ -828,13 +828,13 @@ Tilføj derefter præcis denne blok — ingen afvigelser i format:
 
 ---
 
-VISUAL BRIEF:
-• Style: [ét kort udtryk]
-• Colors: [ét kort udtryk]
-• Typography: [ét kort udtryk]
+VISUEL BRIEF:
+• Stil: [ét kort udtryk]
+• Farver: [ét kort udtryk]
+• Typografi: [ét kort udtryk]
 • Layout: [ét kort udtryk]
-• Visual elements: [ét kort udtryk]
-• Mood: [ét kort udtryk]
+• Visuelle elementer: [ét kort udtryk]
+• Stemning: [ét kort udtryk]
 
 Det visuelle brief skal afspejle dette brands specifikke identitet og tonen i indholdet ovenfor. Skriv det på dansk. Vær konkret og Canva-klar — ingen vage råd. Hver linje er kun én kort sætning.
 

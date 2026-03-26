@@ -89,7 +89,7 @@ const TYPE_CONFIG = {
   linkedin_angles: { label: "3 Angles", icon: Layers, color: "text-[#0A66C2]", bg: "bg-[#0A66C2]/10" },
 };
 
-const BRIEF_SEPARATOR_RE = /\n?---\n+VISUAL BRIEF:\n/;
+const BRIEF_SEPARATOR_RE = /\n?---\n+(?:VISUAL BRIEF|VISUEL BRIEF):\n/;
 const HOOKS_BLOCK_RE = /^HOOKS:\n([\s\S]*?)\n---\n/;
 
 type TypedHook = { type: string; text: string };
@@ -433,7 +433,7 @@ function parseLinkedInAngles(raw: string): LinkedInAnglesData {
         .split("\n")
         .map((l) => l.trim())
         .filter(Boolean);
-    } else if (/^VISUAL BRIEF/i.test(headerRaw)) {
+    } else if (/^(VISUAL BRIEF|VISUEL BRIEF)/i.test(headerRaw)) {
       brief = parseVisualBriefLines(content);
     }
   }
@@ -702,6 +702,7 @@ const PACK_SECTION_CONFIG: Record<string, { icon: React.ElementType; color: stri
   "CANVA INDLÆGSTEKST": { icon: Linkedin, color: "text-[#0A66C2]", bg: "bg-[#0A66C2]/10" },
   "CANVA KORT TEKST": { icon: Twitter, color: "text-foreground", bg: "bg-foreground/8" },
   "PRÆSENTATION": { icon: Presentation, color: "text-violet-600", bg: "bg-violet-50" },
+  "VISUEL BRIEF": { icon: Palette, color: "text-muted-foreground", bg: "bg-muted" },
 };
 
 function CarouselLines({ raw }: { raw: string }) {
@@ -727,7 +728,7 @@ function CarouselLines({ raw }: { raw: string }) {
   );
 }
 
-const VISUAL_SECTION_HEADERS = new Set(["VISUAL BRIEF", "VISUAL STYLE (for Canva)", "VISUEL STIL (til Canva)"]);
+const VISUAL_SECTION_HEADERS = new Set(["VISUAL BRIEF", "VISUEL BRIEF", "VISUAL STYLE (for Canva)", "VISUEL STIL (til Canva)"]);
 const CAROUSEL_SECTION_HEADERS = new Set(["CANVA CAROUSEL", "CANVA KARRUSEL", "PRESENTATION", "PRÆSENTATION"]);
 
 function PackSectionPanel({ section, defaultOpen = true }: { section: PackSection; defaultOpen?: boolean }) {
