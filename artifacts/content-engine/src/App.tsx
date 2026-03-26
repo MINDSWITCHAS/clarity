@@ -51,14 +51,17 @@ function BillingReturnHandler() {
     const pollForPro = async () => {
       for (let i = 0; i < 5; i++) {
         if (cancelled) return;
-        const resp = await fetch("/api/auth/me", { credentials: "include" });
-        if (!resp.ok) continue;
-        const data = await resp.json();
-        if (data?.user?.tier === "pro") {
-          await refreshRef.current();
-          toastRef.current({ description: tRef.current.billing.welcomePro });
-          return;
-        }
+        try {
+          const resp = await fetch("/api/auth/me", { credentials: "include" });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data?.user?.tier === "pro") {
+              await refreshRef.current();
+              toastRef.current({ description: tRef.current.billing.welcomePro });
+              return;
+            }
+          }
+        } catch {}
         if (i < 4) await new Promise((r) => setTimeout(r, 2000));
       }
       await refreshRef.current();
