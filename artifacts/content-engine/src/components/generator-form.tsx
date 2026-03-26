@@ -164,9 +164,14 @@ function loadFormState(projectId: number, demoInputText?: string): FormState {
   try {
     const saved = localStorage.getItem(`ce-form-${projectId}`);
     if (saved) {
-      const parsed = JSON.parse(saved) as Partial<FormState>;
+      const parsed = JSON.parse(saved) as Partial<FormState> & { skipDemoFill?: boolean };
       if (parsed.language === "both") parsed.language = "danish";
-      if (!parsed.inputText && demoInputText) {
+      const skipDemo = parsed.skipDemoFill === true;
+      if (skipDemo) {
+        const { skipDemoFill: _, ...rest } = parsed;
+        localStorage.setItem(`ce-form-${projectId}`, JSON.stringify(rest));
+      }
+      if (!parsed.inputText && demoInputText && !skipDemo) {
         return { ...DEFAULT_STATE, ...parsed, inputText: demoInputText };
       }
       return { ...DEFAULT_STATE, ...parsed };
@@ -251,8 +256,19 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   useEffect(() => { setState(loadFormState(project.id, demoInputText)); }, [project.id]);
 
-  // When demo text arrives (role selected after project loads), inject it if textarea is still empty
+  const skipDemoOnceRef = useRef(() => {
+    try {
+      const saved = localStorage.getItem(`ce-form-${project.id}`);
+      if (saved) return JSON.parse(saved).skipDemoFill === true;
+    } catch {}
+    return false;
+  });
+
   useEffect(() => {
+    if (skipDemoOnceRef.current()) {
+      skipDemoOnceRef.current = () => false;
+      return;
+    }
     if (demoInputText) {
       setState((s) => s.inputText ? s : { ...s, inputText: demoInputText });
     }

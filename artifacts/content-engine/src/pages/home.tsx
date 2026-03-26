@@ -91,6 +91,8 @@ export default function Home() {
     useState<GenerateContentBodyLanguage>("english");
   const [lastInputText, setLastInputText] = useState<string>("");
   const [lastCtaPreset, setLastCtaPreset] = useState<GenerateContentBodyCtaPreset | null>(null);
+  const [lastOutputs, setLastOutputs] = useState<ContentOutputRequest[]>([]);
+  const [lastPreferredPostType, setLastPreferredPostType] = useState<string | undefined>(undefined);
   const [adjustingKey, setAdjustingKey] = useState<string | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -280,6 +282,8 @@ export default function Home() {
     setLastLanguage(data.language);
     setLastInputText(data.inputText);
     setLastCtaPreset(data.ctaPreset);
+    setLastOutputs(data.outputs);
+    setLastPreferredPostType(data.preferredPostType);
 
     // Prepend any filled Brainpooling context to the input text
     const bpData = readBrainpooling(activeProjectId);
@@ -767,8 +771,13 @@ export default function Home() {
                           {/* Option 1: New version */}
                           <button
                             type="button"
-                            onClick={() => { setResults([]); setShowResults(false); setShowAhaBanner(false); }}
-                            className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
+                            disabled={generateMutation.isPending}
+                            onClick={() => {
+                              if (lastInputText && lastOutputs.length > 0) {
+                                handleGenerate({ inputText: lastInputText, language: lastLanguage, ctaPreset: lastCtaPreset, outputs: lastOutputs, preferredPostType: lastPreferredPostType });
+                              }
+                            }}
+                            className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed"
                           >
                             <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
                               <Repeat2 className="w-4 h-4 text-primary" />
@@ -782,7 +791,19 @@ export default function Home() {
                           {/* Option 2: New post same direction */}
                           <button
                             type="button"
-                            onClick={() => { setResults([]); setShowResults(false); setShowAhaBanner(false); }}
+                            onClick={() => {
+                              if (activeProjectId) {
+                                try {
+                                  const key = `ce-form-${activeProjectId}`;
+                                  const existing = JSON.parse(localStorage.getItem(key) ?? "{}");
+                                  localStorage.setItem(key, JSON.stringify({ ...existing, inputText: "", skipDemoFill: true }));
+                                } catch {}
+                              }
+                              setResults([]);
+                              setShowResults(false);
+                              setShowAhaBanner(false);
+                              setFormReuseKey((k) => k + 1);
+                            }}
                             className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
                           >
                             <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
