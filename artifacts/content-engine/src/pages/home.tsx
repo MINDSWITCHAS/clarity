@@ -239,11 +239,13 @@ export default function Home() {
     setResults([]);
     setShowResults(false);
     setShowHistory(false);
+    setHistoryDetailOpen(false);
   };
 
   const handleShowHistory = () => {
     setShowHistory(true);
     setShowResults(false);
+    setHistoryDetailOpen(false);
   };
 
   const handleReuseInput = (
@@ -261,6 +263,7 @@ export default function Home() {
     setActiveProjectId(projectId);
     setFormReuseKey((k) => k + 1);
     setShowHistory(false);
+    setHistoryDetailOpen(false);
     setShowResults(false);
   };
 
