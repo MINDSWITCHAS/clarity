@@ -235,11 +235,9 @@ function ChipSelector({
 interface BrainpoolingPanelProps {
   projectId: number;
   hideTemplates?: boolean;
-  language?: "danish" | "english";
-  onLanguageChange?: (lang: "danish" | "english") => void;
 }
 
-export function BrainpoolingPanel({ projectId, hideTemplates = false, language, onLanguageChange }: BrainpoolingPanelProps) {
+export function BrainpoolingPanel({ projectId, hideTemplates = false }: BrainpoolingPanelProps) {
   const { locale, t } = useI18n();
   const tb = t.brainpooling;
   const [data, setDataRaw] = useState<BrainpoolingData>(() => load(projectId));
