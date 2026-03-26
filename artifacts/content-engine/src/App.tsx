@@ -24,7 +24,7 @@ const queryClient = new QueryClient({
 });
 
 function BillingReturnHandler() {
-  const { refreshUsage } = useAuth();
+  const { user, refreshUsage } = useAuth();
   const { t } = useI18n();
   const { toast } = useToast();
   const handled = useRef(false);
@@ -42,14 +42,20 @@ function BillingReturnHandler() {
     window.history.replaceState({}, "", cleanUrl);
 
     if (billingParam === "success") {
+      if (user?.tier === "pro") {
+        toast({ description: t.billing.welcomePro });
+        return;
+      }
+
       let cancelled = false;
 
       const pollForPro = async () => {
         for (let i = 0; i < 5; i++) {
-          if (cancelled) return;
+          if (cancelled) return true;
           await refreshUsage();
-          if (i < 4) await new Promise((r) => setTimeout(r, 2000));
+          await new Promise((r) => setTimeout(r, 2000));
         }
+        return false;
       };
 
       pollForPro().then(() => {
@@ -60,7 +66,7 @@ function BillingReturnHandler() {
 
       return () => { cancelled = true; };
     }
-  }, [refreshUsage, t, toast]);
+  }, [user, refreshUsage, t, toast]);
 
   return null;
 }
@@ -110,13 +116,10 @@ function AppRoutes() {
   }
 
   return (
-    <>
-      <BillingReturnHandler />
-      <Switch>
-        <Route path="/app" component={Home} />
-        <Route component={NotFound} />
-      </Switch>
-    </>
+    <Switch>
+      <Route path="/app" component={Home} />
+      <Route component={NotFound} />
+    </Switch>
   );
 }
 
@@ -156,6 +159,7 @@ function App() {
           <DevBanner />
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <AuthProvider>
+              <BillingReturnHandler />
               <FeaturePriorityProvider>
                 <AppRoutes />
               </FeaturePriorityProvider>

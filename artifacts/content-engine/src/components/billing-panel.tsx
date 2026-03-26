@@ -143,12 +143,11 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
                       <Crown className="w-4 h-4 shrink-0" />
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-semibold">{planLabel}</p>
-                        {isPro && user.subscriptionStatus && (
+                        {isPro && (
                           <p className="text-[11px] opacity-70">
-                            {tb.statusLabel[user.subscriptionStatus as keyof typeof tb.statusLabel] ?? user.subscriptionStatus}
-                            {user.subscriptionCurrentPeriodEnd && (
-                              <> &middot; {tb.renewalDate.replace("{date}", new Date(user.subscriptionCurrentPeriodEnd).toLocaleDateString(locale === "da" ? "da-DK" : "en-GB", { day: "numeric", month: "short", year: "numeric" }))}</>
-                            )}
+                            {user.subscriptionStatus && (tb.statusLabel[user.subscriptionStatus as keyof typeof tb.statusLabel] ?? user.subscriptionStatus)}
+                            {user.subscriptionStatus && user.subscriptionCurrentPeriodEnd && <> &middot; </>}
+                            {user.subscriptionCurrentPeriodEnd && tb.renewalDate.replace("{date}", new Date(user.subscriptionCurrentPeriodEnd).toLocaleDateString(locale === "da" ? "da-DK" : "en-GB", { day: "numeric", month: "short", year: "numeric" }))}
                           </p>
                         )}
                         {isPromo && user.promoCode && (
