@@ -96,10 +96,10 @@ function Switch({
       aria-checked={checked}
       onClick={onChange}
       disabled={disabled || loading}
-      className="inline-flex items-center gap-2 group disabled:cursor-not-allowed disabled:opacity-50"
+      className="inline-flex items-center gap-2 group disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none"
     >
       <span
-        className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus-visible:outline-none ${
+        className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out group-focus-visible:ring-2 group-focus-visible:ring-brand/50 group-focus-visible:ring-offset-2 ${
           checked
             ? "bg-green-400 group-hover:bg-green-500"
             : "bg-gray-300 border border-gray-300 group-hover:bg-gray-400"
@@ -409,7 +409,7 @@ export default function AdminDashboard() {
       iconBg: "bg-amber-50",
       iconColor: "text-amber-600",
       label: isDA ? "Brugeropdeling" : "Users Split",
-      value: stats ? `${stats.freeUsers} / ${stats.proUsers}` : "—",
+      value: stats ? `${stats.freeUsers} ${isDA ? "Gratis" : "Free"} / ${stats.proUsers} Pro` : "—",
       context: stats ? `${conversionPct}% ${isDA ? "konvertering" : "conversion"}` : "",
     },
     {
