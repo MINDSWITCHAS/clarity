@@ -150,7 +150,6 @@ export default function AdminFeedback() {
         .filter(([, v]) => typeof v === "string")
         .map(([key, val]) => {
           const label = FEATURE_LABELS[key]?.[isDA ? "da" : "en"] ?? key;
-          const priorityLabel = (STATUS_OPTIONS.find(() => false), val);
           return (
             <span key={key} className="inline-flex items-center gap-1 text-[11px]">
               <span className="font-medium text-foreground">{label}</span>
@@ -303,7 +302,7 @@ export default function AdminFeedback() {
                       {isDA ? "Besked" : "Message"}
                     </th>
                     <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
-                      Status
+                      {isDA ? "Status" : "Status"}
                     </th>
                     <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide hidden lg:table-cell">
                       {isDA ? "Dato" : "Date"}

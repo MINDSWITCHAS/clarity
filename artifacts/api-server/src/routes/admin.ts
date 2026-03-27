@@ -285,7 +285,31 @@ router.patch("/admin/feedback/:id", requireAdmin, async (req, res): Promise<void
       .set({ status })
       .where(eq(featurePrioritiesTable.id, feedbackId));
 
-    res.json({ ok: true, id: feedbackId, status });
+    const [updated] = await db
+      .select({
+        id: featurePrioritiesTable.id,
+        userId: featurePrioritiesTable.userId,
+        userEmail: usersTable.email,
+        channel: featurePrioritiesTable.triggeredFrom,
+        rankings: featurePrioritiesTable.rankings,
+        priority1Feature: featurePrioritiesTable.priority1Feature,
+        priority2Feature: featurePrioritiesTable.priority2Feature,
+        priority3Feature: featurePrioritiesTable.priority3Feature,
+        customText: featurePrioritiesTable.customFeatureText,
+        status: featurePrioritiesTable.status,
+        createdAt: featurePrioritiesTable.createdAt,
+        updatedAt: featurePrioritiesTable.updatedAt,
+      })
+      .from(featurePrioritiesTable)
+      .innerJoin(usersTable, eq(featurePrioritiesTable.userId, usersTable.id))
+      .where(eq(featurePrioritiesTable.id, feedbackId));
+
+    res.json({
+      ...updated,
+      status: updated.status ?? "new",
+      createdAt: updated.createdAt?.toISOString() ?? null,
+      updatedAt: updated.updatedAt?.toISOString() ?? null,
+    });
   } catch (err) {
     console.error("[admin] PATCH feedback error:", err);
     res.status(500).json({ error: "Failed to update feedback" });
