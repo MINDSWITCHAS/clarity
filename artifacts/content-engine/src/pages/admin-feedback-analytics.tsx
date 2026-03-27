@@ -49,13 +49,7 @@ const CHANNEL_LABELS: Record<string, { en: string; da: string }> = {
   newsletter: { en: "Newsletter", da: "Nyhedsbrev" },
 };
 
-const STATUS_OPTIONS = [
-  { value: "all", labelEn: "All statuses", labelDa: "Alle statuser" },
-  { value: "new", labelEn: "New", labelDa: "Ny" },
-  { value: "reviewed", labelEn: "Reviewed", labelDa: "Gennemgået" },
-  { value: "in_progress", labelEn: "In Progress", labelDa: "I gang" },
-  { value: "planned", labelEn: "Planned", labelDa: "Planlagt" },
-];
+const STATUS_VALUES = ["all", "new", "reviewed", "in_progress", "planned"] as const;
 
 const BRAND_BLUE = "#4F6EF7";
 const EMPTY_BAR = "#E5E3E0";
@@ -321,13 +315,22 @@ export default function AdminFeedbackAnalytics() {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="px-3 py-2 text-sm rounded-full border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 appearance-none cursor-pointer"
-              aria-label="Status"
+              aria-label={labels.statusLabel}
             >
-              {STATUS_OPTIONS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {isDA ? s.labelDa : s.labelEn}
-                </option>
-              ))}
+              {STATUS_VALUES.map((val) => {
+                const statusLabelMap: Record<string, string> = {
+                  all: labels.allStatuses,
+                  new: labels.statusNew,
+                  reviewed: labels.statusReviewed,
+                  in_progress: labels.statusInProgress,
+                  planned: labels.statusPlanned,
+                };
+                return (
+                  <option key={val} value={val}>
+                    {statusLabelMap[val] ?? val}
+                  </option>
+                );
+              })}
             </select>
           </div>
 
