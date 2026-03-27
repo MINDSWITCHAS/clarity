@@ -1,0 +1,169 @@
+Feature: Feedback Analytics Page (/admin/feedback/analytics)
+
+----------------------------------------
+PART 1: Add "Analytics" Button
+----------------------------------------
+
+Requirement:
+- Add an "Analytics" button on the /admin/feedback page.
+
+Placement:
+- Place next to "All Responses" heading (top-left area of table)
+
+Style:
+- Match existing UI (same as "All Channels" filter button):
+  - Background: white
+  - Border: light gray
+  - Border-radius: pill shape (rounded-full)
+  - Font: small
+  - Padding: compact
+  - Hover: subtle background change
+
+Behavior:
+- On click → Navigate to:
+  /admin/feedback/analytics
+
+----------------------------------------
+PART 2: Create Analytics Page
+----------------------------------------
+
+Route:
+- /admin/feedback/analytics
+
+Layout:
+- Same as feedback page:
+  - Navbar
+  - Back arrow
+  - Clarity branding
+  - Consistent spacing and header
+
+Header:
+- Title: "Feedback Analytics"
+- Subtitle: "Visual breakdown of user responses"
+
+Background:
+- #EDECEA
+
+----------------------------------------
+SECTION 1: Metric Cards
+----------------------------------------
+
+Layout:
+- Row of 3 cards
+
+Style:
+- White background
+- Border-radius: 12px
+- Subtle border + shadow
+- Padding: consistent with dashboard cards
+
+Cards:
+
+1) Total Reviews
+- Count all feedback rows
+
+2) Most Reviewed Channel
+- Channel with highest number of responses
+
+3) Platforms with No Reviews
+- Count channels where response count = 0
+
+----------------------------------------
+SECTION 2: Chart (Toggle View)
+----------------------------------------
+
+Chart Title:
+"Reviews by platform"
+
+Data Source:
+- Dynamic (same source as feedback table)
+- Group by channel
+
+----------------------------------------
+Bar Chart (Default)
+----------------------------------------
+
+- Library: Chart.js
+- X-axis: Channels (X, Instagram, Facebook, Newsletter)
+- Y-axis: Number of reviews
+
+Colors:
+- If value > 0 → #4F6EF7
+- If value = 0 → #E5E3E0
+
+----------------------------------------
+Doughnut Chart (Toggle)
+----------------------------------------
+
+- Show ONLY channels with at least 1 review
+- Color:
+  - Active: #4F6EF7
+
+----------------------------------------
+Toggle Button
+----------------------------------------
+
+- Position: Top-right of chart
+- Options:
+  - "Bar"
+  - "Donut"
+
+Style:
+- Toggle buttons or segmented control
+- Active state highlighted
+
+----------------------------------------
+SECTION 3: Filters (NEW)
+----------------------------------------
+
+Add filters to analyze data:
+
+1) Date Filter
+- Options:
+  - Today
+  - Last 7 days
+  - This month
+  - Last month
+  - Custom range (optional)
+
+2) Channel Filter
+- Dropdown:
+  - All
+  - X
+  - Instagram
+  - Facebook
+  - Newsletter
+
+3) Status Filter (Optional)
+- Reviewed / Pending / etc.
+
+Behavior:
+- Filters should update:
+  - Metric cards
+  - Charts
+- All data must be recalculated dynamically
+
+----------------------------------------
+DATA REQUIREMENTS
+----------------------------------------
+
+- Use same backend/data source as /admin/feedback
+- No hardcoded values
+- Aggregate on frontend OR backend (prefer backend for performance)
+
+----------------------------------------
+UX IMPROVEMENTS (Optional but Recommended)
+----------------------------------------
+
+- Add loading skeletons while fetching data
+- Smooth transition between Bar ↔ Donut
+- Tooltip on charts (hover values)
+- Empty state if no data
+
+----------------------------------------
+GOAL
+----------------------------------------
+
+- Give admin a clear visual overview of feedback
+- Enable data-driven decisions
+- Maintain clean and consistent Clarity UI design
