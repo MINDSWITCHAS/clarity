@@ -12,14 +12,15 @@ export async function seedAdmin() {
       .from(usersTable)
       .where(eq(usersTable.email, ADMIN_EMAIL));
 
+    const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, 12);
+
     if (existing) {
       await db
         .update(usersTable)
-        .set({ role: "admin", emailVerified: true })
+        .set({ role: "admin", emailVerified: true, passwordHash })
         .where(eq(usersTable.id, existing.id));
       console.log(`[Seed] Admin user updated: ${ADMIN_EMAIL}`);
     } else {
-      const passwordHash = await bcrypt.hash(ADMIN_PASSWORD, 12);
       await db.insert(usersTable).values({
         email: ADMIN_EMAIL,
         passwordHash,
