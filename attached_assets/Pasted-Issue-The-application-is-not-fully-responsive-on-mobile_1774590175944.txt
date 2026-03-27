@@ -1,0 +1,42 @@
+Issue:
+The application is not fully responsive on mobile devices. Several UI components on the /app page and related sections are not properly optimized for smaller screens, leading to poor usability and layout issues.
+
+Details:
+- Sidebar (Roles/Templates/Navigation):
+  - Takes too much horizontal space and overlaps or compresses the main content.
+  - Not collapsible or optimized for mobile view.
+
+- Content Section (/app page):
+  - Elements are cramped and not properly spaced.
+  - Buttons like “Generate Content” are not always fully visible.
+  - Input fields and upload sections are not aligned properly.
+
+- History Section:
+  - Cards are not properly resized for mobile screens.
+  - Content inside cards is truncated and hard to read.
+
+- Popup/Modal (e.g., “How to use”, “New role”):
+  - Not fully responsive; content overflows or requires awkward scrolling.
+  - Close button and important actions are not easily accessible.
+
+- Header/User Dropdown:
+  - Dropdown overlaps content and is not aligned properly on small screens.
+
+- General Issues:
+  - Text wrapping is inconsistent.
+  - Buttons and clickable areas are too small for touch interaction.
+  - Spacing and padding are not optimized for mobile.
+
+Fix:
+- Implement a fully responsive layout using proper breakpoints (mobile, tablet, desktop).
+- Convert sidebar into a collapsible drawer/hamburger menu for mobile.
+- Ensure all content sections use flexible widths (e.g., 100%) and proper padding.
+- Stack elements vertically instead of horizontally on smaller screens.
+- Make buttons full-width and touch-friendly.
+- Ensure modals are scrollable and fit within viewport height.
+- Fix card layouts to display 1 card per row on mobile.
+- Improve text wrapping and avoid overflow issues.
+- Test across multiple screen sizes (e.g., 320px, 375px, 768px, etc.) to ensure consistency.
+
+Goal:
+The entire application should be fully responsive and provide a smooth, user-friendly experience across all screen sizes and devices.
