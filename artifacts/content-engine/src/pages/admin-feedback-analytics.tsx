@@ -271,7 +271,7 @@ export default function AdminFeedbackAnalytics() {
             <button
               onClick={() => navigate("/admin/feedback")}
               className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/60 transition-colors"
-              aria-label={isDA ? "Tilbage" : "Back"}
+              aria-label={labels.back}
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
@@ -295,7 +295,7 @@ export default function AdminFeedbackAnalytics() {
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value as DateRange | "all")}
               className="px-3 py-2 text-sm rounded-full border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 appearance-none cursor-pointer"
-              aria-label={isDA ? "Datointerval" : "Date range"}
+              aria-label={labels.dateRangeLabel}
             >
               {dateRangeOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -308,7 +308,7 @@ export default function AdminFeedbackAnalytics() {
               value={channelFilter}
               onChange={(e) => setChannelFilter(e.target.value)}
               className="px-3 py-2 text-sm rounded-full border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 appearance-none cursor-pointer"
-              aria-label={isDA ? "Kanal" : "Channel"}
+              aria-label={labels.channelLabel}
             >
               {channelFilterOptions.map((opt) => (
                 <option key={opt.value} value={opt.value}>

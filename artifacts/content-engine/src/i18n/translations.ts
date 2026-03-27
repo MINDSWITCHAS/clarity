@@ -1239,6 +1239,9 @@ export const translations = {
     feedbackAnalytics: {
       title: "Feedback Analytics",
       subtitle: "Overview of user feedback",
+      back: "Back",
+      dateRangeLabel: "Date range",
+      channelLabel: "Channel",
       totalReviews: "Total Reviews",
       mostReviewed: "Most Reviewed Channel",
       noReviews: "Platforms with No Reviews",
@@ -2516,6 +2519,9 @@ export const translations = {
     feedbackAnalytics: {
       title: "Feedback Analyse",
       subtitle: "Oversigt over brugerfeedback",
+      back: "Tilbage",
+      dateRangeLabel: "Datointerval",
+      channelLabel: "Kanal",
       totalReviews: "Samlede besvarelser",
       mostReviewed: "Mest besvarede kanal",
       noReviews: "Platforme uden besvarelser",
