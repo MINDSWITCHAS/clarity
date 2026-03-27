@@ -13,6 +13,7 @@ import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
 import AdminDashboard from "@/pages/admin-dashboard";
 import AdminFeedback from "@/pages/admin-feedback";
+import AdminFeedbackAnalytics from "@/pages/admin-feedback-analytics";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -155,10 +156,12 @@ function AppRoutes() {
 
   const isAdminRoute = location === "/admin-dashboard";
   const isAdminFeedback = location === "/admin/feedback";
-  if (isAdminRoute || isAdminFeedback) {
+  const isAdminFeedbackAnalytics = location === "/admin/feedback/analytics";
+  if (isAdminRoute || isAdminFeedback || isAdminFeedbackAnalytics) {
     if (user?.role !== "admin") {
       return <Redirect to="/app" />;
     }
+    if (isAdminFeedbackAnalytics) return <AdminFeedbackAnalytics />;
     if (isAdminFeedback) return <AdminFeedback />;
     return <AdminDashboard />;
   }

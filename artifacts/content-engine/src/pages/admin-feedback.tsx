@@ -14,6 +14,7 @@ import {
   ChevronDown,
   ChevronUp,
   X,
+  BarChart3,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -279,9 +280,18 @@ export default function AdminFeedback() {
 
           <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
             <div className="p-4 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <h2 className="text-sm font-semibold text-foreground">
-                {isDA ? "Alle besvarelser" : "All Responses"}
-              </h2>
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm font-semibold text-foreground">
+                  {isDA ? "Alle besvarelser" : "All Responses"}
+                </h2>
+                <button
+                  onClick={() => navigate("/admin/feedback/analytics")}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full border border-border bg-background hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors"
+                >
+                  <BarChart3 className="w-3 h-3" />
+                  {isDA ? "Analyse" : "Analytics"}
+                </button>
+              </div>
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <div className="relative flex-1 sm:flex-initial sm:w-48">
                   <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
