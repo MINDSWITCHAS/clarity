@@ -16,6 +16,12 @@ router.post("/feature-priorities", requireAuth, async (req, res) => {
       triggeredFrom?: string;
     };
 
+    const VALID_CHANNELS = ["x", "instagram", "facebook", "vip", "newsletter"];
+    if (triggeredFrom && !VALID_CHANNELS.includes(triggeredFrom)) {
+      res.status(400).json({ error: "Invalid channel" });
+      return;
+    }
+
     const VALID_FEATURE_KEYS = ["linkedin_profile", "multi_channel", "icon_image"];
     let sanitizedRankings: Record<string, number> | null = null;
     if (rankings && typeof rankings === "object") {
@@ -57,16 +63,14 @@ router.post("/feature-priorities", requireAuth, async (req, res) => {
       .limit(1);
 
     if (existing.length > 0) {
-      await db
-        .update(featurePrioritiesTable)
-        .set({ ...data, updatedAt: new Date() })
-        .where(eq(featurePrioritiesTable.id, existing[0].id));
-    } else {
-      await db.insert(featurePrioritiesTable).values({
-        userId: req.user!.id,
-        ...data,
-      });
+      res.status(409).json({ error: "Feedback already submitted for this channel" });
+      return;
     }
+
+    await db.insert(featurePrioritiesTable).values({
+      userId: req.user!.id,
+      ...data,
+    });
 
     res.status(200).json({ ok: true });
   } catch (err) {
