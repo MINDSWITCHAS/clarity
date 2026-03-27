@@ -121,6 +121,11 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     return;
   }
 
+  await db
+    .update(usersTable)
+    .set({ lastActiveAt: new Date() })
+    .where(eq(usersTable.id, user.id));
+
   const token = makeToken({ id: user.id, email: user.email });
   res.cookie("token", token, COOKIE_OPTS);
   res.json({ user: { id: user.id, email: user.email } });

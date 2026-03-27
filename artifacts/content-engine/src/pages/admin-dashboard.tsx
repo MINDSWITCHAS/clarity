@@ -19,6 +19,10 @@ import {
   ToggleLeft,
   ToggleRight,
   Settings,
+  UserPlus,
+  CreditCard,
+  Activity,
+  BarChart3,
 } from "lucide-react";
 
 interface AdminUser {
@@ -34,18 +38,52 @@ interface AdminUser {
   promoUnlocked: boolean;
   emailVerified: boolean;
   active: boolean;
+  lastActiveAt: string | null;
 }
 
-type SortKey = "email" | "role" | "tier" | "generationsUsed" | "createdAt";
+interface AdminStats {
+  activeUsers7d: number;
+  newUsers7d: number;
+  newUsers30d: number;
+  generationsThisMonth: number;
+  freeUsers: number;
+  proUsers: number;
+  activeSubscriptions: number;
+}
+
+type SortKey = "email" | "role" | "tier" | "generationsUsed" | "createdAt" | "lastActiveAt";
 type SortDir = "asc" | "desc";
 
 const PAGE_SIZE = 50;
+
+function formatRelativeTime(iso: string | null, isDA: boolean): string {
+  if (!iso) return isDA ? "Aldrig" : "Never";
+  const date = new Date(iso);
+  const now = new Date();
+  const diffMs = now.getTime() - date.getTime();
+  const diffSec = Math.floor(diffMs / 1000);
+  const diffMin = Math.floor(diffSec / 60);
+  const diffHour = Math.floor(diffMin / 60);
+  const diffDay = Math.floor(diffHour / 24);
+
+  if (diffMin < 1) return isDA ? "Lige nu" : "Just now";
+  if (diffMin < 60) return isDA ? `${diffMin} min siden` : `${diffMin}m ago`;
+  if (diffHour < 24) return isDA ? `${diffHour} timer siden` : `${diffHour}h ago`;
+  if (diffDay < 7) return isDA ? `${diffDay} dage siden` : `${diffDay}d ago`;
+
+  return date.toLocaleDateString(isDA ? "da-DK" : "en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
 
 export default function AdminDashboard() {
   const { user } = useAuth();
   const { locale } = useI18n();
   const [, navigate] = useLocation();
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -76,6 +114,16 @@ export default function AdminDashboard() {
     }
   }, [navigate]);
 
+  const fetchStats = useCallback(async () => {
+    try {
+      const r = await fetch("/api/admin/stats", { credentials: "include" });
+      if (r.ok) {
+        const data = await r.json();
+        setStats(data);
+      }
+    } catch {}
+  }, []);
+
   const fetchSettings = useCallback(async () => {
     try {
       const r = await fetch("/api/admin/settings", { credentials: "include" });
@@ -92,8 +140,9 @@ export default function AdminDashboard() {
       return;
     }
     fetchUsers();
+    fetchStats();
     fetchSettings();
-  }, [user, navigate, fetchUsers, fetchSettings]);
+  }, [user, navigate, fetchUsers, fetchStats, fetchSettings]);
 
   const handleToggleActive = async (userId: number) => {
     setActionLoading(userId);
@@ -130,6 +179,7 @@ export default function AdminDashboard() {
         throw new Error(data.error || "Failed to delete user");
       }
       setUsers((prev) => prev.filter((u) => u.id !== userId));
+      fetchStats();
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -195,6 +245,11 @@ export default function AdminDashboard() {
           break;
         case "createdAt":
           cmp = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+          break;
+        case "lastActiveAt":
+          const aTime = a.lastActiveAt ? new Date(a.lastActiveAt).getTime() : 0;
+          const bTime = b.lastActiveAt ? new Date(b.lastActiveAt).getTime() : 0;
+          cmp = aTime - bTime;
           break;
       }
       return sortDir === "asc" ? cmp : -cmp;
@@ -271,6 +326,53 @@ export default function AdminDashboard() {
     );
   }
 
+  const statCards = [
+    {
+      icon: Activity,
+      iconBg: "bg-green-100",
+      iconColor: "text-green-600",
+      title: isDA ? "Aktive brugere (7 dage)" : "Active Users (7 Days)",
+      value: stats?.activeUsers7d ?? "—",
+      subtitle: isDA ? "Sidst 7 dage" : "Last 7 days",
+    },
+    {
+      icon: UserPlus,
+      iconBg: "bg-blue-100",
+      iconColor: "text-blue-600",
+      title: isDA ? "Nye brugere" : "New Users",
+      value: stats?.newUsers7d ?? "—",
+      subtitle: stats
+        ? isDA
+          ? `${stats.newUsers7d} (7d) / ${stats.newUsers30d} (30d)`
+          : `${stats.newUsers7d} (7d) / ${stats.newUsers30d} (30d)`
+        : "—",
+    },
+    {
+      icon: Zap,
+      iconBg: "bg-purple-100",
+      iconColor: "text-purple-600",
+      title: isDA ? "Genereringer (denne måned)" : "Generations (This Month)",
+      value: stats?.generationsThisMonth ?? "—",
+      subtitle: isDA ? "Denne måned" : "Current month",
+    },
+    {
+      icon: BarChart3,
+      iconBg: "bg-amber-100",
+      iconColor: "text-amber-600",
+      title: isDA ? "Gratis vs Pro" : "Free vs Pro",
+      value: stats ? `${stats.freeUsers} / ${stats.proUsers}` : "—",
+      subtitle: isDA ? "Gratis / Pro brugere" : "Free / Pro users",
+    },
+    {
+      icon: CreditCard,
+      iconBg: "bg-emerald-100",
+      iconColor: "text-emerald-600",
+      title: isDA ? "Aktive abonnementer" : "Active Subscriptions",
+      value: stats?.activeSubscriptions ?? "—",
+      subtitle: isDA ? "Betalende brugere" : "Paid users",
+    },
+  ];
+
   return (
     <div className="h-screen bg-background flex flex-col overflow-hidden">
       <AppHeader />
@@ -298,38 +400,22 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-            <div className="rounded-xl border border-border bg-card p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Users className="w-4 h-4 text-muted-foreground" />
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                  {isDA ? "Brugere i alt" : "Total Users"}
-                </span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
+            {statCards.map((card, i) => (
+              <div
+                key={i}
+                className={`rounded-xl border border-border bg-card p-4 ${i === 0 ? "col-span-2 sm:col-span-1" : ""}`}
+              >
+                <div className="flex items-center gap-2 mb-2">
+                  <div className={`w-8 h-8 rounded-lg ${card.iconBg} flex items-center justify-center shrink-0`}>
+                    <card.icon className={`w-4 h-4 ${card.iconColor}`} />
+                  </div>
+                </div>
+                <p className="text-2xl font-bold text-foreground tabular-nums">{card.value}</p>
+                <p className="text-xs font-medium text-foreground mt-0.5 leading-tight">{card.title}</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">{card.subtitle}</p>
               </div>
-              <p className="text-2xl font-bold text-foreground">{users.length}</p>
-            </div>
-            <div className="rounded-xl border border-border bg-card p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Shield className="w-4 h-4 text-muted-foreground" />
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                  {isDA ? "Admins" : "Admins"}
-                </span>
-              </div>
-              <p className="text-2xl font-bold text-foreground">
-                {users.filter((u) => u.role === "admin").length}
-              </p>
-            </div>
-            <div className="rounded-xl border border-border bg-card p-4">
-              <div className="flex items-center gap-2 mb-1">
-                <Zap className="w-4 h-4 text-muted-foreground" />
-                <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
-                  {isDA ? "Pro-brugere" : "Pro Users"}
-                </span>
-              </div>
-              <p className="text-2xl font-bold text-foreground">
-                {users.filter((u) => u.tier === "pro").length}
-              </p>
-            </div>
+            ))}
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 mb-6">
@@ -443,8 +529,14 @@ export default function AdminDashboard() {
                         <SortIcon col="generationsUsed" />
                       </span>
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide hidden md:table-cell">
-                      {isDA ? "Status" : "Status"}
+                    <th
+                      onClick={() => handleSort("lastActiveAt")}
+                      className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide cursor-pointer hover:text-foreground select-none hidden md:table-cell"
+                    >
+                      <span className="inline-flex items-center">
+                        {isDA ? "Sidst aktiv" : "Last Active"}
+                        <SortIcon col="lastActiveAt" />
+                      </span>
                     </th>
                     <th
                       onClick={() => handleSort("createdAt")}
@@ -495,11 +587,7 @@ export default function AdminDashboard() {
                       </td>
                       <td className="px-4 py-3 hidden md:table-cell">
                         <span className="text-muted-foreground text-xs">
-                          {u.subscriptionStatus
-                            ? `${u.subscriptionStatus}${u.subscriptionPlan ? ` (${u.subscriptionPlan})` : ""}`
-                            : isDA
-                              ? "Ingen"
-                              : "None"}
+                          {formatRelativeTime(u.lastActiveAt, isDA)}
                         </span>
                       </td>
                       <td className="px-4 py-3 hidden lg:table-cell">
@@ -572,14 +660,14 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage <= 1}
-                    className="p-2 rounded-lg border border-border hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                    className="p-2 rounded-lg border border-border hover:bg-muted/50 disabled:opacity-30 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage >= totalPages}
-                    className="p-2 rounded-lg border border-border hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                    className="p-2 rounded-lg border border-border hover:bg-muted/50 disabled:opacity-30 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -592,35 +680,30 @@ export default function AdminDashboard() {
 
       {deleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-card rounded-xl border border-border shadow-xl max-w-sm w-full p-6">
+          <div className="bg-card rounded-xl border border-border shadow-xl max-w-md w-full p-6">
             <h3 className="text-base font-semibold text-foreground mb-2">
               {isDA ? "Slet bruger?" : "Delete user?"}
             </h3>
             <p className="text-sm text-muted-foreground mb-1">
               {isDA
-                ? "Er du sikker på, at du vil slette denne bruger permanent?"
-                : "Are you sure you want to permanently delete this user?"}
+                ? "Er du sikker på, at du vil slette denne bruger og alle deres data?"
+                : "Are you sure you want to delete this user and all their data?"}
             </p>
             <p className="text-sm font-medium text-foreground mb-4">
               {deleteConfirm.email}
             </p>
-            <p className="text-xs text-red-600 mb-4">
-              {isDA
-                ? "Denne handling kan ikke fortrydes. Alle brugerens data, projekter og genereringer vil blive slettet."
-                : "This action cannot be undone. All user data, projects, and generations will be deleted."}
-            </p>
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center gap-3 justify-end">
               <button
                 onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 text-sm rounded-lg border border-border hover:bg-muted transition-colors min-h-[40px]"
+                className="px-4 py-2 text-sm rounded-lg border border-border hover:bg-muted/50 transition-colors min-h-[44px]"
               >
                 {isDA ? "Annuller" : "Cancel"}
               </button>
               <button
                 onClick={() => handleDeleteUser(deleteConfirm.id)}
-                className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors min-h-[40px]"
+                className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors min-h-[44px]"
               >
-                {isDA ? "Slet permanent" : "Delete permanently"}
+                {isDA ? "Slet" : "Delete"}
               </button>
             </div>
           </div>

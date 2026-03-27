@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 import { db, usersTable, appSettingsTable } from "@workspace/db";
 
-const ADMIN_EMAIL = "admin@clarity.com";
+const ADMIN_EMAIL = "noreply@contact.mindswitch.dk";
 const ADMIN_PASSWORD = "Pass@123";
 
 export async function seedAdmin() {

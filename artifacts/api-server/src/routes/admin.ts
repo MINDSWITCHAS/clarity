@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, count } from "drizzle-orm";
+import { eq, count, gte, and, isNotNull, ne, sql } from "drizzle-orm";
 import { db, usersTable, generationsTable, projectsTable, appSettingsTable } from "@workspace/db";
 import { requireAdmin } from "../middleware/auth";
 
@@ -40,11 +40,61 @@ router.get("/admin/users", requireAdmin, async (_req, res): Promise<void> => {
         promoUnlocked: user.promoUnlocked ?? false,
         emailVerified: user.emailVerified ?? false,
         active: user.active ?? true,
+        lastActiveAt: user.lastActiveAt?.toISOString() ?? null,
       };
     })
   );
 
   res.json({ users: usersWithStats });
+});
+
+router.get("/admin/stats", requireAdmin, async (_req, res): Promise<void> => {
+  const now = new Date();
+  const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+
+  const [activeUsers7dRow] = await db
+    .select({ value: count() })
+    .from(usersTable)
+    .where(gte(usersTable.lastActiveAt, sevenDaysAgo));
+
+  const [newUsers7dRow] = await db
+    .select({ value: count() })
+    .from(usersTable)
+    .where(gte(usersTable.createdAt, sevenDaysAgo));
+
+  const [newUsers30dRow] = await db
+    .select({ value: count() })
+    .from(usersTable)
+    .where(gte(usersTable.createdAt, thirtyDaysAgo));
+
+  const [generationsMonthRow] = await db
+    .select({ value: count() })
+    .from(generationsTable)
+    .where(gte(generationsTable.createdAt, monthStart));
+
+  const [proUsersRow] = await db
+    .select({ value: count() })
+    .from(usersTable)
+    .where(eq(usersTable.subscriptionStatus, "pro_active"));
+
+  const [totalUsersRow] = await db
+    .select({ value: count() })
+    .from(usersTable);
+
+  const proUsers = Number(proUsersRow?.value ?? 0);
+  const totalUsers = Number(totalUsersRow?.value ?? 0);
+
+  res.json({
+    activeUsers7d: Number(activeUsers7dRow?.value ?? 0),
+    newUsers7d: Number(newUsers7dRow?.value ?? 0),
+    newUsers30d: Number(newUsers30dRow?.value ?? 0),
+    generationsThisMonth: Number(generationsMonthRow?.value ?? 0),
+    freeUsers: totalUsers - proUsers,
+    proUsers,
+    activeSubscriptions: proUsers,
+  });
 });
 
 router.patch("/admin/users/:id/toggle-active", requireAdmin, async (req, res): Promise<void> => {

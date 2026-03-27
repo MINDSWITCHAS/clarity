@@ -85,12 +85,13 @@ A brand content generation tool. Lives at `/` (root preview path).
 
 **Roles & Admin Dashboard:**
 - User roles: `admin`, `user` (default). Columns: `users.role` (text, default `user`), `users.active` (boolean, default `true`)
-- Seeded admin: `admin@clarity.com` / `Pass@123` (created on server startup via `seed-admin.ts`)
-- Admin API: `GET /api/admin/users` (list all users with active field), `PATCH /api/admin/users/:id/toggle-active` (enable/disable), `DELETE /api/admin/users/:id` (delete user + cascade data)
-- Admin settings API: `GET /api/admin/settings`, `PATCH /api/admin/settings` (key/value), public `GET /api/settings/generation-limits`
+- Seeded admin: `noreply@contact.mindswitch.dk` / `Pass@123` (created on server startup via `seed-admin.ts`)
+- Admin API: `GET /api/admin/users` (list all users with active/lastActiveAt fields), `GET /api/admin/stats` (aggregated metrics), `PATCH /api/admin/users/:id/toggle-active` (enable/disable), `DELETE /api/admin/users/:id` (delete user + cascade data)
+- Admin settings API: `GET /api/admin/settings`, `PATCH /api/admin/settings` (key/value, allowlist), public `GET /api/settings/generation-limits`
 - `app_settings` table: key-value store for global settings (e.g. `generation_limits_enabled`)
 - Admin routes protected by `requireAdmin` middleware (checks role in DB, returns 403 for non-admins)
-- Frontend: `/admin-dashboard` — sortable table (email, role, tier, generations, created), 50/page pagination, enable/disable toggle, delete with confirmation, generation limits toggle
+- Frontend: `/admin-dashboard` — 5 analytics cards (active users 7d, new users 7d/30d, generations this month, free vs pro, active subscriptions), sortable table (email, role, tier, generations, last active, created), 50/page pagination, enable/disable toggle, delete with confirmation, generation limits toggle
+- `lastActiveAt` column on users table — updated on each login
 - Post-login redirect: admin users go to `/admin-dashboard`, regular users go to `/app`
 - Disabled users (`active=false`) cannot log in (403 with ACCOUNT_DISABLED code)
 - Admin link visible in header dropdown only for users with `role === 'admin'`
