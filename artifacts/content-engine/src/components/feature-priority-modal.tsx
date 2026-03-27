@@ -21,9 +21,6 @@ const EMPTY_RANKINGS: Rankings = {
   icon_image: null,
 };
 
-const RANK_TO_PRIORITY: Record<number, string> = { 1: "low", 2: "medium", 3: "high" };
-const PRIORITY_TO_RANK: Record<string, number> = { low: 1, medium: 2, high: 3 } as const;
-
 const KNOWN_CHANNELS = ["x", "instagram", "facebook", "vip", "newsletter"] as const;
 type ChannelId = (typeof KNOWN_CHANNELS)[number];
 
@@ -100,14 +97,21 @@ function FeaturePriorityModal({
       .then((data) => {
         if (!data) return;
         const r: Rankings = { ...EMPTY_RANKINGS };
+        const LEGACY_MAP: Record<string, number> = { low: 1, medium: 2, high: 3 };
+        let hydrated = false;
         if (data.rankings && typeof data.rankings === "object") {
           for (const fid of FEATURE_IDS) {
-            const val = (data.rankings as Record<string, string>)[fid];
-            if (val && val in PRIORITY_TO_RANK) {
-              r[fid] = PRIORITY_TO_RANK[val];
+            const val = (data.rankings as Record<string, number | string>)[fid];
+            let numVal: number | null = null;
+            if (typeof val === "number") numVal = val;
+            else if (typeof val === "string") numVal = LEGACY_MAP[val] ?? (Number(val) || null);
+            if (numVal && numVal >= 1 && numVal <= 3) {
+              r[fid] = numVal;
+              hydrated = true;
             }
           }
-        } else if (data.priority1 || data.priority2 || data.priority3) {
+        }
+        if (!hydrated) {
           const p1 = data.priority1 as string | undefined;
           const p2 = data.priority2 as string | undefined;
           const p3 = data.priority3 as string | undefined;
@@ -128,10 +132,10 @@ function FeaturePriorityModal({
     const p2 = FEATURE_IDS.find((id) => rankings[id] === 2);
     const p3 = FEATURE_IDS.find((id) => rankings[id] === 3);
 
-    const rankingsMap: Record<string, string> = {};
+    const rankingsMap: Record<string, number> = {};
     for (const fid of FEATURE_IDS) {
       if (rankings[fid] !== null) {
-        rankingsMap[fid] = RANK_TO_PRIORITY[rankings[fid]!];
+        rankingsMap[fid] = rankings[fid]!;
       }
     }
 
@@ -186,7 +190,9 @@ function FeaturePriorityModal({
     }, 300);
   };
 
-  const priorityLabels = fp.priorityLabels as Record<string, string>;
+  const channelFeatures = isKnownChannel
+    ? (fp.channelFeatures as Record<string, Record<string, string>>)[triggeredFrom!]
+    : undefined;
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose(); }}>
@@ -234,15 +240,10 @@ function FeaturePriorityModal({
                 {fp.instruction}
               </p>
 
-              <div className="flex items-center justify-end gap-3 text-[10px] text-muted-foreground/60 uppercase tracking-wider font-medium pr-1">
-                <span>{priorityLabels.low}</span>
-                <span>{priorityLabels.medium}</span>
-                <span>{priorityLabels.high}</span>
-              </div>
-
               <div className="space-y-2.5">
                 {FEATURE_IDS.map((id) => {
                   const currentRank = rankings[id];
+                  const featureText = channelFeatures?.[id] ?? fp.features[id];
                   return (
                     <div
                       key={id}
@@ -259,7 +260,7 @@ function FeaturePriorityModal({
                           currentRank !== null ? "text-foreground" : "text-foreground/70"
                         )}
                       >
-                        {fp.features[id]}
+                        {featureText}
                       </span>
 
                       <div className="flex items-center gap-1.5 shrink-0">
@@ -273,7 +274,6 @@ function FeaturePriorityModal({
                               key={rank}
                               type="button"
                               onClick={() => assignRank(id, rank)}
-                              title={RANK_TO_PRIORITY[rank] ? priorityLabels[RANK_TO_PRIORITY[rank]] : ""}
                               className={cn(
                                 "w-8 h-8 rounded-full text-[12px] font-bold transition-all duration-150 border",
                                 isActive

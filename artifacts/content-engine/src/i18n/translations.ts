@@ -1186,6 +1186,33 @@ export const translations = {
         multi_channel: "Create content for multiple channels",
         icon_image: "Upload icon image",
       },
+      channelFeatures: {
+        x: {
+          linkedin_profile: "Post directly to your X (Twitter) profile",
+          multi_channel: "Create content for X and other platforms",
+          icon_image: "Upload profile/media assets for X",
+        },
+        instagram: {
+          linkedin_profile: "Post directly to your Instagram profile",
+          multi_channel: "Create content for Instagram and other platforms",
+          icon_image: "Upload images for Instagram posts",
+        },
+        facebook: {
+          linkedin_profile: "Post directly to your Facebook profile",
+          multi_channel: "Create content for Facebook and other platforms",
+          icon_image: "Upload images for Facebook posts",
+        },
+        vip: {
+          linkedin_profile: "Access exclusive VIP posting features",
+          multi_channel: "Create VIP content across multiple channels",
+          icon_image: "Upload premium media assets",
+        },
+        newsletter: {
+          linkedin_profile: "Publish directly to your newsletter",
+          multi_channel: "Create newsletter content for multiple channels",
+          icon_image: "Upload header images for newsletters",
+        },
+      },
       channelNames: {
         x: "X (Twitter)",
         instagram: "Instagram",
@@ -1199,11 +1226,6 @@ export const translations = {
         facebook: "Tell us what features matter most for Facebook integration.",
         vip: "Tell us what features matter most for VIP features.",
         newsletter: "Tell us what features matter most for Newsletter integration.",
-      },
-      priorityLabels: {
-        low: "Low",
-        medium: "Medium",
-        high: "High",
       },
       rankLabel: "Priority",
       customLabel: "Anything else you'd like us to build?",
@@ -2421,6 +2443,33 @@ export const translations = {
         multi_channel: "Opret indhold til flere kanaler",
         icon_image: "Tilføj ikonbillede",
       },
+      channelFeatures: {
+        x: {
+          linkedin_profile: "Post direkte til din X (Twitter)-profil",
+          multi_channel: "Opret indhold til X og andre platforme",
+          icon_image: "Upload profil-/mediefiler til X",
+        },
+        instagram: {
+          linkedin_profile: "Post direkte til din Instagram-profil",
+          multi_channel: "Opret indhold til Instagram og andre platforme",
+          icon_image: "Upload billeder til Instagram-opslag",
+        },
+        facebook: {
+          linkedin_profile: "Post direkte til din Facebook-profil",
+          multi_channel: "Opret indhold til Facebook og andre platforme",
+          icon_image: "Upload billeder til Facebook-opslag",
+        },
+        vip: {
+          linkedin_profile: "Få adgang til eksklusive VIP-publiceringsfunktioner",
+          multi_channel: "Opret VIP-indhold på tværs af flere kanaler",
+          icon_image: "Upload premium mediefiler",
+        },
+        newsletter: {
+          linkedin_profile: "Publicer direkte til dit nyhedsbrev",
+          multi_channel: "Opret nyhedsbrevsindhold til flere kanaler",
+          icon_image: "Upload header-billeder til nyhedsbreve",
+        },
+      },
       channelNames: {
         x: "X (Twitter)",
         instagram: "Instagram",
@@ -2434,11 +2483,6 @@ export const translations = {
         facebook: "Fortæl os hvilke funktioner der er vigtigst for Facebook-integration.",
         vip: "Fortæl os hvilke funktioner der er vigtigst for VIP-funktioner.",
         newsletter: "Fortæl os hvilke funktioner der er vigtigst for nyhedsbrev-integration.",
-      },
-      priorityLabels: {
-        low: "Lav",
-        medium: "Mellem",
-        high: "Høj",
       },
       rankLabel: "Prioritet",
       customLabel: "Er der andet du ønsker, vi bygger?",

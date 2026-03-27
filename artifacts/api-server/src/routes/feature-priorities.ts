@@ -16,19 +16,20 @@ router.post("/feature-priorities", requireAuth, async (req, res) => {
       triggeredFrom?: string;
     };
 
-    const VALID_PRIORITIES = ["low", "medium", "high"];
     const VALID_FEATURE_KEYS = ["linkedin_profile", "multi_channel", "icon_image"];
-    let sanitizedRankings: Record<string, string> | null = null;
+    let sanitizedRankings: Record<string, number> | null = null;
     if (rankings && typeof rankings === "object") {
       sanitizedRankings = {};
       for (const [key, val] of Object.entries(rankings)) {
+        const numVal = typeof val === "number" ? val : typeof val === "string" ? Number(val) : NaN;
         if (
           typeof key === "string" &&
           VALID_FEATURE_KEYS.includes(key) &&
-          typeof val === "string" &&
-          VALID_PRIORITIES.includes(val)
+          Number.isInteger(numVal) &&
+          numVal >= 1 &&
+          numVal <= 3
         ) {
-          sanitizedRankings[key] = val;
+          sanitizedRankings[key] = numVal;
         }
       }
       if (Object.keys(sanitizedRankings).length === 0) sanitizedRankings = null;

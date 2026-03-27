@@ -146,14 +146,21 @@ export default function AdminFeedback() {
 
   const renderPriorities = (entry: FeedbackEntry) => {
     if (entry.rankings && typeof entry.rankings === "object") {
+      const LEGACY_MAP: Record<string, number> = { low: 1, medium: 2, high: 3 };
       const items = Object.entries(entry.rankings)
-        .filter(([, v]) => typeof v === "string")
+        .filter(([, v]) => typeof v === "number" || typeof v === "string")
+        .map(([key, val]) => {
+          const numVal = typeof val === "number" ? val : LEGACY_MAP[val as string] ?? Number(val);
+          return [key, numVal] as [string, number];
+        })
+        .filter(([, v]) => !isNaN(v))
+        .sort(([, a], [, b]) => a - b)
         .map(([key, val]) => {
           const label = FEATURE_LABELS[key]?.[isDA ? "da" : "en"] ?? key;
           return (
             <span key={key} className="inline-flex items-center gap-1 text-[11px]">
+              <span className="text-muted-foreground font-medium">#{val}</span>
               <span className="font-medium text-foreground">{label}</span>
-              <span className="text-muted-foreground">({val})</span>
             </span>
           );
         });
