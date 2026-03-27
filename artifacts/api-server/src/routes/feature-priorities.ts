@@ -16,11 +16,23 @@ router.post("/feature-priorities", requireAuth, async (req, res) => {
       triggeredFrom?: string;
     };
 
+    const VALID_PRIORITIES = ["low", "medium", "high"];
+    let sanitizedRankings: Record<string, string> | null = null;
+    if (rankings && typeof rankings === "object") {
+      sanitizedRankings = {};
+      for (const [key, val] of Object.entries(rankings)) {
+        if (typeof val === "string" && VALID_PRIORITIES.includes(val)) {
+          sanitizedRankings[key] = val;
+        }
+      }
+      if (Object.keys(sanitizedRankings).length === 0) sanitizedRankings = null;
+    }
+
     const data = {
       priority1Feature: priority1 ?? null,
       priority2Feature: priority2 ?? null,
       priority3Feature: priority3 ?? null,
-      rankings: rankings ?? null,
+      rankings: sanitizedRankings,
       customFeatureText: customText || null,
       triggeredFrom: triggeredFrom ?? null,
     };

@@ -22,7 +22,7 @@ const EMPTY_RANKINGS: Rankings = {
 };
 
 const RANK_TO_PRIORITY: Record<number, string> = { 1: "low", 2: "medium", 3: "high" };
-const PRIORITY_TO_RANK: Record<string, number> = { low: 1, medium: 2, high: 3 };
+const PRIORITY_TO_RANK: Record<string, number> = { low: 1, medium: 2, high: 3 } as const;
 
 const KNOWN_CHANNELS = ["x", "instagram", "facebook", "vip", "newsletter"] as const;
 type ChannelId = (typeof KNOWN_CHANNELS)[number];
@@ -76,7 +76,6 @@ function FeaturePriorityModal({
   const [customText, setCustomText] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [loaded, setLoaded] = useState(false);
   const triggeredFromRef = useRef(triggeredFrom);
   triggeredFromRef.current = triggeredFrom;
 
@@ -92,7 +91,6 @@ function FeaturePriorityModal({
 
   useEffect(() => {
     if (!open) return;
-    setLoaded(false);
     setSaved(false);
     setRankings({ ...EMPTY_RANKINGS });
     setCustomText("");
@@ -100,23 +98,27 @@ function FeaturePriorityModal({
     fetch("/api/feature-priorities/mine", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data && (data.priority1 || data.priority2 || data.priority3)) {
-          const r: Rankings = { ...EMPTY_RANKINGS };
+        if (!data) return;
+        const r: Rankings = { ...EMPTY_RANKINGS };
+        if (data.rankings && typeof data.rankings === "object") {
+          for (const fid of FEATURE_IDS) {
+            const val = (data.rankings as Record<string, string>)[fid];
+            if (val && val in PRIORITY_TO_RANK) {
+              r[fid] = PRIORITY_TO_RANK[val];
+            }
+          }
+        } else if (data.priority1 || data.priority2 || data.priority3) {
           const p1 = data.priority1 as string | undefined;
           const p2 = data.priority2 as string | undefined;
           const p3 = data.priority3 as string | undefined;
-          if (p1 && FEATURE_IDS.includes(p1 as FeatureId))
-            r[p1 as FeatureId] = 1;
-          if (p2 && FEATURE_IDS.includes(p2 as FeatureId))
-            r[p2 as FeatureId] = 2;
-          if (p3 && FEATURE_IDS.includes(p3 as FeatureId))
-            r[p3 as FeatureId] = 3;
-          setRankings(r);
-          setCustomText(data.customText ?? "");
+          if (p1 && FEATURE_IDS.includes(p1 as FeatureId)) r[p1 as FeatureId] = 1;
+          if (p2 && FEATURE_IDS.includes(p2 as FeatureId)) r[p2 as FeatureId] = 2;
+          if (p3 && FEATURE_IDS.includes(p3 as FeatureId)) r[p3 as FeatureId] = 3;
         }
-        setLoaded(true);
+        setRankings(r);
+        setCustomText(data.customText ?? "");
       })
-      .catch(() => setLoaded(true));
+      .catch(() => {});
   }, [open]);
 
   const handleSubmit = async () => {
