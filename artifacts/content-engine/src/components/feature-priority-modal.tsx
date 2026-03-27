@@ -175,6 +175,8 @@ function FeaturePriorityModal({
       if (res.ok) {
         setSaved(true);
         setTimeout(() => onClose(), 2200);
+      } else if (res.status === 409) {
+        setAlreadySubmitted(true);
       }
     } catch {
     } finally {
