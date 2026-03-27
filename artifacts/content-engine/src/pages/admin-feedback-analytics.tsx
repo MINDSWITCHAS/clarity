@@ -378,7 +378,7 @@ export default function AdminFeedbackAnalytics() {
           <div className="rounded-xl bg-white border border-gray-200 overflow-hidden">
             <div className="p-4 border-b border-gray-100 flex items-center justify-between">
               <h2 className="text-sm font-semibold text-foreground">
-                {labels.reviewsByPlatform || (isDA ? "Besvarelser pr. platform" : "Reviews by platform")}
+                {labels.reviewsByPlatform}
               </h2>
               <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-0.5">
                 <button
@@ -388,7 +388,7 @@ export default function AdminFeedbackAnalytics() {
                       ? "bg-white shadow-sm text-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
-                  aria-label={labels.barChart || (isDA ? "Søjlediagram" : "Bar chart")}
+                  aria-label={labels.barChart}
                 >
                   <BarChart3 className="w-4 h-4" />
                 </button>
@@ -399,7 +399,7 @@ export default function AdminFeedbackAnalytics() {
                       ? "bg-white shadow-sm text-foreground"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
-                  aria-label={labels.doughnutChart || (isDA ? "Cirkeldiagram" : "Doughnut chart")}
+                  aria-label={labels.doughnutChart}
                 >
                   <PieChartIcon className="w-4 h-4" />
                 </button>
@@ -411,13 +411,10 @@ export default function AdminFeedbackAnalytics() {
                 <div className="flex flex-col items-center justify-center py-12 text-center">
                   <MessageSquare className="w-10 h-10 text-gray-300 mb-3" />
                   <p className="text-sm text-muted-foreground">
-                    {labels.noData || (isDA ? "Ingen data at vise" : "No data to display")}
+                    {labels.noData}
                   </p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {labels.noDataHint ||
-                      (isDA
-                        ? "Juster filtre eller vent på flere besvarelser"
-                        : "Adjust filters or wait for more responses")}
+                    {labels.noDataHint}
                   </p>
                 </div>
               ) : chartType === "bar" ? (
@@ -455,7 +452,7 @@ export default function AdminFeedbackAnalytics() {
                         }}
                         formatter={(value: number) => [
                           value,
-                          labels.reviews || (isDA ? "besvarelser" : "reviews"),
+                          labels.reviews,
                         ]}
                       />
                       <Bar
@@ -480,7 +477,7 @@ export default function AdminFeedbackAnalytics() {
                     <div className="text-center">
                       <MessageSquare className="w-10 h-10 text-gray-300 mx-auto mb-3" />
                       <p className="text-sm text-muted-foreground">
-                        {labels.noData || (isDA ? "Ingen data at vise" : "No data to display")}
+                        {labels.noData}
                       </p>
                     </div>
                   ) : (
@@ -511,7 +508,7 @@ export default function AdminFeedbackAnalytics() {
                           }}
                           formatter={(value: number) => [
                             value,
-                            labels.reviews || (isDA ? "besvarelser" : "reviews"),
+                            labels.reviews,
                           ]}
                         />
                       </PieChart>
