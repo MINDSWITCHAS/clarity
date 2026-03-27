@@ -108,18 +108,19 @@ export function HelpDialog({ open, onOpenChange }: HelpDialogProps) {
   const { t } = useI18n();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl rounded-2xl p-0 overflow-hidden gap-0">
-        <DialogHeader className="px-6 pt-5 pb-4 border-b border-border/40 bg-muted/20">
+      <DialogContent className="max-w-2xl rounded-2xl p-0 overflow-hidden gap-0 max-h-[90vh]">
+        <DialogHeader className="px-4 sm:px-6 pt-5 pb-4 border-b border-border/40 bg-muted/20">
           <DialogTitle className="flex items-center gap-2 text-base">
             <HelpCircle className="w-4 h-4 text-primary shrink-0" />
             {t.sidebar.howToUse}
           </DialogTitle>
         </DialogHeader>
 
-        <div className="px-6 py-5 flex gap-8 overflow-y-auto max-h-[85vh]">
+        <div className="px-4 sm:px-6 py-5 flex flex-col sm:flex-row gap-6 sm:gap-8 overflow-y-auto max-h-[85vh]">
           <LangColumn lang="en" />
 
-          <div className="w-px bg-border/50 shrink-0 self-stretch" />
+          <div className="hidden sm:block w-px bg-border/50 shrink-0 self-stretch" />
+          <div className="sm:hidden h-px bg-border/50 w-full" />
 
           <LangColumn lang="da" />
         </div>

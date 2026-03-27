@@ -91,7 +91,7 @@ export function UpgradeDialog({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.97, y: 12 }}
           transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-          className="relative z-10 bg-card rounded-2xl border border-border shadow-2xl w-full max-w-[896px] overflow-hidden"
+          className="relative z-10 bg-card rounded-2xl border border-border shadow-2xl w-full max-w-[896px] max-h-[95vh] overflow-x-hidden overflow-y-auto"
         >
           {!isLocked && !promoUnlocked && (
             <button
@@ -118,7 +118,7 @@ export function UpgradeDialog({
               <Button className="w-full h-11" onClick={onClose}>{tb.close}</Button>
             </div>
           ) : (
-            <div className="p-7 space-y-5">
+            <div className="p-5 sm:p-7 space-y-5">
 
               {/* Header */}
               <div className="pr-8">
@@ -185,7 +185,7 @@ export function UpgradeDialog({
               )}
 
               {/* Plan cards — side by side */}
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
                 {/* Monthly */}
                 <button
@@ -250,7 +250,7 @@ export function UpgradeDialog({
                 <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-3">
                   {tb.features.title}
                 </p>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5">
                   {(tb.features.list as string[]).map((f) => (
                     <div key={f} className="flex items-center gap-2">
                       <div className="w-4 h-4 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">

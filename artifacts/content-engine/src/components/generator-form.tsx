@@ -422,18 +422,18 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Project header */}
-      <div className="px-6 py-4 border-b border-border/40 bg-card/80 shrink-0">
-        <div className="flex items-start justify-between gap-3">
-          <div>
+      <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-border/40 bg-card/80 shrink-0">
+        <div className="flex items-start justify-between gap-2 sm:gap-3">
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-sm">{project.name}</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/10 text-brand font-semibold uppercase tracking-wide border border-brand/20">
+              <span className="font-bold text-sm truncate">{project.name}</span>
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/10 text-brand font-semibold uppercase tracking-wide border border-brand/20 shrink-0">
                 {t.form.activeBadge}
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5 font-medium">{t.form.viewTitle}</p>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0 px-2.5 py-1 rounded-full border border-border/60 bg-muted/40">
+          <div className="flex items-center gap-1.5 shrink-0 px-2 sm:px-2.5 py-1 rounded-full border border-border/60 bg-muted/40">
             {activityGauge.status !== "noData" && (
               <span
                 className={cn(
@@ -458,7 +458,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="px-4 py-1.5 divide-y divide-border/30 [&>section]:py-1.5 [&>section:first-child]:pt-0">
+        <div className="px-3 sm:px-4 py-1.5 divide-y divide-border/30 [&>section]:py-1.5 [&>section:first-child]:pt-0">
 
           {/* ── Content language selector ── */}
           <section>
@@ -710,7 +710,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             ];
             const comingSoon = new Set(["x", "instagram", "facebook", "vip", "newsletter"]);
             return (
-              <section className="px-6 py-3 border-b border-border/50">
+              <section className="px-0 py-3 border-b border-border/50">
                 <label className="block text-sm font-semibold text-foreground/80 uppercase tracking-widest mb-3">
                   {cs.label}
                 </label>
@@ -828,7 +828,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
       {/* Trial status banner (limited mode) */}
       {tier === "limited" && (
-        <div className="border-t border-upgrade-border bg-upgrade-muted/60 px-6 py-2.5 flex items-center justify-between gap-4 shrink-0">
+        <div className="border-t border-upgrade-border bg-upgrade-muted/60 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 sm:gap-4 shrink-0">
           <div className="flex items-center gap-2 min-w-0">
             <span className="w-1.5 h-1.5 rounded-full bg-upgrade shrink-0" />
             <p className="text-xs text-foreground font-medium">
@@ -852,8 +852,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
       {/* Sticky generate bar */}
       {tier === "locked" ? (
-        <div className="border-t border-upgrade-border/50 bg-upgrade-muted/40 backdrop-blur-md px-6 py-5 shrink-0">
-          <div className="flex items-start gap-4">
+        <div className="border-t border-upgrade-border/50 bg-upgrade-muted/40 backdrop-blur-md px-4 sm:px-6 py-4 sm:py-5 shrink-0">
+          <div className="flex items-start gap-3 sm:gap-4">
             <div className="w-10 h-10 rounded-xl bg-upgrade-muted border border-upgrade-border flex items-center justify-center shrink-0">
               <Lock className="w-4.5 h-4.5 text-upgrade" />
             </div>

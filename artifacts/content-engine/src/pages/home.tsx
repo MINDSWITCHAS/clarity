@@ -31,6 +31,8 @@ import { AutosaveBadge } from "@/components/autosave-badge";
 import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
 import { useQuickStart, isQuickStartDone, isHintDismissed, dismissHint } from "@/hooks/use-quick-start";
 import { HistoryBottomPanels } from "@/components/history-bottom-panels";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { Sheet, SheetContent } from "@/components/ui/sheet";
 
 const TYPE_LABELS: Record<string, string> = {
   linkedin_post: "LinkedIn",
@@ -385,25 +387,56 @@ export default function Home() {
   const isBoth = lastLanguage === "both";
 
   const [sidebarBillingOpen, setSidebarBillingOpen] = useState(false);
+  const isMobile = useIsMobile();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isMobile) setMobileMenuOpen(false);
+  }, [isMobile]);
+
+  const handleSelectProjectMobile = (id: number) => {
+    handleSelectProject(id);
+    setMobileMenuOpen(false);
+  };
+
+  const handleShowHistoryMobile = () => {
+    handleShowHistory();
+    setMobileMenuOpen(false);
+  };
+
+  const sidebarProps = {
+    activeProjectId,
+    onSelectProject: isMobile ? handleSelectProjectMobile : handleSelectProject,
+    onShowHistory: isMobile ? handleShowHistoryMobile : handleShowHistory,
+    historyActive: showHistory,
+    rolePrefills: localeRolePrefills,
+    onRoleChange: () => setShowRoleChooser(true),
+    openNewProjectKey,
+    onUpgrade: () => setSidebarBillingOpen(true),
+  };
 
   return (
     <div className="h-screen overflow-hidden bg-background flex flex-col">
-      <AppHeader billingOpenExternal={sidebarBillingOpen} onBillingOpenExternalChange={setSidebarBillingOpen} />
+      <AppHeader
+        billingOpenExternal={sidebarBillingOpen}
+        onBillingOpenExternalChange={setSidebarBillingOpen}
+        onMobileMenuToggle={() => setMobileMenuOpen((v) => !v)}
+      />
       <div className="flex flex-1 min-w-0 overflow-hidden">
       <div className="flex flex-1 min-w-0 w-full max-w-[1440px] mx-auto h-full">
 
-        {/* ── Col 1: Navigation / Sidebar — always 1/3 ─────────── */}
-        <div className="w-1/3 shrink-0 border-r border-border/60 overflow-hidden flex flex-col">
-          <Sidebar
-            activeProjectId={activeProjectId}
-            onSelectProject={handleSelectProject}
-            onShowHistory={handleShowHistory}
-            historyActive={showHistory}
-            rolePrefills={localeRolePrefills}
-            onRoleChange={() => setShowRoleChooser(true)}
-            openNewProjectKey={openNewProjectKey}
-            onUpgrade={() => setSidebarBillingOpen(true)}
-          />
+        {/* ── Mobile sidebar drawer ─────────────────────────────── */}
+        {isMobile && (
+          <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+            <SheetContent side="left" className="w-[85vw] max-w-[320px] p-0">
+              <Sidebar {...sidebarProps} />
+            </SheetContent>
+          </Sheet>
+        )}
+
+        {/* ── Col 1: Navigation / Sidebar — hidden on mobile ──── */}
+        <div className="hidden md:flex w-1/3 shrink-0 border-r border-border/60 overflow-hidden flex-col">
+          <Sidebar {...sidebarProps} />
         </div>
 
         {/* ── Col 2: Main content ───────────────────────────────── */}
@@ -437,7 +470,7 @@ export default function Home() {
             </div>
           </div>
         ) : !activeProject ? (
-          <div className="flex-1 flex items-center justify-center p-12">
+          <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
             <div className="max-w-sm text-center space-y-5">
               <div className="w-14 h-14 rounded-2xl bg-brand-muted flex items-center justify-center mx-auto">
                 <Sparkles className="w-6 h-6 text-brand" />
@@ -494,7 +527,7 @@ export default function Home() {
             </AnimatePresence>
 
             {/* ── Persistent save signal ───────────────────────────────────── */}
-            <div className="shrink-0 px-4 py-1.5 border-b border-border/40 flex items-center gap-2">
+            <div className="shrink-0 px-3 sm:px-4 py-1.5 border-b border-border/40 flex items-center gap-2">
               <AutosaveBadge
                 status={formSaveStatus}
                 savedLabel={t.saveSignal}
@@ -541,10 +574,10 @@ export default function Home() {
                 {/* Results header */}
                 <div className="border-b border-border/50 bg-card/80 shrink-0">
                   {/* Top row: title + actions */}
-                  <div className="px-4 py-3.5 flex items-center justify-between gap-4">
+                  <div className="px-3 sm:px-4 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
                     <div className="min-w-0">
-                      <p className="text-base font-bold text-foreground leading-tight">{t.home.resultsTitle}</p>
-                      <p className="text-xs text-muted-foreground mt-0.5">
+                      <p className="text-sm sm:text-base font-bold text-foreground leading-tight">{t.home.resultsTitle}</p>
+                      <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 truncate">
                         {t.home.resultsSubtitle} ·{" "}
                         {isBoth
                           ? t.home.languageBoth
@@ -553,7 +586,7 @@ export default function Home() {
                           : t.home.languageEnglish}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
                       {(isLimited || isLocked) && (
                         <button
                           type="button"
@@ -601,7 +634,7 @@ export default function Home() {
                     </div>
                   </div>
                   {/* Quality signals strip */}
-                  <div className="px-4 pb-3 flex items-center gap-3 flex-wrap">
+                  <div className="px-3 sm:px-4 pb-3 flex items-center gap-2 sm:gap-3 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
                       {t.home.qualitySignals.map((signal) => (
                         <span
@@ -621,7 +654,7 @@ export default function Home() {
 
                 {/* Limited mode banner */}
                 {isLimited && (
-                  <div className="px-4 py-2 bg-amber-50/80 border-b border-amber-200/50 flex items-center justify-between gap-3 shrink-0">
+                  <div className="px-3 sm:px-4 py-2 bg-amber-50/80 border-b border-amber-200/50 flex items-center justify-between gap-2 sm:gap-3 shrink-0">
                     <p className="text-xs text-amber-800">
                       {(user?.generationsUsed ?? 0) >= 9
                         ? t.trial.limitedBannerSingular
@@ -639,7 +672,7 @@ export default function Home() {
 
                 {/* Results */}
                 <div className="flex-1 overflow-y-auto">
-                  <div className="px-4 py-3 space-y-2 pb-2">
+                  <div className="px-3 sm:px-4 py-3 space-y-2 pb-2">
 
                     {/* Aha banner — activation signal */}
                     <AnimatePresence>

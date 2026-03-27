@@ -55,6 +55,14 @@ A brand content generation tool. Lives at `/` (root preview path).
 - Content history: auto-saved generations, reuse input, delete entries
 - Multi-user: email/password auth, per-user data isolation (projects + history)
 
+**Mobile responsiveness (`md:` breakpoint = 768px):**
+- Sidebar hidden on mobile, accessible via hamburger menu (Sheet drawer from left)
+- `useIsMobile()` hook at `hooks/use-mobile.tsx` (768px breakpoint)
+- All dialogs (Upgrade, Help, Project) scroll vertically on mobile with stacked layouts
+- History bottom panels stack vertically on mobile instead of horizontal flex
+- Header shows hamburger on mobile, hides email text (avatar-only dropdown trigger)
+- Generator form and results padding tightens on mobile (`px-3 sm:px-4`)
+
 **i18n system (`src/i18n/`):**
 - `translations.ts` — all UI strings in `en` and `da`
 - `context.tsx` — `I18nProvider` React context (wraps the app in App.tsx)

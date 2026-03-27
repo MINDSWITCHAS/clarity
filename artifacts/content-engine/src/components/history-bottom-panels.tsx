@@ -106,7 +106,7 @@ function DevelopmentPanel({
   return (
     <div className="flex-1 flex flex-col overflow-hidden border-b border-border/60">
       <PanelHeader icon={<Rocket className="w-3.5 h-3.5" />} label={hp.development} />
-      <div className="flex-1 overflow-hidden px-5 py-0 flex items-center gap-6">
+      <div className="flex-1 overflow-hidden px-4 sm:px-5 py-2 sm:py-0 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
         {activeProject && (
           <div className="shrink-0 min-w-0 max-w-[200px]">
             <p className="text-[10px] font-semibold text-muted-foreground/50 uppercase tracking-wider mb-0.5">
@@ -125,7 +125,7 @@ function DevelopmentPanel({
         </div>
 
         {total > 0 && (
-          <div className="shrink-0 w-36 space-y-2">
+          <div className="shrink-0 w-full sm:w-36 space-y-2">
             <div className="space-y-1">
               <div className="flex items-center justify-between">
                 <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider font-semibold">
@@ -180,7 +180,7 @@ function ReadinessPanel({ generationsHistory }: { generationsHistory: Generation
   return (
     <div className="flex-1 flex flex-col overflow-hidden border-b border-border/60">
       <PanelHeader icon={<Lightbulb className="w-3.5 h-3.5" />} label={rd.title} />
-      <div className="flex-1 overflow-hidden px-5 py-0 flex items-center gap-8">
+      <div className="flex-1 overflow-hidden px-4 sm:px-5 py-2 sm:py-0 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-8">
         <div className="flex-1 min-w-0 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] text-muted-foreground">
@@ -230,7 +230,7 @@ function InsightsPanel({ generationsHistory }: { generationsHistory: Generation[
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
       <PanelHeader icon={<BarChart2 className="w-3.5 h-3.5" />} label={ins.title} />
-      <div className="flex-1 overflow-hidden px-5 py-0 flex items-center gap-6">
+      <div className="flex-1 overflow-hidden px-4 sm:px-5 py-2 sm:py-0 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
         {total === 0 ? (
           <p className="text-xs text-muted-foreground">
             {hp.emptyInsight}

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Zap, User, CreditCard, Shield, LogOut, ChevronDown } from "lucide-react";
+import { Zap, User, CreditCard, Shield, LogOut, ChevronDown, Menu } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
 import {
@@ -18,9 +18,10 @@ import { PrivacyPanel } from "./privacy-panel";
 interface AppHeaderProps {
   billingOpenExternal?: boolean;
   onBillingOpenExternalChange?: (open: boolean) => void;
+  onMobileMenuToggle?: () => void;
 }
 
-export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange }: AppHeaderProps = {}) {
+export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, onMobileMenuToggle }: AppHeaderProps = {}) {
   const { user, logout, refreshUsage } = useAuth();
   const { t, locale, setLocale } = useI18n();
   const [location, navigate] = useLocation();
@@ -47,19 +48,31 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange }: 
   return (
     <>
       <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-6">
-          <button
-            type="button"
-            onClick={() => { if (location !== "/") navigate("/"); }}
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer bg-transparent border-none p-0"
-          >
-            <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
-            <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
-          </button>
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between px-4 sm:px-6">
+          <div className="flex items-center gap-2">
+            {onMobileMenuToggle && (
+              <button
+                type="button"
+                onClick={onMobileMenuToggle}
+                className="md:hidden p-2 -ml-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                aria-label="Menu"
+              >
+                <Menu className="w-5 h-5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => { if (location !== "/") navigate("/"); }}
+              className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer bg-transparent border-none p-0"
+            >
+              <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
+              <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
+            </button>
+          </div>
+          <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={toggleLanguage}
-              className="rounded-lg border border-border/50 px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="rounded-lg border border-border/50 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               {locale === "da" ? "EN" : "DA"}
             </button>
@@ -68,15 +81,15 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange }: 
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="flex items-center gap-2 rounded-lg border border-border/50 px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                    className="flex items-center gap-1.5 sm:gap-2 rounded-lg border border-border/50 px-2.5 sm:px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground max-w-[180px] sm:max-w-none"
                   >
                     <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                       <span className="text-[9px] font-bold text-primary uppercase">
                         {user.email[0]}
                       </span>
                     </div>
-                    <span className="text-xs">{user.email}</span>
-                    <ChevronDown className="w-3 h-3 text-muted-foreground/60" />
+                    <span className="text-xs truncate hidden sm:inline">{user.email}</span>
+                    <ChevronDown className="w-3 h-3 text-muted-foreground/60 shrink-0" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-52">

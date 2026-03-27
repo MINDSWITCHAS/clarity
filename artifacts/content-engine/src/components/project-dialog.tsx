@@ -535,7 +535,7 @@ export function ProjectDialog({
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col max-h-[92vh]"
         >
-          <DialogHeader className="px-6 py-4 border-b bg-muted/30 shrink-0">
+          <DialogHeader className="px-4 sm:px-6 py-4 border-b bg-muted/30 shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="w-6 h-6 rounded-md bg-brand-muted flex items-center justify-center shrink-0">
                 <Brain className="w-3.5 h-3.5 text-brand" />
@@ -570,7 +570,7 @@ export function ProjectDialog({
 
           {/* ── ONE unified scroll container for all body content ── */}
           <div className="flex-1 min-h-0 overflow-y-auto">
-          <div className="px-6 py-5 space-y-6">
+          <div className="px-4 sm:px-6 py-5 space-y-6">
             {/* Brand name — always first */}
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5">
@@ -1153,7 +1153,7 @@ export function ProjectDialog({
           </div>{/* end px-6 py-5 content */}
           </div>{/* end unified scroll wrapper */}
 
-          <DialogFooter className="px-6 py-4 border-t bg-muted/30 shrink-0 flex gap-2">
+          <DialogFooter className="px-4 sm:px-6 py-4 border-t bg-muted/30 shrink-0 flex gap-2">
             <Button
               type="button"
               variant="outline"
