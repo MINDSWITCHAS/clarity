@@ -19,6 +19,7 @@ function hashToken(plain: string): string {
 }
 
 function computeTier(user: typeof usersTable.$inferSelect, generationsUsed: number): string {
+  if (user.role === "admin") return "pro";
   if (user.subscriptionStatus === "pro_active") return "pro";
   if (user.promoUnlocked) return "promo";
   const limit = 10 + (user.bonusGenerations ?? 0);

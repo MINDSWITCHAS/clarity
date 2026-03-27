@@ -6,6 +6,7 @@ import { requireAdmin } from "../middleware/auth";
 const router: IRouter = Router();
 
 function computeTier(user: typeof usersTable.$inferSelect, generationsUsed: number): string {
+  if (user.role === "admin") return "pro";
   if (user.subscriptionStatus === "pro_active") return "pro";
   if (user.promoUnlocked) return "promo";
   const limit = 10 + (user.bonusGenerations ?? 0);

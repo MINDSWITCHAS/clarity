@@ -90,7 +90,8 @@ A brand content generation tool. Lives at `/` (root preview path).
 - Admin settings API: `GET /api/admin/settings`, `PATCH /api/admin/settings` (key/value, allowlist), public `GET /api/settings/generation-limits`
 - `app_settings` table: key-value store for global settings (e.g. `generation_limits_enabled`)
 - Admin routes protected by `requireAdmin` middleware (checks role in DB, returns 403 for non-admins)
-- Frontend: `/admin-dashboard` — 5 analytics cards (active users 7d, new users 7d/30d, generations this month, free vs pro, active subscriptions), sortable table (email, role, tier, generations, last active, created), 50/page pagination, enable/disable toggle, delete with confirmation, generation limits toggle
+- Admin users always get tier `"pro"` via `computeTier` (bypasses all trial/subscription limits); content generation also bypasses limits for admin role
+- Frontend: `/admin-dashboard` — 5 clean analytics cards (icon + bold metric + short label), modern pill-style toggle switches (green ON / gray OFF with smooth animation), sortable table (email, role, tier, generations, last active, created), 50/page pagination, delete with confirmation
 - `lastActiveAt` column on users table — updated on each login
 - Post-login redirect: admin users go to `/admin-dashboard`, regular users go to `/app`
 - Disabled users (`active=false`) cannot log in (403 with ACCOUNT_DISABLED code)

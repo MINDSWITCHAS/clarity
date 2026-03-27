@@ -16,8 +16,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Trash2,
-  ToggleLeft,
-  ToggleRight,
   Settings,
   UserPlus,
   CreditCard,
@@ -76,6 +74,41 @@ function formatRelativeTime(iso: string | null, isDA: boolean): string {
     month: "short",
     day: "numeric",
   });
+}
+
+function Switch({
+  checked,
+  onChange,
+  disabled,
+  loading,
+}: {
+  checked: boolean;
+  onChange: () => void;
+  disabled?: boolean;
+  loading?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      onClick={onChange}
+      disabled={disabled || loading}
+      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
+        checked ? "bg-green-500" : "bg-gray-300"
+      }`}
+    >
+      <span
+        className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${
+          checked ? "translate-x-5" : "translate-x-0"
+        }`}
+      >
+        {loading && (
+          <Loader2 className="w-3 h-3 animate-spin text-muted-foreground absolute top-1 left-1" />
+        )}
+      </span>
+    </button>
+  );
 }
 
 export default function AdminDashboard() {
@@ -335,45 +368,37 @@ export default function AdminDashboard() {
       icon: Activity,
       iconBg: "bg-green-100",
       iconColor: "text-green-600",
-      title: isDA ? "Aktive brugere (7 dage)" : "Active Users (7 Days)",
+      label: isDA ? "Aktive (7d)" : "Active (7d)",
       value: stats?.activeUsers7d ?? "—",
-      subtitle: isDA ? "Sidst 7 dage" : "Last 7 days",
     },
     {
       icon: UserPlus,
       iconBg: "bg-blue-100",
       iconColor: "text-blue-600",
-      title: isDA ? "Nye brugere" : "New Users",
-      value: stats?.newUsers7d ?? "—",
-      subtitle: stats
-        ? isDA
-          ? `${stats.newUsers7d} (7d) / ${stats.newUsers30d} (30d)`
-          : `${stats.newUsers7d} (7d) / ${stats.newUsers30d} (30d)`
-        : "—",
+      label: isDA ? "Nye brugere" : "New Users",
+      value: stats ? `${stats.newUsers7d} / ${stats.newUsers30d}` : "—",
+      sub: "7d / 30d",
     },
     {
       icon: Zap,
       iconBg: "bg-purple-100",
       iconColor: "text-purple-600",
-      title: isDA ? "Genereringer (denne måned)" : "Generations (This Month)",
+      label: isDA ? "Genereringer" : "Generations",
       value: stats?.generationsThisMonth ?? "—",
-      subtitle: isDA ? "Denne måned" : "Current month",
     },
     {
       icon: BarChart3,
       iconBg: "bg-amber-100",
       iconColor: "text-amber-600",
-      title: isDA ? "Gratis vs Pro" : "Free vs Pro",
+      label: isDA ? "Gratis / Pro" : "Free / Pro",
       value: stats ? `${stats.freeUsers} / ${stats.proUsers}` : "—",
-      subtitle: isDA ? "Gratis / Pro brugere" : "Free / Pro users",
     },
     {
       icon: CreditCard,
       iconBg: "bg-emerald-100",
       iconColor: "text-emerald-600",
-      title: isDA ? "Aktive abonnementer" : "Active Subscriptions",
+      label: isDA ? "Abonnementer" : "Subscriptions",
       value: stats?.activeSubscriptions ?? "—",
-      subtitle: isDA ? "Betalende brugere" : "Paid users",
     },
   ];
 
@@ -408,23 +433,17 @@ export default function AdminDashboard() {
             {statCards.map((card, i) => (
               <div
                 key={i}
-                className={`rounded-xl border border-border bg-card p-4 ${i === 0 ? "col-span-2 sm:col-span-1" : ""}`}
+                className="rounded-xl border border-border bg-card p-4 flex flex-col"
               >
-                <div className="flex items-center gap-2 mb-2">
-                  <div className={`w-8 h-8 rounded-lg ${card.iconBg} flex items-center justify-center shrink-0`}>
-                    <card.icon className={`w-4 h-4 ${card.iconColor}`} />
-                  </div>
+                <div className={`w-9 h-9 rounded-xl ${card.iconBg} flex items-center justify-center mb-3`}>
+                  <card.icon className={`w-[18px] h-[18px] ${card.iconColor}`} />
                 </div>
                 {statsLoading ? (
-                  <div className="flex items-center gap-2 py-1">
-                    <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                    <span className="text-xs text-muted-foreground">{isDA ? "Indlæser..." : "Loading..."}</span>
-                  </div>
+                  <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
                 ) : (
                   <>
-                    <p className="text-2xl font-bold text-foreground tabular-nums">{card.value}</p>
-                    <p className="text-xs font-medium text-foreground mt-0.5 leading-tight">{card.title}</p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">{card.subtitle}</p>
+                    <p className="text-2xl font-bold text-foreground tabular-nums leading-none">{card.value}</p>
+                    <p className="text-xs text-muted-foreground mt-1.5">{card.label}{card.sub ? ` (${card.sub})` : ""}</p>
                   </>
                 )}
               </div>
@@ -432,44 +451,27 @@ export default function AdminDashboard() {
           </div>
 
           <div className="rounded-xl border border-border bg-card p-4 mb-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center">
-                  <Settings className="w-4 h-4 text-amber-600" />
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
+                  <Settings className="w-[18px] h-[18px] text-amber-600" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <p className="text-sm font-semibold text-foreground">
-                    {isDA ? "Genereringsbegrænsninger" : "Content Generation Limits"}
+                    {isDA ? "Genereringsbegrænsninger" : "Generation Limits"}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground truncate">
                     {limitsEnabled
-                      ? isDA
-                        ? "Begrænsninger er aktive — gratis brugere har begrænsede genereringer"
-                        : "Limits are active — free users have limited generations"
-                      : isDA
-                        ? "Begrænsninger er deaktiveret — alle brugere kan generere ubegrænset"
-                        : "Limits are disabled — all users can generate unlimited content"}
+                      ? isDA ? "Aktive" : "Active"
+                      : isDA ? "Deaktiveret" : "Disabled"}
                   </p>
                 </div>
               </div>
-              <button
-                onClick={handleToggleLimits}
-                disabled={limitsLoading}
-                className="flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors disabled:opacity-50"
-              >
-                {limitsLoading ? (
-                  <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
-                ) : limitsEnabled ? (
-                  <ToggleRight className="w-6 h-6 text-green-600" />
-                ) : (
-                  <ToggleLeft className="w-6 h-6 text-muted-foreground" />
-                )}
-                <span className="text-xs font-medium">
-                  {limitsEnabled
-                    ? isDA ? "Aktiv" : "Enabled"
-                    : isDA ? "Deaktiveret" : "Disabled"}
-                </span>
-              </button>
+              <Switch
+                checked={limitsEnabled}
+                onChange={handleToggleLimits}
+                loading={limitsLoading}
+              />
             </div>
           </div>
 
@@ -616,20 +618,11 @@ export default function AdminDashboard() {
                         ) : actionLoading === u.id ? (
                           <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
                         ) : (
-                          <div className="flex items-center gap-1">
-                            <button
-                              onClick={() => handleToggleActive(u.id)}
-                              title={u.active
-                                ? isDA ? "Deaktiver bruger" : "Disable user"
-                                : isDA ? "Aktiver bruger" : "Enable user"}
-                              className="p-1.5 rounded-md hover:bg-muted transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
-                            >
-                              {u.active ? (
-                                <ToggleRight className="w-4 h-4 text-green-600" />
-                              ) : (
-                                <ToggleLeft className="w-4 h-4 text-muted-foreground" />
-                              )}
-                            </button>
+                          <div className="flex items-center gap-2">
+                            <Switch
+                              checked={u.active}
+                              onChange={() => handleToggleActive(u.id)}
+                            />
                             <button
                               onClick={() => setDeleteConfirm(u)}
                               title={isDA ? "Slet bruger" : "Delete user"}
