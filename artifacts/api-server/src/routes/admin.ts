@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { eq, count, gte, and, isNotNull, ne, sql } from "drizzle-orm";
-import { db, usersTable, generationsTable, projectsTable, appSettingsTable } from "@workspace/db";
+import { eq, count, gte, and, isNotNull, ne, sql, like, desc } from "drizzle-orm";
+import { db, usersTable, generationsTable, projectsTable, appSettingsTable, featurePrioritiesTable } from "@workspace/db";
 import { requireAdmin } from "../middleware/auth";
 
 const router: IRouter = Router();
@@ -202,6 +202,94 @@ router.patch("/admin/settings", requireAdmin, async (req, res): Promise<void> =>
   }
 
   res.json({ ok: true, key, value });
+});
+
+router.get("/admin/feedback", requireAdmin, async (req, res): Promise<void> => {
+  try {
+    const channel = req.query.channel as string | undefined;
+    const search = req.query.search as string | undefined;
+
+    const conditions = [];
+    if (channel && channel !== "all") {
+      conditions.push(eq(featurePrioritiesTable.triggeredFrom, channel));
+    }
+
+    const rows = await db
+      .select({
+        id: featurePrioritiesTable.id,
+        userId: featurePrioritiesTable.userId,
+        userEmail: usersTable.email,
+        channel: featurePrioritiesTable.triggeredFrom,
+        rankings: featurePrioritiesTable.rankings,
+        priority1Feature: featurePrioritiesTable.priority1Feature,
+        priority2Feature: featurePrioritiesTable.priority2Feature,
+        priority3Feature: featurePrioritiesTable.priority3Feature,
+        customText: featurePrioritiesTable.customFeatureText,
+        status: featurePrioritiesTable.status,
+        createdAt: featurePrioritiesTable.createdAt,
+        updatedAt: featurePrioritiesTable.updatedAt,
+      })
+      .from(featurePrioritiesTable)
+      .innerJoin(usersTable, eq(featurePrioritiesTable.userId, usersTable.id))
+      .where(conditions.length > 0 ? and(...conditions) : undefined)
+      .orderBy(desc(featurePrioritiesTable.createdAt));
+
+    let results = rows;
+    if (search) {
+      const q = search.toLowerCase();
+      results = rows.filter((r) => r.userEmail.toLowerCase().includes(q));
+    }
+
+    res.json({
+      feedback: results.map((r) => ({
+        ...r,
+        status: r.status ?? "new",
+        createdAt: r.createdAt?.toISOString() ?? null,
+        updatedAt: r.updatedAt?.toISOString() ?? null,
+      })),
+    });
+  } catch (err) {
+    console.error("[admin] GET feedback error:", err);
+    res.status(500).json({ error: "Failed to fetch feedback" });
+  }
+});
+
+const VALID_FEEDBACK_STATUSES = ["new", "reviewed", "in_progress", "planned"];
+
+router.patch("/admin/feedback/:id", requireAdmin, async (req, res): Promise<void> => {
+  try {
+    const feedbackId = Number(req.params.id);
+    if (isNaN(feedbackId)) {
+      res.status(400).json({ error: "Invalid feedback ID" });
+      return;
+    }
+
+    const { status } = req.body as { status?: string };
+    if (!status || !VALID_FEEDBACK_STATUSES.includes(status)) {
+      res.status(400).json({ error: "Invalid status" });
+      return;
+    }
+
+    const [existing] = await db
+      .select({ id: featurePrioritiesTable.id })
+      .from(featurePrioritiesTable)
+      .where(eq(featurePrioritiesTable.id, feedbackId));
+
+    if (!existing) {
+      res.status(404).json({ error: "Feedback not found" });
+      return;
+    }
+
+    await db
+      .update(featurePrioritiesTable)
+      .set({ status })
+      .where(eq(featurePrioritiesTable.id, feedbackId));
+
+    res.json({ ok: true, id: feedbackId, status });
+  } catch (err) {
+    console.error("[admin] PATCH feedback error:", err);
+    res.status(500).json({ error: "Failed to update feedback" });
+  }
 });
 
 router.get("/settings/generation-limits", async (_req, res): Promise<void> => {

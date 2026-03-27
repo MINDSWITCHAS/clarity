@@ -10,6 +10,7 @@ export const featurePrioritiesTable = pgTable("feature_priorities", {
   priority3Feature: text("priority_3_feature"),
   customFeatureText: text("custom_feature_text"),
   triggeredFrom: text("triggered_from"),
+  status: text("status").default("new"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()),
 });

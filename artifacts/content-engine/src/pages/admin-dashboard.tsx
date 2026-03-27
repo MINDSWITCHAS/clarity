@@ -21,6 +21,7 @@ import {
   CreditCard,
   Activity,
   BarChart3,
+  MessageSquare,
 } from "lucide-react";
 
 interface AdminUser {
@@ -514,6 +515,28 @@ export default function AdminDashboard() {
                 compact
                 title={isDA ? "Aktiver / Deaktiver genereringsbegrænsninger" : "Enable / Disable generation limits"}
               />
+            </div>
+          </div>
+
+          <div
+            onClick={() => navigate("/admin/feedback")}
+            className="rounded-xl border border-border bg-card p-4 shadow-sm mb-6 cursor-pointer hover:shadow-md transition-shadow duration-200"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+                  <MessageSquare className="w-4 h-4 text-blue-600" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground">
+                    {isDA ? "Brugerfeedback" : "User Feedback"}
+                  </p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {isDA ? "Se og administrer feedback fra brugere" : "View and manage user feedback"}
+                  </p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
             </div>
           </div>
 
