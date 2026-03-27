@@ -511,9 +511,8 @@ export default function AdminDashboard() {
                 checked={limitsEnabled}
                 onChange={handleToggleLimits}
                 loading={limitsLoading}
-                label={limitsEnabled
-                  ? isDA ? "Aktiv" : "Enabled"
-                  : isDA ? "Deaktiveret" : "Disabled"}
+                compact
+                title={isDA ? "Aktiver / Deaktiver genereringsbegrænsninger" : "Enable / Disable generation limits"}
               />
             </div>
           </div>
