@@ -17,7 +17,6 @@ import {
   Instagram,
   Presentation,
   Facebook,
-  Crown,
   Mail,
   Check,
   AlertCircle,
@@ -706,10 +705,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               { id: "x",          Icon: Twitter,   label: cs.channels.x },
               { id: "instagram",  Icon: Instagram, label: cs.channels.instagram },
               { id: "facebook",   Icon: Facebook,  label: cs.channels.facebook },
-              { id: "vip",        Icon: Crown,     label: cs.channels.vip },
               { id: "newsletter", Icon: Mail,      label: cs.channels.newsletter },
             ];
-            const comingSoon = new Set(["x", "instagram", "facebook", "vip", "newsletter"]);
+            const comingSoon = new Set(["x", "instagram", "facebook", "newsletter"]);
             return (
               <section className="px-0 py-3 border-b border-border/50">
                 <label className="block text-sm font-semibold text-foreground/80 uppercase tracking-widest mb-3">
