@@ -10,7 +10,7 @@ function getFrom(): string {
   return process.env.EMAIL_FROM ?? "CLARITY <onboarding@resend.dev>";
 }
 
-function getAppUrl(): string {
+export function getAppUrl(): string {
   return (
     process.env.APP_URL ??
     (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : null) ??

@@ -4,7 +4,7 @@ import { randomBytes, createHash } from "node:crypto";
 import { eq, count, and, gt } from "drizzle-orm";
 import { db, usersTable, generationsTable, passwordResetTokensTable } from "@workspace/db";
 import { requireAuth, makeToken } from "../middleware/auth";
-import { sendPasswordResetEmail, sendVerificationEmail } from "../lib/email";
+import { sendPasswordResetEmail, sendVerificationEmail, getAppUrl } from "../lib/email";
 
 const router: IRouter = Router();
 
@@ -242,7 +242,7 @@ router.post("/auth/forgot-password", async (req, res): Promise<void> => {
       expiresAt,
     });
 
-    const resetUrl = `${process.env.APP_URL ?? (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : "http://localhost:5173")}/auth?reset=${plainToken}`;
+    const resetUrl = `${getAppUrl()}/auth?reset=${plainToken}`;
     console.log(`[DEV] Password reset link for ${emailLower}: ${resetUrl}`);
 
     try {

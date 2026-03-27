@@ -31,5 +31,8 @@ timeoutMs = 20000
 JWT_SECRET = "3a4620224da45a31d3dab4a071ac58ba9eb9ec00f04f85651b0ca54b7a0c576b75f056dfd8f8d42626bef45455f2d27e"
 EMAIL_FROM = "CLARITY <noreply@contact.mindswitch.dk>"
 
+[userenv.production]
+APP_URL = "https://content-clarity.replit.app"
+
 [nix]
 channel = "stable-25_05"
