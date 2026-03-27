@@ -5,7 +5,6 @@ import { useI18n } from "@/i18n/use-i18n";
 import { AppHeader } from "@/components/app-header";
 import {
   ArrowLeft,
-  Loader2,
   BarChart3,
   PieChart as PieChartIcon,
   MessageSquare,
@@ -61,12 +60,6 @@ const STATUS_OPTIONS = [
 const BRAND_BLUE = "#4F6EF7";
 const EMPTY_BAR = "#E5E3E0";
 
-const DOUGHNUT_COLORS = [
-  "#4F6EF7",
-  "#6B8CF9",
-  "#8AAAFB",
-  "#A8C4FD",
-];
 
 type DateRange = "today" | "7days" | "this_month" | "last_month";
 
@@ -107,7 +100,7 @@ export default function AdminFeedbackAnalytics() {
   const [statusFilter, setStatusFilter] = useState("all");
 
   const isDA = locale === "da";
-  const labels = (t as any).feedbackAnalytics ?? {};
+  const labels = t.feedbackAnalytics;
 
   const fetchFeedback = useCallback(async () => {
     try {
@@ -206,36 +199,24 @@ export default function AdminFeedbackAnalytics() {
 
   const pieData = useMemo(() => {
     return VISIBLE_CHANNELS.filter((ch) => channelCounts[ch] > 0).map(
-      (ch, i) => ({
+      (ch) => ({
         name: CHANNEL_LABELS[ch]?.[isDA ? "da" : "en"] ?? ch,
         value: channelCounts[ch],
-        fill: DOUGHNUT_COLORS[i % DOUGHNUT_COLORS.length],
+        fill: BRAND_BLUE,
       })
     );
   }, [channelCounts, isDA]);
 
   const dateRangeOptions = [
-    { value: "all", label: labels.allTime || (isDA ? "Alle" : "All time") },
-    { value: "today", label: labels.today || (isDA ? "I dag" : "Today") },
-    {
-      value: "7days",
-      label: labels.last7Days || (isDA ? "Sidste 7 dage" : "Last 7 days"),
-    },
-    {
-      value: "this_month",
-      label: labels.thisMonth || (isDA ? "Denne måned" : "This month"),
-    },
-    {
-      value: "last_month",
-      label: labels.lastMonth || (isDA ? "Sidste måned" : "Last month"),
-    },
+    { value: "all", label: labels.allTime },
+    { value: "today", label: labels.today },
+    { value: "7days", label: labels.last7Days },
+    { value: "this_month", label: labels.thisMonth },
+    { value: "last_month", label: labels.lastMonth },
   ];
 
   const channelFilterOptions = [
-    {
-      value: "all",
-      label: labels.allChannels || (isDA ? "Alle kanaler" : "All channels"),
-    },
+    { value: "all", label: labels.allChannels },
     ...VISIBLE_CHANNELS.map((ch) => ({
       value: ch,
       label: CHANNEL_LABELS[ch]?.[isDA ? "da" : "en"] ?? ch,
@@ -244,10 +225,38 @@ export default function AdminFeedbackAnalytics() {
 
   if (loading) {
     return (
-      <div className="h-screen bg-[#EDECEA] flex flex-col">
+      <div className="h-screen bg-[#EDECEA] flex flex-col overflow-hidden">
         <AppHeader />
-        <div className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+        <div className="flex-1 overflow-auto">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-8 h-8 rounded-lg bg-gray-200 animate-pulse" />
+              <div className="space-y-1.5">
+                <div className="h-5 w-40 bg-gray-200 rounded animate-pulse" />
+                <div className="h-3 w-56 bg-gray-200 rounded animate-pulse" />
+              </div>
+            </div>
+            <div className="flex gap-2 mb-6">
+              <div className="h-9 w-28 bg-gray-200 rounded-full animate-pulse" />
+              <div className="h-9 w-28 bg-gray-200 rounded-full animate-pulse" />
+              <div className="h-9 w-28 bg-gray-200 rounded-full animate-pulse" />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="rounded-xl bg-white border border-gray-200 p-5 flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-lg bg-gray-200 animate-pulse shrink-0" />
+                  <div className="space-y-2 flex-1">
+                    <div className="h-3 w-24 bg-gray-200 rounded animate-pulse" />
+                    <div className="h-7 w-16 bg-gray-200 rounded animate-pulse" />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div className="rounded-xl bg-white border border-gray-200 p-6">
+              <div className="h-4 w-40 bg-gray-200 rounded animate-pulse mb-6" />
+              <div className="h-[320px] bg-gray-100 rounded-lg animate-pulse" />
+            </div>
+          </div>
         </div>
       </div>
     );
@@ -272,13 +281,10 @@ export default function AdminFeedbackAnalytics() {
               </div>
               <div>
                 <h1 className="text-lg font-semibold text-foreground">
-                  {labels.title || (isDA ? "Feedback Analyse" : "Feedback Analytics")}
+                  {labels.title}
                 </h1>
                 <p className="text-xs text-muted-foreground">
-                  {labels.subtitle ||
-                    (isDA
-                      ? "Oversigt over brugerfeedback"
-                      : "Overview of user feedback")}
+                  {labels.subtitle}
                 </p>
               </div>
             </div>
@@ -332,7 +338,7 @@ export default function AdminFeedbackAnalytics() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-                  {labels.totalReviews || (isDA ? "Samlede besvarelser" : "Total Reviews")}
+                  {labels.totalReviews}
                 </p>
                 <p className="text-2xl font-bold text-foreground mt-0.5">
                   {totalReviews}
@@ -346,7 +352,7 @@ export default function AdminFeedbackAnalytics() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-                  {labels.mostReviewed || (isDA ? "Mest besvarede kanal" : "Most Reviewed Channel")}
+                  {labels.mostReviewed}
                 </p>
                 <p className="text-2xl font-bold text-foreground mt-0.5">
                   {mostReviewedChannel}
@@ -360,7 +366,7 @@ export default function AdminFeedbackAnalytics() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-                  {labels.noReviews || (isDA ? "Platforme uden besvarelser" : "Platforms with No Reviews")}
+                  {labels.noReviews}
                 </p>
                 <p className="text-lg font-bold text-foreground mt-0.5 leading-snug">
                   {noReviewsPlatforms}
