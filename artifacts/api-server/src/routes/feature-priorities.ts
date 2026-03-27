@@ -17,11 +17,17 @@ router.post("/feature-priorities", requireAuth, async (req, res) => {
     };
 
     const VALID_PRIORITIES = ["low", "medium", "high"];
+    const VALID_FEATURE_KEYS = ["linkedin_profile", "multi_channel", "icon_image"];
     let sanitizedRankings: Record<string, string> | null = null;
     if (rankings && typeof rankings === "object") {
       sanitizedRankings = {};
       for (const [key, val] of Object.entries(rankings)) {
-        if (typeof val === "string" && VALID_PRIORITIES.includes(val)) {
+        if (
+          typeof key === "string" &&
+          VALID_FEATURE_KEYS.includes(key) &&
+          typeof val === "string" &&
+          VALID_PRIORITIES.includes(val)
+        ) {
           sanitizedRankings[key] = val;
         }
       }
