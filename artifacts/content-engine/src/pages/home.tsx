@@ -83,7 +83,7 @@ export default function Home() {
   }
 
   const { t, locale } = useI18n();
-  const { user, refreshUsage } = useAuth();
+  const { user, refreshUsage, generationLimitsEnabled } = useAuth();
   const [activeProjectId, setActiveProjectId] = useLocalStorage<number | null>(
     "ce-active-project",
     null
@@ -207,8 +207,8 @@ export default function Home() {
   const [showAhaBanner, setShowAhaBanner] = useState(false);
   const prevTierRef = useRef(user?.tier);
 
-  // Detect tier transitions to show upgrade dialog automatically
   useEffect(() => {
+    if (!generationLimitsEnabled) return;
     const prev = prevTierRef.current;
     const current = user?.tier;
     prevTierRef.current = current;
@@ -220,12 +220,13 @@ export default function Home() {
       setUpgradeMode("locked");
       setUpgradeOpen(true);
     }
-  }, [user?.tier]);
+  }, [user?.tier, generationLimitsEnabled]);
 
-  const tier = user?.tier ?? "trial";
-  const isLimited = tier === "limited";
-  const isLocked = tier === "locked";
-  const canExport = tier === "trial" || tier === "pro" || tier === "promo";
+  const rawTier = user?.tier ?? "trial";
+  const tier = generationLimitsEnabled ? rawTier : (rawTier === "locked" || rawTier === "limited" ? "trial" : rawTier);
+  const isLimited = generationLimitsEnabled && tier === "limited";
+  const isLocked = generationLimitsEnabled && tier === "locked";
+  const canExport = !generationLimitsEnabled || tier === "trial" || tier === "pro" || tier === "promo";
 
   const handleSelectProject = (id: number) => {
     // Pre-seed locale-aware demo text into localStorage before the form mounts

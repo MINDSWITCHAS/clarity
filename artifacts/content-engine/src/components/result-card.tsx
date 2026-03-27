@@ -1216,10 +1216,10 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
 // ─── ResultCard (dispatcher) ──────────────────────────────────────────────────
 
 export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores }: ResultCardProps) {
-  const { user } = useAuth();
+  const { user, generationLimitsEnabled } = useAuth();
   const { t } = useI18n();
   const tier = user?.tier ?? "trial";
-  const isRestricted = tier === "limited";
+  const isRestricted = generationLimitsEnabled && tier === "limited";
 
   const inner = item.type === "content_pack"
     ? <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />

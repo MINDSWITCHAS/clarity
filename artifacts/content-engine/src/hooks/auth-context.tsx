@@ -99,10 +99,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (data.code) err.code = data.code;
       throw err;
     }
-    setUser(data.user ?? null);
     queryClient.invalidateQueries();
-    await refreshUsage();
-    const [limitsEnabled] = await Promise.all([fetchGenerationLimits()]);
+    const [fullUser, limitsEnabled] = await Promise.all([fetchMe(), fetchGenerationLimits()]);
+    if (fullUser) setUser(fullUser);
     setGenerationLimitsEnabled(limitsEnabled);
   };
 
