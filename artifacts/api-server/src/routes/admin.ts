@@ -121,11 +121,18 @@ router.get("/admin/settings", requireAdmin, async (_req, res): Promise<void> => 
   res.json({ settings: settingsMap });
 });
 
+const ALLOWED_SETTINGS_KEYS = ["generation_limits_enabled"];
+
 router.patch("/admin/settings", requireAdmin, async (req, res): Promise<void> => {
   const { key, value } = req.body ?? {};
 
   if (!key || typeof key !== "string" || typeof value !== "string") {
     res.status(400).json({ error: "Key and value are required" });
+    return;
+  }
+
+  if (!ALLOWED_SETTINGS_KEYS.includes(key)) {
+    res.status(400).json({ error: `Unknown setting key: ${key}` });
     return;
   }
 
