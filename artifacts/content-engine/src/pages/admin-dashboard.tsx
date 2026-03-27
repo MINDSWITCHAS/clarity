@@ -377,7 +377,7 @@ export default function AdminDashboard() {
   }
 
   const totalUsers = stats ? stats.freeUsers + stats.proUsers : 0;
-  const conversionPct = totalUsers > 0 ? Math.round((stats!.proUsers / totalUsers) * 100) : 0;
+  const conversionPct = totalUsers > 0 && stats ? Math.round((stats.proUsers / totalUsers) * 100) : 0;
 
   const statCards = [
     {
