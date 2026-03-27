@@ -82,13 +82,27 @@ function Switch({
   disabled,
   loading,
   label,
+  title,
+  compact,
 }: {
   checked: boolean;
   onChange: () => void;
   disabled?: boolean;
   loading?: boolean;
   label?: string;
+  title?: string;
+  compact?: boolean;
 }) {
+  const trackClass = compact
+    ? "h-[18px] w-9"
+    : "h-5 w-10";
+  const knobClass = compact
+    ? "h-3.5 w-3.5"
+    : "h-4 w-4";
+  const knobTranslate = compact
+    ? (checked ? "translate-x-[18px] ml-px" : "translate-x-0.5")
+    : (checked ? "translate-x-[22px] ml-px" : "translate-x-0.5");
+
   return (
     <button
       type="button"
@@ -96,22 +110,21 @@ function Switch({
       aria-checked={checked}
       onClick={onChange}
       disabled={disabled || loading}
+      title={title}
       className="inline-flex items-center gap-2 group disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none"
     >
       <span
-        className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out group-focus-visible:ring-2 group-focus-visible:ring-brand/50 group-focus-visible:ring-offset-2 ${
+        className={`relative inline-flex ${trackClass} shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out group-focus-visible:ring-2 group-focus-visible:ring-brand/50 group-focus-visible:ring-offset-2 ${
           checked
             ? "bg-green-400 group-hover:bg-green-500"
             : "bg-gray-300 border border-gray-300 group-hover:bg-gray-400"
         }`}
       >
         <span
-          className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out mt-0.5 ${
-            checked ? "translate-x-[22px] ml-px" : "translate-x-0.5"
-          }`}
+          className={`pointer-events-none inline-block ${knobClass} rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out mt-0.5 ${knobTranslate}`}
         >
           {loading && (
-            <Loader2 className="w-2.5 h-2.5 animate-spin text-muted-foreground absolute top-[3px] left-[3px]" />
+            <Loader2 className={`animate-spin text-muted-foreground absolute ${compact ? "w-2 h-2 top-[3px] left-[3px]" : "w-2.5 h-2.5 top-[3px] left-[3px]"}`} />
           )}
         </span>
       </span>
@@ -649,12 +662,12 @@ export default function AdminDashboard() {
                           <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
                         ) : (
                           <div className="flex items-center gap-3">
-                            <div title={isDA ? "Aktiver / Deaktiver bruger" : "Enable / Disable user"}>
-                              <Switch
-                                checked={u.active}
-                                onChange={() => handleToggleActive(u.id)}
-                              />
-                            </div>
+                            <Switch
+                              checked={u.active}
+                              onChange={() => handleToggleActive(u.id)}
+                              title={isDA ? "Aktiver / Deaktiver bruger" : "Enable / Disable user"}
+                              compact
+                            />
                             <button
                               onClick={() => setDeleteConfirm(u)}
                               title={isDA ? "Slet bruger" : "Delete user"}
