@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Zap, User, CreditCard, Shield, LogOut, ChevronDown, Menu, LayoutDashboard } from "lucide-react";
+import { Zap, User, CreditCard, Shield, LogOut, ChevronDown, Menu, LayoutDashboard, Clock, HelpCircle } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
 import {
@@ -14,15 +14,18 @@ import {
 import { ProfilePanel } from "./profile-panel";
 import { BillingPanel } from "./billing-panel";
 import { PrivacyPanel } from "./privacy-panel";
+import { HelpDialog } from "./help-dialog";
 
 interface AppHeaderProps {
   billingOpenExternal?: boolean;
   onBillingOpenExternalChange?: (open: boolean) => void;
   onMobileMenuToggle?: () => void;
   activeProjectName?: string;
+  onShowHistory?: () => void;
+  historyActive?: boolean;
 }
 
-export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, onMobileMenuToggle, activeProjectName }: AppHeaderProps = {}) {
+export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, onMobileMenuToggle, activeProjectName, onShowHistory, historyActive }: AppHeaderProps = {}) {
   const { user, logout, refreshUsage } = useAuth();
   const { t, locale, setLocale } = useI18n();
   const [location, navigate] = useLocation();
@@ -32,6 +35,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
   const [profileOpen, setProfileOpen] = useState(false);
   const [billingOpenInternal, setBillingOpenInternal] = useState(false);
   const [privacyOpen, setPrivacyOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
 
   const billingOpen = billingOpenExternal ?? billingOpenInternal;
   const setBillingOpen = onBillingOpenExternalChange ?? setBillingOpenInternal;
@@ -76,6 +80,28 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
             )}
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
+            {onShowHistory && (
+              <button
+                type="button"
+                onClick={onShowHistory}
+                className={`flex items-center gap-1.5 rounded-lg border px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold transition-colors ${
+                  historyActive
+                    ? "border-brand/50 bg-brand-muted text-brand"
+                    : "border-border/50 text-muted-foreground hover:bg-accent hover:text-foreground"
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{s.history}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setHelpOpen(true)}
+              className="flex items-center gap-1.5 rounded-lg border border-border/50 px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">{s.howToUse}</span>
+            </button>
             <button
               onClick={toggleLanguage}
               className="rounded-lg border border-border/50 px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
@@ -148,6 +174,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
         onPromoSuccess={async () => { await refreshUsage(); }}
       />
       <PrivacyPanel open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
+      <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
     </>
   );
 }

@@ -3,12 +3,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useListProjects, Project, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { useProjectMutations } from "@/hooks/use-project-mutations";
 import { ProjectDialog } from "./project-dialog";
-import { HelpDialog } from "./help-dialog";
+
 import { InfoModal } from "./info-modal";
 import { TEMPLATE_KEYS } from "./role-chooser";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Plus, Pencil, Trash2, Copy, HelpCircle, Clock, Crown, AlertTriangle, Zap } from "lucide-react";
+import { Plus, Pencil, Trash2, Copy, Crown, AlertTriangle, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import {
   AlertDialog,
@@ -58,7 +58,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [duplicateSource, setDuplicateSource] = useState<Project | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
-  const [helpOpen, setHelpOpen] = useState(false);
   // Prefills from a clicked sidebar template (overrides parent-provided rolePrefills)
   const [pendingPrefills, setPendingPrefills] = useState<import("./role-chooser").RolePrefills | null>(null);
 
@@ -298,7 +297,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
 
       {/* Bottom nav */}
       <div className="px-3 py-3 border-t border-border/50 space-y-0.5">
-        {/* Always-visible upgrade CTA for non-pro users */}
         {!isPro && !isPromo && (
           <button
             type="button"
@@ -309,35 +307,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
             {t.billing.startSubscription}
           </button>
         )}
-
-        {/* History */}
-        <button
-          type="button"
-          onClick={onShowHistory}
-          className={cn(
-            "w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm font-medium",
-            historyActive
-              ? "bg-brand-muted text-brand"
-              : "text-foreground/70 ui-nav-item"
-          )}
-        >
-          <Clock className="w-4 h-4 shrink-0" />
-          {t.sidebar.history}
-        </button>
-
-        {/* How to use */}
-        <button
-          type="button"
-          onClick={() => setHelpOpen(true)}
-          className="ui-nav-item w-full flex items-center gap-2 px-2.5 py-2 text-foreground/70 text-sm font-medium"
-        >
-          <HelpCircle className="w-4 h-4 shrink-0" />
-          {t.sidebar.howToUse}
-        </button>
-
       </div>
-
-      <HelpDialog open={helpOpen} onOpenChange={setHelpOpen} />
 
       <ProjectDialog
         open={isProjectDialogOpen}

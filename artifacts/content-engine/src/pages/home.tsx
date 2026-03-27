@@ -423,6 +423,8 @@ export default function Home() {
         onBillingOpenExternalChange={setSidebarBillingOpen}
         onMobileMenuToggle={() => setMobileMenuOpen((v) => !v)}
         activeProjectName={activeProject?.name}
+        onShowHistory={isMobile ? handleShowHistoryMobile : handleShowHistory}
+        historyActive={showHistory}
       />
       <div className="flex flex-1 min-w-0 overflow-hidden">
       <div className="flex flex-1 min-w-0 w-full max-w-[1440px] mx-auto h-full">
