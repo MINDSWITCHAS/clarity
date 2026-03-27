@@ -1,0 +1,87 @@
+Feature Enhancement: Channel-Specific Feedback Popup
+
+Issue:
+Currently, when users click on disabled social media channels (e.g., X, Instagram, Facebook), the same generic popup content is shown for all channels. This does not provide a contextual or personalized experience.
+
+Fix:
+
+1) Dynamic Popup Content (Based on Clicked Channel)
+- Update the popup content dynamically based on the selected social media platform.
+- Example:
+  - If user clicks "X" → show content specific to X (Twitter)
+  - If user clicks "Instagram" → show Instagram-related messaging
+- Customize feature list per channel if needed (or keep shared but contextual heading).
+
+2) Priority Selection (1, 2, 3 Mapping)
+- Allow users to select values:
+  - 1 = Low priority
+  - 2 = Medium priority
+  - 3 = High priority
+- Ensure:
+  - User can select one value per feature
+  - No duplicate priority selection across features (optional validation)
+
+3) Feedback Input + Submit
+- Add a text input field for additional suggestions (already exists).
+- Add a **Submit button** below the input field.
+- On submit:
+  - Capture:
+    - Selected channel
+    - Priority values
+    - User input text
+  - Send/store feedback (API or database)
+
+4) UX Improvements
+- Highlight selected priority clearly (active state)
+- Disable submit until at least one priority is selected (optional)
+- Show success message after submission (e.g., “Thanks for your feedback!”)
+
+Goal:
+- Make the popup contextual and relevant to the selected platform
+- Collect structured and meaningful user feedback
+- Improve engagement and decision-making for future feature development
+
+
+
+Issue:
+Currently, user feedback collected from the channel popup is not visible in a centralized place for review.
+
+Fix:
+
+1) Store Feedback Data
+- Save all user feedback submissions in the database with fields:
+  - User ID / Email
+  - Selected Channel (e.g., X, Instagram, etc.)
+  - Priority values (Low/Medium/High or 1/2/3)
+  - Additional input/idea
+  - Timestamp
+
+2) Admin Dashboard Integration
+- Add a new section/page in the admin dashboard:
+  - “User Feedback” or “Feature Requests”
+- Display feedback in a table/list format with:
+  - User
+  - Channel
+  - Priorities
+  - Message
+  - Date
+
+3) Access Control
+- Only users with the “admin” role can:
+  - Access this feedback section
+  - View submitted feedback
+- Normal users should NOT have access to this data.
+
+4) UI Enhancements
+- Add search and filter options (by channel, date, user)
+- Add pagination if feedback entries grow large
+- Optionally allow admin to mark feedback as:
+  - Reviewed
+  - In progress
+  - Planned
+
+
+Goal:
+- Centralize all user feedback in the admin dashboard
+- Restrict visibility to admin users only
+- Improve product decision-making with structured feedback data
