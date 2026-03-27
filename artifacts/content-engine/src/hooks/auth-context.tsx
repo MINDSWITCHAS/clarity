@@ -34,6 +34,7 @@ export interface AuthUser {
 export interface AuthContextValue {
   user: AuthUser | null;
   isLoading: boolean;
+  generationLimitsEnabled: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (email: string, password: string, locale?: string) => Promise<{ requiresVerification: boolean }>;
   logout: () => Promise<void>;
@@ -53,15 +54,30 @@ async function fetchMe(): Promise<AuthUser | null> {
   }
 }
 
+async function fetchGenerationLimits(): Promise<boolean> {
+  try {
+    const r = await fetch("/api/settings/generation-limits", { credentials: "include" });
+    if (!r.ok) return true;
+    const data = await r.json();
+    return data?.enabled !== false;
+  } catch {
+    return true;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [, navigate] = useLocation();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [generationLimitsEnabled, setGenerationLimitsEnabled] = useState(true);
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    fetchMe()
-      .then((u) => { if (u) setUser(u); })
+    Promise.all([fetchMe(), fetchGenerationLimits()])
+      .then(([u, limitsEnabled]) => {
+        if (u) setUser(u);
+        setGenerationLimitsEnabled(limitsEnabled);
+      })
       .finally(() => setIsLoading(false));
   }, []);
 
@@ -86,6 +102,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user ?? null);
     queryClient.invalidateQueries();
     await refreshUsage();
+    const [limitsEnabled] = await Promise.all([fetchGenerationLimits()]);
+    setGenerationLimitsEnabled(limitsEnabled);
   };
 
   const signup = async (email: string, password: string, locale?: string): Promise<{ requiresVerification: boolean }> => {
@@ -121,7 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [navigate, queryClient]);
 
   return (
-    <AuthContext.Provider value={{ user, isLoading, login, signup, logout, refreshUsage }}>
+    <AuthContext.Provider value={{ user, isLoading, generationLimitsEnabled, login, signup, logout, refreshUsage }}>
       {children}
     </AuthContext.Provider>
   );

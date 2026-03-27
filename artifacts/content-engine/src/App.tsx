@@ -143,7 +143,7 @@ function AppRoutes() {
 
   if (isAuthRoute || hasResetToken || hasVerifyToken) {
     if (user && !hasResetToken && !hasVerifyToken) {
-      return <Redirect to="/app" />;
+      return <Redirect to={user.role === "admin" ? "/admin-dashboard" : "/app"} />;
     }
     return <AuthPage />;
   }

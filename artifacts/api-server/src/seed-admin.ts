@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
-import { db, usersTable } from "@workspace/db";
+import { db, usersTable, appSettingsTable } from "@workspace/db";
 
 const ADMIN_EMAIL = "admin@clarity.com";
 const ADMIN_PASSWORD = "Pass@123";
@@ -17,7 +17,7 @@ export async function seedAdmin() {
     if (existing) {
       await db
         .update(usersTable)
-        .set({ role: "admin", emailVerified: true, passwordHash })
+        .set({ role: "admin", emailVerified: true, passwordHash, active: true })
         .where(eq(usersTable.id, existing.id));
       console.log(`[Seed] Admin user updated: ${ADMIN_EMAIL}`);
     } else {
@@ -26,8 +26,22 @@ export async function seedAdmin() {
         passwordHash,
         role: "admin",
         emailVerified: true,
+        active: true,
       });
       console.log(`[Seed] Admin user created: ${ADMIN_EMAIL}`);
+    }
+
+    const [existingSetting] = await db
+      .select()
+      .from(appSettingsTable)
+      .where(eq(appSettingsTable.key, "generation_limits_enabled"));
+
+    if (!existingSetting) {
+      await db.insert(appSettingsTable).values({
+        key: "generation_limits_enabled",
+        value: "true",
+      });
+      console.log("[Seed] Default setting created: generation_limits_enabled = true");
     }
   } catch (err) {
     console.error("[Seed] Failed to seed admin user:", err);

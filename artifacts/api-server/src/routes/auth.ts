@@ -105,6 +105,14 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     return;
   }
 
+  if (user.active === false) {
+    res.status(403).json({
+      error: "Your account has been disabled. Contact support for assistance.",
+      code: "ACCOUNT_DISABLED",
+    });
+    return;
+  }
+
   if (!user.emailVerified) {
     res.status(403).json({
       error: "Please verify your email before logging in. Check your inbox for a verification link.",

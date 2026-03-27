@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, count } from "drizzle-orm";
-import { db, projectsTable, projectFilesTable, generationsTable, usersTable } from "@workspace/db";
+import { db, projectsTable, projectFilesTable, generationsTable, usersTable, appSettingsTable } from "@workspace/db";
 import { GenerateContentBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
 import { requireAuth } from "../middleware/auth";
@@ -889,17 +889,19 @@ ${bothNote}${langNote}${briefSection}`;
 }
 
 router.post("/content/generate", requireAuth, async (req, res): Promise<void> => {
-  const [[usageRow], [userData]] = await Promise.all([
+  const [[usageRow], [userData], [limitsSettingRow]] = await Promise.all([
     db.select({ value: count() }).from(generationsTable).where(eq(generationsTable.userId, req.user.id)),
     db.select({ subscriptionStatus: usersTable.subscriptionStatus, promoUnlocked: usersTable.promoUnlocked, bonusGenerations: usersTable.bonusGenerations })
       .from(usersTable).where(eq(usersTable.id, req.user.id)),
+    db.select({ value: appSettingsTable.value }).from(appSettingsTable).where(eq(appSettingsTable.key, "generation_limits_enabled")),
   ]);
 
+  const limitsEnabled = limitsSettingRow?.value !== "false";
   const generationsUsed = Number(usageRow?.value ?? 0);
   const hasFullAccess = userData?.subscriptionStatus === "pro_active" || userData?.promoUnlocked === true;
   const generationLimit = 10 + (userData?.bonusGenerations ?? 0);
 
-  if (!hasFullAccess && generationsUsed >= generationLimit) {
+  if (limitsEnabled && !hasFullAccess && generationsUsed >= generationLimit) {
     res.status(403).json({
       error: "Trial complete. Upgrade to continue generating.",
       code: "TRIAL_LOCKED",

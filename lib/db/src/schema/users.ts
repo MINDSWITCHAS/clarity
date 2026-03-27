@@ -18,6 +18,7 @@ export const usersTable = pgTable("users", {
   emailVerificationExpires: timestamp("email_verification_expires", { withTimezone: true }),
   bonusGenerations: integer("bonus_generations").notNull().default(0),
   role: text("role").notNull().default("user"),
+  active: boolean("active").notNull().default(true),
 });
 
 export type User = typeof usersTable.$inferSelect;

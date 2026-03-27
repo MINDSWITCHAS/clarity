@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, count } from "drizzle-orm";
-import { db, usersTable, generationsTable } from "@workspace/db";
+import { db, usersTable, generationsTable, projectsTable, appSettingsTable } from "@workspace/db";
 import { requireAdmin } from "../middleware/auth";
 
 const router: IRouter = Router();
@@ -39,6 +39,7 @@ router.get("/admin/users", requireAdmin, async (_req, res): Promise<void> => {
         promoCode: user.promoCode ?? null,
         promoUnlocked: user.promoUnlocked ?? false,
         emailVerified: user.emailVerified ?? false,
+        active: user.active ?? true,
       };
     })
   );
@@ -46,14 +47,8 @@ router.get("/admin/users", requireAdmin, async (_req, res): Promise<void> => {
   res.json({ users: usersWithStats });
 });
 
-router.patch("/admin/users/:id/role", requireAdmin, async (req, res): Promise<void> => {
+router.patch("/admin/users/:id/toggle-active", requireAdmin, async (req, res): Promise<void> => {
   const userId = Number(req.params.id);
-  const { role } = req.body ?? {};
-
-  if (!role || !["admin", "user"].includes(role)) {
-    res.status(400).json({ error: "Role must be 'admin' or 'user'" });
-    return;
-  }
 
   if (isNaN(userId)) {
     res.status(400).json({ error: "Invalid user ID" });
@@ -61,7 +56,39 @@ router.patch("/admin/users/:id/role", requireAdmin, async (req, res): Promise<vo
   }
 
   if (userId === req.user!.id) {
-    res.status(400).json({ error: "Cannot change your own role" });
+    res.status(400).json({ error: "Cannot disable your own account" });
+    return;
+  }
+
+  const [existing] = await db
+    .select({ id: usersTable.id, active: usersTable.active })
+    .from(usersTable)
+    .where(eq(usersTable.id, userId));
+
+  if (!existing) {
+    res.status(404).json({ error: "User not found" });
+    return;
+  }
+
+  const newActive = !existing.active;
+  await db
+    .update(usersTable)
+    .set({ active: newActive })
+    .where(eq(usersTable.id, userId));
+
+  res.json({ ok: true, userId, active: newActive });
+});
+
+router.delete("/admin/users/:id", requireAdmin, async (req, res): Promise<void> => {
+  const userId = Number(req.params.id);
+
+  if (isNaN(userId)) {
+    res.status(400).json({ error: "Invalid user ID" });
+    return;
+  }
+
+  if (userId === req.user!.id) {
+    res.status(400).json({ error: "Cannot delete your own account" });
     return;
   }
 
@@ -75,12 +102,57 @@ router.patch("/admin/users/:id/role", requireAdmin, async (req, res): Promise<vo
     return;
   }
 
-  await db
-    .update(usersTable)
-    .set({ role })
-    .where(eq(usersTable.id, userId));
+  await db.delete(generationsTable).where(eq(generationsTable.userId, userId));
+  const userProjects = await db.select({ id: projectsTable.id }).from(projectsTable).where(eq(projectsTable.userId, userId));
+  if (userProjects.length > 0) {
+    await db.delete(projectsTable).where(eq(projectsTable.userId, userId));
+  }
+  await db.delete(usersTable).where(eq(usersTable.id, userId));
 
-  res.json({ ok: true, userId, role });
+  res.json({ ok: true, userId });
+});
+
+router.get("/admin/settings", requireAdmin, async (_req, res): Promise<void> => {
+  const settings = await db.select().from(appSettingsTable);
+  const settingsMap: Record<string, string> = {};
+  for (const s of settings) {
+    settingsMap[s.key] = s.value;
+  }
+  res.json({ settings: settingsMap });
+});
+
+router.patch("/admin/settings", requireAdmin, async (req, res): Promise<void> => {
+  const { key, value } = req.body ?? {};
+
+  if (!key || typeof key !== "string" || typeof value !== "string") {
+    res.status(400).json({ error: "Key and value are required" });
+    return;
+  }
+
+  const [existing] = await db
+    .select()
+    .from(appSettingsTable)
+    .where(eq(appSettingsTable.key, key));
+
+  if (existing) {
+    await db
+      .update(appSettingsTable)
+      .set({ value })
+      .where(eq(appSettingsTable.key, key));
+  } else {
+    await db.insert(appSettingsTable).values({ key, value });
+  }
+
+  res.json({ ok: true, key, value });
+});
+
+router.get("/settings/generation-limits", async (_req, res): Promise<void> => {
+  const [setting] = await db
+    .select()
+    .from(appSettingsTable)
+    .where(eq(appSettingsTable.key, "generation_limits_enabled"));
+
+  res.json({ enabled: setting?.value !== "false" });
 });
 
 export default router;

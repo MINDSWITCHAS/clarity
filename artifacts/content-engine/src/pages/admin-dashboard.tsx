@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
@@ -7,10 +7,18 @@ import {
   Zap,
   Users,
   Shield,
-  ChevronDown,
   Loader2,
   Search,
   ArrowLeft,
+  ArrowUpDown,
+  ArrowUp,
+  ArrowDown,
+  ChevronLeft,
+  ChevronRight,
+  Trash2,
+  ToggleLeft,
+  ToggleRight,
+  Settings,
 } from "lucide-react";
 
 interface AdminUser {
@@ -25,7 +33,13 @@ interface AdminUser {
   promoCode: string | null;
   promoUnlocked: boolean;
   emailVerified: boolean;
+  active: boolean;
 }
+
+type SortKey = "email" | "role" | "tier" | "generationsUsed" | "createdAt";
+type SortDir = "asc" | "desc";
+
+const PAGE_SIZE = 50;
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -35,7 +49,13 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
-  const [updatingRole, setUpdatingRole] = useState<number | null>(null);
+  const [sortKey, setSortKey] = useState<SortKey>("createdAt");
+  const [sortDir, setSortDir] = useState<SortDir>("desc");
+  const [page, setPage] = useState(1);
+  const [actionLoading, setActionLoading] = useState<number | null>(null);
+  const [deleteConfirm, setDeleteConfirm] = useState<AdminUser | null>(null);
+  const [limitsEnabled, setLimitsEnabled] = useState(true);
+  const [limitsLoading, setLimitsLoading] = useState(false);
 
   const isDA = locale === "da";
 
@@ -56,40 +76,148 @@ export default function AdminDashboard() {
     }
   }, [navigate]);
 
+  const fetchSettings = useCallback(async () => {
+    try {
+      const r = await fetch("/api/admin/settings", { credentials: "include" });
+      if (r.ok) {
+        const data = await r.json();
+        setLimitsEnabled(data.settings?.generation_limits_enabled !== "false");
+      }
+    } catch {}
+  }, []);
+
   useEffect(() => {
     if (!user || user.role !== "admin") {
       navigate("/app");
       return;
     }
     fetchUsers();
-  }, [user, navigate, fetchUsers]);
+    fetchSettings();
+  }, [user, navigate, fetchUsers, fetchSettings]);
 
-  const handleRoleChange = async (userId: number, newRole: string) => {
-    setUpdatingRole(userId);
+  const handleToggleActive = async (userId: number) => {
+    setActionLoading(userId);
     try {
-      const r = await fetch(`/api/admin/users/${userId}/role`, {
+      const r = await fetch(`/api/admin/users/${userId}/toggle-active`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ role: newRole }),
         credentials: "include",
       });
-      if (!r.ok) throw new Error("Failed to update role");
+      if (!r.ok) {
+        const data = await r.json();
+        throw new Error(data.error || "Failed to toggle user");
+      }
+      const data = await r.json();
       setUsers((prev) =>
-        prev.map((u) => (u.id === userId ? { ...u, role: newRole } : u))
+        prev.map((u) => (u.id === userId ? { ...u, active: data.active } : u))
       );
     } catch (err: any) {
       setError(err.message);
     } finally {
-      setUpdatingRole(null);
+      setActionLoading(null);
     }
   };
 
-  const filtered = users.filter(
-    (u) =>
-      u.email.toLowerCase().includes(search.toLowerCase()) ||
-      u.role.toLowerCase().includes(search.toLowerCase()) ||
-      u.tier.toLowerCase().includes(search.toLowerCase())
-  );
+  const handleDeleteUser = async (userId: number) => {
+    setActionLoading(userId);
+    setDeleteConfirm(null);
+    try {
+      const r = await fetch(`/api/admin/users/${userId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!r.ok) {
+        const data = await r.json();
+        throw new Error(data.error || "Failed to delete user");
+      }
+      setUsers((prev) => prev.filter((u) => u.id !== userId));
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleToggleLimits = async () => {
+    setLimitsLoading(true);
+    try {
+      const newValue = limitsEnabled ? "false" : "true";
+      const r = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: "generation_limits_enabled", value: newValue }),
+        credentials: "include",
+      });
+      if (!r.ok) throw new Error("Failed to update setting");
+      setLimitsEnabled(!limitsEnabled);
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setLimitsLoading(false);
+    }
+  };
+
+  const handleSort = (key: SortKey) => {
+    if (sortKey === key) {
+      setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    } else {
+      setSortKey(key);
+      setSortDir("asc");
+    }
+    setPage(1);
+  };
+
+  const filtered = useMemo(() => {
+    const q = search.toLowerCase();
+    return users.filter(
+      (u) =>
+        u.email.toLowerCase().includes(q) ||
+        u.role.toLowerCase().includes(q) ||
+        u.tier.toLowerCase().includes(q)
+    );
+  }, [users, search]);
+
+  const sorted = useMemo(() => {
+    const arr = [...filtered];
+    arr.sort((a, b) => {
+      let cmp = 0;
+      switch (sortKey) {
+        case "email":
+          cmp = a.email.localeCompare(b.email);
+          break;
+        case "role":
+          cmp = a.role.localeCompare(b.role);
+          break;
+        case "tier":
+          cmp = a.tier.localeCompare(b.tier);
+          break;
+        case "generationsUsed":
+          cmp = a.generationsUsed - b.generationsUsed;
+          break;
+        case "createdAt":
+          cmp = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+          break;
+      }
+      return sortDir === "asc" ? cmp : -cmp;
+    });
+    return arr;
+  }, [filtered, sortKey, sortDir]);
+
+  const totalPages = Math.max(1, Math.ceil(sorted.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginated = sorted.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+
+  useEffect(() => {
+    setPage(1);
+  }, [search]);
+
+  const SortIcon = ({ col }: { col: SortKey }) => {
+    if (sortKey !== col) return <ArrowUpDown className="w-3 h-3 ml-1 opacity-40" />;
+    return sortDir === "asc" ? (
+      <ArrowUp className="w-3 h-3 ml-1" />
+    ) : (
+      <ArrowDown className="w-3 h-3 ml-1" />
+    );
+  };
 
   const tierBadge = (tier: string) => {
     const colors: Record<string, string> = {
@@ -161,10 +289,10 @@ export default function AdminDashboard() {
               </div>
               <div>
                 <h1 className="text-lg font-semibold text-foreground">
-                  {isDA ? "Admin Dashboard" : "Admin Dashboard"}
+                  Admin Dashboard
                 </h1>
                 <p className="text-xs text-muted-foreground">
-                  {isDA ? "Administrer brugere og roller" : "Manage users and roles"}
+                  {isDA ? "Administrer brugere og indstillinger" : "Manage users and settings"}
                 </p>
               </div>
             </div>
@@ -204,9 +332,57 @@ export default function AdminDashboard() {
             </div>
           </div>
 
+          <div className="rounded-xl border border-border bg-card p-4 mb-6">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center">
+                  <Settings className="w-4 h-4 text-amber-600" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    {isDA ? "Genereringsbegrænsninger" : "Content Generation Limits"}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {limitsEnabled
+                      ? isDA
+                        ? "Begrænsninger er aktive — gratis brugere har begrænsede genereringer"
+                        : "Limits are active — free users have limited generations"
+                      : isDA
+                        ? "Begrænsninger er deaktiveret — alle brugere kan generere ubegrænset"
+                        : "Limits are disabled — all users can generate unlimited content"}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={handleToggleLimits}
+                disabled={limitsLoading}
+                className="flex items-center gap-2 min-h-[44px] px-3 py-2 rounded-lg border border-border hover:bg-muted/50 transition-colors disabled:opacity-50"
+              >
+                {limitsLoading ? (
+                  <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+                ) : limitsEnabled ? (
+                  <ToggleRight className="w-6 h-6 text-green-600" />
+                ) : (
+                  <ToggleLeft className="w-6 h-6 text-muted-foreground" />
+                )}
+                <span className="text-xs font-medium">
+                  {limitsEnabled
+                    ? isDA ? "Aktiv" : "Enabled"
+                    : isDA ? "Deaktiveret" : "Disabled"}
+                </span>
+              </button>
+            </div>
+          </div>
+
           {error && (
             <div className="rounded-xl border border-red-200 bg-red-50 p-4 mb-6">
               <p className="text-sm text-red-700">{error}</p>
+              <button
+                onClick={() => setError(null)}
+                className="text-xs text-red-500 underline mt-1"
+              >
+                {isDA ? "Luk" : "Dismiss"}
+              </button>
             </div>
           )}
 
@@ -231,23 +407,53 @@ export default function AdminDashboard() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/30">
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
-                      {isDA ? "Bruger" : "User"}
+                    <th
+                      onClick={() => handleSort("email")}
+                      className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide cursor-pointer hover:text-foreground select-none"
+                    >
+                      <span className="inline-flex items-center">
+                        {isDA ? "Bruger" : "User"}
+                        <SortIcon col="email" />
+                      </span>
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
-                      {isDA ? "Rolle" : "Role"}
+                    <th
+                      onClick={() => handleSort("role")}
+                      className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide cursor-pointer hover:text-foreground select-none"
+                    >
+                      <span className="inline-flex items-center">
+                        {isDA ? "Rolle" : "Role"}
+                        <SortIcon col="role" />
+                      </span>
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
-                      {isDA ? "Niveau" : "Tier"}
+                    <th
+                      onClick={() => handleSort("tier")}
+                      className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide cursor-pointer hover:text-foreground select-none"
+                    >
+                      <span className="inline-flex items-center">
+                        {isDA ? "Niveau" : "Tier"}
+                        <SortIcon col="tier" />
+                      </span>
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide hidden sm:table-cell">
-                      {isDA ? "Generationer" : "Generations"}
+                    <th
+                      onClick={() => handleSort("generationsUsed")}
+                      className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide cursor-pointer hover:text-foreground select-none hidden sm:table-cell"
+                    >
+                      <span className="inline-flex items-center">
+                        {isDA ? "Generationer" : "Generations"}
+                        <SortIcon col="generationsUsed" />
+                      </span>
                     </th>
                     <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide hidden md:table-cell">
-                      {isDA ? "Abonnement" : "Subscription"}
+                      {isDA ? "Status" : "Status"}
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide hidden lg:table-cell">
-                      {isDA ? "Oprettet" : "Created"}
+                    <th
+                      onClick={() => handleSort("createdAt")}
+                      className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide cursor-pointer hover:text-foreground select-none hidden lg:table-cell"
+                    >
+                      <span className="inline-flex items-center">
+                        {isDA ? "Oprettet" : "Created"}
+                        <SortIcon col="createdAt" />
+                      </span>
                     </th>
                     <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
                       {isDA ? "Handlinger" : "Actions"}
@@ -255,10 +461,10 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map((u) => (
+                  {paginated.map((u) => (
                     <tr
                       key={u.id}
-                      className="border-b border-border/50 hover:bg-muted/20 transition-colors"
+                      className={`border-b border-border/50 hover:bg-muted/20 transition-colors ${!u.active ? "opacity-50" : ""}`}
                     >
                       <td className="px-4 py-3">
                         <div>
@@ -270,6 +476,11 @@ export default function AdminDashboard() {
                             {!u.emailVerified && (
                               <span className="ml-1.5 text-amber-600">
                                 ({isDA ? "ikke verificeret" : "unverified"})
+                              </span>
+                            )}
+                            {!u.active && (
+                              <span className="ml-1.5 text-red-600">
+                                ({isDA ? "deaktiveret" : "disabled"})
                               </span>
                             )}
                           </p>
@@ -297,28 +508,40 @@ export default function AdminDashboard() {
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="relative inline-block">
-                          {updatingRole === u.id ? (
-                            <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                          ) : (
-                            <div className="relative">
-                              <select
-                                value={u.role}
-                                onChange={(e) => handleRoleChange(u.id, e.target.value)}
-                                disabled={u.id === user?.id}
-                                className="appearance-none bg-background border border-border rounded-lg pl-3 pr-7 py-1.5 text-xs font-medium text-foreground cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/30 disabled:opacity-50 disabled:cursor-not-allowed"
-                              >
-                                <option value="user">User</option>
-                                <option value="admin">Admin</option>
-                              </select>
-                              <ChevronDown className="absolute right-2 top-1/2 -translate-y-1/2 w-3 h-3 text-muted-foreground pointer-events-none" />
-                            </div>
-                          )}
-                        </div>
+                        {u.id === user?.id ? (
+                          <span className="text-xs text-muted-foreground italic">
+                            {isDA ? "Dig" : "You"}
+                          </span>
+                        ) : actionLoading === u.id ? (
+                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                        ) : (
+                          <div className="flex items-center gap-1">
+                            <button
+                              onClick={() => handleToggleActive(u.id)}
+                              title={u.active
+                                ? isDA ? "Deaktiver bruger" : "Disable user"
+                                : isDA ? "Aktiver bruger" : "Enable user"}
+                              className="p-1.5 rounded-md hover:bg-muted transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
+                            >
+                              {u.active ? (
+                                <ToggleRight className="w-4 h-4 text-green-600" />
+                              ) : (
+                                <ToggleLeft className="w-4 h-4 text-muted-foreground" />
+                              )}
+                            </button>
+                            <button
+                              onClick={() => setDeleteConfirm(u)}
+                              title={isDA ? "Slet bruger" : "Delete user"}
+                              className="p-1.5 rounded-md hover:bg-red-50 transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
+                            >
+                              <Trash2 className="w-4 h-4 text-red-500" />
+                            </button>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   ))}
-                  {filtered.length === 0 && (
+                  {paginated.length === 0 && (
                     <tr>
                       <td
                         colSpan={7}
@@ -337,9 +560,72 @@ export default function AdminDashboard() {
                 </tbody>
               </table>
             </div>
+
+            {totalPages > 1 && (
+              <div className="p-4 border-t border-border flex items-center justify-between">
+                <p className="text-xs text-muted-foreground">
+                  {isDA
+                    ? `Side ${currentPage} af ${totalPages} (${sorted.length} brugere)`
+                    : `Page ${currentPage} of ${totalPages} (${sorted.length} users)`}
+                </p>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    disabled={currentPage <= 1}
+                    className="p-2 rounded-lg border border-border hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    disabled={currentPage >= totalPages}
+                    className="p-2 rounded-lg border border-border hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
+
+      {deleteConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-card rounded-xl border border-border shadow-xl max-w-sm w-full p-6">
+            <h3 className="text-base font-semibold text-foreground mb-2">
+              {isDA ? "Slet bruger?" : "Delete user?"}
+            </h3>
+            <p className="text-sm text-muted-foreground mb-1">
+              {isDA
+                ? "Er du sikker på, at du vil slette denne bruger permanent?"
+                : "Are you sure you want to permanently delete this user?"}
+            </p>
+            <p className="text-sm font-medium text-foreground mb-4">
+              {deleteConfirm.email}
+            </p>
+            <p className="text-xs text-red-600 mb-4">
+              {isDA
+                ? "Denne handling kan ikke fortrydes. Alle brugerens data, projekter og genereringer vil blive slettet."
+                : "This action cannot be undone. All user data, projects, and generations will be deleted."}
+            </p>
+            <div className="flex items-center justify-end gap-2">
+              <button
+                onClick={() => setDeleteConfirm(null)}
+                className="px-4 py-2 text-sm rounded-lg border border-border hover:bg-muted transition-colors min-h-[40px]"
+              >
+                {isDA ? "Annuller" : "Cancel"}
+              </button>
+              <button
+                onClick={() => handleDeleteUser(deleteConfirm.id)}
+                className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors min-h-[40px]"
+              >
+                {isDA ? "Slet permanent" : "Delete permanently"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

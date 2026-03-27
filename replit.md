@@ -84,11 +84,15 @@ A brand content generation tool. Lives at `/` (root preview path).
 - `JWT_SECRET` is stored as an env var
 
 **Roles & Admin Dashboard:**
-- User roles: `admin`, `user` (default). Column: `users.role` (text, default `user`)
+- User roles: `admin`, `user` (default). Columns: `users.role` (text, default `user`), `users.active` (boolean, default `true`)
 - Seeded admin: `admin@clarity.com` / `Pass@123` (created on server startup via `seed-admin.ts`)
-- Admin API: `GET /api/admin/users` (list all users), `PATCH /api/admin/users/:id/role` (change role)
+- Admin API: `GET /api/admin/users` (list all users with active field), `PATCH /api/admin/users/:id/toggle-active` (enable/disable), `DELETE /api/admin/users/:id` (delete user + cascade data)
+- Admin settings API: `GET /api/admin/settings`, `PATCH /api/admin/settings` (key/value), public `GET /api/settings/generation-limits`
+- `app_settings` table: key-value store for global settings (e.g. `generation_limits_enabled`)
 - Admin routes protected by `requireAdmin` middleware (checks role in DB, returns 403 for non-admins)
-- Frontend: `/admin-dashboard` route guarded — non-admin users redirected to `/app`
+- Frontend: `/admin-dashboard` — sortable table (email, role, tier, generations, created), 50/page pagination, enable/disable toggle, delete with confirmation, generation limits toggle
+- Post-login redirect: admin users go to `/admin-dashboard`, regular users go to `/app`
+- Disabled users (`active=false`) cannot log in (403 with ACCOUNT_DISABLED code)
 - Admin link visible in header dropdown only for users with `role === 'admin'`
 
 **Trial / Billing tiers:**
@@ -163,7 +167,7 @@ React + Vite frontend served at `/`.
 
 Database layer using Drizzle ORM with PostgreSQL.
 
-- Tables: `users`, `projects`, `project_files`, `generations`
+- Tables: `users`, `projects`, `project_files`, `generations`, `app_settings`, `promo_codes`, `password_reset_tokens`, `feature_priorities`
 - `projects.user_id` and `generations.user_id` are nullable (legacy rows) but always set for new data
 - Push: `pnpm --filter @workspace/db run push`
 

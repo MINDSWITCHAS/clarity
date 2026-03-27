@@ -18,7 +18,7 @@ declare global {
   }
 }
 
-export function requireAuth(req: Request, res: Response, next: NextFunction): void {
+export async function requireAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
   const token = req.cookies?.token as string | undefined;
   if (!token) {
     res.status(401).json({ error: "Not authenticated" });
@@ -26,7 +26,25 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
   }
   try {
     const payload = jwt.verify(token, JWT_SECRET) as AuthUser;
-    req.user = { id: payload.id, email: payload.email };
+
+    const [dbUser] = await db
+      .select({ id: usersTable.id, email: usersTable.email, active: usersTable.active })
+      .from(usersTable)
+      .where(eq(usersTable.id, payload.id));
+
+    if (!dbUser) {
+      res.clearCookie("token");
+      res.status(401).json({ error: "Account no longer exists" });
+      return;
+    }
+
+    if (dbUser.active === false) {
+      res.clearCookie("token");
+      res.status(403).json({ error: "Account has been disabled" });
+      return;
+    }
+
+    req.user = { id: dbUser.id, email: dbUser.email };
     next();
   } catch {
     res.status(401).json({ error: "Invalid or expired session" });

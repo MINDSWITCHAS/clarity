@@ -208,11 +208,12 @@ function getRolePlaceholder(rolePlaceholders: Record<string, string>, fallback: 
 export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText, onAnyChange }: GeneratorFormProps) {
   const { t } = useI18n();
   const { toast } = useToast();
-  const { user } = useAuth();
-  const tier = user?.tier ?? "trial";
+  const { user, generationLimitsEnabled } = useAuth();
+  const rawTier = user?.tier ?? "trial";
+  const tier = generationLimitsEnabled ? rawTier : (rawTier === "locked" || rawTier === "limited" ? "trial" : rawTier);
   const generationsUsed = user?.generationsUsed ?? 0;
-  const trialLeft = Math.max(0, 5 - generationsUsed);
-  const limitedLeft = Math.max(0, 10 - generationsUsed);
+  const trialLeft = generationLimitsEnabled ? Math.max(0, 5 - generationsUsed) : 999;
+  const limitedLeft = generationLimitsEnabled ? Math.max(0, 10 - generationsUsed) : 999;
 
   const [state, setState] = useState<FormState>(() => loadFormState(project.id, demoInputText));
   const { inputText, language, ctaPreset, selectedOutputs, templateId, length } = state;
