@@ -64,6 +64,7 @@ router.get("/feature-priorities/mine", requireAuth, async (req, res) => {
       priority1: row.priority1Feature,
       priority2: row.priority2Feature,
       priority3: row.priority3Feature,
+      rankings: row.rankings ?? null,
       customText: row.customFeatureText,
     });
   } catch (err) {

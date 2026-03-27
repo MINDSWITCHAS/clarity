@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { X, CheckCircle2, Loader2, Send } from "lucide-react";
+import { X, CheckCircle2, Loader2, Send, Hash } from "lucide-react";
 import { useI18n } from "@/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 
@@ -135,7 +135,7 @@ function FeaturePriorityModal({
 
     setSaving(true);
     try {
-      await fetch("/api/feature-priorities", {
+      const res = await fetch("/api/feature-priorities", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -148,8 +148,10 @@ function FeaturePriorityModal({
           triggeredFrom: triggeredFromRef.current,
         }),
       });
-      setSaved(true);
-      setTimeout(() => onClose(), 2200);
+      if (res.ok) {
+        setSaved(true);
+        setTimeout(() => onClose(), 2200);
+      }
     } catch {
     } finally {
       setSaving(false);
@@ -218,6 +220,15 @@ function FeaturePriorityModal({
             </div>
           ) : (
             <>
+              {channelName && (
+                <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-brand/5 border border-brand/15">
+                  <div className="w-7 h-7 rounded-lg bg-brand/10 flex items-center justify-center shrink-0">
+                    <Hash className="w-4 h-4 text-brand" />
+                  </div>
+                  <span className="text-[13px] font-semibold text-foreground">{channelName}</span>
+                </div>
+              )}
+
               <p className="text-[12px] text-muted-foreground leading-relaxed">
                 {fp.instruction}
               </p>
