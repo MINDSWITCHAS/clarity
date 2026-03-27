@@ -60,6 +60,11 @@ router.patch("/admin/users/:id/role", requireAdmin, async (req, res): Promise<vo
     return;
   }
 
+  if (userId === req.user!.id) {
+    res.status(400).json({ error: "Cannot change your own role" });
+    return;
+  }
+
   const [existing] = await db
     .select({ id: usersTable.id })
     .from(usersTable)
