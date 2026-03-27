@@ -1233,6 +1233,7 @@ export const translations = {
       submit: "Submit feedback",
       saving: "Saving…",
       saved: "Thanks for your feedback!",
+      alreadySubmitted: "You've already submitted feedback for this channel.",
       alreadyVoted: "You've already submitted your priorities. You can update them.",
     },
     dashboard: {
@@ -2490,6 +2491,7 @@ export const translations = {
       submit: "Indsend feedback",
       saving: "Gemmer…",
       saved: "Tak for din feedback!",
+      alreadySubmitted: "Du har allerede indsendt feedback for denne kanal.",
       alreadyVoted: "Du har allerede indsendt dine prioriteter. Du kan opdatere dem.",
     },
     dashboard: {

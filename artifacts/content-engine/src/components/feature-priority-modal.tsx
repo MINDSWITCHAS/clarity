@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { X, CheckCircle2, Loader2, Send, Hash } from "lucide-react";
+import { X, CheckCircle2, Loader2, Send, Hash, Lock } from "lucide-react";
 import { useI18n } from "@/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 
@@ -73,6 +73,8 @@ function FeaturePriorityModal({
   const [customText, setCustomText] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [alreadySubmitted, setAlreadySubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
   const triggeredFromRef = useRef(triggeredFrom);
   triggeredFromRef.current = triggeredFrom;
 
@@ -89,13 +91,25 @@ function FeaturePriorityModal({
   useEffect(() => {
     if (!open) return;
     setSaved(false);
+    setAlreadySubmitted(false);
     setRankings({ ...EMPTY_RANKINGS });
     setCustomText("");
+    setLoading(true);
 
-    fetch("/api/feature-priorities/mine", { credentials: "include" })
+    const params = new URLSearchParams();
+    if (triggeredFrom) params.set("channel", triggeredFrom);
+    const url = `/api/feature-priorities/mine${params.toString() ? `?${params}` : ""}`;
+
+    fetch(url, { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!data) return;
+      .then((resp) => {
+        if (!resp || !resp.data) {
+          setLoading(false);
+          return;
+        }
+        const data = resp.data;
+        const wasSubmitted = resp.submitted === true;
+
         const r: Rankings = { ...EMPTY_RANKINGS };
         const LEGACY_MAP: Record<string, number> = { low: 1, medium: 2, high: 3 };
         let hydrated = false;
@@ -121,12 +135,16 @@ function FeaturePriorityModal({
         }
         setRankings(r);
         setCustomText(data.customText ?? "");
+        setAlreadySubmitted(wasSubmitted);
+        setLoading(false);
       })
-      .catch(() => {});
-  }, [open]);
+      .catch(() => {
+        setLoading(false);
+      });
+  }, [open, triggeredFrom]);
 
   const handleSubmit = async () => {
-    if (!anyRanked || saving) return;
+    if (!anyRanked || saving || alreadySubmitted) return;
 
     const p1 = FEATURE_IDS.find((id) => rankings[id] === 1);
     const p2 = FEATURE_IDS.find((id) => rankings[id] === 2);
@@ -165,6 +183,7 @@ function FeaturePriorityModal({
   };
 
   const assignRank = (featureId: FeatureId, rank: number) => {
+    if (alreadySubmitted) return;
     setRankings((prev) => {
       const next = { ...prev };
       for (const fid of FEATURE_IDS) {
@@ -187,6 +206,7 @@ function FeaturePriorityModal({
       setRankings({ ...EMPTY_RANKINGS });
       setCustomText("");
       setSaved(false);
+      setAlreadySubmitted(false);
     }, 300);
   };
 
@@ -218,7 +238,11 @@ function FeaturePriorityModal({
         </div>
 
         <div className="px-6 py-5 space-y-4">
-          {saved && !saving ? (
+          {loading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : saved && !saving ? (
             <div className="flex flex-col items-center justify-center gap-3 py-6 text-center">
               <CheckCircle2 className="w-9 h-9 text-brand" />
               <p className="text-[14px] font-medium text-foreground leading-snug">
@@ -227,7 +251,16 @@ function FeaturePriorityModal({
             </div>
           ) : (
             <>
-              {channelName && (
+              {alreadySubmitted && (
+                <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-green-50 border border-green-200 dark:bg-green-950/30 dark:border-green-900/40">
+                  <Lock className="w-4 h-4 text-green-600 dark:text-green-400 shrink-0" />
+                  <span className="text-[13px] font-medium text-green-700 dark:text-green-300">
+                    {fp.alreadySubmitted}
+                  </span>
+                </div>
+              )}
+
+              {channelName && !alreadySubmitted && (
                 <div className="flex items-center gap-2.5 px-3 py-2.5 rounded-lg bg-brand/5 border border-brand/15">
                   <div className="w-7 h-7 rounded-lg bg-brand/10 flex items-center justify-center shrink-0">
                     <Hash className="w-4 h-4 text-brand" />
@@ -236,9 +269,11 @@ function FeaturePriorityModal({
                 </div>
               )}
 
-              <p className="text-[12px] text-muted-foreground leading-relaxed">
-                {fp.instruction}
-              </p>
+              {!alreadySubmitted && (
+                <p className="text-[12px] text-muted-foreground leading-relaxed">
+                  {fp.instruction}
+                </p>
+              )}
 
               <div className="space-y-2.5">
                 {FEATURE_IDS.map((id) => {
@@ -251,7 +286,8 @@ function FeaturePriorityModal({
                         "flex items-center gap-3 px-4 py-3 rounded-xl border transition-all duration-150",
                         currentRank !== null
                           ? "border-brand/50 bg-brand/5"
-                          : "border-border/50 bg-background"
+                          : "border-border/50 bg-background",
+                        alreadySubmitted && "opacity-75"
                       )}
                     >
                       <span
@@ -274,13 +310,15 @@ function FeaturePriorityModal({
                               key={rank}
                               type="button"
                               onClick={() => assignRank(id, rank)}
+                              disabled={alreadySubmitted}
                               className={cn(
                                 "w-8 h-8 rounded-full text-[12px] font-bold transition-all duration-150 border",
                                 isActive
                                   ? "bg-brand text-white border-brand shadow-sm"
                                   : takenByOther
                                   ? "bg-muted/40 text-muted-foreground/30 border-border/30"
-                                  : "bg-muted text-muted-foreground/60 border-border hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                                  : "bg-muted text-muted-foreground/60 border-border hover:border-brand/40 hover:text-brand hover:bg-brand/5",
+                                alreadySubmitted && "cursor-default hover:border-border hover:text-muted-foreground/60 hover:bg-muted"
                               )}
                             >
                               {rank}
@@ -302,52 +340,60 @@ function FeaturePriorityModal({
                   onChange={(e) => setCustomText(e.target.value)}
                   placeholder={fp.customPlaceholder}
                   rows={2}
-                  className="w-full resize-none rounded-lg border border-border/50 bg-background px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-brand/40 transition"
+                  disabled={alreadySubmitted}
+                  className={cn(
+                    "w-full resize-none rounded-lg border border-border/50 bg-background px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-brand/40 transition",
+                    alreadySubmitted && "opacity-75 cursor-default"
+                  )}
                 />
               </div>
 
-              <div className="flex items-center justify-between pt-1">
-                <div className="flex gap-1">
-                  {FEATURE_IDS.map((id) => (
-                    <div
-                      key={id}
-                      className={cn(
-                        "h-1 w-8 rounded-full transition-all duration-300",
-                        rankings[id] !== null ? "bg-brand" : "bg-border"
-                      )}
-                    />
-                  ))}
-                </div>
-                {!anyRanked && (
-                  <span className="text-[11px] text-muted-foreground/50">
-                    {FEATURE_IDS.filter((id) => rankings[id] !== null).length}/3
-                  </span>
-                )}
-              </div>
+              {!alreadySubmitted && (
+                <>
+                  <div className="flex items-center justify-between pt-1">
+                    <div className="flex gap-1">
+                      {FEATURE_IDS.map((id) => (
+                        <div
+                          key={id}
+                          className={cn(
+                            "h-1 w-8 rounded-full transition-all duration-300",
+                            rankings[id] !== null ? "bg-brand" : "bg-border"
+                          )}
+                        />
+                      ))}
+                    </div>
+                    {!anyRanked && (
+                      <span className="text-[11px] text-muted-foreground/50">
+                        {FEATURE_IDS.filter((id) => rankings[id] !== null).length}/3
+                      </span>
+                    )}
+                  </div>
 
-              <button
-                type="button"
-                onClick={handleSubmit}
-                disabled={!anyRanked || saving}
-                className={cn(
-                  "w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-150",
-                  anyRanked && !saving
-                    ? "bg-brand text-white hover:bg-brand/90 shadow-sm"
-                    : "bg-muted text-muted-foreground/40 cursor-not-allowed"
-                )}
-              >
-                {saving ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    {fp.saving}
-                  </>
-                ) : (
-                  <>
-                    <Send className="w-4 h-4" />
-                    {fp.submit}
-                  </>
-                )}
-              </button>
+                  <button
+                    type="button"
+                    onClick={handleSubmit}
+                    disabled={!anyRanked || saving}
+                    className={cn(
+                      "w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-150",
+                      anyRanked && !saving
+                        ? "bg-brand text-white hover:bg-brand/90 shadow-sm"
+                        : "bg-muted text-muted-foreground/40 cursor-not-allowed"
+                    )}
+                  >
+                    {saving ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        {fp.saving}
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-4 h-4" />
+                        {fp.submit}
+                      </>
+                    )}
+                  </button>
+                </>
+              )}
             </>
           )}
         </div>

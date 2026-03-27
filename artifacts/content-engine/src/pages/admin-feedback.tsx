@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
@@ -11,7 +11,11 @@ import {
   ChevronRight,
   MessageSquare,
   Filter,
+  ChevronDown,
+  ChevronUp,
+  X,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface FeedbackEntry {
   id: number;
@@ -46,14 +50,14 @@ const STATUS_OPTIONS = [
   { value: "planned", labelEn: "Planned", labelDa: "Planlagt" },
 ];
 
-const STATUS_COLORS: Record<string, string> = {
-  new: "bg-blue-100 text-blue-700",
-  reviewed: "bg-green-100 text-green-700",
-  in_progress: "bg-amber-100 text-amber-700",
-  planned: "bg-purple-100 text-purple-700",
+const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
+  new: { bg: "bg-blue-50 dark:bg-blue-950/40", text: "text-blue-700 dark:text-blue-300" },
+  reviewed: { bg: "bg-green-50 dark:bg-green-950/40", text: "text-green-700 dark:text-green-300" },
+  in_progress: { bg: "bg-amber-50 dark:bg-amber-950/40", text: "text-amber-700 dark:text-amber-300" },
+  planned: { bg: "bg-purple-50 dark:bg-purple-950/40", text: "text-purple-700 dark:text-purple-300" },
 };
 
-const FEATURE_LABELS: Record<string, { en: string; da: string }> = {
+const FALLBACK_FEATURE_LABELS: Record<string, { en: string; da: string }> = {
   linkedin_profile: { en: "LinkedIn Profile", da: "LinkedIn profil" },
   multi_channel: { en: "Multi-Channel", da: "Multi-kanal" },
   icon_image: { en: "Icon & Image", da: "Ikon & billede" },
@@ -61,7 +65,7 @@ const FEATURE_LABELS: Record<string, { en: string; da: string }> = {
 
 export default function AdminFeedback() {
   const { user } = useAuth();
-  const { locale } = useI18n();
+  const { t, locale } = useI18n();
   const [, navigate] = useLocation();
   const [feedback, setFeedback] = useState<FeedbackEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -70,8 +74,17 @@ export default function AdminFeedback() {
   const [channelFilter, setChannelFilter] = useState("all");
   const [page, setPage] = useState(1);
   const [statusLoading, setStatusLoading] = useState<number | null>(null);
+  const [expandedRows, setExpandedRows] = useState<Set<number>>(new Set());
 
   const isDA = locale === "da";
+  const channelFeaturesMap = t.featurePriority?.channelFeatures as Record<string, Record<string, string>> | undefined;
+
+  const getFeatureLabel = (key: string, channel: string | null): string => {
+    if (channel && channelFeaturesMap?.[channel]?.[key]) {
+      return channelFeaturesMap[channel][key];
+    }
+    return FALLBACK_FEATURE_LABELS[key]?.[isDA ? "da" : "en"] ?? key;
+  };
 
   const fetchFeedback = useCallback(async () => {
     try {
@@ -126,6 +139,15 @@ export default function AdminFeedback() {
     }
   };
 
+  const toggleExpanded = (id: number) => {
+    setExpandedRows((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
   const totalPages = Math.max(1, Math.ceil(feedback.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const paginated = feedback.slice(
@@ -156,16 +178,18 @@ export default function AdminFeedback() {
         .filter(([, v]) => !isNaN(v))
         .sort(([, a], [, b]) => a - b)
         .map(([key, val]) => {
-          const label = FEATURE_LABELS[key]?.[isDA ? "da" : "en"] ?? key;
+          const label = getFeatureLabel(key, entry.channel);
           return (
-            <span key={key} className="inline-flex items-center gap-1 text-[11px]">
-              <span className="text-muted-foreground font-medium">#{val}</span>
+            <span key={key} className="inline-flex items-center gap-1.5 text-[11px]">
+              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-brand/10 text-brand text-[10px] font-bold shrink-0">
+                {val}
+              </span>
               <span className="font-medium text-foreground">{label}</span>
             </span>
           );
         });
       if (items.length > 0) {
-        return <div className="flex flex-col gap-0.5">{items}</div>;
+        return <div className="flex flex-col gap-1">{items}</div>;
       }
     }
 
@@ -176,12 +200,14 @@ export default function AdminFeedback() {
     ].filter(Boolean);
     if (priorities.length === 0) return <span className="text-muted-foreground text-xs">—</span>;
     return (
-      <div className="flex flex-col gap-0.5">
+      <div className="flex flex-col gap-1">
         {priorities.map((p, i) => (
-          <span key={i} className="text-[11px]">
-            <span className="text-muted-foreground">{i + 1}.</span>{" "}
+          <span key={i} className="inline-flex items-center gap-1.5 text-[11px]">
+            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-brand/10 text-brand text-[10px] font-bold shrink-0">
+              {i + 1}
+            </span>
             <span className="font-medium text-foreground">
-              {FEATURE_LABELS[p!]?.[isDA ? "da" : "en"] ?? p}
+              {getFeatureLabel(p!, entry.channel)}
             </span>
           </span>
         ))}
@@ -189,19 +215,11 @@ export default function AdminFeedback() {
     );
   };
 
-  const statusBadge = (status: string) => (
-    <span
-      className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide ${STATUS_COLORS[status] ?? "bg-gray-100 text-gray-600"}`}
-    >
-      {STATUS_OPTIONS.find((s) => s.value === status)?.[isDA ? "labelDa" : "labelEn"] ?? status}
-    </span>
-  );
-
   const channelBadge = (channel: string | null) => {
     if (!channel) return <span className="text-muted-foreground text-xs">—</span>;
     const ch = CHANNELS.find((c) => c.value === channel);
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-gray-100 text-gray-700 uppercase tracking-wide">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-muted text-foreground/80 uppercase tracking-wide">
         {ch?.[isDA ? "labelDa" : "labelEn"] ?? channel}
       </span>
     );
@@ -231,8 +249,8 @@ export default function AdminFeedback() {
               <ArrowLeft className="w-4 h-4" />
             </button>
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
-                <MessageSquare className="w-4 h-4 text-blue-600" />
+              <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center">
+                <MessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-400" />
               </div>
               <div>
                 <h1 className="text-lg font-semibold text-foreground">
@@ -240,21 +258,21 @@ export default function AdminFeedback() {
                 </h1>
                 <p className="text-xs text-muted-foreground">
                   {isDA
-                    ? "Se og administrer feedback fra brugere"
-                    : "View and manage user feedback"}
+                    ? `${feedback.length} besvarelser i alt`
+                    : `${feedback.length} responses total`}
                 </p>
               </div>
             </div>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4 mb-6">
-              <p className="text-sm text-red-700">{error}</p>
+            <div className="rounded-xl border border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-900/40 p-4 mb-6 flex items-start justify-between gap-3">
+              <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
               <button
                 onClick={() => setError(null)}
-                className="text-xs text-red-500 underline mt-1"
+                className="text-red-400 hover:text-red-600 transition-colors shrink-0"
               >
-                {isDA ? "Luk" : "Dismiss"}
+                <X className="w-4 h-4" />
               </button>
             </div>
           )}
@@ -262,11 +280,11 @@ export default function AdminFeedback() {
           <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
             <div className="p-4 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <h2 className="text-sm font-semibold text-foreground">
-                {isDA ? "Alle besvarelser" : "All Responses"} ({feedback.length})
+                {isDA ? "Alle besvarelser" : "All Responses"}
               </h2>
               <div className="flex items-center gap-3 w-full sm:w-auto">
                 <div className="relative flex-1 sm:flex-initial sm:w-48">
-                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
+                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
                   <select
                     value={channelFilter}
                     onChange={(e) => setChannelFilter(e.target.value)}
@@ -280,7 +298,7 @@ export default function AdminFeedback() {
                   </select>
                 </div>
                 <div className="relative flex-1 sm:flex-initial sm:w-48">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
                   <input
                     type="text"
                     placeholder={isDA ? "Søg email..." : "Search email..."}
@@ -296,106 +314,130 @@ export default function AdminFeedback() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/30">
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide w-[200px]">
                       {isDA ? "Bruger" : "User"}
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide w-[100px]">
                       {isDA ? "Kanal" : "Channel"}
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide w-[240px]">
                       {isDA ? "Prioriteter" : "Priorities"}
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide hidden md:table-cell">
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
                       {isDA ? "Besked" : "Message"}
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide w-[120px]">
                       {isDA ? "Status" : "Status"}
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide hidden lg:table-cell">
+                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide hidden lg:table-cell w-[160px]">
                       {isDA ? "Dato" : "Date"}
                     </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {paginated.map((entry) => (
-                    <tr
-                      key={entry.id}
-                      className="border-b border-border/50 hover:bg-muted/20 transition-colors"
-                    >
-                      <td className="px-4 py-3">
-                        <p className="font-medium text-foreground text-sm truncate max-w-[180px]">
-                          {entry.userEmail}
-                        </p>
-                        <p className="text-[11px] text-muted-foreground">
-                          ID: {entry.userId}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3">
-                        {channelBadge(entry.channel)}
-                      </td>
-                      <td className="px-4 py-3">
-                        {renderPriorities(entry)}
-                      </td>
-                      <td className="px-4 py-3 hidden md:table-cell">
-                        {entry.customText ? (
-                          <p className="text-xs text-foreground max-w-[200px] truncate" title={entry.customText}>
-                            {entry.customText}
+                  {paginated.map((entry) => {
+                    const isExpanded = expandedRows.has(entry.id);
+                    const hasLongText = entry.customText && entry.customText.length > 80;
+                    const statusStyle = STATUS_COLORS[entry.status] ?? { bg: "bg-muted", text: "text-muted-foreground" };
+
+                    return (
+                      <tr
+                        key={entry.id}
+                        className="border-b border-border/50 hover:bg-muted/20 transition-colors group"
+                      >
+                        <td className="px-4 py-3 align-top">
+                          <p className="font-medium text-foreground text-sm truncate max-w-[180px]">
+                            {entry.userEmail}
                           </p>
-                        ) : (
-                          <span className="text-muted-foreground text-xs">—</span>
-                        )}
-                      </td>
-                      <td className="px-4 py-3">
-                        {statusLoading === entry.id ? (
-                          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
-                        ) : (
-                          <select
-                            value={entry.status}
-                            onChange={(e) =>
-                              handleStatusChange(entry.id, e.target.value)
-                            }
-                            className="text-[11px] font-semibold rounded-full px-2 py-1 border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/30 appearance-none"
-                            style={{
-                              backgroundColor:
-                                entry.status === "new" ? "#dbeafe" :
-                                entry.status === "reviewed" ? "#dcfce7" :
-                                entry.status === "in_progress" ? "#fef3c7" :
-                                entry.status === "planned" ? "#f3e8ff" : "#f3f4f6",
-                              color:
-                                entry.status === "new" ? "#1d4ed8" :
-                                entry.status === "reviewed" ? "#15803d" :
-                                entry.status === "in_progress" ? "#b45309" :
-                                entry.status === "planned" ? "#7e22ce" : "#4b5563",
-                            }}
-                          >
-                            {STATUS_OPTIONS.map((s) => (
-                              <option key={s.value} value={s.value}>
-                                {isDA ? s.labelDa : s.labelEn}
-                              </option>
-                            ))}
-                          </select>
-                        )}
-                      </td>
-                      <td className="px-4 py-3 hidden lg:table-cell">
-                        <span className="text-muted-foreground text-xs">
-                          {formatDate(entry.createdAt)}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
+                          <p className="text-[11px] text-muted-foreground mt-0.5">
+                            ID: {entry.userId}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3 align-top">
+                          {channelBadge(entry.channel)}
+                        </td>
+                        <td className="px-4 py-3 align-top">
+                          {renderPriorities(entry)}
+                        </td>
+                        <td className="px-4 py-3 align-top">
+                          {entry.customText ? (
+                            <div>
+                              <p className={cn(
+                                "text-xs text-foreground leading-relaxed",
+                                !isExpanded && hasLongText && "line-clamp-2"
+                              )}>
+                                {entry.customText}
+                              </p>
+                              {hasLongText && (
+                                <button
+                                  onClick={() => toggleExpanded(entry.id)}
+                                  className="inline-flex items-center gap-0.5 mt-1 text-[11px] text-brand hover:text-brand/80 font-medium transition-colors"
+                                >
+                                  {isExpanded ? (
+                                    <>
+                                      {isDA ? "Vis mindre" : "Show less"}
+                                      <ChevronUp className="w-3 h-3" />
+                                    </>
+                                  ) : (
+                                    <>
+                                      {isDA ? "Vis mere" : "Show more"}
+                                      <ChevronDown className="w-3 h-3" />
+                                    </>
+                                  )}
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground text-xs">—</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 align-top">
+                          {statusLoading === entry.id ? (
+                            <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                          ) : (
+                            <select
+                              value={entry.status}
+                              onChange={(e) =>
+                                handleStatusChange(entry.id, e.target.value)
+                              }
+                              className={cn(
+                                "text-[11px] font-semibold rounded-full px-2.5 py-1 border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/30 appearance-none",
+                                statusStyle.bg,
+                                statusStyle.text
+                              )}
+                            >
+                              {STATUS_OPTIONS.map((s) => (
+                                <option key={s.value} value={s.value}>
+                                  {isDA ? s.labelDa : s.labelEn}
+                                </option>
+                              ))}
+                            </select>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 align-top hidden lg:table-cell">
+                          <span className="text-muted-foreground text-xs">
+                            {formatDate(entry.createdAt)}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
                   {paginated.length === 0 && (
                     <tr>
                       <td
                         colSpan={6}
-                        className="px-4 py-8 text-center text-muted-foreground text-sm"
+                        className="px-4 py-12 text-center"
                       >
-                        {search || channelFilter !== "all"
-                          ? isDA
-                            ? "Ingen feedback fundet"
-                            : "No feedback found"
-                          : isDA
-                            ? "Ingen feedback endnu"
-                            : "No feedback yet"}
+                        <MessageSquare className="w-8 h-8 text-muted-foreground/30 mx-auto mb-3" />
+                        <p className="text-sm text-muted-foreground">
+                          {search || channelFilter !== "all"
+                            ? isDA
+                              ? "Ingen feedback fundet"
+                              : "No feedback found"
+                            : isDA
+                              ? "Ingen feedback endnu"
+                              : "No feedback yet"}
+                        </p>
                       </td>
                     </tr>
                   )}
@@ -407,21 +449,21 @@ export default function AdminFeedback() {
               <div className="p-4 border-t border-border flex items-center justify-between">
                 <p className="text-xs text-muted-foreground">
                   {isDA
-                    ? `Side ${currentPage} af ${totalPages} (${feedback.length} besvarelser)`
-                    : `Page ${currentPage} of ${totalPages} (${feedback.length} responses)`}
+                    ? `Side ${currentPage} af ${totalPages}`
+                    : `Page ${currentPage} of ${totalPages}`}
                 </p>
                 <div className="flex items-center gap-2">
                   <button
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage <= 1}
-                    className="p-2 rounded-lg border border-border hover:bg-muted/50 disabled:opacity-30 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                    className="p-2 rounded-lg border border-border hover:bg-muted/50 disabled:opacity-30 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage >= totalPages}
-                    className="p-2 rounded-lg border border-border hover:bg-muted/50 disabled:opacity-30 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                    className="p-2 rounded-lg border border-border hover:bg-muted/50 disabled:opacity-30 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -431,6 +473,7 @@ export default function AdminFeedback() {
           </div>
         </div>
       </div>
+
     </div>
   );
 }

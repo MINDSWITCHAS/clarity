@@ -1,4 +1,4 @@
-import { integer, jsonb, pgTable, serial, text, timestamp } from "drizzle-orm/pg-core";
+import { integer, jsonb, pgTable, serial, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
 
 export const featurePrioritiesTable = pgTable("feature_priorities", {
@@ -13,4 +13,6 @@ export const featurePrioritiesTable = pgTable("feature_priorities", {
   status: text("status").default("new"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow().$onUpdate(() => new Date()),
-});
+}, (table) => [
+  uniqueIndex("feature_priorities_user_channel_idx").on(table.userId, table.triggeredFrom),
+]);

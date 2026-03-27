@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { db, featurePrioritiesTable } from "@workspace/db";
-import { eq, desc } from "drizzle-orm";
+import { eq, and, desc, isNull } from "drizzle-orm";
 import { requireAuth } from "../middleware/auth";
 
 const router: IRouter = Router();
@@ -35,26 +35,32 @@ router.post("/feature-priorities", requireAuth, async (req, res) => {
       if (Object.keys(sanitizedRankings).length === 0) sanitizedRankings = null;
     }
 
+    const channel = triggeredFrom ?? null;
+
     const data = {
       priority1Feature: priority1 ?? null,
       priority2Feature: priority2 ?? null,
       priority3Feature: priority3 ?? null,
       rankings: sanitizedRankings,
       customFeatureText: customText || null,
-      triggeredFrom: triggeredFrom ?? null,
+      triggeredFrom: channel,
     };
+
+    const channelCondition = channel
+      ? eq(featurePrioritiesTable.triggeredFrom, channel)
+      : isNull(featurePrioritiesTable.triggeredFrom);
 
     const existing = await db
       .select({ id: featurePrioritiesTable.id })
       .from(featurePrioritiesTable)
-      .where(eq(featurePrioritiesTable.userId, req.user!.id))
+      .where(and(eq(featurePrioritiesTable.userId, req.user!.id), channelCondition))
       .limit(1);
 
     if (existing.length > 0) {
       await db
         .update(featurePrioritiesTable)
         .set({ ...data, updatedAt: new Date() })
-        .where(eq(featurePrioritiesTable.userId, req.user!.id));
+        .where(eq(featurePrioritiesTable.id, existing[0].id));
     } else {
       await db.insert(featurePrioritiesTable).values({
         userId: req.user!.id,
@@ -71,20 +77,29 @@ router.post("/feature-priorities", requireAuth, async (req, res) => {
 
 router.get("/feature-priorities/mine", requireAuth, async (req, res) => {
   try {
+    const channel = req.query.channel as string | undefined;
+
+    const channelCondition = channel
+      ? eq(featurePrioritiesTable.triggeredFrom, channel)
+      : isNull(featurePrioritiesTable.triggeredFrom);
+
     const [row] = await db
       .select()
       .from(featurePrioritiesTable)
-      .where(eq(featurePrioritiesTable.userId, req.user!.id))
+      .where(and(eq(featurePrioritiesTable.userId, req.user!.id), channelCondition))
       .limit(1);
 
-    if (!row) return res.json(null);
+    if (!row) return res.json({ submitted: false, data: null });
 
     res.json({
-      priority1: row.priority1Feature,
-      priority2: row.priority2Feature,
-      priority3: row.priority3Feature,
-      rankings: row.rankings ?? null,
-      customText: row.customFeatureText,
+      submitted: true,
+      data: {
+        priority1: row.priority1Feature,
+        priority2: row.priority2Feature,
+        priority3: row.priority3Feature,
+        rankings: row.rankings ?? null,
+        customText: row.customFeatureText,
+      },
     });
   } catch (err) {
     console.error("[feature-priorities] GET mine error:", err);
