@@ -84,6 +84,7 @@ export default function AdminDashboard() {
   const [, navigate] = useLocation();
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [stats, setStats] = useState<AdminStats | null>(null);
+  const [statsLoading, setStatsLoading] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
@@ -115,13 +116,16 @@ export default function AdminDashboard() {
   }, [navigate]);
 
   const fetchStats = useCallback(async () => {
+    setStatsLoading(true);
     try {
       const r = await fetch("/api/admin/stats", { credentials: "include" });
       if (r.ok) {
         const data = await r.json();
         setStats(data);
       }
-    } catch {}
+    } catch {} finally {
+      setStatsLoading(false);
+    }
   }, []);
 
   const fetchSettings = useCallback(async () => {
@@ -411,9 +415,18 @@ export default function AdminDashboard() {
                     <card.icon className={`w-4 h-4 ${card.iconColor}`} />
                   </div>
                 </div>
-                <p className="text-2xl font-bold text-foreground tabular-nums">{card.value}</p>
-                <p className="text-xs font-medium text-foreground mt-0.5 leading-tight">{card.title}</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">{card.subtitle}</p>
+                {statsLoading ? (
+                  <div className="flex items-center gap-2 py-1">
+                    <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                    <span className="text-xs text-muted-foreground">{isDA ? "Indlæser..." : "Loading..."}</span>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-2xl font-bold text-foreground tabular-nums">{card.value}</p>
+                    <p className="text-xs font-medium text-foreground mt-0.5 leading-tight">{card.title}</p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5">{card.subtitle}</p>
+                  </>
+                )}
               </div>
             ))}
           </div>
