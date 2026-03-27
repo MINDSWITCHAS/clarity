@@ -19,9 +19,10 @@ interface AppHeaderProps {
   billingOpenExternal?: boolean;
   onBillingOpenExternalChange?: (open: boolean) => void;
   onMobileMenuToggle?: () => void;
+  activeProjectName?: string;
 }
 
-export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, onMobileMenuToggle }: AppHeaderProps = {}) {
+export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, onMobileMenuToggle, activeProjectName }: AppHeaderProps = {}) {
   const { user, logout, refreshUsage } = useAuth();
   const { t, locale, setLocale } = useI18n();
   const [location, navigate] = useLocation();
@@ -54,7 +55,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
               <button
                 type="button"
                 onClick={onMobileMenuToggle}
-                className="md:hidden p-2 -ml-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                className="md:hidden p-2.5 -ml-1 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                 aria-label="Menu"
               >
                 <Menu className="w-5 h-5" />
@@ -68,11 +69,16 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
               <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
               <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
             </button>
+            {activeProjectName && (
+              <span className="md:hidden text-xs text-muted-foreground truncate max-w-[140px]">
+                / {activeProjectName}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
             <button
               onClick={toggleLanguage}
-              className="rounded-lg border border-border/50 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              className="rounded-lg border border-border/50 px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               {locale === "da" ? "EN" : "DA"}
             </button>
@@ -81,7 +87,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="flex items-center gap-1.5 sm:gap-2 rounded-lg border border-border/50 px-2.5 sm:px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground max-w-[180px] sm:max-w-none"
+                    className="flex items-center gap-1.5 sm:gap-2 rounded-lg border border-border/50 px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground max-w-[180px] sm:max-w-none"
                   >
                     <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
                       <span className="text-[9px] font-bold text-primary uppercase">

@@ -421,6 +421,7 @@ export default function Home() {
         billingOpenExternal={sidebarBillingOpen}
         onBillingOpenExternalChange={setSidebarBillingOpen}
         onMobileMenuToggle={() => setMobileMenuOpen((v) => !v)}
+        activeProjectName={activeProject?.name}
       />
       <div className="flex flex-1 min-w-0 overflow-hidden">
       <div className="flex flex-1 min-w-0 w-full max-w-[1440px] mx-auto h-full">

@@ -530,7 +530,7 @@ export function ProjectDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[800px] bg-card border-none shadow-2xl p-0 overflow-hidden">
+      <DialogContent className="max-w-[calc(100vw-2rem)] sm:max-w-[800px] mx-4 sm:mx-auto bg-card border-none shadow-2xl p-0 overflow-hidden">
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col max-h-[92vh]"

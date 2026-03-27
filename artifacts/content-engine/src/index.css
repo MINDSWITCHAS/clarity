@@ -277,6 +277,10 @@
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+button, a, [role="button"], input, select, textarea, label {
+  touch-action: manipulation;
+}
+
 /* Animated autosave dots — each dot fades in with a staggered delay */
 @keyframes dotPulse {
   0%, 60%, 100% { opacity: 0.2; transform: scale(0.7); }

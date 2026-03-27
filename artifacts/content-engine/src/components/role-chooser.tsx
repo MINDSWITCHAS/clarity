@@ -309,7 +309,7 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
             </div>
 
             {/* ── Template grid ── */}
-            <div className="px-4 pb-4 grid grid-cols-2 gap-2">
+            <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
               {TEMPLATE_KEYS.map((template) => {
                 const isHovered = hoveredKey === template.key;
                 const tpl = rc.templates[template.key as keyof typeof rc.templates];
