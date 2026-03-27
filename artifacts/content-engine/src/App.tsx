@@ -171,40 +171,12 @@ function AppRoutes() {
   );
 }
 
-const IS_DEV = import.meta.env.DEV;
-
-function DevBanner() {
-  if (!IS_DEV) return null;
-  return (
-    <div
-      style={{
-        position: "fixed",
-        top: 12,
-        right: 12,
-        zIndex: 9999,
-        background: "#f59e0b",
-        color: "#1c1917",
-        fontSize: "11px",
-        fontWeight: 600,
-        letterSpacing: "0.04em",
-        padding: "4px 10px",
-        borderRadius: "6px",
-        pointerEvents: "none",
-        userSelect: "none",
-        whiteSpace: "nowrap",
-      }}
-    >
-      TEST MILJØ
-    </div>
-  );
-}
 
 function App() {
   return (
     <I18nProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider delayDuration={300}>
-          <DevBanner />
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <AuthProvider>
               <BillingReturnHandler />
