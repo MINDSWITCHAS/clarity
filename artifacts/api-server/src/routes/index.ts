@@ -11,6 +11,7 @@ import accountRouter from "./account";
 import brandIdentityRouter from "./brand-identity";
 import transcribeRouter from "./transcribe";
 import featurePrioritiesRouter from "./feature-priorities";
+import adminRouter from "./admin";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(accountRouter);
 router.use(brandIdentityRouter);
 router.use(transcribeRouter);
 router.use(featurePrioritiesRouter);
+router.use(adminRouter);
 
 export default router;

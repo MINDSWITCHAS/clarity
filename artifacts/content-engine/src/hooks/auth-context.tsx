@@ -13,12 +13,15 @@ export type UserTier = "trial" | "limited" | "locked" | "promo" | "pro";
 export type SubscriptionStatus = "pro_active" | "pro_past_due" | "pro_canceled";
 export type SubscriptionPlan = "monthly" | "annual";
 
+export type UserRole = "admin" | "user";
+
 export interface AuthUser {
   id: number;
   email: string;
   createdAt?: string;
   generationsUsed: number;
   tier: UserTier;
+  role: UserRole;
   promoDiscount: number;
   promoUnlocked: boolean;
   promoCode: string | null;

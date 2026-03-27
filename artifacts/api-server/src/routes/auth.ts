@@ -379,6 +379,7 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
       createdAt: user.createdAt.toISOString(),
       generationsUsed,
       tier,
+      role: user.role ?? "user",
       promoDiscount: user.promoDiscount ?? 0,
       promoUnlocked: user.promoUnlocked ?? false,
       promoCode: user.promoCode ?? null,

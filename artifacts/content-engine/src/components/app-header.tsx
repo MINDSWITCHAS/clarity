@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Zap, User, CreditCard, Shield, LogOut, ChevronDown, Menu } from "lucide-react";
+import { Zap, User, CreditCard, Shield, LogOut, ChevronDown, Menu, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
 import {
@@ -103,6 +103,12 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
                     <span className="text-[11px] text-muted-foreground capitalize">{tierLabel}</span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
+                  {user.role === "admin" && (
+                    <DropdownMenuItem onClick={() => navigate("/admin-dashboard")}>
+                      <LayoutDashboard className="text-purple-600" />
+                      Admin Dashboard
+                    </DropdownMenuItem>
+                  )}
                   <DropdownMenuItem onClick={() => setProfileOpen(true)}>
                     <User className="text-muted-foreground" />
                     {s.myAccount}

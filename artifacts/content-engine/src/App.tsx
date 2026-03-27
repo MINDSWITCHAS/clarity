@@ -11,6 +11,7 @@ import { FeaturePriorityProvider } from "@/components/feature-priority-modal";
 import Home from "@/pages/home";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
+import AdminDashboard from "@/pages/admin-dashboard";
 import NotFound from "@/pages/not-found";
 
 const queryClient = new QueryClient({
@@ -149,6 +150,14 @@ function AppRoutes() {
 
   if (!user) {
     return <Redirect to="/auth" />;
+  }
+
+  const isAdminRoute = location === "/admin-dashboard";
+  if (isAdminRoute) {
+    if (user?.role !== "admin") {
+      return <Redirect to="/app" />;
+    }
+    return <AdminDashboard />;
   }
 
   return (

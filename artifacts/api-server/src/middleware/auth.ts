@@ -1,5 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
+import { eq } from "drizzle-orm";
+import { db, usersTable } from "@workspace/db";
 
 const JWT_SECRET = process.env.JWT_SECRET ?? "dev-secret-content-engine-change-in-production";
 
@@ -29,6 +31,25 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
   } catch {
     res.status(401).json({ error: "Invalid or expired session" });
   }
+}
+
+export function requireAdmin(req: Request, res: Response, next: NextFunction): void {
+  requireAuth(req, res, async () => {
+    try {
+      const [user] = await db
+        .select({ role: usersTable.role })
+        .from(usersTable)
+        .where(eq(usersTable.id, req.user!.id));
+
+      if (!user || user.role !== "admin") {
+        res.status(403).json({ error: "Access denied" });
+        return;
+      }
+      next();
+    } catch {
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
 }
 
 export function makeToken(user: AuthUser): string {

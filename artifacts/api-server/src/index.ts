@@ -1,4 +1,5 @@
 import app from "./app";
+import { seedAdmin } from "./seed-admin";
 
 const rawPort = process.env["PORT"];
 
@@ -14,8 +15,9 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-app.listen(port, () => {
+app.listen(port, async () => {
   console.log(`Server listening on port ${port}`);
+  await seedAdmin();
 
   const stripeKey = process.env.STRIPE_SECRET_KEY ?? "";
   const stripePrefix = stripeKey.slice(0, 12);

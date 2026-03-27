@@ -77,11 +77,19 @@ A brand content generation tool. Lives at `/` (root preview path).
 
 **Authentication:**
 - JWT stored in httpOnly cookie (`token`), 30-day expiry
-- Auth middleware: `artifacts/api-server/src/middleware/auth.ts` (requireAuth, makeToken)
+- Auth middleware: `artifacts/api-server/src/middleware/auth.ts` (requireAuth, requireAdmin, makeToken)
 - Auth routes: `POST /api/auth/signup`, `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`
 - Frontend: `AuthProvider` in `src/hooks/use-auth.tsx`; login/signup page at `src/pages/auth-page.tsx`
 - All data routes (projects, files, generations, content/generate) require auth and are user-scoped
 - `JWT_SECRET` is stored as an env var
+
+**Roles & Admin Dashboard:**
+- User roles: `admin`, `user` (default). Column: `users.role` (text, default `user`)
+- Seeded admin: `admin@clarity.com` / `Pass@123` (created on server startup via `seed-admin.ts`)
+- Admin API: `GET /api/admin/users` (list all users), `PATCH /api/admin/users/:id/role` (change role)
+- Admin routes protected by `requireAdmin` middleware (checks role in DB, returns 403 for non-admins)
+- Frontend: `/admin-dashboard` route guarded — non-admin users redirected to `/app`
+- Admin link visible in header dropdown only for users with `role === 'admin'`
 
 **Trial / Billing tiers:**
 - `trial` — 0-4 full generations (full access, copy, export)
