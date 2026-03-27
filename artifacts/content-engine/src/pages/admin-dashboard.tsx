@@ -81,11 +81,13 @@ function Switch({
   onChange,
   disabled,
   loading,
+  label,
 }: {
   checked: boolean;
   onChange: () => void;
   disabled?: boolean;
   loading?: boolean;
+  label?: string;
 }) {
   return (
     <button
@@ -94,19 +96,30 @@ function Switch({
       aria-checked={checked}
       onClick={onChange}
       disabled={disabled || loading}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${
-        checked ? "bg-green-500" : "bg-gray-300"
-      }`}
+      className="inline-flex items-center gap-2 group disabled:cursor-not-allowed disabled:opacity-50"
     >
       <span
-        className={`pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out ${
-          checked ? "translate-x-5" : "translate-x-0"
+        className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full transition-colors duration-200 ease-in-out focus-visible:outline-none ${
+          checked
+            ? "bg-green-400 group-hover:bg-green-500"
+            : "bg-gray-300 border border-gray-300 group-hover:bg-gray-400"
         }`}
       >
-        {loading && (
-          <Loader2 className="w-3 h-3 animate-spin text-muted-foreground absolute top-1 left-1" />
-        )}
+        <span
+          className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-sm ring-0 transition-transform duration-200 ease-in-out mt-0.5 ${
+            checked ? "translate-x-[22px] ml-px" : "translate-x-0.5"
+          }`}
+        >
+          {loading && (
+            <Loader2 className="w-2.5 h-2.5 animate-spin text-muted-foreground absolute top-[3px] left-[3px]" />
+          )}
+        </span>
       </span>
+      {label && (
+        <span className="text-xs font-medium text-muted-foreground whitespace-nowrap">
+          {label}
+        </span>
+      )}
     </button>
   );
 }
@@ -363,42 +376,49 @@ export default function AdminDashboard() {
     );
   }
 
+  const totalUsers = stats ? stats.freeUsers + stats.proUsers : 0;
+  const conversionPct = totalUsers > 0 ? Math.round((stats!.proUsers / totalUsers) * 100) : 0;
+
   const statCards = [
     {
       icon: Activity,
-      iconBg: "bg-green-100",
+      iconBg: "bg-green-50",
       iconColor: "text-green-600",
-      label: isDA ? "Aktive (7d)" : "Active (7d)",
+      label: isDA ? "Aktive brugere (7d)" : "Active Users (7d)",
       value: stats?.activeUsers7d ?? "—",
+      context: stats ? (isDA ? `${totalUsers} i alt` : `${totalUsers} total`) : "",
     },
     {
       icon: UserPlus,
-      iconBg: "bg-blue-100",
+      iconBg: "bg-blue-50",
       iconColor: "text-blue-600",
       label: isDA ? "Nye brugere" : "New Users",
       value: stats ? `${stats.newUsers7d} / ${stats.newUsers30d}` : "—",
-      sub: "7d / 30d",
+      context: "7d / 30d",
     },
     {
       icon: Zap,
-      iconBg: "bg-purple-100",
+      iconBg: "bg-purple-50",
       iconColor: "text-purple-600",
       label: isDA ? "Genereringer" : "Generations",
       value: stats?.generationsThisMonth ?? "—",
+      context: isDA ? "denne måned" : "this month",
     },
     {
       icon: BarChart3,
-      iconBg: "bg-amber-100",
+      iconBg: "bg-amber-50",
       iconColor: "text-amber-600",
-      label: isDA ? "Gratis / Pro" : "Free / Pro",
+      label: isDA ? "Brugeropdeling" : "Users Split",
       value: stats ? `${stats.freeUsers} / ${stats.proUsers}` : "—",
+      context: stats ? `${conversionPct}% ${isDA ? "konvertering" : "conversion"}` : "",
     },
     {
       icon: CreditCard,
-      iconBg: "bg-emerald-100",
+      iconBg: "bg-emerald-50",
       iconColor: "text-emerald-600",
       label: isDA ? "Abonnementer" : "Subscriptions",
       value: stats?.activeSubscriptions ?? "—",
+      context: isDA ? "aktive betalende" : "active paid",
     },
   ];
 
@@ -433,28 +453,35 @@ export default function AdminDashboard() {
             {statCards.map((card, i) => (
               <div
                 key={i}
-                className="rounded-xl border border-border bg-card p-4 flex flex-col"
+                className="rounded-xl border border-border bg-card p-4 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col"
               >
-                <div className={`w-9 h-9 rounded-xl ${card.iconBg} flex items-center justify-center mb-3`}>
-                  <card.icon className={`w-[18px] h-[18px] ${card.iconColor}`} />
+                <div className="flex items-center gap-2 mb-3">
+                  <div className={`w-8 h-8 rounded-lg ${card.iconBg} flex items-center justify-center shrink-0`}>
+                    <card.icon className={`w-4 h-4 ${card.iconColor}`} />
+                  </div>
+                  <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide leading-tight">
+                    {card.label}
+                  </span>
                 </div>
                 {statsLoading ? (
                   <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
                 ) : (
                   <>
                     <p className="text-2xl font-bold text-foreground tabular-nums leading-none">{card.value}</p>
-                    <p className="text-xs text-muted-foreground mt-1.5">{card.label}{card.sub ? ` (${card.sub})` : ""}</p>
+                    {card.context && (
+                      <p className="text-[11px] text-muted-foreground mt-1.5">{card.context}</p>
+                    )}
                   </>
                 )}
               </div>
             ))}
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-4 mb-6">
+          <div className="rounded-xl border border-border bg-card p-4 shadow-sm mb-6">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
-                  <Settings className="w-[18px] h-[18px] text-amber-600" />
+                <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center shrink-0">
+                  <Settings className="w-4 h-4 text-amber-600" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-foreground">
@@ -462,8 +489,8 @@ export default function AdminDashboard() {
                   </p>
                   <p className="text-xs text-muted-foreground truncate">
                     {limitsEnabled
-                      ? isDA ? "Aktive" : "Active"
-                      : isDA ? "Deaktiveret" : "Disabled"}
+                      ? isDA ? "Aktive — gratis brugere har begrænsede genereringer" : "Active — free users have limited generations"
+                      : isDA ? "Deaktiveret — alle brugere kan generere ubegrænset" : "Disabled — all users can generate unlimited"}
                   </p>
                 </div>
               </div>
@@ -471,6 +498,9 @@ export default function AdminDashboard() {
                 checked={limitsEnabled}
                 onChange={handleToggleLimits}
                 loading={limitsLoading}
+                label={limitsEnabled
+                  ? isDA ? "Aktiv" : "Enabled"
+                  : isDA ? "Deaktiveret" : "Disabled"}
               />
             </div>
           </div>
@@ -487,7 +517,7 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          <div className="rounded-xl border border-border bg-card overflow-hidden">
+          <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
             <div className="p-4 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <h2 className="text-sm font-semibold text-foreground">
                 {isDA ? "Alle brugere" : "All Users"} ({filtered.length})
@@ -618,17 +648,20 @@ export default function AdminDashboard() {
                         ) : actionLoading === u.id ? (
                           <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
                         ) : (
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-3">
                             <Switch
                               checked={u.active}
                               onChange={() => handleToggleActive(u.id)}
+                              label={u.active
+                                ? isDA ? "Aktiv" : "Enabled"
+                                : isDA ? "Deaktiveret" : "Disabled"}
                             />
                             <button
                               onClick={() => setDeleteConfirm(u)}
-                              title={isDA ? "Slet bruger" : "Delete user"}
-                              className="p-1.5 rounded-md hover:bg-red-50 transition-colors min-w-[32px] min-h-[32px] flex items-center justify-center"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-red-600 bg-red-50 border border-red-200 hover:bg-red-100 transition-colors"
                             >
-                              <Trash2 className="w-4 h-4 text-red-500" />
+                              <Trash2 className="w-3.5 h-3.5" />
+                              {isDA ? "Slet" : "Delete"}
                             </button>
                           </div>
                         )}
