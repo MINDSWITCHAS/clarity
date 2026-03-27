@@ -213,8 +213,11 @@ router.get("/admin/feedback", requireAdmin, async (req, res): Promise<void> => {
     if (channel && channel !== "all") {
       conditions.push(eq(featurePrioritiesTable.triggeredFrom, channel));
     }
+    if (search) {
+      conditions.push(like(usersTable.email, `%${search.toLowerCase()}%`));
+    }
 
-    const rows = await db
+    const results = await db
       .select({
         id: featurePrioritiesTable.id,
         userId: featurePrioritiesTable.userId,
@@ -233,12 +236,6 @@ router.get("/admin/feedback", requireAdmin, async (req, res): Promise<void> => {
       .innerJoin(usersTable, eq(featurePrioritiesTable.userId, usersTable.id))
       .where(conditions.length > 0 ? and(...conditions) : undefined)
       .orderBy(desc(featurePrioritiesTable.createdAt));
-
-    let results = rows;
-    if (search) {
-      const q = search.toLowerCase();
-      results = rows.filter((r) => r.userEmail.toLowerCase().includes(q));
-    }
 
     res.json({
       feedback: results.map((r) => ({
