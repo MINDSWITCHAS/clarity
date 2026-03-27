@@ -4,7 +4,7 @@ import { usersTable } from "./users";
 export const featurePrioritiesTable = pgTable("feature_priorities", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
-  rankings: jsonb("rankings").$type<Record<string, number>>(),
+  rankings: jsonb("rankings").$type<Record<string, string | number>>(),
   priority1Feature: text("priority_1_feature"),
   priority2Feature: text("priority_2_feature"),
   priority3Feature: text("priority_3_feature"),

@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { X, CheckCircle2 } from "lucide-react";
+import { X, CheckCircle2, Loader2, Send } from "lucide-react";
 import { useI18n } from "@/i18n/use-i18n";
 import { cn } from "@/lib/utils";
 
@@ -21,7 +21,11 @@ const EMPTY_RANKINGS: Rankings = {
   icon_image: null,
 };
 
-// ─── Context ─────────────────────────────────────────────────────────────────
+const RANK_TO_PRIORITY: Record<number, string> = { 1: "low", 2: "medium", 3: "high" };
+const PRIORITY_TO_RANK: Record<string, number> = { low: 1, medium: 2, high: 3 };
+
+const KNOWN_CHANNELS = ["x", "instagram", "facebook", "vip", "newsletter"] as const;
+type ChannelId = (typeof KNOWN_CHANNELS)[number];
 
 interface FeaturePriorityContextValue {
   open: (triggeredFrom?: string) => void;
@@ -34,8 +38,6 @@ const FeaturePriorityContext = createContext<FeaturePriorityContextValue>({
 export function useFeaturePriority() {
   return useContext(FeaturePriorityContext);
 }
-
-// ─── Provider ─────────────────────────────────────────────────────────────────
 
 export function FeaturePriorityProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -58,8 +60,6 @@ export function FeaturePriorityProvider({ children }: { children: React.ReactNod
   );
 }
 
-// ─── Modal ───────────────────────────────────────────────────────────────────
-
 function FeaturePriorityModal({
   open,
   onClose,
@@ -77,15 +77,19 @@ function FeaturePriorityModal({
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const customTextRef = useRef(customText);
-  customTextRef.current = customText;
   const triggeredFromRef = useRef(triggeredFrom);
   triggeredFromRef.current = triggeredFrom;
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const allRanked = FEATURE_IDS.every((id) => rankings[id] !== null);
+  const anyRanked = FEATURE_IDS.some((id) => rankings[id] !== null);
 
-  // Load existing priorities when modal opens
+  const isKnownChannel = triggeredFrom && KNOWN_CHANNELS.includes(triggeredFrom as ChannelId);
+  const channelName = isKnownChannel
+    ? (fp.channelNames as Record<string, string>)[triggeredFrom!] ?? triggeredFrom
+    : undefined;
+  const channelSubtitle = isKnownChannel
+    ? (fp.channelSubtitles as Record<string, string>)[triggeredFrom!]
+    : undefined;
+
   useEffect(() => {
     if (!open) return;
     setLoaded(false);
@@ -98,78 +102,66 @@ function FeaturePriorityModal({
       .then((data) => {
         if (data && (data.priority1 || data.priority2 || data.priority3)) {
           const r: Rankings = { ...EMPTY_RANKINGS };
-          if (data.priority1 && FEATURE_IDS.includes(data.priority1 as FeatureId))
-            r[data.priority1 as FeatureId] = 1;
-          if (data.priority2 && FEATURE_IDS.includes(data.priority2 as FeatureId))
-            r[data.priority2 as FeatureId] = 2;
-          if (data.priority3 && FEATURE_IDS.includes(data.priority3 as FeatureId))
-            r[data.priority3 as FeatureId] = 3;
+          const p1 = data.priority1 as string | undefined;
+          const p2 = data.priority2 as string | undefined;
+          const p3 = data.priority3 as string | undefined;
+          if (p1 && FEATURE_IDS.includes(p1 as FeatureId))
+            r[p1 as FeatureId] = 1;
+          if (p2 && FEATURE_IDS.includes(p2 as FeatureId))
+            r[p2 as FeatureId] = 2;
+          if (p3 && FEATURE_IDS.includes(p3 as FeatureId))
+            r[p3 as FeatureId] = 3;
           setRankings(r);
           setCustomText(data.customText ?? "");
-          setSaved(true);
         }
         setLoaded(true);
       })
       .catch(() => setLoaded(true));
   }, [open]);
 
-  const save = useCallback(
-    async (rankingsSnapshot: Rankings, customTextSnapshot: string) => {
-      const p1 = FEATURE_IDS.find((id) => rankingsSnapshot[id] === 1);
-      const p2 = FEATURE_IDS.find((id) => rankingsSnapshot[id] === 2);
-      const p3 = FEATURE_IDS.find((id) => rankingsSnapshot[id] === 3);
-      if (!p1 || !p2 || !p3) return;
+  const handleSubmit = async () => {
+    if (!anyRanked || saving) return;
 
-      setSaving(true);
-      try {
-        await fetch("/api/feature-priorities", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-          body: JSON.stringify({
-            priority1: p1,
-            priority2: p2,
-            priority3: p3,
-            customText: customTextSnapshot || undefined,
-            triggeredFrom: triggeredFromRef.current,
-          }),
-        });
-        setSaved(true);
-        setTimeout(() => onClose(), 2200);
-      } catch {
-        // silent — best-effort
-      } finally {
-        setSaving(false);
+    const p1 = FEATURE_IDS.find((id) => rankings[id] === 1);
+    const p2 = FEATURE_IDS.find((id) => rankings[id] === 2);
+    const p3 = FEATURE_IDS.find((id) => rankings[id] === 3);
+
+    const rankingsMap: Record<string, string> = {};
+    for (const fid of FEATURE_IDS) {
+      if (rankings[fid] !== null) {
+        rankingsMap[fid] = RANK_TO_PRIORITY[rankings[fid]!];
       }
-    },
-    [onClose]
-  );
+    }
 
-  // Auto-save when all 3 ranked
-  useEffect(() => {
-    if (!loaded || saving || saved) return;
-    if (!allRanked) return;
-    save(rankings, customTextRef.current);
-  }, [rankings, allRanked, loaded, saving, saved, save]);
-
-  // Debounce-save custom text changes when already fully ranked
-  const handleCustomTextChange = (val: string) => {
-    setCustomText(val);
-    if (!allRanked || saving) return;
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      setSaved(false);
-    }, 10);
+    setSaving(true);
+    try {
+      await fetch("/api/feature-priorities", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          priority1: p1 || undefined,
+          priority2: p2 || undefined,
+          priority3: p3 || undefined,
+          rankings: rankingsMap,
+          customText: customText || undefined,
+          triggeredFrom: triggeredFromRef.current,
+        }),
+      });
+      setSaved(true);
+      setTimeout(() => onClose(), 2200);
+    } catch {
+    } finally {
+      setSaving(false);
+    }
   };
 
   const assignRank = (featureId: FeatureId, rank: number) => {
     setRankings((prev) => {
       const next = { ...prev };
-      // Remove this rank from any other feature
       for (const fid of FEATURE_IDS) {
         if (next[fid] === rank) next[fid] = null;
       }
-      // Toggle: clicking same rank on same feature clears it
       if (prev[featureId] === rank) {
         next[featureId] = null;
       } else {
@@ -191,17 +183,20 @@ function FeaturePriorityModal({
     }, 300);
   };
 
+  const priorityLabels = fp.priorityLabels as Record<string, string>;
+
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose(); }}>
       <DialogContent className="max-w-[500px] w-full p-0 overflow-hidden bg-card border border-border/60 shadow-2xl rounded-2xl gap-0 [&>button:last-child]:hidden">
-        {/* Header */}
         <div className="px-6 pt-5 pb-4 border-b border-border/40 flex items-start justify-between gap-4">
           <div>
             <DialogTitle className="text-[15px] font-bold text-foreground leading-tight">
-              {fp.title}
+              {channelName
+                ? `${fp.titleChannel} ${channelName}`
+                : fp.title}
             </DialogTitle>
             <p className="text-[13px] text-muted-foreground mt-1 leading-snug">
-              {fp.subtitle}
+              {channelSubtitle ?? fp.subtitle}
             </p>
           </div>
           <button
@@ -213,7 +208,6 @@ function FeaturePriorityModal({
           </button>
         </div>
 
-        {/* Body */}
         <div className="px-6 py-5 space-y-4">
           {saved && !saving ? (
             <div className="flex flex-col items-center justify-center gap-3 py-6 text-center">
@@ -228,7 +222,12 @@ function FeaturePriorityModal({
                 {fp.instruction}
               </p>
 
-              {/* Feature cards */}
+              <div className="flex items-center justify-end gap-3 text-[10px] text-muted-foreground/60 uppercase tracking-wider font-medium pr-1">
+                <span>{priorityLabels.low}</span>
+                <span>{priorityLabels.medium}</span>
+                <span>{priorityLabels.high}</span>
+              </div>
+
               <div className="space-y-2.5">
                 {FEATURE_IDS.map((id) => {
                   const currentRank = rankings[id];
@@ -251,7 +250,6 @@ function FeaturePriorityModal({
                         {fp.features[id]}
                       </span>
 
-                      {/* Rank buttons */}
                       <div className="flex items-center gap-1.5 shrink-0">
                         {[1, 2, 3].map((rank) => {
                           const isActive = currentRank === rank;
@@ -263,6 +261,7 @@ function FeaturePriorityModal({
                               key={rank}
                               type="button"
                               onClick={() => assignRank(id, rank)}
+                              title={RANK_TO_PRIORITY[rank] ? priorityLabels[RANK_TO_PRIORITY[rank]] : ""}
                               className={cn(
                                 "w-8 h-8 rounded-full text-[12px] font-bold transition-all duration-150 border",
                                 isActive
@@ -282,22 +281,20 @@ function FeaturePriorityModal({
                 })}
               </div>
 
-              {/* Custom text */}
               <div className="pt-1 space-y-1.5">
                 <label className="text-[12px] font-medium text-muted-foreground">
                   {fp.customLabel}
                 </label>
                 <textarea
                   value={customText}
-                  onChange={(e) => handleCustomTextChange(e.target.value)}
+                  onChange={(e) => setCustomText(e.target.value)}
                   placeholder={fp.customPlaceholder}
                   rows={2}
                   className="w-full resize-none rounded-lg border border-border/50 bg-background px-3 py-2 text-[13px] text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-brand/40 transition"
                 />
               </div>
 
-              {/* Progress indicator */}
-              <div className="flex items-center justify-between pt-0.5">
+              <div className="flex items-center justify-between pt-1">
                 <div className="flex gap-1">
                   {FEATURE_IDS.map((id) => (
                     <div
@@ -309,17 +306,36 @@ function FeaturePriorityModal({
                     />
                   ))}
                 </div>
-                {saving && (
-                  <span className="text-[11px] text-muted-foreground animate-pulse">
-                    {fp.saving}
-                  </span>
-                )}
-                {!saving && !allRanked && (
+                {!anyRanked && (
                   <span className="text-[11px] text-muted-foreground/50">
                     {FEATURE_IDS.filter((id) => rankings[id] !== null).length}/3
                   </span>
                 )}
               </div>
+
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={!anyRanked || saving}
+                className={cn(
+                  "w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-semibold transition-all duration-150",
+                  anyRanked && !saving
+                    ? "bg-brand text-white hover:bg-brand/90 shadow-sm"
+                    : "bg-muted text-muted-foreground/40 cursor-not-allowed"
+                )}
+              >
+                {saving ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    {fp.saving}
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" />
+                    {fp.submit}
+                  </>
+                )}
+              </button>
             </>
           )}
         </div>

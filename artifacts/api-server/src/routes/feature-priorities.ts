@@ -7,12 +7,22 @@ const router: IRouter = Router();
 
 router.post("/feature-priorities", requireAuth, async (req, res) => {
   try {
-    const { priority1, priority2, priority3, customText, triggeredFrom } = req.body as {
+    const { priority1, priority2, priority3, rankings, customText, triggeredFrom } = req.body as {
       priority1?: string;
       priority2?: string;
       priority3?: string;
+      rankings?: Record<string, string>;
       customText?: string;
       triggeredFrom?: string;
+    };
+
+    const data = {
+      priority1Feature: priority1 ?? null,
+      priority2Feature: priority2 ?? null,
+      priority3Feature: priority3 ?? null,
+      rankings: rankings ?? null,
+      customFeatureText: customText || null,
+      triggeredFrom: triggeredFrom ?? null,
     };
 
     const existing = await db
@@ -24,23 +34,12 @@ router.post("/feature-priorities", requireAuth, async (req, res) => {
     if (existing.length > 0) {
       await db
         .update(featurePrioritiesTable)
-        .set({
-          priority1Feature: priority1 ?? null,
-          priority2Feature: priority2 ?? null,
-          priority3Feature: priority3 ?? null,
-          customFeatureText: customText || null,
-          triggeredFrom: triggeredFrom ?? null,
-          updatedAt: new Date(),
-        })
+        .set({ ...data, updatedAt: new Date() })
         .where(eq(featurePrioritiesTable.userId, req.user!.id));
     } else {
       await db.insert(featurePrioritiesTable).values({
         userId: req.user!.id,
-        priority1Feature: priority1 ?? null,
-        priority2Feature: priority2 ?? null,
-        priority3Feature: priority3 ?? null,
-        customFeatureText: customText || null,
-        triggeredFrom: triggeredFrom ?? null,
+        ...data,
       });
     }
 

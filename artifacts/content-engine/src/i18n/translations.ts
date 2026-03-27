@@ -1178,6 +1178,7 @@ export const translations = {
     },
     featurePriority: {
       title: "This feature is not available yet",
+      titleChannel: "Help us build",
       subtitle: "Help us decide what to build next by ranking your priorities.",
       instruction: "Assign priority 1, 2, and 3 across the three features below.",
       features: {
@@ -1185,11 +1186,31 @@ export const translations = {
         multi_channel: "Create content for multiple channels",
         icon_image: "Upload icon image",
       },
+      channelNames: {
+        x: "X (Twitter)",
+        instagram: "Instagram",
+        facebook: "Facebook",
+        vip: "VIP",
+        newsletter: "Newsletter",
+      },
+      channelSubtitles: {
+        x: "Tell us what features matter most for X integration.",
+        instagram: "Tell us what features matter most for Instagram integration.",
+        facebook: "Tell us what features matter most for Facebook integration.",
+        vip: "Tell us what features matter most for VIP features.",
+        newsletter: "Tell us what features matter most for Newsletter integration.",
+      },
+      priorityLabels: {
+        low: "Low",
+        medium: "Medium",
+        high: "High",
+      },
       rankLabel: "Priority",
       customLabel: "Anything else you'd like us to build?",
       customPlaceholder: "Your idea…",
+      submit: "Submit feedback",
       saving: "Saving…",
-      saved: "Saved — thank you!",
+      saved: "Thanks for your feedback!",
       alreadyVoted: "You've already submitted your priorities. You can update them.",
     },
     dashboard: {
@@ -2392,6 +2413,7 @@ export const translations = {
     },
     featurePriority: {
       title: "Denne funktion er ikke tilgængelig endnu",
+      titleChannel: "Hjælp os med at bygge",
       subtitle: "Hjælp os med at beslutte, hvad vi bygger næst, ved at rangere dine prioriteter.",
       instruction: "Tildel prioritet 1, 2 og 3 på tværs af de tre funktioner nedenfor.",
       features: {
@@ -2399,11 +2421,31 @@ export const translations = {
         multi_channel: "Opret indhold til flere kanaler",
         icon_image: "Tilføj ikonbillede",
       },
+      channelNames: {
+        x: "X (Twitter)",
+        instagram: "Instagram",
+        facebook: "Facebook",
+        vip: "VIP",
+        newsletter: "Nyhedsbrev",
+      },
+      channelSubtitles: {
+        x: "Fortæl os hvilke funktioner der er vigtigst for X-integration.",
+        instagram: "Fortæl os hvilke funktioner der er vigtigst for Instagram-integration.",
+        facebook: "Fortæl os hvilke funktioner der er vigtigst for Facebook-integration.",
+        vip: "Fortæl os hvilke funktioner der er vigtigst for VIP-funktioner.",
+        newsletter: "Fortæl os hvilke funktioner der er vigtigst for nyhedsbrev-integration.",
+      },
+      priorityLabels: {
+        low: "Lav",
+        medium: "Mellem",
+        high: "Høj",
+      },
       rankLabel: "Prioritet",
       customLabel: "Er der andet du ønsker, vi bygger?",
       customPlaceholder: "Din idé…",
+      submit: "Indsend feedback",
       saving: "Gemmer…",
-      saved: "Gemt — tak!",
+      saved: "Tak for din feedback!",
       alreadyVoted: "Du har allerede indsendt dine prioriteter. Du kan opdatere dem.",
     },
     dashboard: {
