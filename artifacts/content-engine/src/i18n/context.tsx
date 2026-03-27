@@ -11,12 +11,23 @@ export const I18nContext = createContext<I18nContextValue | null>(null);
 
 const LS_KEY = "ce-ui-lang";
 
+function detectBrowserLocale(): Locale {
+  try {
+    const langs = navigator.languages ?? [navigator.language];
+    for (const lang of langs) {
+      const code = lang.toLowerCase().split("-")[0];
+      if (code === "da") return "da";
+    }
+  } catch {}
+  return "en";
+}
+
 function getInitialLocale(): Locale {
   try {
     const stored = localStorage.getItem(LS_KEY);
     if (stored === "en" || stored === "da") return stored;
   } catch {}
-  return "da";
+  return detectBrowserLocale();
 }
 
 export function I18nProvider({ children }: { children: ReactNode }) {

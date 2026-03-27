@@ -15,6 +15,7 @@ import { ProfilePanel } from "./profile-panel";
 import { BillingPanel } from "./billing-panel";
 import { PrivacyPanel } from "./privacy-panel";
 import { HelpDialog } from "./help-dialog";
+import { LanguageDropdown } from "./language-dropdown";
 
 interface AppHeaderProps {
   billingOpenExternal?: boolean;
@@ -27,7 +28,7 @@ interface AppHeaderProps {
 
 export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, onMobileMenuToggle, activeProjectName, onShowHistory, historyActive }: AppHeaderProps = {}) {
   const { user, logout, refreshUsage } = useAuth();
-  const { t, locale, setLocale } = useI18n();
+  const { t } = useI18n();
   const [location, navigate] = useLocation();
   const d = t.dashboard;
   const s = t.sidebar;
@@ -39,8 +40,6 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
 
   const billingOpen = billingOpenExternal ?? billingOpenInternal;
   const setBillingOpen = onBillingOpenExternalChange ?? setBillingOpenInternal;
-
-  const toggleLanguage = () => setLocale(locale === "da" ? "en" : "da");
 
   const tier = user?.tier ?? "trial";
   const tierLabel =
@@ -102,12 +101,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
               <HelpCircle className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{s.howToUse}</span>
             </button>
-            <button
-              onClick={toggleLanguage}
-              className="rounded-lg border border-border/50 px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              {locale === "da" ? "EN" : "DA"}
-            </button>
+            <LanguageDropdown />
             {user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
