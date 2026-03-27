@@ -183,7 +183,6 @@ function FeaturePriorityModal({
       setRankings({ ...EMPTY_RANKINGS });
       setCustomText("");
       setSaved(false);
-      setLoaded(false);
     }, 300);
   };
 
