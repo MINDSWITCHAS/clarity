@@ -96,13 +96,15 @@ function FeaturePriorityModal({
     setCustomText("");
     setLoading(true);
 
+    const controller = new AbortController();
     const params = new URLSearchParams();
     if (triggeredFrom) params.set("channel", triggeredFrom);
     const url = `/api/feature-priorities/mine${params.toString() ? `?${params}` : ""}`;
 
-    fetch(url, { credentials: "include" })
+    fetch(url, { credentials: "include", signal: controller.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((resp) => {
+        if (controller.signal.aborted) return;
         if (!resp || !resp.data) {
           setLoading(false);
           return;
@@ -138,9 +140,11 @@ function FeaturePriorityModal({
         setAlreadySubmitted(wasSubmitted);
         setLoading(false);
       })
-      .catch(() => {
-        setLoading(false);
+      .catch((err) => {
+        if (err?.name !== "AbortError") setLoading(false);
       });
+
+    return () => controller.abort();
   }, [open, triggeredFrom]);
 
   const handleSubmit = async () => {
