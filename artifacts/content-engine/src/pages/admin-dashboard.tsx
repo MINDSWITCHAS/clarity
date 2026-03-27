@@ -649,19 +649,18 @@ export default function AdminDashboard() {
                           <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
                         ) : (
                           <div className="flex items-center gap-3">
-                            <Switch
-                              checked={u.active}
-                              onChange={() => handleToggleActive(u.id)}
-                              label={u.active
-                                ? isDA ? "Aktiv" : "Enabled"
-                                : isDA ? "Deaktiveret" : "Disabled"}
-                            />
+                            <div title={isDA ? "Aktiver / Deaktiver bruger" : "Enable / Disable user"}>
+                              <Switch
+                                checked={u.active}
+                                onChange={() => handleToggleActive(u.id)}
+                              />
+                            </div>
                             <button
                               onClick={() => setDeleteConfirm(u)}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-red-600 bg-red-50 border border-red-200 hover:bg-red-100 transition-colors"
+                              title={isDA ? "Slet bruger" : "Delete user"}
+                              className="w-7 h-7 rounded-full flex items-center justify-center text-red-500 bg-red-50 hover:bg-red-100 hover:text-red-600 transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
-                              {isDA ? "Slet" : "Delete"}
                             </button>
                           </div>
                         )}
