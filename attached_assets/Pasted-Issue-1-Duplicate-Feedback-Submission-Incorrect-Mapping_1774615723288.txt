@@ -1,0 +1,78 @@
+Issue 1: Duplicate Feedback Submission + Incorrect Mapping
+
+Problem:
+- Users can submit feedback multiple times for the same social media.
+- After submitting feedback for a specific platform, users should NOT be allowed to submit again for that same platform.
+- Currently:
+  - User can resubmit feedback for the same channel.
+  - Previously submitted feedback is incorrectly shown across other social media popups.
+  - Feedback is not isolated per channel.
+
+Fix:
+- Restrict feedback submission:
+  - Allow only ONE feedback submission per user per social media channel.
+  - Each user can submit feedback **one time per social media platform** (e.g., one for X, one for Instagram, etc.).
+- On clicking the same channel again:
+  - Disable editing/submission.
+- Ensure proper data mapping:
+  - Feedback must be stored with:
+    - userId
+    - channel (e.g., X, Instagram)
+    - priorities
+    - message
+  - While fetching, filter by BOTH userId + channel.
+- Ensure:
+  - Feedback for one channel is NOT shown in other channel popups.
+
+Goal:
+- Prevent duplicate feedback per platform
+- Allow one feedback per user per social media channel
+- Ensure proper isolation and accurate data display
+
+--
+
+Issue 2: Incorrect Data Display in Admin Dashboard
+
+Problem:
+- Even after updating feature text per social media, admin dashboard still shows static/default labels:
+  - “#1 LinkedIn Profile”
+  - “#2 Icon & Image”
+  - “#3 Multi-Channel”
+- Full user feedback message is not fully visible on the /feedback page.
+
+Fix:
+- Store actual feature labels dynamically based on selected channel.
+- Update admin dashboard to display:
+  - Channel-specific feature names (not hardcoded defaults).
+- Ensure full feedback message is shown:
+  - Remove truncation OR
+  - Add expandable view (“View more” / modal).
+- Validate backend response includes complete message text.
+
+---
+
+Issue 3: Improve /feedback Page UI
+
+Problem:
+- The /feedback page UI is not visually appealing and does not match the quality of /admin-dashboard.
+
+Fix:
+- Redesign /feedback page similar to admin dashboard table UI:
+  - Clean table layout
+  - Proper spacing and alignment
+  - Consistent typography
+- Add:
+  - Columns: User, Channel, Priorities, Message, Date
+  - Search and filter (by channel/user)
+  - Pagination (if needed)
+- Improve readability:
+  - Wrap long text properly
+  - Add hover states
+  - Optional: modal for full message view
+- Maintain consistent design system with admin dashboard.
+
+Goal:
+- Prevent duplicate feedback per channel
+- Ensure correct data isolation and mapping
+- Improve admin visibility with accurate and complete data
+- Deliver a clean, modern UI consistent with the rest of the dashboard
