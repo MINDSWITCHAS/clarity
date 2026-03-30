@@ -731,13 +731,13 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
   const handlePostTypeChange = async (genId: number, postType: string) => {
     setLocalPostTypes((prev) => ({ ...prev, [genId]: postType }));
     try {
-      await fetch(`/api/generations/${genId}`, {
+      const res = await fetch(`/api/generations/${genId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({ postType }),
       });
-      refetch();
+      if (res.ok) refetch();
     } catch {
       // silent — optimistic update already applied
     }
@@ -746,13 +746,13 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
   const handlePerformanceChange = async (genId: number, performanceSignal: string) => {
     setLocalPerformance((prev) => ({ ...prev, [genId]: performanceSignal }));
     try {
-      await fetch(`/api/generations/${genId}`, {
+      const res = await fetch(`/api/generations/${genId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({ performanceSignal }),
       });
-      refetch();
+      if (res.ok) refetch();
     } catch {
       // silent — optimistic update already applied
     }
