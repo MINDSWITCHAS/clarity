@@ -47,7 +47,7 @@ export function ExportButton({ items, projectName, language }: ExportButtonProps
         <Button
           variant="outline"
           size="sm"
-          className="shrink-0 gap-1.5 text-sm h-9 rounded-xl font-semibold border-2 hover:shadow-sm transition-all"
+          className="shrink-0 gap-1.5 text-sm h-8"
           disabled={isExporting}
         >
           {done ? (
@@ -58,10 +58,10 @@ export function ExportButton({ items, projectName, language }: ExportButtonProps
           {done ? "Downloaded!" : "Export"}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56 rounded-xl p-1.5">
+      <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuItem
           onClick={handleTxt}
-          className="gap-3 cursor-pointer rounded-lg px-3 py-2.5"
+          className="gap-2.5 cursor-pointer"
         >
           <FileText className="w-4 h-4 text-muted-foreground shrink-0" />
           <div>
@@ -73,7 +73,7 @@ export function ExportButton({ items, projectName, language }: ExportButtonProps
         <DropdownMenuItem
           onClick={handleDocx}
           disabled={isExporting}
-          className="gap-3 cursor-pointer rounded-lg px-3 py-2.5"
+          className="gap-2.5 cursor-pointer"
         >
           <FileDown className="w-4 h-4 text-muted-foreground shrink-0" />
           <div>
