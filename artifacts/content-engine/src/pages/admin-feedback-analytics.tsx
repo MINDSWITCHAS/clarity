@@ -467,7 +467,7 @@ export default function AdminFeedbackAnalytics() {
                       <Bar
                         dataKey="count"
                         radius={[6, 6, 0, 0]}
-                        barSize={20}
+                        barSize={36}
                         animationDuration={600}
                         animationEasing="ease-out"
                       >
@@ -516,9 +516,9 @@ export default function AdminFeedbackAnalytics() {
                             fontSize: "12px",
                             boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
                           }}
-                          formatter={(value: number) => [
-                            value,
-                            labels.reviews,
+                          formatter={(value: number, name: string) => [
+                            `${value} ${labels.reviews}`,
+                            name,
                           ]}
                         />
                       </PieChart>
