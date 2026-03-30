@@ -866,13 +866,14 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
             </p>
           </div>
 
-          {/* Results — scrollable */}
+          {/* Results — cards handle their own content scrolling */}
           <div className="flex-1 min-h-0 overflow-y-auto">
             <div className="p-6 max-w-5xl mx-auto w-full">
               <GroupedResults
                 items={selected.outputs as GeneratedContentItem[]}
                 language={selected.language}
                 onUpgrade={onUpgrade}
+                constrainHeight
               />
             </div>
           </div>
