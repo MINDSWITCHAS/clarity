@@ -51,7 +51,12 @@ const CHANNEL_LABELS: Record<string, { en: string; da: string }> = {
 
 const STATUS_VALUES = ["all", "new", "reviewed", "in_progress", "planned"] as const;
 
-const BRAND_BLUE = "#4F6EF7";
+const PLATFORM_COLORS: Record<string, string> = {
+  x: "#000000",
+  instagram: "#E1306C",
+  facebook: "#1877F2",
+  newsletter: "#6B7280",
+};
 const EMPTY_BAR = "#E5E3E0";
 
 
@@ -188,6 +193,7 @@ export default function AdminFeedbackAnalytics() {
       channel: CHANNEL_LABELS[ch]?.[isDA ? "da" : "en"] ?? ch,
       count: channelCounts[ch] || 0,
       hasData: (channelCounts[ch] || 0) > 0,
+      color: PLATFORM_COLORS[ch] ?? "#4F6EF7",
     }));
   }, [channelCounts, isDA]);
 
@@ -196,7 +202,7 @@ export default function AdminFeedbackAnalytics() {
       (ch) => ({
         name: CHANNEL_LABELS[ch]?.[isDA ? "da" : "en"] ?? ch,
         value: channelCounts[ch],
-        fill: BRAND_BLUE,
+        fill: PLATFORM_COLORS[ch] ?? "#4F6EF7",
       })
     );
   }, [channelCounts, isDA]);
@@ -461,13 +467,14 @@ export default function AdminFeedbackAnalytics() {
                       <Bar
                         dataKey="count"
                         radius={[6, 6, 0, 0]}
+                        barSize={20}
                         animationDuration={600}
                         animationEasing="ease-out"
                       >
                         {barData.map((entry, idx) => (
                           <Cell
                             key={idx}
-                            fill={entry.hasData ? BRAND_BLUE : EMPTY_BAR}
+                            fill={entry.hasData ? entry.color : EMPTY_BAR}
                           />
                         ))}
                       </Bar>
