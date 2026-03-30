@@ -986,7 +986,6 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
   const config = TYPE_CONFIG[item.type as keyof typeof TYPE_CONFIG] || TYPE_CONFIG.linkedin_post;
   const Icon = config.icon;
   const { text, hooks, brief } = parseContent(item.content);
-  const [hooksExpanded, setHooksExpanded] = useState(true);
   const [selectedHookIdx, setSelectedHookIdx] = useState<number | null>(null);
 
   // Sort hooks by post type performance score (descending); stable order preserved for ties
@@ -1069,57 +1068,27 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
         )}
       </div>
 
-      {/* Hook options */}
+      {/* Hook options — always visible */}
       {hooks && hooks.length > 0 && (
         <div className="border-b border-border/40">
-          <button
-            type="button"
-            onClick={() => setHooksExpanded((v) => !v)}
-            className="w-full flex items-center justify-between px-4 py-2.5 bg-upgrade-muted/30 hover:bg-upgrade-muted/50 transition-colors text-left"
-          >
-            <div className="flex items-center gap-2">
-              <Zap className="w-3.5 h-3.5 text-upgrade shrink-0" />
-              <span className="text-[11px] font-semibold text-upgrade/80">
-                {rc.hookOptions}
-              </span>
-              {selectedHookIdx !== null && hooks[selectedHookIdx]?.type && (
-                <span className="flex items-center gap-1 text-[10px] text-primary/70 bg-primary/8 border border-primary/15 rounded-full px-2 py-0.5 font-medium">
-                  {(() => {
-                    const SelIcon = POST_TYPE_ICONS[hooks[selectedHookIdx!].type];
-                    return SelIcon ? <SelIcon className="w-2.5 h-2.5 shrink-0" /> : null;
-                  })()}
-                  {rc.postTypeLabels[hooks[selectedHookIdx].type] ?? hooks[selectedHookIdx].type}
-                </span>
-              )}
-            </div>
-            {hooksExpanded
-              ? <ChevronUp className="w-3.5 h-3.5 text-upgrade/50" />
-              : <ChevronDown className="w-3.5 h-3.5 text-upgrade/50" />}
-          </button>
-          <AnimatePresence initial={false}>
-            {hooksExpanded && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.18 }}
-                className="overflow-hidden"
-              >
-                <div className="px-3 py-2 grid grid-cols-2 gap-1.5 bg-upgrade-muted/20">
-                  {(sortedHooks ?? []).slice(0, 4).map((hook, i) => (
-                    <HookRow
-                      key={`${hook.type}-${i}`}
-                      hook={hook}
-                      index={i}
-                      selected={selectedHookIdx === i}
-                      isRecommended={i === 0 && showTopRecommended}
-                      onSelect={() => setSelectedHookIdx(i === selectedHookIdx ? null : i)}
-                    />
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          <div className="flex items-center gap-2 px-4 pt-3 pb-1.5">
+            <Zap className="w-3.5 h-3.5 text-upgrade shrink-0" />
+            <span className="text-[11px] font-semibold text-upgrade/80">
+              {rc.hookOptions}
+            </span>
+          </div>
+          <div className="px-3 pb-3 grid grid-cols-2 gap-1.5">
+            {(sortedHooks ?? []).slice(0, 4).map((hook, i) => (
+              <HookRow
+                key={`${hook.type}-${i}`}
+                hook={hook}
+                index={i}
+                selected={selectedHookIdx === i}
+                isRecommended={i === 0 && showTopRecommended}
+                onSelect={() => setSelectedHookIdx(i === selectedHookIdx ? null : i)}
+              />
+            ))}
+          </div>
         </div>
       )}
 

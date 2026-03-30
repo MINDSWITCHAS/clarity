@@ -761,7 +761,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
   };
 
   return (
-    <div className={cn("flex flex-col bg-background", selected ? "min-h-full" : "h-full overflow-hidden")}>
+    <div className="flex flex-col bg-background">
       {/* Header */}
       <div className="shrink-0 border-b border-border/50 px-6 py-3.5 bg-card/60 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -813,11 +813,11 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
         /* ── Detail view ── */
         <div className="flex flex-col">
           {/* Detail header */}
-          <div className="shrink-0 border-b border-border/40 px-6 py-3.5 bg-card/50 flex items-center justify-between gap-4">
+          <div className="shrink-0 border-b border-border/40 px-6 py-4 bg-card/50 flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <p className="text-sm font-semibold">{selected.projectName}</p>
-              <div className="flex items-center gap-2 flex-wrap mt-0.5">
-                <p className="text-[11.5px] text-muted-foreground">
+              <p className="text-base font-semibold">{selected.projectName}</p>
+              <div className="flex items-center gap-2 flex-wrap mt-1">
+                <p className="text-xs text-muted-foreground">
                   {formatRelativeTime(selected.createdAt, rt, locale)}
                   {" · "}
                   {selected.language === "both"
@@ -855,29 +855,27 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
           />
 
           {/* Source text */}
-          <div className="shrink-0 px-6 py-3 border-b border-border/30 bg-muted/10">
+          <div className="shrink-0 px-6 py-4 border-b border-border/30 bg-muted/10">
             <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
               {t.history.sourceText}
             </p>
-            <p className="text-xs text-foreground/55 leading-relaxed line-clamp-2">
+            <p className="text-sm text-foreground/60 leading-relaxed line-clamp-3 max-w-prose">
               {selected.inputText}
             </p>
           </div>
 
           {/* Results */}
-          <div>
-            <div className="p-5 max-w-5xl mx-auto">
-              <GroupedResults
-                items={selected.outputs as GeneratedContentItem[]}
-                language={selected.language}
-                onUpgrade={onUpgrade}
-              />
-            </div>
+          <div className="p-6 max-w-5xl mx-auto w-full">
+            <GroupedResults
+              items={selected.outputs as GeneratedContentItem[]}
+              language={selected.language}
+              onUpgrade={onUpgrade}
+            />
           </div>
         </div>
       ) : (
         /* ── Card grid view ── */
-        <div className="flex-1 overflow-y-auto">
+        <div>
           {isLoading ? (
             <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               {[1, 2, 3, 4, 5, 6].map((i) => (

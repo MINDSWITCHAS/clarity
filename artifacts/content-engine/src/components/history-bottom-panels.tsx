@@ -366,7 +366,7 @@ export function HistoryBottomPanels({
   activeProject,
 }: PanelsProps) {
   return (
-    <div className="flex flex-col h-full overflow-y-auto p-5 space-y-4">
+    <div className="flex flex-col p-5 space-y-4">
       <DevelopmentPanel generationsHistory={generationsHistory} activeProject={activeProject} />
       <ReadinessPanel generationsHistory={generationsHistory} />
       <InsightsPanel generationsHistory={generationsHistory} />
