@@ -30,7 +30,7 @@ router.post("/translate", requireAuth, async (req, res) => {
       messages: [
         {
           role: "system",
-          content: `You are a professional translator. Translate the following text into ${lang}. Preserve the original meaning, tone, and style. Output ONLY the translated text — no explanations, no quotes, no formatting.`,
+          content: `You are a professional translator. Translate the following text into ${lang}. If the text is already in ${lang}, return it unchanged. Preserve the original meaning, tone, and style. Output ONLY the translated text — no explanations, no quotes, no formatting.`,
         },
         { role: "user", content: text.trim() },
       ],

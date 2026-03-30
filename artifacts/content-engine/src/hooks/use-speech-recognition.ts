@@ -20,7 +20,7 @@ interface Options {
   lang?: string;
 }
 
-export function useSpeechRecognition({ onTranscript, onError, lang = "da-DK" }: Options) {
+export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
   const [isListening, setIsListening] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
 
@@ -47,7 +47,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang = "da-DK" }: 
     const recognition = new SR();
     recognition.continuous = false;
     recognition.interimResults = false;
-    recognition.lang = lang;
+    if (lang) recognition.lang = lang;
 
     recognition.onresult = (event) => {
       const transcript = Array.from(event.results)
@@ -114,7 +114,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang = "da-DK" }: 
       try {
         const formData = new FormData();
         formData.append("audio", blob, "recording.webm");
-        formData.append("language", lang.split("-")[0]);
+        if (lang) formData.append("language", lang.split("-")[0]);
 
         const res = await fetch("/api/transcribe", {
           method: "POST",

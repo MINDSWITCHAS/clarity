@@ -303,10 +303,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const replaceTranscript = useCallback(async (text: string) => {
     setSpeechError(null);
     const targetLang = languageRef.current;
-    if (targetLang === "english") {
-      setState((s) => ({ ...s, inputText: text }));
-      return;
-    }
     setIsTranslating(true);
     try {
       const res = await fetch("/api/translate", {
@@ -333,7 +329,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   }, [t.form.speechErrorPermission, t.form.speechErrorEmpty, t.form.speechErrorFailed]);
 
   const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech } =
-    useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError, lang: "en-US" });
+    useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError });
 
   const setInputText = useCallback((text: string) =>
     setState((s) => ({ ...s, inputText: text })), []);
