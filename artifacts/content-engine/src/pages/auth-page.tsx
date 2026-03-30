@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Zap, AlertCircle, CheckCircle2, ArrowLeft, Mail, Check, Tag, Eye, EyeOff } from "lucide-react";
 
 import { PromoCodeInput } from "@/components/promo-code-input";
-import { LanguageDropdown } from "@/components/language-dropdown";
+import { AppHeader } from "@/components/app-header";
 
 const REMEMBER_EMAIL_KEY = "ce-remembered-email";
 
@@ -192,10 +192,9 @@ export default function AuthPage() {
   const vp = ta.valueProp;
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center px-4 py-10 relative">
-      <div className="absolute top-4 right-20">
-        <LanguageDropdown />
-      </div>
+    <div className="min-h-screen bg-background flex flex-col">
+      <AppHeader minimal />
+      <div className="flex-1 flex items-center justify-center px-4 py-10">
       <div className={`w-full ${showValueProp ? "max-w-3xl flex flex-col sm:flex-row rounded-2xl overflow-hidden shadow-lg border border-border/40 bg-card" : "max-w-sm"}`}>
 
       {/* ── LEFT: Brand hero — split layout (sm+) ── */}
@@ -556,8 +555,9 @@ export default function AuthPage() {
               </form>
             </>
           )}
+          </div>
         </div>
-        </div>
+      </div>
       </div>
       </div>
     </div>

@@ -24,9 +24,10 @@ interface AppHeaderProps {
   activeProjectName?: string;
   onShowHistory?: () => void;
   historyActive?: boolean;
+  minimal?: boolean;
 }
 
-export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, onMobileMenuToggle, activeProjectName, onShowHistory, historyActive }: AppHeaderProps = {}) {
+export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, onMobileMenuToggle, activeProjectName, onShowHistory, historyActive, minimal }: AppHeaderProps = {}) {
   const { user, logout, refreshUsage } = useAuth();
   const { t } = useI18n();
   const [location, navigate] = useLocation();
@@ -79,7 +80,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
             )}
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
-            {onShowHistory && (
+            {!minimal && onShowHistory && (
               <button
                 type="button"
                 onClick={onShowHistory}
@@ -93,16 +94,18 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
                 <span className="hidden sm:inline">{s.history}</span>
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => setHelpOpen(true)}
-              className="flex items-center gap-1.5 rounded-lg border border-border/50 px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
-            >
-              <HelpCircle className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{s.howToUse}</span>
-            </button>
+            {!minimal && (
+              <button
+                type="button"
+                onClick={() => setHelpOpen(true)}
+                className="flex items-center gap-1.5 rounded-lg border border-border/50 px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <HelpCircle className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{s.howToUse}</span>
+              </button>
+            )}
             <LanguageDropdown />
-            {user ? (
+            {!minimal && user ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
@@ -148,7 +151,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-            ) : (
+            ) : !minimal ? (
               <button
                 onClick={() => navigate("/auth")}
                 className="rounded-lg px-4 py-1.5 text-sm font-semibold text-white transition-all hover:opacity-90"
@@ -156,7 +159,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
               >
                 {d.signIn}
               </button>
-            )}
+            ) : null}
           </div>
         </div>
       </header>
