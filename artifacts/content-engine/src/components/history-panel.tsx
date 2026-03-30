@@ -483,9 +483,10 @@ interface GroupedResultsProps {
   items: GeneratedContentItem[];
   language: string;
   onUpgrade?: () => void;
+  constrainHeight?: boolean;
 }
 
-function GroupedResults({ items, language, onUpgrade }: GroupedResultsProps) {
+function GroupedResults({ items, language, onUpgrade, constrainHeight }: GroupedResultsProps) {
   const { t } = useI18n();
   const isBoth = language === "both";
   const langs: Array<"danish" | "english"> = isBoth
@@ -536,6 +537,7 @@ function GroupedResults({ items, language, onUpgrade }: GroupedResultsProps) {
                           delay={i}
                           showLanguage={false}
                           onUpgrade={onUpgrade}
+                          constrainHeight={constrainHeight}
                         />
                       ))}
                     </div>
@@ -871,6 +873,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
                 items={selected.outputs as GeneratedContentItem[]}
                 language={selected.language}
                 onUpgrade={onUpgrade}
+                constrainHeight
               />
             </div>
           </div>

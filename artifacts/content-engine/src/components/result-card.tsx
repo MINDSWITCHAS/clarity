@@ -970,11 +970,12 @@ export interface ResultCardProps {
   isAdjusting?: boolean;
   postTypeScores?: Record<string, number>;
   onUpgrade?: () => void;
+  constrainHeight?: boolean;
 }
 
 // ─── StandardResultCard ───────────────────────────────────────────────────────
 
-function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores, constrainHeight = false }: ResultCardProps & { constrainHeight?: boolean }) {
+function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores, constrainHeight = false }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t, locale } = useI18n();
@@ -1195,7 +1196,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
 
 // ─── ResultCard (dispatcher) ──────────────────────────────────────────────────
 
-export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores, onUpgrade }: ResultCardProps) {
+export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores, onUpgrade, constrainHeight }: ResultCardProps) {
   const { user, generationLimitsEnabled } = useAuth();
   const { t } = useI18n();
   const tier = user?.tier ?? "trial";
@@ -1205,7 +1206,7 @@ export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, is
     ? <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />
     : item.type === "linkedin_angles"
     ? <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />
-    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} postTypeScores={postTypeScores} />;
+    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} postTypeScores={postTypeScores} constrainHeight={constrainHeight} />;
 
   return (
     <RestrictedCtx.Provider value={isRestricted}>
