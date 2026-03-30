@@ -332,11 +332,11 @@ router.post("/auth/change-password", requireAuth, async (req, res): Promise<void
   const { currentPassword, newPassword } = req.body ?? {};
 
   if (!currentPassword || typeof currentPassword !== "string") {
-    res.status(400).json({ error: "Nuværende adgangskode mangler." });
+    res.status(400).json({ error: "MISSING_CURRENT_PASSWORD" });
     return;
   }
   if (!newPassword || typeof newPassword !== "string" || newPassword.length < 8) {
-    res.status(400).json({ error: "Ny adgangskode skal være mindst 8 tegn." });
+    res.status(400).json({ error: "PASSWORD_TOO_SHORT" });
     return;
   }
 
@@ -346,13 +346,13 @@ router.post("/auth/change-password", requireAuth, async (req, res): Promise<void
     .where(eq(usersTable.id, req.user.id));
 
   if (!user) {
-    res.status(404).json({ error: "Bruger ikke fundet." });
+    res.status(404).json({ error: "USER_NOT_FOUND" });
     return;
   }
 
   const valid = await bcrypt.compare(currentPassword, user.passwordHash);
   if (!valid) {
-    res.status(400).json({ error: "Den nuværende adgangskode er forkert." });
+    res.status(400).json({ error: "INVALID_CURRENT_PASSWORD" });
     return;
   }
 

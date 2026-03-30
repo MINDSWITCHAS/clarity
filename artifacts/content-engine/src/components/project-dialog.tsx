@@ -181,6 +181,18 @@ export function ProjectDialog({
   const brandGuideInputRef = useRef<HTMLInputElement>(null);
 
   const handleBrandGuideUpload = useCallback(async (file: File) => {
+    const toasts = t.sidebar.roleToasts;
+    const allowedTypes = ["application/pdf", "text/plain"];
+    if (!allowedTypes.includes(file.type)) {
+      toast({ title: toasts.brandGuideUnsupportedType, variant: "destructive" });
+      if (brandGuideInputRef.current) brandGuideInputRef.current.value = "";
+      return;
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      toast({ title: toasts.brandGuideFileTooLarge, variant: "destructive" });
+      if (brandGuideInputRef.current) brandGuideInputRef.current.value = "";
+      return;
+    }
     setBrandGuideUploading(true);
     try {
       const formData = new FormData();
@@ -191,13 +203,25 @@ export function ProjectDialog({
         body: formData,
         credentials: "include",
       });
-      if (!res.ok) throw new Error("extract failed");
-      const data = await res.json() as { text: string };
-      if (data.text) {
-        form.setValue("brandGuidelines", data.text, { shouldDirty: true });
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({})) as { error?: string };
+        const errorMap: Record<string, string> = {
+          UNSUPPORTED_FILE_TYPE: toasts.brandGuideUnsupportedType,
+          EMPTY_FILE: toasts.brandGuideEmptyFile,
+          EXTRACT_FAILED: toasts.brandGuideUploadFailed,
+        };
+        toast({ title: errorMap[errData.error ?? ""] ?? toasts.brandGuideUploadFailed, variant: "destructive" });
+        return;
       }
+      const data = await res.json() as { text: string; warning?: string };
+      if (data.warning === "EMPTY_CONTENT" || !data.text) {
+        toast({ title: toasts.brandGuideEmptyFile, variant: "destructive" });
+        return;
+      }
+      form.setValue("brandGuidelines", data.text, { shouldDirty: true });
+      toast({ title: toasts.brandGuideUploadSuccess });
     } catch {
-      toast({ title: t.sidebar.roleToasts.brandGuideUploadFailed, variant: "destructive" });
+      toast({ title: toasts.brandGuideUploadFailed, variant: "destructive" });
     } finally {
       setBrandGuideUploading(false);
       if (brandGuideInputRef.current) brandGuideInputRef.current.value = "";

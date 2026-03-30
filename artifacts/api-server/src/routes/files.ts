@@ -144,11 +144,28 @@ router.post(
   upload.single("file"),
   async (req, res): Promise<void> => {
     if (!req.file) {
-      res.status(400).json({ error: "No file uploaded" });
+      res.status(400).json({ error: "NO_FILE" });
       return;
     }
-    const text = await extractText(req.file.buffer, req.file.mimetype);
-    res.json({ text: text ?? "" });
+    const { mimetype, buffer } = req.file;
+    if (mimetype !== "application/pdf" && mimetype !== "text/plain") {
+      res.status(400).json({ error: "UNSUPPORTED_FILE_TYPE" });
+      return;
+    }
+    if (buffer.length === 0) {
+      res.status(400).json({ error: "EMPTY_FILE" });
+      return;
+    }
+    const text = await extractText(buffer, mimetype);
+    if (text === null) {
+      res.status(422).json({ error: "EXTRACT_FAILED" });
+      return;
+    }
+    if (!text.trim()) {
+      res.status(200).json({ text: "", warning: "EMPTY_CONTENT" });
+      return;
+    }
+    res.json({ text });
   }
 );
 

@@ -119,7 +119,13 @@ export function ProfilePanel({ open, onClose }: ProfilePanelProps) {
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
       if (!res.ok) {
-        setError(data.error ?? tp.errors.general);
+        const errorMap: Record<string, string> = {
+          MISSING_CURRENT_PASSWORD: tp.errors.fillBothFields,
+          PASSWORD_TOO_SHORT: tp.errors.passwordTooShort,
+          USER_NOT_FOUND: tp.errors.general,
+          INVALID_CURRENT_PASSWORD: tp.errors.invalidCurrentPassword,
+        };
+        setError(errorMap[data.error ?? ""] ?? tp.errors.general);
         return;
       }
       setSuccess(true);

@@ -100,6 +100,10 @@ export const translations = {
         deleteFailed: "Failed to delete role",
         unknownError: "An unknown error occurred",
         brandGuideUploadFailed: "Could not extract text from file",
+        brandGuideUnsupportedType: "Only PDF and TXT files are supported.",
+        brandGuideFileTooLarge: "File is too large (max 20 MB).",
+        brandGuideEmptyFile: "The file appears to be empty.",
+        brandGuideUploadSuccess: "Brand guide text extracted successfully.",
       },
     },
     privacy: {
@@ -676,7 +680,7 @@ export const translations = {
       planAnnualLabel: "Annual",
       priceMonthlyFull: "149 kr / month",
       priceAnnualFull: "990 kr / year",
-      priceAnnualMonthly: "82,50 kr / month",
+      priceAnnualMonthly: "82.50 kr / month",
       annualBadge: "Best value",
       annualSavings: "Save 798 kr per year",
       ctaPrimary: "Start subscription",
@@ -1089,6 +1093,7 @@ export const translations = {
       errors: {
         fillBothFields: "Please fill in both fields.",
         passwordTooShort: "New password must be at least 8 characters.",
+        invalidCurrentPassword: "The current password is incorrect.",
         general: "Something went wrong.",
         connection: "Connection error. Try again.",
       },
@@ -1386,6 +1391,10 @@ export const translations = {
         deleteFailed: "Kunne ikke slette rolle",
         unknownError: "En ukendt fejl opstod",
         brandGuideUploadFailed: "Kunne ikke udtrække tekst fra filen",
+        brandGuideUnsupportedType: "Kun PDF- og TXT-filer understøttes.",
+        brandGuideFileTooLarge: "Filen er for stor (maks. 20 MB).",
+        brandGuideEmptyFile: "Filen ser ud til at være tom.",
+        brandGuideUploadSuccess: "Designmanual-tekst udtrukket.",
       },
     },
     privacy: {
@@ -2375,6 +2384,7 @@ export const translations = {
       errors: {
         fillBothFields: "Udfyld begge felter.",
         passwordTooShort: "Ny adgangskode skal være mindst 8 tegn.",
+        invalidCurrentPassword: "Den nuværende adgangskode er forkert.",
         general: "Noget gik galt.",
         connection: "Forbindelsesfejl. Prøv igen.",
       },
