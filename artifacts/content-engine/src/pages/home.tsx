@@ -427,7 +427,7 @@ export default function Home() {
         historyActive={showHistory}
       />
       <div className="flex flex-1 min-w-0 overflow-hidden">
-      <div className="flex flex-1 min-w-0 w-full max-w-[1440px] mx-auto h-full">
+      <div className={`flex flex-1 min-w-0 w-full h-full ${showHistory ? "" : "max-w-[1440px] mx-auto"}`}>
 
         {/* ── Mobile sidebar drawer ─────────────────────────────── */}
         {isMobile && (
@@ -438,10 +438,12 @@ export default function Home() {
           </Sheet>
         )}
 
-        {/* ── Col 1: Navigation / Sidebar — hidden on mobile ──── */}
-        <div className="hidden md:flex w-1/3 shrink-0 border-r border-border/60 overflow-hidden flex-col">
-          <Sidebar {...sidebarProps} />
-        </div>
+        {/* ── Col 1: Navigation / Sidebar — hidden on mobile & when history open ── */}
+        {!showHistory && (
+          <div className="hidden md:flex w-1/3 shrink-0 border-r border-border/60 overflow-hidden flex-col">
+            <Sidebar {...sidebarProps} />
+          </div>
+        )}
 
         {/* ── Col 2: Main content ───────────────────────────────── */}
         <main className="flex-1 min-w-0 overflow-hidden flex flex-col relative">

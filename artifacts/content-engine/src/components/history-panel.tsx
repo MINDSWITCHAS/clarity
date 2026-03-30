@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
   useListGenerations,
   useDeleteGeneration,
@@ -8,6 +8,12 @@ import {
 import { ResultCard } from "@/components/result-card";
 import { InfoModal } from "@/components/info-modal";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import {
   Repeat2,
   Clock,
@@ -180,56 +186,50 @@ function PostTypeBadge({
   t: ReturnType<typeof useI18n>["t"];
 }) {
   const [open, setOpen] = useState(false);
-  const selectRef = useRef<HTMLSelectElement>(null);
   const labels = t.history.postTypeLabels as Record<string, string>;
   const display = postType ? (labels[postType] ?? postType) : "—";
   const Icon = postType ? (POST_TYPE_ICONS[postType] ?? FileText) : null;
 
-  const handleClick = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setOpen(true);
-    setTimeout(() => selectRef.current?.focus(), 10);
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    e.stopPropagation();
-    onChange(genId, e.target.value);
-    setOpen(false);
-  };
-
-  const handleBlur = () => setOpen(false);
-
-  if (open) {
-    return (
-      <select
-        ref={selectRef}
-        defaultValue={postType ?? ""}
-        onChange={handleChange}
-        onBlur={handleBlur}
-        onClick={(e) => e.stopPropagation()}
-        className="text-[11px] font-medium bg-card border border-brand/40 text-foreground rounded-lg px-2 py-1 outline-none ring-1 ring-brand/30 cursor-pointer"
-        autoFocus
-      >
-        {ALL_POST_TYPES.map((pt) => (
-          <option key={pt} value={pt}>
-            {labels[pt] ?? pt}
-          </option>
-        ))}
-      </select>
-    );
-  }
-
   return (
-    <button
-      type="button"
-      onClick={handleClick}
-      title={t.history.postTypeChange}
-      className="flex items-center gap-1 text-[11px] font-medium bg-muted/60 text-foreground/70 px-2 py-1 rounded-lg hover:bg-muted hover:text-foreground transition-colors border border-border/40"
-    >
-      {Icon && <Icon className="w-3 h-3 shrink-0 text-foreground/50" />}
-      <span>{display}</span>
-      <ChevronDown className="w-2.5 h-2.5 shrink-0 opacity-40" />
-    </button>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          onClick={(e) => e.stopPropagation()}
+          title={t.history.postTypeChange}
+          className="flex items-center gap-1 text-[11px] font-medium bg-muted/60 text-foreground/70 px-2 py-1 rounded-lg hover:bg-muted hover:text-foreground transition-colors border border-border/40"
+        >
+          {Icon && <Icon className="w-3 h-3 shrink-0 text-foreground/50" />}
+          <span>{display}</span>
+          <ChevronDown className="w-2.5 h-2.5 shrink-0 opacity-40" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="start"
+        className="min-w-[140px]"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {ALL_POST_TYPES.map((pt) => {
+          const PtIcon = POST_TYPE_ICONS[pt] ?? FileText;
+          return (
+            <DropdownMenuItem
+              key={pt}
+              onClick={() => {
+                onChange(genId, pt);
+                setOpen(false);
+              }}
+              className={cn(
+                "text-xs gap-2 cursor-pointer",
+                pt === postType && "bg-muted font-medium"
+              )}
+            >
+              <PtIcon className="w-3.5 h-3.5 shrink-0" />
+              {labels[pt] ?? pt}
+            </DropdownMenuItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
