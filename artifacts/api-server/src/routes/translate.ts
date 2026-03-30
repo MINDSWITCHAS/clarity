@@ -16,6 +16,11 @@ router.post("/translate", requireAuth, async (req, res) => {
       return;
     }
 
+    if (text.trim().length > 5000) {
+      res.status(400).json({ error: "Text too long (max 5000 characters)" });
+      return;
+    }
+
     const allowedLanguages = ["english", "danish"] as const;
     if (!targetLanguage || !allowedLanguages.includes(targetLanguage as typeof allowedLanguages[number])) {
       res.status(400).json({ error: "Invalid target language" });
