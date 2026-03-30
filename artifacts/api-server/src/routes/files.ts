@@ -7,12 +7,16 @@ import { requireAuth } from "../middleware/auth";
 import { openai } from "@workspace/integrations-openai-ai-server";
 
 const require = createRequire(import.meta.url);
-// pdf-parse v2 exports a class, not a function — must use { PDFParse }
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const { PDFParse } = require("pdf-parse") as {
-  PDFParse: new (opts: { data: Buffer; verbosityLevel?: number }) => {
-    getText: () => Promise<{ text: string }>;
-  };
+
+let pdfParseModule: Record<string, unknown> | null = null;
+try {
+  pdfParseModule = require("pdf-parse") as Record<string, unknown>;
+} catch (e) {
+  console.error("[files] Failed to load pdf-parse module:", e);
+}
+
+type PDFParseClass = new (opts: { data: Buffer; verbosityLevel?: number }) => {
+  getText: () => Promise<{ pages: Array<{ text: string; num: number }>; text: string; total: number }>;
 };
 
 const router: IRouter = Router();
@@ -33,18 +37,37 @@ const upload = multer({
 });
 
 async function extractText(buffer: Buffer, mimeType: string): Promise<string | null> {
-  try {
-    if (mimeType === "application/pdf") {
-      const parser = new PDFParse({ data: buffer, verbosityLevel: 0 });
-      const parsed = await parser.getText();
-      return parsed.text?.trim() ?? "";
-    }
-    if (mimeType === "text/plain") {
-      return buffer.toString("utf-8").trim();
-    }
+  if (mimeType === "text/plain") {
+    return buffer.toString("utf-8").trim();
+  }
+
+  if (mimeType !== "application/pdf") {
     return null;
+  }
+
+  if (!pdfParseModule) {
+    console.error("[files] pdf-parse module not loaded — cannot extract PDF text");
+    return null;
+  }
+
+  const PDFParse = pdfParseModule.PDFParse as PDFParseClass | undefined;
+  if (!PDFParse) {
+    console.error("[files] PDFParse class not found in pdf-parse module. Available keys:", Object.keys(pdfParseModule));
+    return null;
+  }
+
+  try {
+    console.log(`[files] Extracting text from PDF (${buffer.length} bytes)`);
+    const parser = new PDFParse({ data: buffer, verbosityLevel: 0 });
+    const parsed = await parser.getText();
+    const text = parsed.text?.trim() ?? "";
+    console.log(`[files] PDF extraction succeeded: ${text.length} chars, ${parsed.total} pages`);
+    return text;
   } catch (err) {
-    console.error("[files] PDF extract error:", err);
+    console.error("[files] PDF extract error (PDFParse.getText):", err instanceof Error ? err.message : err);
+    if (err instanceof Error && err.stack) {
+      console.error("[files] Stack:", err.stack);
+    }
     return null;
   }
 }
@@ -138,16 +161,20 @@ Output only the draft itself. No labels. No explanation.`;
 
 // Extract raw text from a file (no project required — used in brand profile dialog)
 router.post(
-  "/api/extract-text",
+  "/extract-text",
   requireAuth,
   upload.single("file"),
   async (req, res): Promise<void> => {
+    console.log("[extract-text] Request received, file present:", !!req.file);
     if (!req.file) {
+      console.log("[extract-text] No file in request");
       res.status(400).json({ error: "NO_FILE" });
       return;
     }
-    const { mimetype, buffer } = req.file;
+    const { mimetype, buffer, originalname, size } = req.file;
+    console.log(`[extract-text] File: ${originalname}, type: ${mimetype}, size: ${size} bytes`);
     if (mimetype !== "application/pdf" && mimetype !== "text/plain") {
+      console.log(`[extract-text] Unsupported type: ${mimetype}`);
       res.status(400).json({ error: "UNSUPPORTED_FILE_TYPE" });
       return;
     }
@@ -157,13 +184,16 @@ router.post(
     }
     const text = await extractText(buffer, mimetype);
     if (text === null) {
+      console.error(`[extract-text] Extraction returned null for ${originalname} (${mimetype})`);
       res.status(422).json({ error: "EXTRACT_FAILED" });
       return;
     }
     if (!text.trim()) {
+      console.log(`[extract-text] Extraction returned empty text for ${originalname}`);
       res.status(200).json({ text: "", warning: "EMPTY_CONTENT" });
       return;
     }
+    console.log(`[extract-text] Success: ${text.length} chars extracted from ${originalname}`);
     res.json({ text });
   }
 );
