@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Shield, Database, Download, Trash2, UserX, ChevronRight, Scale, Pencil, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
   const { t } = useI18n();
   const tp = t.privacy;
   const { user, logout, refreshUsage } = useAuth();
+  const queryClient = useQueryClient();
 
   const [confirmDeleteData, setConfirmDeleteData] = useState(false);
   const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false);
@@ -97,6 +99,7 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
     try {
       await fetch("/api/account/data", { method: "DELETE", credentials: "include" });
       setDeleteDataState("done");
+      queryClient.invalidateQueries();
       setTimeout(() => setDeleteDataState("idle"), 3500);
     } catch {
       setDeleteDataState("idle");
