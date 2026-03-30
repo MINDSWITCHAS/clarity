@@ -867,7 +867,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
           </div>
 
           {/* Results */}
-          <div className="p-6 max-w-5xl mx-auto w-full">
+          <div className="p-6 w-full">
             <GroupedResults
               items={selected.outputs as GeneratedContentItem[]}
               language={selected.language}
@@ -895,7 +895,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
               </div>
             </div>
           ) : (
-            <div className="p-6 space-y-6 max-w-6xl mx-auto w-full">
+            <div className="p-6 space-y-6 w-full">
               {!hideAnalysisSections && (
                 <>
                   <div
