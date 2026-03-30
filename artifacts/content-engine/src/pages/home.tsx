@@ -463,6 +463,7 @@ export default function Home() {
                 onReuseInput={handleReuseInput}
                 hideAnalysisSections
                 onDetailViewChange={setHistoryDetailOpen}
+                onUpgrade={() => setSidebarBillingOpen(true)}
               />
             </div>
           </div>
@@ -556,6 +557,7 @@ export default function Home() {
                   isGenerating={generateMutation.isPending}
                   demoInputText={localeDemoText}
                   onAnyChange={handleFormAnyChange}
+                  onUpgrade={() => setSidebarBillingOpen(true)}
                 />
               </motion.div>
             ) : (
@@ -785,6 +787,7 @@ export default function Home() {
                                       onAdjust={(percent) => handleAdjust(item, percent)}
                                       isAdjusting={adjustingKey === `${item.language}-${item.type}-${item.index}`}
                                       postTypeScores={postTypeScores}
+                                      onUpgrade={() => setSidebarBillingOpen(true)}
                                     />
                                   </div>
                                 ))}

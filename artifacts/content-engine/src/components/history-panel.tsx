@@ -521,6 +521,7 @@ function GroupedResults({ items, language }: GroupedResultsProps) {
                           item={item}
                           delay={i}
                           showLanguage={false}
+                          onUpgrade={onUpgrade}
                         />
                       ))}
                     </div>
@@ -670,9 +671,10 @@ interface HistoryPanelProps {
   onReuseInput: (projectId: number, projectName: string, inputText: string) => void;
   hideAnalysisSections?: boolean;
   onDetailViewChange?: (isDetailOpen: boolean) => void;
+  onUpgrade?: () => void;
 }
 
-export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = false, onDetailViewChange }: HistoryPanelProps) {
+export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = false, onDetailViewChange, onUpgrade }: HistoryPanelProps) {
   const { t, locale } = useI18n();
   const rt = t.history.relativeTime;
   const { getStoredRole } = useRoleSetup();

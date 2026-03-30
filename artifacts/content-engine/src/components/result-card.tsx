@@ -40,6 +40,9 @@ function cn(...inputs: ClassValue[]) {
 const RestrictedCtx = createContext(false);
 const useRestricted = () => useContext(RestrictedCtx);
 
+const UpgradeCtx = createContext<(() => void) | undefined>(undefined);
+const useUpgrade = () => useContext(UpgradeCtx);
+
 type RcStrings = {
   copy: string; copied: string; copyAll: string; copiedAll: string;
   copyBrief: string; visualBrief: string; hookOptions: string; hookRecommended: string;
@@ -63,6 +66,7 @@ const useRcI18n = () => useContext(RcI18nCtx);
 
 function RestrictedOverlay() {
   const rc = useRcI18n();
+  const onUpgrade = useUpgrade();
   return (
     <div className="border-t border-upgrade-border/50 bg-upgrade-muted/60 px-4 py-2.5 flex items-center justify-between gap-3">
       <p className="text-[11px] text-upgrade font-medium">
@@ -70,7 +74,7 @@ function RestrictedOverlay() {
       </p>
       <button
         type="button"
-        onClick={() => window.open("mailto:support@clarity.app?subject=Upgrade%20CLARITY", "_blank")}
+        onClick={() => onUpgrade?.()}
         className="text-[11px] font-semibold text-upgrade hover:text-upgrade/80 flex items-center gap-1 shrink-0 transition-colors"
       >
         {rc.upgrade} <ArrowRight className="w-3 h-3" />
@@ -961,6 +965,7 @@ export interface ResultCardProps {
   onAdjust?: (percent: number) => Promise<void>;
   isAdjusting?: boolean;
   postTypeScores?: Record<string, number>;
+  onUpgrade?: () => void;
 }
 
 // ─── StandardResultCard ───────────────────────────────────────────────────────
@@ -1215,7 +1220,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
 
 // ─── ResultCard (dispatcher) ──────────────────────────────────────────────────
 
-export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores }: ResultCardProps) {
+export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores, onUpgrade }: ResultCardProps) {
   const { user, generationLimitsEnabled } = useAuth();
   const { t } = useI18n();
   const tier = user?.tier ?? "trial";
@@ -1229,9 +1234,11 @@ export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, is
 
   return (
     <RestrictedCtx.Provider value={isRestricted}>
-      <RcI18nCtx.Provider value={t.resultCard}>
-        {inner}
-      </RcI18nCtx.Provider>
+      <UpgradeCtx.Provider value={onUpgrade}>
+        <RcI18nCtx.Provider value={t.resultCard}>
+          {inner}
+        </RcI18nCtx.Provider>
+      </UpgradeCtx.Provider>
     </RestrictedCtx.Provider>
   );
 }
