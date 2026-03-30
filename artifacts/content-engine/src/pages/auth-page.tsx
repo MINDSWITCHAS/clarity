@@ -26,7 +26,7 @@ function clearUrlParam(key: string) {
 
 export default function AuthPage() {
   const { login, signup, refreshUsage } = useAuth();
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const ta = t.auth;
 
   const resetToken = getUrlParam("reset");
