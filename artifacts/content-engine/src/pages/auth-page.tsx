@@ -231,7 +231,7 @@ export default function AuthPage() {
         {/* Non-showValueProp: logo */}
         {!showValueProp && (
           <div className="flex items-center gap-2 mb-8">
-            <Zap className="w-4.5 h-4.5 text-foreground/55 shrink-0" />
+            <Zap className="w-[18px] h-[18px] text-foreground/55 shrink-0" />
             <span className="font-semibold text-lg tracking-[0.12em] uppercase text-foreground">CLARITY</span>
           </div>
         )}
@@ -285,7 +285,7 @@ export default function AuthPage() {
           {mode === "verify-sent" && (
             <div className="space-y-4">
               <div className="flex items-start gap-3 px-4 py-4 bg-brand/[0.06] border border-brand/20 rounded-2xl">
-                <Mail className="w-4.5 h-4.5 text-brand shrink-0 mt-0.5" />
+                <Mail className="w-[18px] h-[18px] text-brand shrink-0 mt-0.5" />
                 <div>
                   <p className="text-sm font-semibold text-foreground mb-1">{ta.checkInbox}</p>
                   <p className="text-[13px] text-muted-foreground leading-relaxed">

@@ -135,7 +135,7 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
             >
               <div className="px-6 py-5 border-b border-border/50 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <Shield className="w-4.5 h-4.5 text-muted-foreground" />
+                  <Shield className="w-[18px] h-[18px] text-muted-foreground" />
                   <h2 className="text-base font-bold">{tp.title}</h2>
                   <span className="text-[11px] text-muted-foreground/60 ml-1">{tp.tagline}</span>
                 </div>

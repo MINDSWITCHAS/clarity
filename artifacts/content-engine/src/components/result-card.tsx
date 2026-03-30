@@ -357,10 +357,12 @@ function VisualBriefPanel({ raw }: { raw: string }) {
 
   return (
     <div className="border-t border-border/40">
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-4 py-2.5 bg-muted/30 hover:bg-muted/50 transition-colors"
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((v) => !v); } }}
+        className="w-full flex items-center justify-between px-4 py-2.5 bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-2">
           <Palette className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
@@ -376,7 +378,7 @@ function VisualBriefPanel({ raw }: { raw: string }) {
           )}
           {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/40" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/40" />}
         </div>
-      </button>
+      </div>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
@@ -478,10 +480,12 @@ function AccordionSection({
 
   return (
     <div className="border-t border-border/40">
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-muted/30 transition-colors"
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setOpen((v) => !v); } }}
+        className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-muted/30 transition-colors cursor-pointer"
       >
         <div className="flex items-center gap-2.5">
           <div className={cn("w-5 h-5 rounded flex items-center justify-center shrink-0", iconBg)}>
@@ -512,7 +516,7 @@ function AccordionSection({
             ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/40" />
             : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/40" />}
         </div>
-      </button>
+      </div>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
@@ -1132,10 +1136,12 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
       {/* Visual brief */}
       {brief && (
         <div className="border-t border-border/40">
-          <button
-            type="button"
+          <div
+            role="button"
+            tabIndex={0}
             onClick={() => setBriefExpanded((v) => !v)}
-            className="w-full flex items-center justify-between px-4 py-2.5 bg-muted/30 hover:bg-muted/50 transition-colors text-left"
+            onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setBriefExpanded((v) => !v); } }}
+            className="w-full flex items-center justify-between px-4 py-2.5 bg-muted/30 hover:bg-muted/50 transition-colors text-left cursor-pointer"
           >
             <div className="flex items-center gap-2">
               <Palette className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
@@ -1161,7 +1167,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
                 ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground/40" />
                 : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground/40" />}
             </div>
-          </button>
+          </div>
 
           <AnimatePresence initial={false}>
             {briefExpanded && (

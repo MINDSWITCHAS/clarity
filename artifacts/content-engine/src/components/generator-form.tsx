@@ -476,10 +476,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="px-3 sm:px-4 py-1.5 divide-y divide-border/30 [&>section]:py-1.5 [&>section:first-child]:pt-0">
+        <div className="px-3 sm:px-5 py-4 space-y-4">
 
           {/* ── Content language selector ── */}
-          <section>
+          <section className="rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
             <div className="flex items-center gap-1.5 mb-1">
               <span className="text-sm font-semibold text-foreground/90">
                 {t.form.steps.language}
@@ -513,7 +513,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </section>
 
           {/* ── Har du noget, vi kan tage udgangspunkt i? ── */}
-          <section>
+          <section className="rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
             <div className="flex items-center gap-2 mb-2">
               <span className="text-sm font-semibold text-foreground/90">
                 {t.form.steps.referenceFiles}
@@ -584,7 +584,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </section>
 
           {/* ── Din tekst / idé ── */}
-          <section>
+          <section className="rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
             <div className="flex items-center gap-2 mb-3">
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.steps.sourceText}
@@ -705,7 +705,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </section>
 
           {/* ── Hvad er dit mål / Stil / Undgå ── */}
-          <section className={sectionFadeClass()}>
+          <section className={cn("rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]", sectionFadeClass())}>
             <BrainpoolingPanel
               projectId={project.id}
               hideTemplates
@@ -718,6 +718,13 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           {/* Channel / Medie selector */}
           {(() => {
             const cs = t.channelSelector;
+            const CHANNEL_COLORS: Record<string, { active: string; hover: string }> = {
+              linkedin:   { active: "bg-[#0A66C2] text-white border-[#0A66C2]", hover: "hover:border-[#0A66C2]/40 hover:text-[#0A66C2] hover:bg-[#0A66C2]/5" },
+              x:          { active: "bg-foreground text-background border-foreground", hover: "hover:border-foreground/40 hover:text-foreground hover:bg-foreground/5" },
+              instagram:  { active: "bg-[#E1306C] text-white border-[#E1306C]", hover: "hover:border-[#E1306C]/40 hover:text-[#E1306C] hover:bg-[#E1306C]/5" },
+              facebook:   { active: "bg-[#1877F2] text-white border-[#1877F2]", hover: "hover:border-[#1877F2]/40 hover:text-[#1877F2] hover:bg-[#1877F2]/5" },
+              newsletter: { active: "bg-brand text-brand-foreground border-brand", hover: "hover:border-brand/40 hover:text-brand hover:bg-brand/5" },
+            };
             const channels = [
               { id: "linkedin",   Icon: Linkedin,  label: cs.channels.linkedin },
               { id: "x",          Icon: Twitter,   label: cs.channels.x },
@@ -727,7 +734,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             ];
             const comingSoon = new Set(["x", "instagram", "facebook", "newsletter"]);
             return (
-              <section className="px-0 py-3 border-b border-border/50">
+              <section className="rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
                 <label className="block text-sm font-semibold text-foreground/80 uppercase tracking-widest mb-3">
                   {cs.label}
                 </label>
@@ -735,6 +742,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                   {channels.map(({ id, Icon, label }) => {
                     const active = selectedChannel === id;
                     const soon = comingSoon.has(id);
+                    const colors = CHANNEL_COLORS[id] ?? CHANNEL_COLORS.newsletter;
                     return (
                       <button
                         key={id}
@@ -747,13 +755,13 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                           }
                         }}
                         className={cn(
-                          "flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border transition-all font-medium",
+                          "flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full border transition-all font-medium",
                           active
-                            ? "bg-brand text-brand-foreground border-brand"
-                            : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                            ? colors.active
+                            : cn("bg-background border-border/60 text-foreground/60", colors.hover)
                         )}
                       >
-                        <Icon className="w-3 h-3 shrink-0" />
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
                         {label}
                       </button>
                     );
@@ -764,7 +772,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           })()}
 
           {/* ── Længde ── */}
-          <section className={sectionFadeClass()}>
+          <section className={cn("rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]", sectionFadeClass())}>
             <div className="flex items-center gap-2 mb-3">
               <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
                 {t.form.lengthLabel}
@@ -839,7 +847,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             })()}
           </section>
 
-          <div className="h-2" />
         </div>
       </div>
 
@@ -872,7 +879,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
         <div className="border-t border-upgrade-border/50 bg-upgrade-muted/40 backdrop-blur-md px-4 sm:px-6 py-4 sm:py-5 shrink-0">
           <div className="flex items-start gap-3 sm:gap-4">
             <div className="w-10 h-10 rounded-xl bg-upgrade-muted border border-upgrade-border flex items-center justify-center shrink-0">
-              <Lock className="w-4.5 h-4.5 text-upgrade" />
+              <Lock className="w-[18px] h-[18px] text-upgrade" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold text-foreground">{t.form.trialComplete}</p>
