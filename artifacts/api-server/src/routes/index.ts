@@ -10,6 +10,7 @@ import billingRouter from "./billing";
 import accountRouter from "./account";
 import brandIdentityRouter from "./brand-identity";
 import transcribeRouter from "./transcribe";
+import translateRouter from "./translate";
 import featurePrioritiesRouter from "./feature-priorities";
 import adminRouter from "./admin";
 
@@ -26,6 +27,7 @@ router.use(billingRouter);
 router.use(accountRouter);
 router.use(brandIdentityRouter);
 router.use(transcribeRouter);
+router.use(translateRouter);
 router.use(featurePrioritiesRouter);
 router.use(adminRouter);
 

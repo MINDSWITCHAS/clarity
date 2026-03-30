@@ -286,6 +286,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   }, [templateId, selectedOutputs, ctaPreset, language]);
 
   const [speechError, setSpeechError] = useState<string | null>(null);
+  const [isTranslating, setIsTranslating] = useState(false);
   const [selectedChannel, setSelectedChannel] = useState<string>("linkedin");
   const [dismissedSuggestion, setDismissedSuggestion] = useState(false);
   const { open: openFeaturePriority } = useFeaturePriority();
@@ -296,13 +297,34 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     return computeSuggestion(gens);
   }, [allGenerations, dismissedSuggestion]);
 
-  const replaceTranscript = useCallback((text: string) => {
+  const languageRef = useRef(language);
+  useEffect(() => { languageRef.current = language; }, [language]);
+
+  const replaceTranscript = useCallback(async (text: string) => {
     setSpeechError(null);
-    setState((s) => ({
-      ...s,
-      inputText: text,
-    }));
-  }, []);
+    const targetLang = languageRef.current;
+    if (targetLang === "english") {
+      setState((s) => ({ ...s, inputText: text }));
+      return;
+    }
+    setIsTranslating(true);
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, targetLanguage: targetLang }),
+      });
+      if (!res.ok) throw new Error("Translation failed");
+      const { text: translated } = (await res.json()) as { text: string };
+      setState((s) => ({ ...s, inputText: translated || text }));
+    } catch {
+      setState((s) => ({ ...s, inputText: text }));
+      setSpeechError(t.form.translationFailed);
+    } finally {
+      setIsTranslating(false);
+    }
+  }, [t.form.translationFailed]);
 
   const handleSpeechError = useCallback((err: import("@/hooks/use-speech-recognition").SpeechError) => {
     if (err === "permission-denied") setSpeechError(t.form.speechErrorPermission);
@@ -310,9 +332,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     else if (err === "transcription-failed") setSpeechError(t.form.speechErrorFailed);
   }, [t.form.speechErrorPermission, t.form.speechErrorEmpty, t.form.speechErrorFailed]);
 
-  const speechLang = language === "english" ? "en-US" : "da-DK";
   const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech } =
-    useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError, lang: speechLang });
+    useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError, lang: "en-US" });
 
   const setInputText = useCallback((text: string) =>
     setState((s) => ({ ...s, inputText: text })), []);
@@ -588,12 +609,12 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 <button
                   type="button"
                   onClick={() => { setSpeechError(null); toggleSpeech(); }}
-                  disabled={isTranscribing}
+                  disabled={isTranscribing || isTranslating}
                   className={cn(
                     "group flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-2xl text-sm font-semibold border-2 transition-all duration-200 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed",
                     isListening
                       ? "bg-brand text-brand-foreground border-brand shadow-brand/20 shadow-md animate-pulse"
-                      : isTranscribing
+                      : (isTranscribing || isTranslating)
                       ? "bg-brand/10 text-brand border-brand/40"
                       : "bg-card text-foreground/70 border-border/70 hover:border-brand hover:text-brand hover:bg-brand/[0.04] hover:shadow-brand/10 hover:shadow-md"
                   )}
@@ -604,13 +625,13 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                       <span>{t.form.stopRecording}</span>
                       <span className="text-xs font-normal opacity-75">· {t.form.recording}</span>
                     </>
-                  ) : isTranscribing ? (
+                  ) : (isTranscribing || isTranslating) ? (
                     <>
                       <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
                         <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                         <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                       </svg>
-                      <span>{t.form.transcribing}</span>
+                      <span>{isTranslating ? t.form.translating : t.form.transcribing}</span>
                     </>
                   ) : (
                     <>

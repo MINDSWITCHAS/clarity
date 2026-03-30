@@ -15,7 +15,7 @@ export type SpeechError =
   | null;
 
 interface Options {
-  onTranscript: (text: string) => void;
+  onTranscript: (text: string) => void | Promise<void>;
   onError: (err: SpeechError) => void;
   lang?: string;
 }
