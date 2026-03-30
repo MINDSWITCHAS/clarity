@@ -381,7 +381,7 @@ export default function AdminDashboard() {
 
   if (loading) {
     return (
-      <div className="h-screen bg-background flex flex-col">
+      <div className="h-screen bg-[#EDECEA] flex flex-col">
         <AppHeader />
         <div className="flex-1 flex items-center justify-center">
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
@@ -437,43 +437,43 @@ export default function AdminDashboard() {
   ];
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden">
+    <div className="h-screen bg-[#EDECEA] flex flex-col overflow-hidden">
       <AppHeader />
       <div className="flex-1 overflow-auto">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-          <div className="flex items-center gap-3 mb-6">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+          <div className="flex items-center gap-4 mb-8">
             <button
               onClick={() => navigate("/app")}
-              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+              className="p-2.5 rounded-xl text-muted-foreground hover:text-foreground hover:bg-white/70 transition-all duration-200"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center">
-                <Shield className="w-4 h-4 text-purple-600" />
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center shadow-sm">
+                <Shield className="w-5 h-5 text-purple-600" />
               </div>
               <div>
-                <h1 className="text-lg font-semibold text-foreground">
+                <h1 className="text-xl font-bold text-foreground tracking-tight">
                   Admin Dashboard
                 </h1>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {isDA ? "Administrer brugere og indstillinger" : "Manage users and settings"}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5 mb-8">
             {statCards.map((card, i) => (
               <div
                 key={i}
-                className="rounded-xl border border-border bg-card p-4 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col"
+                className="rounded-2xl border border-gray-200/60 bg-white p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col"
               >
-                <div className="flex items-center gap-2 mb-3">
-                  <div className={`w-8 h-8 rounded-lg ${card.iconBg} flex items-center justify-center shrink-0`}>
-                    <card.icon className={`w-4 h-4 ${card.iconColor}`} />
+                <div className="flex items-center gap-2.5 mb-4">
+                  <div className={`w-9 h-9 rounded-xl ${card.iconBg} flex items-center justify-center shrink-0`}>
+                    <card.icon className={`w-[18px] h-[18px] ${card.iconColor}`} />
                   </div>
-                  <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide leading-tight">
+                  <span className="text-[11px] font-semibold text-muted-foreground/80 uppercase tracking-wider leading-tight">
                     {card.label}
                   </span>
                 </div>
@@ -481,9 +481,9 @@ export default function AdminDashboard() {
                   <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
                 ) : (
                   <>
-                    <p className="text-2xl font-bold text-foreground tabular-nums leading-none">{card.value}</p>
+                    <p className="text-[28px] font-bold text-foreground tabular-nums leading-none tracking-tight">{card.value}</p>
                     {card.context && (
-                      <p className="text-[11px] text-muted-foreground mt-1.5">{card.context}</p>
+                      <p className="text-xs text-muted-foreground/70 mt-2 font-medium">{card.context}</p>
                     )}
                   </>
                 )}
@@ -491,17 +491,17 @@ export default function AdminDashboard() {
             ))}
           </div>
 
-          <div className="rounded-xl border border-border bg-card p-4 shadow-sm mb-6">
+          <div className="rounded-2xl border border-amber-200/60 bg-white p-5 shadow-sm mb-5 border-l-4 border-l-amber-400">
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center shrink-0">
-                  <Settings className="w-4 h-4 text-amber-600" />
+                <div className="w-9 h-9 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
+                  <Settings className="w-[18px] h-[18px] text-amber-600" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-foreground">
                     {isDA ? "Genereringsbegrænsninger" : "Generation Limits"}
                   </p>
-                  <p className="text-xs text-muted-foreground truncate">
+                  <p className="text-xs text-muted-foreground/80 truncate mt-0.5">
                     {limitsEnabled
                       ? isDA ? "Aktive — gratis brugere har begrænsede genereringer" : "Active — free users have limited generations"
                       : isDA ? "Deaktiveret — alle brugere kan generere ubegrænset" : "Disabled — all users can generate unlimited"}
@@ -520,51 +520,52 @@ export default function AdminDashboard() {
 
           <div
             onClick={() => navigate("/admin/feedback")}
-            className="rounded-xl border border-border bg-card p-4 shadow-sm mb-6 cursor-pointer hover:shadow-md transition-shadow duration-200"
+            className="group rounded-2xl border border-blue-200/60 bg-white p-5 shadow-sm mb-8 cursor-pointer hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 border-l-4 border-l-blue-400"
           >
             <div className="flex items-center justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
-                  <MessageSquare className="w-4 h-4 text-blue-600" />
+                <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+                  <MessageSquare className="w-[18px] h-[18px] text-blue-600" />
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-foreground">
                     {isDA ? "Brugerfeedback" : "User Feedback"}
                   </p>
-                  <p className="text-xs text-muted-foreground truncate">
+                  <p className="text-xs text-muted-foreground/80 truncate mt-0.5">
                     {isDA ? "Se og administrer feedback fra brugere" : "View and manage user feedback"}
                   </p>
                 </div>
               </div>
-              <ChevronRight className="w-4 h-4 text-muted-foreground shrink-0" />
+              <ChevronRight className="w-5 h-5 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-all duration-200 shrink-0" />
             </div>
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 p-4 mb-6">
-              <p className="text-sm text-red-700">{error}</p>
+            <div className="rounded-2xl border border-red-200/60 bg-red-50/80 p-5 mb-6">
+              <p className="text-sm text-red-700 font-medium">{error}</p>
               <button
                 onClick={() => setError(null)}
-                className="text-xs text-red-500 underline mt-1"
+                className="text-xs text-red-500 hover:text-red-700 underline mt-2 transition-colors"
               >
                 {isDA ? "Luk" : "Dismiss"}
               </button>
             </div>
           )}
 
-          <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-            <div className="p-4 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <h2 className="text-sm font-semibold text-foreground">
-                {isDA ? "Alle brugere" : "All Users"} ({filtered.length})
+          <div className="rounded-2xl border border-gray-200/60 bg-white shadow-sm overflow-hidden">
+            <div className="p-5 border-b border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <h2 className="text-base font-bold text-foreground tracking-tight">
+                {isDA ? "Alle brugere" : "All Users"}{" "}
+                <span className="text-muted-foreground/60 font-medium text-sm">({filtered.length})</span>
               </h2>
-              <div className="relative w-full sm:w-64">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+              <div className="relative w-full sm:w-72">
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
                   type="text"
                   placeholder={isDA ? "Søg brugere..." : "Search users..."}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand/60"
+                  className="w-full pl-10 pr-4 py-2.5 text-sm rounded-xl border border-gray-200/80 bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand/40 transition-all duration-200 placeholder:text-muted-foreground/40"
                 />
               </div>
             </div>
@@ -572,10 +573,10 @@ export default function AdminDashboard() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-muted/30">
+                  <tr className="border-b border-gray-100 bg-gray-50/40">
                     <th
                       onClick={() => handleSort("email")}
-                      className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide cursor-pointer hover:text-foreground select-none"
+                      className="text-left px-5 py-3.5 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider cursor-pointer hover:text-foreground select-none transition-colors"
                     >
                       <span className="inline-flex items-center">
                         {isDA ? "Bruger" : "User"}
@@ -584,7 +585,7 @@ export default function AdminDashboard() {
                     </th>
                     <th
                       onClick={() => handleSort("role")}
-                      className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide cursor-pointer hover:text-foreground select-none"
+                      className="text-left px-5 py-3.5 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider cursor-pointer hover:text-foreground select-none transition-colors"
                     >
                       <span className="inline-flex items-center">
                         {isDA ? "Rolle" : "Role"}
@@ -593,7 +594,7 @@ export default function AdminDashboard() {
                     </th>
                     <th
                       onClick={() => handleSort("tier")}
-                      className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide cursor-pointer hover:text-foreground select-none"
+                      className="text-left px-5 py-3.5 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider cursor-pointer hover:text-foreground select-none transition-colors"
                     >
                       <span className="inline-flex items-center">
                         {isDA ? "Niveau" : "Tier"}
@@ -602,7 +603,7 @@ export default function AdminDashboard() {
                     </th>
                     <th
                       onClick={() => handleSort("generationsUsed")}
-                      className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide cursor-pointer hover:text-foreground select-none hidden sm:table-cell"
+                      className="text-left px-5 py-3.5 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider cursor-pointer hover:text-foreground select-none hidden sm:table-cell transition-colors"
                     >
                       <span className="inline-flex items-center">
                         {isDA ? "Generationer" : "Generations"}
@@ -611,7 +612,7 @@ export default function AdminDashboard() {
                     </th>
                     <th
                       onClick={() => handleSort("lastActiveAt")}
-                      className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide cursor-pointer hover:text-foreground select-none hidden md:table-cell"
+                      className="text-left px-5 py-3.5 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider cursor-pointer hover:text-foreground select-none hidden md:table-cell transition-colors"
                     >
                       <span className="inline-flex items-center">
                         {isDA ? "Sidst aktiv" : "Last Active"}
@@ -620,14 +621,14 @@ export default function AdminDashboard() {
                     </th>
                     <th
                       onClick={() => handleSort("createdAt")}
-                      className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide cursor-pointer hover:text-foreground select-none hidden lg:table-cell"
+                      className="text-left px-5 py-3.5 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider cursor-pointer hover:text-foreground select-none hidden lg:table-cell transition-colors"
                     >
                       <span className="inline-flex items-center">
                         {isDA ? "Oprettet" : "Created"}
                         <SortIcon col="createdAt" />
                       </span>
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+                    <th className="text-left px-5 py-3.5 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider">
                       {isDA ? "Handlinger" : "Actions"}
                     </th>
                   </tr>
@@ -636,46 +637,46 @@ export default function AdminDashboard() {
                   {paginated.map((u) => (
                     <tr
                       key={u.id}
-                      className={`border-b border-border/50 hover:bg-muted/20 transition-colors ${!u.active ? "opacity-50" : ""}`}
+                      className={`border-b border-gray-100/80 hover:bg-gray-50/60 transition-colors duration-150 ${!u.active ? "opacity-40" : ""}`}
                     >
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-3.5">
                         <div>
-                          <p className="font-medium text-foreground text-sm truncate max-w-[200px]">
+                          <p className="font-semibold text-foreground text-sm truncate max-w-[220px]">
                             {u.email}
                           </p>
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-[11px] text-muted-foreground/60 mt-0.5">
                             ID: {u.id}
                             {!u.emailVerified && (
-                              <span className="ml-1.5 text-amber-600">
+                              <span className="ml-1.5 text-amber-600 font-medium">
                                 ({isDA ? "ikke verificeret" : "unverified"})
                               </span>
                             )}
                             {!u.active && (
-                              <span className="ml-1.5 text-red-600">
+                              <span className="ml-1.5 text-red-600 font-medium">
                                 ({isDA ? "deaktiveret" : "disabled"})
                               </span>
                             )}
                           </p>
                         </div>
                       </td>
-                      <td className="px-4 py-3">{roleBadge(u.role)}</td>
-                      <td className="px-4 py-3">{tierBadge(u.tier)}</td>
-                      <td className="px-4 py-3 hidden sm:table-cell">
-                        <span className="text-foreground font-medium tabular-nums">
+                      <td className="px-5 py-3.5">{roleBadge(u.role)}</td>
+                      <td className="px-5 py-3.5">{tierBadge(u.tier)}</td>
+                      <td className="px-5 py-3.5 hidden sm:table-cell">
+                        <span className="text-foreground font-semibold tabular-nums">
                           {u.generationsUsed}
                         </span>
                       </td>
-                      <td className="px-4 py-3 hidden md:table-cell">
-                        <span className="text-muted-foreground text-xs">
+                      <td className="px-5 py-3.5 hidden md:table-cell">
+                        <span className="text-muted-foreground/70 text-xs">
                           {formatRelativeTime(u.lastActiveAt, isDA)}
                         </span>
                       </td>
-                      <td className="px-4 py-3 hidden lg:table-cell">
-                        <span className="text-muted-foreground text-xs">
+                      <td className="px-5 py-3.5 hidden lg:table-cell">
+                        <span className="text-muted-foreground/70 text-xs">
                           {formatDate(u.createdAt)}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-5 py-3.5">
                         {u.id === user?.id ? (
                           <span className="text-xs text-muted-foreground italic">
                             {isDA ? "Dig" : "You"}
@@ -693,7 +694,7 @@ export default function AdminDashboard() {
                             <button
                               onClick={() => setDeleteConfirm(u)}
                               title={isDA ? "Slet bruger" : "Delete user"}
-                              className="w-7 h-7 rounded-full flex items-center justify-center text-red-500 bg-red-50 hover:bg-red-100 hover:text-red-600 transition-colors"
+                              className="w-8 h-8 rounded-lg flex items-center justify-center text-red-400 bg-red-50/80 hover:bg-red-100 hover:text-red-600 transition-all duration-200"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -706,7 +707,7 @@ export default function AdminDashboard() {
                     <tr>
                       <td
                         colSpan={7}
-                        className="px-4 py-8 text-center text-muted-foreground text-sm"
+                        className="px-5 py-12 text-center text-muted-foreground/60 text-sm"
                       >
                         {search
                           ? isDA
@@ -723,8 +724,8 @@ export default function AdminDashboard() {
             </div>
 
             {totalPages > 1 && (
-              <div className="p-4 border-t border-border flex items-center justify-between">
-                <p className="text-xs text-muted-foreground">
+              <div className="px-5 py-4 border-t border-gray-100 flex items-center justify-between">
+                <p className="text-xs text-muted-foreground/60 font-medium">
                   {isDA
                     ? `Side ${currentPage} af ${totalPages} (${sorted.length} brugere)`
                     : `Page ${currentPage} of ${totalPages} (${sorted.length} users)`}
@@ -733,14 +734,15 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage <= 1}
-                    className="p-2 rounded-lg border border-border hover:bg-muted/50 disabled:opacity-30 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                    className="p-2 rounded-xl border border-gray-200/80 hover:bg-gray-50 hover:border-gray-300/60 disabled:opacity-25 transition-all duration-200 min-w-[40px] min-h-[40px] flex items-center justify-center"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
+                  <span className="text-xs font-semibold text-foreground/70 tabular-nums min-w-[2rem] text-center">{currentPage}</span>
                   <button
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage >= totalPages}
-                    className="p-2 rounded-lg border border-border hover:bg-muted/50 disabled:opacity-30 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                    className="p-2 rounded-xl border border-gray-200/80 hover:bg-gray-50 hover:border-gray-300/60 disabled:opacity-25 transition-all duration-200 min-w-[40px] min-h-[40px] flex items-center justify-center"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -752,29 +754,32 @@ export default function AdminDashboard() {
       </div>
 
       {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-          <div className="bg-card rounded-xl border border-border shadow-xl max-w-md w-full p-6">
-            <h3 className="text-base font-semibold text-foreground mb-2">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+          <div className="bg-white rounded-2xl border border-gray-200/60 shadow-2xl max-w-md w-full p-7">
+            <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center mb-4">
+              <Trash2 className="w-6 h-6 text-red-500" />
+            </div>
+            <h3 className="text-lg font-bold text-foreground mb-2 tracking-tight">
               {isDA ? "Slet bruger?" : "Delete user?"}
             </h3>
-            <p className="text-sm text-muted-foreground mb-1">
+            <p className="text-sm text-muted-foreground/80 mb-1 leading-relaxed">
               {isDA
                 ? "Er du sikker på, at du vil slette denne bruger og alle deres data?"
                 : "Are you sure you want to delete this user and all their data?"}
             </p>
-            <p className="text-sm font-medium text-foreground mb-4">
+            <p className="text-sm font-semibold text-foreground mb-6">
               {deleteConfirm.email}
             </p>
             <div className="flex items-center gap-3 justify-end">
               <button
                 onClick={() => setDeleteConfirm(null)}
-                className="px-4 py-2 text-sm rounded-lg border border-border hover:bg-muted/50 transition-colors min-h-[44px]"
+                className="px-5 py-2.5 text-sm font-medium rounded-xl border border-gray-200/80 hover:bg-gray-50 transition-all duration-200 min-h-[44px]"
               >
                 {isDA ? "Annuller" : "Cancel"}
               </button>
               <button
                 onClick={() => handleDeleteUser(deleteConfirm.id)}
-                className="px-4 py-2 text-sm rounded-lg bg-red-600 text-white hover:bg-red-700 transition-colors min-h-[44px]"
+                className="px-5 py-2.5 text-sm font-medium rounded-xl bg-red-600 text-white hover:bg-red-700 shadow-sm hover:shadow-md transition-all duration-200 min-h-[44px]"
               >
                 {isDA ? "Slet" : "Delete"}
               </button>
