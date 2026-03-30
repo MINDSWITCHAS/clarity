@@ -469,9 +469,10 @@ function PatternInsights({
 interface GroupedResultsProps {
   items: GeneratedContentItem[];
   language: string;
+  onUpgrade?: () => void;
 }
 
-function GroupedResults({ items, language }: GroupedResultsProps) {
+function GroupedResults({ items, language, onUpgrade }: GroupedResultsProps) {
   const { t } = useI18n();
   const isBoth = language === "both";
   const langs: Array<"danish" | "english"> = isBoth
@@ -844,6 +845,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
               <GroupedResults
                 items={selected.outputs as GeneratedContentItem[]}
                 language={selected.language}
+                onUpgrade={onUpgrade}
               />
             </div>
           </div>
