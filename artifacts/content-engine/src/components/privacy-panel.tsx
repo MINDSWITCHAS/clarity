@@ -30,7 +30,7 @@ interface PrivacyPanelProps {
 type DeleteState = "idle" | "deleting" | "done";
 
 export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const tp = t.privacy;
   const { user, logout, refreshUsage } = useAuth();
   const queryClient = useQueryClient();
@@ -89,7 +89,7 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
     }
   };
 
-  const memberSince = new Date(user.createdAt ?? Date.now()).toLocaleDateString("da-DK", {
+  const memberSince = new Date(user.createdAt ?? Date.now()).toLocaleDateString(locale === "da" ? "da-DK" : "en-US", {
     year: "numeric",
     month: "long",
   });
