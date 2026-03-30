@@ -128,7 +128,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   return (
     <aside className="w-full h-full bg-sidebar flex flex-col overflow-hidden">
       {/* New brand */}
-      <div className="px-3 py-3 border-b border-border/50">
+      <div className="px-3 py-3.5 border-b border-border/40">
         <Button
           onClick={() => {
             setEditingProject(null);
@@ -136,7 +136,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
             setIsProjectDialogOpen(true);
           }}
           variant="outline"
-          className="w-full justify-start gap-2 h-8 text-xs font-medium"
+          className="w-full justify-start gap-2 h-9 text-xs font-semibold rounded-xl border-dashed border-2 border-brand/30 text-brand hover:bg-brand/5 hover:border-brand/50"
           size="sm"
         >
           <Plus className="w-3.5 h-3.5" />
@@ -187,11 +187,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                   onClick={() => onSelectProject(project.id)}
                   className={cn(
                     "group w-full max-w-full box-border flex items-center gap-1.5",
-                    "pl-2.5 pr-1.5 py-2 rounded-lg cursor-pointer",
-                    "overflow-hidden border transition-colors duration-150",
+                    "pl-3 pr-1.5 py-2.5 rounded-xl cursor-pointer",
+                    "overflow-hidden border-2 transition-all duration-200",
                     isActive
-                      ? "bg-brand-muted text-brand border-brand shadow-sm"
-                      : "text-foreground border-transparent hover:border-brand/30 hover:bg-brand/[0.06] hover:text-brand"
+                      ? "bg-brand/8 text-brand border-brand/60 shadow-[0_2px_8px_rgba(37,99,235,0.12)]"
+                      : "text-foreground border-transparent hover:border-brand/20 hover:bg-brand/[0.04] hover:text-brand"
                   )}
                 >
                   <div className="flex-1 min-w-0 overflow-hidden flex flex-col gap-0.5">
@@ -258,11 +258,11 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         )}
 
         {/* ── Skabeloner ── */}
-        <div className="mt-4 mb-3 px-3">
-          <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-1.5">
+        <div className="mt-5 mb-3 px-3">
+          <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-1 mb-2">
             {t.sidebar.templates}
           </p>
-          <div className="space-y-0.5">
+          <div className="space-y-1">
             {TEMPLATE_KEYS.map((tpl) => {
               const tplT = t.roleChooser.templates[tpl.key as keyof typeof t.roleChooser.templates];
               return (
@@ -276,10 +276,10 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                     setIsProjectDialogOpen(true);
                   }}
                   className={cn(
-                    "group w-full box-border flex items-center gap-2",
-                    "pl-2.5 pr-2.5 py-2 rounded-lg cursor-pointer text-left",
-                    "overflow-hidden border border-transparent transition-colors duration-150",
-                    "text-foreground/60 hover:border-border/60 hover:bg-muted/50 hover:text-foreground"
+                    "group w-full box-border flex items-center gap-2.5",
+                    "pl-3 pr-3 py-2.5 rounded-xl cursor-pointer text-left",
+                    "overflow-hidden border border-transparent transition-all duration-200",
+                    "text-foreground/60 hover:border-border/50 hover:bg-card hover:text-foreground hover:shadow-sm"
                   )}
                 >
                   <span className="text-base leading-none shrink-0">{tpl.icon}</span>
@@ -287,7 +287,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
                     <p className="text-sm font-medium leading-tight truncate">{tplT.name}</p>
                     <p className="text-[11px] leading-tight truncate text-muted-foreground">{tplT.tagline}</p>
                   </div>
-                  <Plus className="w-3 h-3 shrink-0 opacity-0 group-hover:opacity-50 transition-opacity" />
+                  <Plus className="w-3.5 h-3.5 shrink-0 opacity-0 group-hover:opacity-60 transition-opacity" />
                 </button>
               );
             })}
@@ -296,14 +296,14 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
       </div>{/* end native scroll container */}
 
       {/* Bottom nav */}
-      <div className="px-3 py-3 border-t border-border/50 space-y-0.5">
+      <div className="px-3 py-3.5 border-t border-border/40 space-y-0.5">
         {!isPro && !isPromo && (
           <button
             type="button"
             onClick={() => onUpgrade?.()}
-            className="w-full flex items-center justify-center gap-1.5 px-3 py-2 mb-1.5 bg-brand text-brand-foreground rounded-xl text-xs font-bold hover:bg-brand/90 transition-colors shadow-sm [box-shadow:0_2px_8px_rgba(37,99,235,0.22)]"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2.5 mb-1.5 bg-brand text-brand-foreground rounded-xl text-[13px] font-bold hover:bg-brand/90 transition-all shadow-md hover:shadow-lg [box-shadow:0_4px_14px_rgba(37,99,235,0.28)]"
           >
-            <Zap className="w-3 h-3" />
+            <Zap className="w-3.5 h-3.5" />
             {t.billing.startSubscription}
           </button>
         )}

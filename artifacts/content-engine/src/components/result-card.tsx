@@ -386,13 +386,13 @@ function VisualBriefPanel({ raw }: { raw: string }) {
             transition={{ duration: 0.18 }}
             className="overflow-hidden"
           >
-            <div className="px-4 py-3 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-2.5">
+            <div className="px-5 py-4 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3">
               {lines.map(({ key, value }) => (
                 <div key={key} className="min-w-0">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-0.5">
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1">
                     {rc.briefLabels[key] ?? key}
                   </p>
-                  <p className="text-xs text-foreground/75 leading-snug">{value}</p>
+                  <p className="text-[13px] text-foreground/80 leading-snug">{value}</p>
                 </div>
               ))}
             </div>
@@ -557,13 +557,13 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: delay * 0.07, ease: [0.23, 1, 0.32, 1] }}
-      className="bg-card rounded-2xl border border-[#0A66C2]/20 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col"
+      className="bg-card rounded-2xl border border-[#0A66C2]/15 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col"
     >
       {/* Card header */}
-      <div className="px-4 py-3.5 border-b border-border/30 bg-[#0A66C2]/[0.03] flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-[#0A66C2]/10 flex items-center justify-center shrink-0">
-            <Layers className="w-3.5 h-3.5 text-[#0A66C2]" />
+      <div className="px-5 py-4 border-b border-border/25 bg-[#0A66C2]/[0.03] flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-[#0A66C2]/10 flex items-center justify-center shrink-0 shadow-sm">
+            <Layers className="w-4 h-4 text-[#0A66C2]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -625,9 +625,9 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.16 }}
-              className="relative group/angle p-4"
+              className="relative group/angle px-5 py-5"
             >
-              <p className={cn("whitespace-pre-wrap text-sm leading-relaxed text-foreground/80 pr-12", isRestricted && "blur-sm select-none")}>
+              <p className={cn("whitespace-pre-wrap text-[15px] leading-[1.8] text-foreground/85 pr-12", isRestricted && "blur-sm select-none")}>
                 {angles[activeTab]?.text}
               </p>
               {isRestricted && (
@@ -885,13 +885,13 @@ function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAd
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: delay * 0.07, ease: [0.23, 1, 0.32, 1] }}
-      className="bg-card rounded-2xl border border-primary/20 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col"
+      className="bg-card rounded-2xl border border-primary/15 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col"
     >
       {/* Pack header */}
-      <div className="px-4 py-3.5 border-b border-border/30 bg-primary/[0.03] flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-            <Package2 className="w-3.5 h-3.5 text-primary" />
+      <div className="px-5 py-4 border-b border-border/25 bg-primary/[0.03] flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center shrink-0 shadow-sm">
+            <Package2 className="w-4 h-4 text-primary" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -1022,13 +1022,13 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4, delay: delay * 0.07, ease: [0.23, 1, 0.32, 1] }}
-      className="group bg-card rounded-2xl border border-border/50 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col"
+      className="group bg-card rounded-2xl border border-border/40 shadow-sm hover:shadow-md transition-all duration-300 overflow-hidden flex flex-col"
     >
       {/* Card header */}
-      <div className="px-4 py-3.5 border-b border-border/30 flex items-center justify-between gap-3 bg-muted/15">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div className={cn("w-8 h-8 rounded-xl flex items-center justify-center shrink-0", config.bg)}>
-            <Icon className={cn("w-3.5 h-3.5", config.color)} />
+      <div className="px-5 py-4 border-b border-border/25 flex items-center justify-between gap-3 bg-muted/10">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className={cn("w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm", config.bg)}>
+            <Icon className={cn("w-4 h-4", config.color)} />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -1120,8 +1120,8 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
       )}
 
       {/* Content */}
-      <div className="p-4 flex-1 relative">
-        <p className={cn("whitespace-pre-wrap text-sm leading-relaxed text-foreground/80", isRestricted && "blur-sm select-none")}>{text}</p>
+      <div className="px-5 py-5 flex-1 relative">
+        <p className={cn("whitespace-pre-wrap text-[15px] leading-[1.8] text-foreground/85", isRestricted && "blur-sm select-none")}>{text}</p>
         {isRestricted && (
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-card/30 to-card/80 pointer-events-none" />
         )}
@@ -1172,13 +1172,13 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
                 transition={{ duration: 0.18 }}
                 className="overflow-hidden"
               >
-                <div className="px-4 py-3 grid grid-cols-2 gap-x-6 gap-y-2.5">
+                <div className="px-5 py-4 grid grid-cols-2 gap-x-6 gap-y-3">
                   {brief.map(({ key, value }) => (
                     <div key={key} className="min-w-0">
-                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/50 mb-0.5">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/60 mb-1">
                         {rc.briefLabels[key] ?? key}
                       </p>
-                      <p className="text-xs text-foreground/75 leading-snug">{value}</p>
+                      <p className="text-[13px] text-foreground/80 leading-snug">{value}</p>
                     </div>
                   ))}
                 </div>

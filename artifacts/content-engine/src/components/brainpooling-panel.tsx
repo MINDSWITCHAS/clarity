@@ -147,10 +147,10 @@ function ChipSelector({
               type="button"
               onClick={() => onToggle(chip)}
               className={cn(
-                "text-xs px-2.5 py-1 rounded-full border transition-all",
+                "text-xs px-3 py-1.5 rounded-xl border-2 transition-all font-medium",
                 active
-                  ? "bg-brand text-brand-foreground border-brand font-medium"
-                  : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                  ? "bg-brand text-brand-foreground border-brand shadow-sm"
+                  : "bg-background border-border/40 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
               )}
             >
               {chip}
@@ -164,10 +164,10 @@ function ChipSelector({
             <span
               key={chip}
               className={cn(
-                "text-xs px-2.5 py-1 rounded-full border font-medium flex items-center gap-1 transition-all",
+                "text-xs px-3 py-1.5 rounded-xl border-2 font-medium flex items-center gap-1 transition-all",
                 active
-                  ? "bg-brand text-brand-foreground border-brand"
-                  : "bg-background border-border/60 text-foreground/60"
+                  ? "bg-brand text-brand-foreground border-brand shadow-sm"
+                  : "bg-background border-border/40 text-foreground/60"
               )}
             >
               <button type="button" onClick={() => onToggle(chip)} className="leading-none">{chip}</button>
@@ -394,7 +394,7 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
             type="button"
             onClick={() => applySkabelon(null)}
             className={cn(
-              "text-xs px-3 py-1.5 rounded-lg border transition-all font-bold",
+              "text-xs px-3.5 py-2 rounded-xl border-2 transition-all font-bold",
               isSkabDinEgen
                 ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))] border-[hsl(var(--brand-border))] shadow-sm"
                 : "bg-[hsl(var(--brand-muted))] border-[hsl(var(--brand-border))] text-[hsl(var(--brand))] hover:bg-[hsl(var(--brand))] hover:text-[hsl(var(--brand-foreground))] hover:border-[hsl(var(--brand))]"
@@ -413,10 +413,10 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
                 type="button"
                 onClick={() => applySkabelon(meta)}
                 className={cn(
-                  "text-xs font-medium px-3 py-1.5 rounded-lg border transition-all",
+                  "text-xs font-semibold px-3.5 py-2 rounded-xl border-2 transition-all",
                   active
                     ? "bg-brand text-brand-foreground border-brand shadow-sm"
-                    : "bg-card border-border/60 text-foreground/70 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                    : "bg-card border-border/40 text-foreground/70 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
                 )}
               >
                 {tplName}
@@ -485,9 +485,9 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
       {/* ── Fields ── */}
       <div className="space-y-5">
         {/* Brand auto-note */}
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/50 border border-border/40">
+        <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-muted/40 border border-border/30">
           <span className="text-[10px] text-muted-foreground/60">✦</span>
-          <p className="text-[11px] text-muted-foreground leading-snug">
+          <p className="text-[11px] text-muted-foreground/80 leading-snug">
             {(tb as { brandAutoNote?: string }).brandAutoNote}
           </p>
         </div>

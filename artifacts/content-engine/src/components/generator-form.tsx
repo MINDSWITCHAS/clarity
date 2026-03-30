@@ -440,18 +440,18 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Project header */}
-      <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-border/40 bg-card/80 shrink-0">
+      <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-border/30 bg-card shrink-0">
         <div className="flex items-start justify-between gap-2 sm:gap-3">
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm truncate">{project.name}</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/10 text-brand font-semibold uppercase tracking-wide border border-brand/20 shrink-0">
+            <div className="flex items-center gap-2.5">
+              <span className="font-bold text-base tracking-tight truncate">{project.name}</span>
+              <span className="text-[10px] px-2.5 py-0.5 rounded-full bg-brand/8 text-brand font-semibold uppercase tracking-wide border border-brand/15 shrink-0">
                 {t.form.activeBadge}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5 font-medium">{t.form.viewTitle}</p>
+            <p className="text-xs text-muted-foreground/70 mt-1 font-medium">{t.form.viewTitle}</p>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0 px-2 sm:px-2.5 py-1 rounded-full border border-border/60 bg-muted/40">
+          <div className="flex items-center gap-1.5 shrink-0 px-3 py-1.5 rounded-xl border border-border/50 bg-muted/30 shadow-sm">
             {activityGauge.status !== "noData" && (
               <span
                 className={cn(
@@ -476,20 +476,20 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       </div>
 
       <div className="flex-1 overflow-y-auto">
-        <div className="px-3 sm:px-4 py-1.5 divide-y divide-border/30 [&>section]:py-1.5 [&>section:first-child]:pt-0">
+        <div className="px-3 sm:px-5 py-4 space-y-4">
 
           {/* ── Content language selector ── */}
-          <section>
-            <div className="flex items-center gap-1.5 mb-1">
-              <span className="text-sm font-semibold text-foreground/90">
+          <section className="rounded-2xl border border-border/50 bg-card p-4 shadow-sm">
+            <div className="flex items-center gap-1.5 mb-1.5">
+              <span className="text-sm font-semibold text-foreground">
                 {t.form.steps.language}
               </span>
               <InfoModal title={t.infoModals.fields.sprog.title} body={t.infoModals.fields.sprog.body} />
             </div>
-            <p className="text-xs text-muted-foreground mb-2.5 leading-relaxed">
+            <p className="text-xs text-muted-foreground/70 mb-3 leading-relaxed">
               {t.form.steps.languageHint}
             </p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {(["danish", "english"] as const).map((lang) => {
                 const active = language === lang;
                 const label = t.form.steps.languageOptions[lang];
@@ -499,10 +499,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     type="button"
                     onClick={() => setLanguage(lang)}
                     className={cn(
-                      "text-xs px-2.5 py-1 rounded-full border transition-all font-medium",
+                      "text-[13px] px-4 py-1.5 rounded-xl border-2 transition-all font-semibold",
                       active
-                        ? "bg-brand text-brand-foreground border-brand"
-                        : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                        ? "bg-brand text-brand-foreground border-brand shadow-sm"
+                        : "bg-background border-border/40 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
                     )}
                   >
                     {label}
@@ -513,17 +513,17 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </section>
 
           {/* ── Har du noget, vi kan tage udgangspunkt i? ── */}
-          <section>
+          <section className="rounded-2xl border border-border/50 bg-card p-4 shadow-sm">
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-sm font-semibold text-foreground/90">
+              <span className="text-sm font-semibold text-foreground">
                 {t.form.steps.referenceFiles}
               </span>
               <InfoModal title={t.infoModals.fields.kildemateriale.title} body={t.infoModals.fields.kildemateriale.body} />
-              <span className="text-xs text-muted-foreground font-normal">
+              <span className="text-xs text-muted-foreground/60 font-normal">
                 · {t.form.steps.closingStyleBadge}
               </span>
             </div>
-            <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+            <p className="text-xs text-muted-foreground/70 mb-3 leading-relaxed">
               {t.form.steps.referenceFilesHelper}
             </p>
 
@@ -584,9 +584,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </section>
 
           {/* ── Din tekst / idé ── */}
-          <section>
+          <section className="rounded-2xl border border-border/50 bg-card p-4 shadow-sm">
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+              <span className="text-sm font-semibold text-foreground uppercase tracking-wide">
                 {t.form.steps.sourceText}
               </span>
               {isDemo && (
@@ -682,7 +682,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
             <Textarea
               placeholder={getRolePlaceholder(t.form.rolePlaceholders as Record<string, string>, t.form.steps.sourceTextPlaceholder)}
-              className="min-h-[240px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:border-brand/60 rounded-2xl resize-y shadow-sm transition-shadow duration-200 placeholder:text-muted-foreground/40"
+              className="min-h-[260px] text-[15px] leading-[1.75] p-5 bg-background border-border/40 focus-visible:ring-2 focus-visible:ring-brand/25 focus-visible:border-brand/50 focus-visible:shadow-[0_0_0_4px_rgba(37,99,235,0.08)] rounded-2xl resize-y shadow-sm transition-all duration-200 placeholder:text-muted-foreground/35"
               value={inputText}
               onChange={(e) => { setInputText(e.target.value); onAnyChange?.(); }}
             />
@@ -705,12 +705,12 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </section>
 
           {/* ── Hvad er dit mål / Stil / Undgå ── */}
-          <section className={sectionFadeClass()}>
+          <section className={cn("rounded-2xl border border-border/50 bg-card p-4 shadow-sm", sectionFadeClass())}>
             <BrainpoolingPanel
               projectId={project.id}
               hideTemplates
             />
-            <p className="text-[11px] text-muted-foreground/60 mt-4 italic">
+            <p className="text-[11px] text-muted-foreground/50 mt-4 italic">
               {t.form.brandProfileHint}
             </p>
           </section>
@@ -727,11 +727,11 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             ];
             const comingSoon = new Set(["x", "instagram", "facebook", "newsletter"]);
             return (
-              <section className="px-0 py-3 border-b border-border/50">
-                <label className="block text-sm font-semibold text-foreground/80 uppercase tracking-widest mb-3">
+              <section className="rounded-2xl border border-border/50 bg-card p-4 shadow-sm">
+                <label className="block text-sm font-semibold text-foreground uppercase tracking-wide mb-3">
                   {cs.label}
                 </label>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {channels.map(({ id, Icon, label }) => {
                     const active = selectedChannel === id;
                     const soon = comingSoon.has(id);
@@ -747,13 +747,13 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                           }
                         }}
                         className={cn(
-                          "flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border transition-all font-medium",
+                          "flex items-center gap-2 text-[13px] px-3.5 py-2 rounded-xl border-2 transition-all font-semibold",
                           active
-                            ? "bg-brand text-brand-foreground border-brand"
-                            : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                            ? "bg-brand text-brand-foreground border-brand shadow-sm"
+                            : "bg-background border-border/40 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5 hover:shadow-sm"
                         )}
                       >
-                        <Icon className="w-3 h-3 shrink-0" />
+                        <Icon className="w-3.5 h-3.5 shrink-0" />
                         {label}
                       </button>
                     );
@@ -764,9 +764,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           })()}
 
           {/* ── Længde ── */}
-          <section className={sectionFadeClass()}>
+          <section className={cn("rounded-2xl border border-border/50 bg-card p-4 shadow-sm", sectionFadeClass())}>
             <div className="flex items-center gap-2 mb-3">
-              <span className="text-sm font-semibold text-foreground/80 uppercase tracking-widest">
+              <span className="text-sm font-semibold text-foreground uppercase tracking-wide">
                 {t.form.lengthLabel}
               </span>
               <InfoModal title={t.infoModals.fields.laengde.title} body={t.infoModals.fields.laengde.body} />
@@ -839,7 +839,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             })()}
           </section>
 
-          <div className="h-2" />
         </div>
       </div>
 
@@ -890,8 +889,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </div>
         </div>
       ) : (
-        <div className="border-t border-border/40 bg-card/98 backdrop-blur-md shrink-0 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
-          <div className="px-4 pt-4 pb-4 space-y-3">
+        <div className="border-t border-border/30 bg-card backdrop-blur-md shrink-0 shadow-[0_-6px_20px_rgba(0,0,0,0.06)]">
+          <div className="px-4 sm:px-5 pt-4 pb-4 space-y-3">
           {/* Ghost preview — shown when form not ready yet */}
           {!isReady && !isGenerating && (
             <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-muted/60 border border-border/30">

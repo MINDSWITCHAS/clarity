@@ -578,12 +578,12 @@ export default function Home() {
                   </div>
                 )}
                 {/* Results header */}
-                <div className="border-b border-border/50 bg-card/80 shrink-0">
+                <div className="border-b border-border/30 bg-card shrink-0">
                   {/* Top row: title + actions */}
-                  <div className="px-3 sm:px-4 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
+                  <div className="px-4 sm:px-5 py-4 sm:py-5 flex items-center justify-between gap-2 sm:gap-4">
                     <div className="min-w-0">
-                      <p className="text-sm sm:text-base font-bold text-foreground leading-tight">{t.home.resultsTitle}</p>
-                      <p className="text-[11px] sm:text-xs text-muted-foreground mt-0.5 truncate">
+                      <p className="text-base sm:text-lg font-bold text-foreground leading-tight tracking-tight">{t.home.resultsTitle}</p>
+                      <p className="text-[11px] sm:text-xs text-muted-foreground/80 mt-1 truncate">
                         {t.home.resultsSubtitle} ·{" "}
                         {isBoth
                           ? t.home.languageBoth
@@ -640,12 +640,12 @@ export default function Home() {
                     </div>
                   </div>
                   {/* Quality signals strip */}
-                  <div className="px-3 sm:px-4 pb-3 flex items-center gap-2 sm:gap-3 flex-wrap">
+                  <div className="px-4 sm:px-5 pb-4 flex items-center gap-2 sm:gap-3 flex-wrap">
                     <div className="flex items-center gap-2 flex-wrap">
                       {t.home.qualitySignals.map((signal) => (
                         <span
                           key={signal}
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200/60 rounded-full px-2.5 py-0.5"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50/80 border border-emerald-200/50 rounded-full px-3 py-1"
                         >
                           <CheckCircle2 className="w-3 h-3" />
                           {signal}
@@ -678,7 +678,7 @@ export default function Home() {
 
                 {/* Results */}
                 <div className="flex-1 overflow-y-auto">
-                  <div className="px-3 sm:px-4 py-3 space-y-2 pb-2">
+                  <div className="px-4 sm:px-5 py-4 space-y-4 pb-4">
 
                     {/* Aha banner — activation signal */}
                     <AnimatePresence>
@@ -803,16 +803,16 @@ export default function Home() {
                       initial={{ opacity: 0, y: 12 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.4, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
-                      className="border border-border/50 rounded-2xl bg-card overflow-hidden"
+                      className="border border-border/40 rounded-2xl bg-card overflow-hidden shadow-sm"
                     >
-                      <div className="px-4 pt-4 pb-4">
-                        <div className="flex items-center justify-between mb-4">
+                      <div className="px-5 pt-5 pb-5">
+                        <div className="flex items-center justify-between mb-5">
                           <div>
                             <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground/50 mb-1.5">
                               {t.nextStep.systemLabel}
                             </p>
-                            <p className="text-sm font-bold text-foreground">{t.nextStep.headline}</p>
-                            <p className="text-xs text-muted-foreground mt-0.5">{t.nextStep.microcopy}</p>
+                            <p className="text-base font-bold text-foreground tracking-tight">{t.nextStep.headline}</p>
+                            <p className="text-xs text-muted-foreground/80 mt-1">{t.nextStep.microcopy}</p>
                           </div>
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -825,15 +825,15 @@ export default function Home() {
                                 handleGenerate({ inputText: lastInputText, language: lastLanguage, ctaPreset: lastCtaPreset, outputs: lastOutputs, preferredPostType: lastPreferredPostType });
                               }
                             }}
-                            className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="group flex flex-col items-start gap-3 p-5 rounded-2xl border-2 border-border/40 bg-background hover:border-primary/40 hover:bg-primary/[0.03] hover:shadow-sm transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                              <Repeat2 className="w-4 h-4 text-primary" />
+                            <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shadow-sm">
+                              <Repeat2 className="w-5 h-5 text-primary" />
                             </div>
                             <div>
                               <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{t.nextStep.option1}</p>
                             </div>
-                            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-primary/60 group-hover:translate-x-0.5 transition-all mt-auto" />
+                            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-primary/60 group-hover:translate-x-1 transition-all mt-auto" />
                           </button>
 
                           {/* Option 2: New post same direction */}
@@ -852,30 +852,30 @@ export default function Home() {
                               setShowAhaBanner(false);
                               setFormReuseKey((k) => k + 1);
                             }}
-                            className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
+                            className="group flex flex-col items-start gap-3 p-5 rounded-2xl border-2 border-border/40 bg-background hover:border-primary/40 hover:bg-primary/[0.03] hover:shadow-sm transition-all text-left"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
-                              <RefreshCw className="w-4 h-4 text-emerald-600" />
+                            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shadow-sm">
+                              <RefreshCw className="w-5 h-5 text-emerald-600" />
                             </div>
                             <div>
                               <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{t.nextStep.option2}</p>
                             </div>
-                            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-primary/60 group-hover:translate-x-0.5 transition-all mt-auto" />
+                            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-primary/60 group-hover:translate-x-1 transition-all mt-auto" />
                           </button>
 
                           {/* Option 3: More formats */}
                           <button
                             type="button"
                             onClick={() => { setResults([]); setShowResults(false); setShowAhaBanner(false); }}
-                            className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left"
+                            className="group flex flex-col items-start gap-3 p-5 rounded-2xl border-2 border-border/40 bg-background hover:border-primary/40 hover:bg-primary/[0.03] hover:shadow-sm transition-all text-left"
                           >
-                            <div className="w-8 h-8 rounded-lg bg-violet-50 flex items-center justify-center">
-                              <LayoutGrid className="w-4 h-4 text-violet-600" />
+                            <div className="w-10 h-10 rounded-xl bg-violet-50 flex items-center justify-center shadow-sm">
+                              <LayoutGrid className="w-5 h-5 text-violet-600" />
                             </div>
                             <div>
                               <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{t.nextStep.option3}</p>
                             </div>
-                            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-primary/60 group-hover:translate-x-0.5 transition-all mt-auto" />
+                            <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-primary/60 group-hover:translate-x-1 transition-all mt-auto" />
                           </button>
                         </div>
                       </div>
