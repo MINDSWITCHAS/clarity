@@ -763,7 +763,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
   };
 
   return (
-    <div className={cn("flex flex-col bg-background", selected && "flex-1 min-h-0")}>
+    <div className="flex flex-col bg-background">
       {/* Header */}
       <div className="shrink-0 border-b border-border/50 px-6 py-3.5 bg-card/60 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -813,9 +813,9 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
       {/* Body */}
       {selected ? (
         /* ── Detail view ── */
-        <div className="flex flex-col h-full min-h-0">
-          {/* Detail header — pinned */}
-          <div className="shrink-0 border-b border-border/40 px-6 py-4 bg-card/50 flex items-center justify-between gap-4">
+        <div className="flex flex-col">
+          {/* Detail header */}
+          <div className="border-b border-border/40 px-6 py-4 bg-card/50 flex items-center justify-between gap-4">
             <div className="min-w-0">
               <p className="text-base font-semibold">{selected.projectName}</p>
               <div className="flex items-center gap-2 flex-wrap mt-1">
@@ -848,7 +848,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
             </Button>
           </div>
 
-          {/* Performance classifier — pinned */}
+          {/* Performance classifier */}
           <PerformanceSelector
             genId={selected.id}
             value={localPerformance[selected.id] ?? selected.performanceSignal}
@@ -856,8 +856,8 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
             t={t}
           />
 
-          {/* Source text — pinned */}
-          <div className="shrink-0 px-6 py-4 border-b border-border/30 bg-muted/10">
+          {/* Source text */}
+          <div className="px-6 py-4 border-b border-border/30 bg-muted/10">
             <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
               {t.history.sourceText}
             </p>
@@ -866,15 +866,13 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
             </p>
           </div>
 
-          {/* Results — single scroll context for all cards */}
-          <div className="flex-1 min-h-0 overflow-y-auto">
-            <div className="p-6 max-w-5xl mx-auto w-full">
-              <GroupedResults
-                items={selected.outputs as GeneratedContentItem[]}
-                language={selected.language}
-                onUpgrade={onUpgrade}
-              />
-            </div>
+          {/* Results */}
+          <div className="p-6 max-w-5xl mx-auto w-full">
+            <GroupedResults
+              items={selected.outputs as GeneratedContentItem[]}
+              language={selected.language}
+              onUpgrade={onUpgrade}
+            />
           </div>
         </div>
       ) : (

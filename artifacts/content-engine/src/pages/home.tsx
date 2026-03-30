@@ -446,7 +446,7 @@ export default function Home() {
         {/* ── Col 2: Main content ───────────────────────────────── */}
         <main className="flex-1 min-w-0 overflow-hidden flex flex-col relative">
         {showHistory ? (
-          <div className={`absolute inset-0 ${historyDetailOpen ? "flex flex-col overflow-hidden" : "overflow-y-auto"}`}>
+          <div className="absolute inset-0 overflow-y-auto">
             {!historyDetailOpen && (
               <div>
                 <HistoryBottomPanels
@@ -456,7 +456,7 @@ export default function Home() {
                 />
               </div>
             )}
-            <div className={historyDetailOpen ? "flex-1 min-h-0 flex flex-col" : ""}>
+            <div>
               <HistoryPanel
                 onClose={() => { setShowHistory(false); setHistoryDetailOpen(false); }}
                 onReuseInput={handleReuseInput}
