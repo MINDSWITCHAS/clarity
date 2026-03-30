@@ -14,7 +14,7 @@ const upload = multer({
   },
 });
 
-router.post("/api/transcribe", requireAuth, upload.single("audio"), async (req, res) => {
+router.post("/transcribe", requireAuth, upload.single("audio"), async (req, res) => {
   try {
     const file = req.file;
     if (!file || file.size === 0) {
