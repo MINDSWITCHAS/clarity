@@ -61,7 +61,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const [pendingPrefills, setPendingPrefills] = useState<import("./role-chooser").RolePrefills | null>(null);
 
   const [rolesExpanded, setRolesExpanded] = useState(false);
-  const [templatesExpanded, setTemplatesExpanded] = useState(false);
+  const [templatesExpanded, setTemplatesExpanded] = useState(true);
 
   const prevOpenKeyRef = useRef<number | undefined>(openNewProjectKey);
   useEffect(() => {
@@ -152,8 +152,12 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         <div className="px-3 pt-2">
           <div className="w-full flex items-center gap-1.5 px-1.5 py-1.5 rounded-md hover:bg-muted/60 transition-colors duration-150 group cursor-pointer">
             <div
+              role="button"
+              tabIndex={0}
+              aria-expanded={rolesExpanded}
               className="flex items-center gap-1.5 flex-1 min-w-0"
               onClick={() => setRolesExpanded(!rolesExpanded)}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setRolesExpanded(!rolesExpanded); } }}
             >
               <ChevronRight
                 className={cn(
@@ -273,6 +277,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         <div className="px-3 pb-3">
           <button
             type="button"
+            aria-expanded={templatesExpanded}
             onClick={() => setTemplatesExpanded(!templatesExpanded)}
             className="w-full flex items-center gap-1.5 px-1.5 py-1.5 rounded-md hover:bg-muted/60 transition-colors duration-150 group"
           >
