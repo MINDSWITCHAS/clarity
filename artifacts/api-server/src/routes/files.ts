@@ -51,25 +51,47 @@ async function extractText(buffer: Buffer, mimeType: string): Promise<string | n
   }
 
   const PDFParse = pdfParseModule.PDFParse as PDFParseClass | undefined;
-  if (!PDFParse) {
-    console.error("[files] PDFParse class not found in pdf-parse module. Available keys:", Object.keys(pdfParseModule));
-    return null;
+
+  if (PDFParse) {
+    try {
+      console.log(`[files] Primary path: extracting text from PDF (${buffer.length} bytes) via PDFParse class`);
+      const parser = new PDFParse({ data: buffer, verbosityLevel: 0 });
+      const parsed = await parser.getText();
+      let text = parsed.text?.trim() ?? "";
+      if (!text && parsed.pages?.length) {
+        console.log("[files] Primary path: parsed.text empty, aggregating from pages");
+        text = parsed.pages.map((p) => p.text).join("\n").trim();
+      }
+      console.log(`[files] Primary path succeeded: ${text.length} chars, ${parsed.total} pages`);
+      return text;
+    } catch (err) {
+      console.error("[files] Primary path failed (PDFParse.getText):", err instanceof Error ? err.message : err);
+      if (err instanceof Error && err.stack) {
+        console.error("[files] Stack:", err.stack);
+      }
+    }
+  } else {
+    console.warn("[files] PDFParse class not found in pdf-parse module. Available keys:", Object.keys(pdfParseModule));
   }
 
-  try {
-    console.log(`[files] Extracting text from PDF (${buffer.length} bytes)`);
-    const parser = new PDFParse({ data: buffer, verbosityLevel: 0 });
-    const parsed = await parser.getText();
-    const text = parsed.text?.trim() ?? "";
-    console.log(`[files] PDF extraction succeeded: ${text.length} chars, ${parsed.total} pages`);
-    return text;
-  } catch (err) {
-    console.error("[files] PDF extract error (PDFParse.getText):", err instanceof Error ? err.message : err);
-    if (err instanceof Error && err.stack) {
-      console.error("[files] Stack:", err.stack);
+  const defaultExport = (pdfParseModule as Record<string, unknown>).default as
+    | ((buf: Buffer) => Promise<{ text?: string }>) | undefined;
+  if (typeof defaultExport === "function") {
+    try {
+      console.log(`[files] Fallback path: extracting text via pdf-parse default export (${buffer.length} bytes)`);
+      const result = await defaultExport(buffer);
+      const text = (typeof result?.text === "string" ? result.text : "").trim();
+      console.log(`[files] Fallback path succeeded: ${text.length} chars`);
+      return text;
+    } catch (err) {
+      console.error("[files] Fallback path failed (default export):", err instanceof Error ? err.message : err);
     }
-    return null;
+  } else {
+    console.warn("[files] No default export fallback available in pdf-parse module");
   }
+
+  console.error("[files] All PDF extraction paths exhausted — returning null");
+  return null;
 }
 
 const DRAFT_TEXT_LIMIT = 12000;
