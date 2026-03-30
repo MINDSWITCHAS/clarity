@@ -1,0 +1,86 @@
+Task1: Redesign this content creation page to look like a modern premium SaaS editor (similar to Notion, Linear, or Stripe).
+
+Improve layout hierarchy, spacing, and readability while keeping it clean and minimal.
+
+Layout:
+- Increase spacing between sections to avoid crowding
+- Align all elements consistently in a clean vertical flow
+- Reduce visual noise and improve section separation using soft backgrounds or dividers
+
+Left Sidebar:
+- Highlight the active role with a stronger visual indicator (background + border or accent)
+- Improve spacing between roles and icons
+- Make templates section more visually structured with better grouping and subtle hover effects
+
+Main Form:
+- Group related sections (Language, Input, Style, Channel) into clean card-like containers
+- Add subtle shadows and soft borders to separate sections
+- Improve label hierarchy (titles bold, descriptions lighter)
+
+Input Area:
+- Make the text area more prominent and comfortable for writing
+- Increase padding and font size slightly
+- Add focus state (soft glow or border highlight)
+- Improve "Record" button alignment and style
+
+Upload Section:
+- Improve the upload box with dashed border, hover effect, and better icon alignment
+- Make it feel interactive and clickable
+
+Style & Avoid Tags:
+- Redesign tags into modern pill-style chips
+- Add selected/active states with soft color highlight
+- Improve spacing and wrapping of tags
+
+Channel Selection:
+- Style channel buttons (LinkedIn, X, Instagram, etc.) with subtle brand colors
+- Add active/selected state styling
+- Improve spacing and alignment
+
+Generate Button:
+- Make the "Generate Content" button more prominent
+- Use a modern gradient or strong primary color
+- Add hover and click interaction states
+- Ensure it stays visually fixed or clearly separated at the bottom
+
+Typography:
+- Improve font hierarchy (titles, labels, helper text)
+- Increase readability with better line height and contrast
+
+Overall:
+- Use consistent border radius (10–12px)
+- Apply soft shadows and subtle depth
+- Maintain a clean, minimal, distraction-free writing experience
+- Ensure responsive layout and proper alignment
+
+
+Task2: Enhance this generated content page to look like a premium content editor.
+
+Content Card:
+- Improve readability with better spacing and typography
+- Increase line height and font clarity
+- Add padding and soft background for better focus
+
+Suggestion Box (green area):
+- Make it more visually appealing with soft background and rounded corners
+- Improve button styling (Make it shorter / more personal)
+
+Options (Personal / Professional / Sales / Opinion):
+- Convert into clean selectable cards or pills
+- Add hover and selected states
+
+Visual Brief Section:
+- Improve layout with better grid alignment
+- Add subtle separators and spacing
+
+Actions (Export / Edit Input):
+- Style as modern buttons with clear hierarchy
+- Add hover effects
+
+Bottom Actions:
+- Redesign cards (Make new version / New post / Expand formats)
+- Add icons, hover effects, and better spacing
+
+Overall:
+- Keep the page clean and focused on readability
+- Make it feel like a professional writing tool
