@@ -737,6 +737,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
         credentials: "include",
         body: JSON.stringify({ postType }),
       });
+      refetch();
     } catch {
       // silent — optimistic update already applied
     }
@@ -751,6 +752,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
         credentials: "include",
         body: JSON.stringify({ performanceSignal }),
       });
+      refetch();
     } catch {
       // silent — optimistic update already applied
     }
