@@ -761,7 +761,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
   };
 
   return (
-    <div className={cn("flex flex-col bg-background", selected && "h-full")}>
+    <div className={cn("flex flex-col bg-background", selected && "flex-1 min-h-0")}>
       {/* Header */}
       <div className="shrink-0 border-b border-border/50 px-6 py-3.5 bg-card/60 flex items-center justify-between gap-4">
         <div className="flex items-center gap-2.5 min-w-0">
