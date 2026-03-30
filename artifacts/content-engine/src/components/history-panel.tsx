@@ -28,6 +28,7 @@ import {
   Sparkles,
   ArrowLeft,
   BarChart2,
+  Eye,
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -253,6 +254,12 @@ function CardPerformanceToggle({
     { val: "overperformer", label: perf.overperformer },
   ];
 
+  const activeColors: Record<string, string> = {
+    underperformer: "bg-rose-500 text-white border-rose-500",
+    expected: "bg-gray-500 text-white border-gray-500",
+    overperformer: "bg-emerald-500 text-white border-emerald-500",
+  };
+
   return (
     <div className="flex items-center rounded-lg border border-border/50 overflow-hidden min-w-0">
       {options.map(({ val, label }, i) => (
@@ -265,10 +272,10 @@ function CardPerformanceToggle({
             onChange(genId, val);
           }}
           className={cn(
-            "flex-1 min-w-0 px-1.5 py-1 text-[10px] font-medium transition-all leading-none truncate text-center",
+            "flex-1 min-w-0 px-2 py-1.5 text-[10px] font-medium transition-all leading-none truncate text-center",
             i > 0 && "border-l border-border/50",
             value === val
-              ? "bg-foreground text-background"
+              ? activeColors[val]
               : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
           )}
         >
@@ -300,15 +307,21 @@ function PerformanceSelector({
     { val: "overperformer", icon: TrendingUp },
   ];
 
+  const activeDetailColors: Record<string, string> = {
+    underperformer: "border-rose-400 bg-rose-500 text-white",
+    expected: "border-gray-400 bg-gray-500 text-white",
+    overperformer: "border-emerald-400 bg-emerald-500 text-white",
+  };
+
   return (
-    <div className="shrink-0 px-6 py-3 border-b border-border/30 bg-muted/[0.04]">
-      <div className="flex items-center gap-1.5 mb-2.5">
+    <div className="shrink-0 px-6 py-4 border-b border-border/30 bg-muted/[0.04]">
+      <div className="flex items-center gap-1.5 mb-3">
         <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50">
           {perf.label}
         </p>
         <InfoModal title={perf.infoTitle} body={perf.infoBody} />
       </div>
-      <div className="flex gap-1.5">
+      <div className="flex gap-2">
         {options.map(({ val, icon: Icon }) => (
           <button
             key={val}
@@ -318,9 +331,9 @@ function PerformanceSelector({
               onChange(genId, val);
             }}
             className={cn(
-              "flex items-center gap-1 text-[10.5px] font-medium px-2.5 py-1 rounded-lg border transition-all",
+              "flex items-center gap-1.5 text-[11px] font-medium px-3 py-1.5 rounded-lg border transition-all",
               value === val
-                ? "border-foreground/30 bg-foreground text-background"
+                ? activeDetailColors[val]
                 : "border-border/40 text-muted-foreground hover:border-border hover:text-foreground/70"
             )}
           >
@@ -571,32 +584,52 @@ function HistoryCard({
   const effectivePerf = localPerf ?? gen.performanceSignal;
   const perf = (t.history as Record<string, unknown>).performance as Record<string, string>;
 
+  const PLATFORM_BADGE_COLORS: Record<string, string> = {
+    linkedin_post: "bg-[#0A66C2]/10 text-[#0A66C2] border-[#0A66C2]/20",
+    x_post: "bg-foreground/5 text-foreground/70 border-foreground/10",
+    instagram_caption: "bg-[#E1306C]/10 text-[#E1306C] border-[#E1306C]/20",
+    facebook_post: "bg-[#1877F2]/10 text-[#1877F2] border-[#1877F2]/20",
+    presentation_outline: "bg-amber-500/10 text-amber-600 border-amber-500/20",
+    content_pack: "bg-violet-500/10 text-violet-600 border-violet-500/20",
+    linkedin_angles: "bg-[#0A66C2]/10 text-[#0A66C2] border-[#0A66C2]/20",
+  };
+
+  const perfBadge = effectivePerf
+    ? effectivePerf === "overperformer"
+      ? "bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30"
+      : effectivePerf === "underperformer"
+      ? "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/30"
+      : "bg-gray-50 text-gray-500 border-gray-200 dark:bg-gray-500/10 dark:border-gray-500/30"
+    : null;
+
   return (
-    <div className="group bg-card border border-border/50 rounded-2xl p-4 flex flex-col gap-3 hover:border-border/80 hover:shadow-sm transition-all overflow-hidden">
-      {/* Top: channels + date + delete */}
+    <div className="group bg-card border border-border/50 rounded-xl p-5 flex flex-col gap-3.5 hover:border-border/80 hover:shadow-md transition-all overflow-hidden">
       <div className="flex items-start justify-between gap-2">
-        <div className="flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-1.5">
           {types.map((type) => (
             <span
               key={type}
-              className="text-[10.5px] font-medium bg-muted text-muted-foreground px-2 py-0.5 rounded-md"
+              className={cn(
+                "text-[10.5px] font-semibold px-2.5 py-1 rounded-full border",
+                PLATFORM_BADGE_COLORS[type] ?? "bg-muted text-muted-foreground border-border/40"
+              )}
             >
               {TYPE_LABELS[type] ?? type}
             </span>
           ))}
           {gen.language !== "english" && (
-            <span className="text-[10.5px] font-medium bg-muted text-muted-foreground px-2 py-0.5 rounded-md">
+            <span className="text-[10.5px] font-semibold bg-muted/60 text-muted-foreground px-2.5 py-1 rounded-full border border-border/40">
               {gen.language === "both" ? "DA+EN" : "DA"}
             </span>
           )}
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-[11px] text-muted-foreground/60">
+          <span className="text-[11px] text-muted-foreground/50 font-medium">
             {formatRelativeTime(gen.createdAt, rt, locale)}
           </span>
           <button
             onClick={(e) => onDelete(gen.id, e)}
-            className="opacity-0 group-hover:opacity-100 w-5 h-5 flex items-center justify-center text-muted-foreground/50 hover:text-destructive transition-all rounded"
+            className="opacity-0 group-hover:opacity-100 w-6 h-6 flex items-center justify-center text-muted-foreground/40 hover:text-destructive hover:bg-destructive/10 transition-all rounded-md"
             title={t.history.deleteLabel}
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -604,60 +637,52 @@ function HistoryCard({
         </div>
       </div>
 
-      {/* Project name */}
-      <p className="text-[11px] font-semibold text-foreground/50 uppercase tracking-wider -mb-1">
+      <p className="text-[10px] font-bold text-muted-foreground/40 uppercase tracking-widest">
         {gen.projectName}
       </p>
 
-      {/* Preview text */}
-      <p className="text-[13px] text-foreground/70 leading-snug line-clamp-2 flex-1">
+      <p className="text-[13.5px] text-foreground/75 leading-relaxed line-clamp-2 flex-1 max-w-prose">
         {gen.inputText}
       </p>
 
-      {/* Post type */}
-      <div className="flex items-center gap-2 min-w-0">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/40 shrink-0">
-          {t.history.postTypeLabel}
-        </span>
+      <div className="flex flex-wrap items-center gap-2">
         <PostTypeBadge
           genId={gen.id}
           postType={effectivePostType}
           onChange={onPostTypeChange}
           t={t}
         />
+        {perfBadge && (
+          <span className={cn("text-[10px] font-semibold px-2 py-0.5 rounded-full border", perfBadge)}>
+            {perf[effectivePerf!]}
+          </span>
+        )}
       </div>
 
-      {/* Performance */}
-      <div className="flex items-center gap-2 min-w-0">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/40 shrink-0">
-          {perf.label}
-        </span>
-        <CardPerformanceToggle
-          genId={gen.id}
-          value={effectivePerf}
-          onChange={onPerformanceChange}
-          t={t}
-        />
-      </div>
+      <CardPerformanceToggle
+        genId={gen.id}
+        value={effectivePerf}
+        onChange={onPerformanceChange}
+        t={t}
+      />
 
-      {/* Actions */}
-      <div className="flex items-center gap-2 pt-2 border-t border-border/30">
+      <div className="flex items-center gap-3 pt-3 border-t border-border/30">
         <button
           type="button"
           onClick={() => onView(gen.id)}
-          className="flex items-center gap-1 text-[11.5px] font-medium text-brand hover:text-brand/80 transition-colors"
+          className="flex items-center gap-1.5 text-[11.5px] font-semibold text-brand hover:text-brand/80 hover:bg-brand/5 px-2.5 py-1.5 rounded-lg transition-all"
         >
+          <Eye className="w-3.5 h-3.5" />
           {t.history.viewPost}
-          <span className="text-brand/50">→</span>
         </button>
         <div className="flex-1" />
         <button
           type="button"
           onClick={() => onReuse(gen.projectId, gen.projectName, gen.inputText)}
-          className="flex items-center gap-1 text-[11px] text-muted-foreground hover:text-foreground transition-colors"
+          className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 px-2.5 py-1.5 rounded-lg transition-all"
           title={t.history.reuseHint}
         >
-          <Repeat2 className="w-3 h-3" />
+          <Repeat2 className="w-3.5 h-3.5" />
           {t.history.reuseInput}
         </button>
       </div>
@@ -870,13 +895,12 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
               </div>
             </div>
           ) : (
-            <div className="p-6 space-y-5 max-w-6xl mx-auto w-full">
+            <div className="p-6 space-y-6 max-w-6xl mx-auto w-full">
               {!hideAnalysisSections && (
                 <>
-                  {/* Readiness + Patterns row */}
                   <div
                     className={cn(
-                      "grid gap-4",
+                      "grid gap-5",
                       count >= PATTERNS_MIN ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1"
                     )}
                   >
@@ -891,7 +915,6 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
                     )}
                   </div>
 
-                  {/* Legend with InfoModals */}
                   <div className="flex items-center gap-4 px-1">
                     <div className="flex items-center gap-1">
                       <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/40">
@@ -910,8 +933,7 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
                 </>
               )}
 
-              {/* Cards grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {gens.map((gen) => (
                   <HistoryCard
                     key={gen.id}

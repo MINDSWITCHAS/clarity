@@ -446,10 +446,10 @@ export default function Home() {
         {/* ── Col 2: Main content ───────────────────────────────── */}
         <main className="flex-1 min-w-0 overflow-hidden flex flex-col relative">
         {showHistory ? (
-          /* ── History view: 3×1/6 panels top + content anchored bottom-right ── */
-          <div className="absolute inset-0 overflow-y-auto">
+          /* ── History view: analytics panels + history content ── */
+          <div className="absolute inset-0 flex flex-col overflow-hidden">
             {!historyDetailOpen && (
-              <div className="h-1/2 min-h-0">
+              <div className="shrink-0 overflow-y-auto max-h-[50%]">
                 <HistoryBottomPanels
                   postTypeScores={postTypeScores}
                   generationsHistory={generationsHistory}
@@ -457,7 +457,7 @@ export default function Home() {
                 />
               </div>
             )}
-            <div className={historyDetailOpen ? "" : "h-1/2 border-t border-border/60"}>
+            <div className={`flex-1 min-h-0 overflow-hidden${!historyDetailOpen ? " border-t border-border/40" : ""}`}>
               <HistoryPanel
                 onClose={() => { setShowHistory(false); setHistoryDetailOpen(false); }}
                 onReuseInput={handleReuseInput}
