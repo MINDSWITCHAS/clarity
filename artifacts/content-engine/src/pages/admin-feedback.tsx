@@ -240,10 +240,60 @@ export default function AdminFeedback() {
 
   if (loading) {
     return (
-      <div className="h-screen bg-[#EDECEA] flex flex-col">
+      <div className="h-screen bg-[#EDECEA] flex flex-col overflow-hidden">
         <AppHeader />
-        <div className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
+        <div className="flex-1 overflow-auto">
+          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+            <div className="flex items-center gap-3 mb-8">
+              <div className="w-9 h-9 rounded-xl bg-gray-200/60 animate-pulse" />
+              <div className="space-y-2">
+                <div className="h-[17px] w-36 bg-gray-200/60 rounded-md animate-pulse" />
+                <div className="h-3 w-44 bg-gray-200/60 rounded-md animate-pulse" />
+              </div>
+            </div>
+            <div className="rounded-2xl border border-gray-200/60 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+              <div className="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="h-4 w-28 bg-gray-100 rounded-md animate-pulse" />
+                  <div className="h-7 w-20 bg-gray-100 rounded-lg animate-pulse" />
+                </div>
+                <div className="flex items-center gap-2.5">
+                  <div className="h-9 w-28 bg-gray-100 rounded-lg animate-pulse" />
+                  <div className="h-9 w-44 bg-gray-100 rounded-lg animate-pulse" />
+                </div>
+              </div>
+              <div className="border-b border-gray-100 bg-gray-50/50 px-5 py-3 flex gap-5">
+                {["w-16", "w-14", "w-20", "w-24", "w-14", "w-20"].map((w, i) => (
+                  <div key={i} className={`h-3 ${w} bg-gray-100 rounded-md animate-pulse`} />
+                ))}
+              </div>
+              {[0, 1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className={`px-5 py-3 border-b border-gray-100/80 flex items-center gap-5 ${i % 2 === 1 ? "bg-gray-50/30" : ""}`}>
+                  <div className="w-[200px] space-y-1.5 shrink-0">
+                    <div className="h-3.5 w-32 bg-gray-100 rounded-md animate-pulse" />
+                    <div className="h-2.5 w-12 bg-gray-100 rounded-md animate-pulse" />
+                  </div>
+                  <div className="w-[100px] shrink-0">
+                    <div className="h-6 w-16 bg-gray-100 rounded-md animate-pulse" />
+                  </div>
+                  <div className="w-[220px] space-y-1.5 shrink-0">
+                    <div className="h-3 w-28 bg-gray-100 rounded-md animate-pulse" />
+                    <div className="h-3 w-24 bg-gray-100 rounded-md animate-pulse" />
+                  </div>
+                  <div className="flex-1">
+                    <div className="h-3 w-full bg-gray-100 rounded-md animate-pulse" />
+                    <div className="h-3 w-2/3 bg-gray-100 rounded-md animate-pulse mt-1.5" />
+                  </div>
+                  <div className="w-[120px] shrink-0">
+                    <div className="h-6 w-14 bg-gray-100 rounded-md animate-pulse" />
+                  </div>
+                  <div className="w-[150px] shrink-0 hidden lg:block">
+                    <div className="h-3 w-24 bg-gray-100 rounded-md animate-pulse" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     );
