@@ -312,8 +312,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
         body: JSON.stringify({ text, targetLanguage: targetLang }),
       });
       if (!res.ok) throw new Error("Translation failed");
-      const { text: translated } = (await res.json()) as { text: string };
-      setState((s) => ({ ...s, inputText: translated || text }));
+      const data = (await res.json()) as { text: string; translated: boolean };
+      setState((s) => ({ ...s, inputText: data.text || text }));
     } catch {
       setState((s) => ({ ...s, inputText: text }));
       setSpeechError(t.form.translationFailed);

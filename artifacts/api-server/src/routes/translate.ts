@@ -26,18 +26,19 @@ router.post("/translate", requireAuth, async (req, res) => {
 
     const result = await openai.chat.completions.create({
       model: "gpt-4o-mini",
-      temperature: 0.3,
+      temperature: 0.1,
       messages: [
         {
           role: "system",
-          content: `You are a professional translator. Translate the following text into ${lang}. If the text is already in ${lang}, return it unchanged. Preserve the original meaning, tone, and style. Output ONLY the translated text — no explanations, no quotes, no formatting.`,
+          content: `Detect the language of the user's text. If it is already ${lang}, respond with exactly: SAME_LANGUAGE\nOtherwise, translate it into ${lang} preserving the original meaning, tone, and style. Output ONLY the translated text — no explanations, no quotes, no formatting.`,
         },
         { role: "user", content: text.trim() },
       ],
     });
 
-    const translated = result.choices[0]?.message?.content?.trim() ?? text;
-    res.json({ text: translated });
+    const output = result.choices[0]?.message?.content?.trim() ?? text;
+    const skipped = output === "SAME_LANGUAGE";
+    res.json({ text: skipped ? text.trim() : output, translated: !skipped });
   } catch (err) {
     console.error("Translation error:", err);
     res.status(500).json({ error: "Translation failed" });

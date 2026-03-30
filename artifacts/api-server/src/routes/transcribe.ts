@@ -29,14 +29,17 @@ router.post("/api/transcribe", requireAuth, upload.single("audio"), async (req, 
 
     const audioFile = new File([file.buffer], `recording.${ext}`, { type: file.mimetype });
 
-    const langParam = (req.body?.language as string) || "da";
-    const whisperLang = langParam === "en" ? "en" : "da";
+    const langParam = req.body?.language as string | undefined;
 
-    const result = await openai.audio.transcriptions.create({
+    const whisperOptions: Parameters<typeof openai.audio.transcriptions.create>[0] = {
       file: audioFile,
       model: "whisper-1",
-      language: whisperLang,
-    });
+    };
+    if (langParam) {
+      whisperOptions.language = langParam === "en" ? "en" : "da";
+    }
+
+    const result = await openai.audio.transcriptions.create(whisperOptions);
 
     res.json({ text: result.text });
   } catch (err) {
