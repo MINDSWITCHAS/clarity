@@ -446,18 +446,9 @@ export default function Home() {
         {/* ── Col 2: Main content ───────────────────────────────── */}
         <main className="flex-1 min-w-0 overflow-hidden flex flex-col relative">
         {showHistory ? (
-          /* ── History view: single scrollable page ── */
-          <div className="absolute inset-0 overflow-y-auto">
-            {!historyDetailOpen && (
-              <div>
-                <HistoryBottomPanels
-                  postTypeScores={postTypeScores}
-                  generationsHistory={generationsHistory}
-                  activeProject={activeProject}
-                />
-              </div>
-            )}
-            <div>
+          historyDetailOpen ? (
+            /* ── Detail view: fixed header + scrollable results ── */
+            <div className="absolute inset-0 flex flex-col overflow-hidden">
               <HistoryPanel
                 onClose={() => { setShowHistory(false); setHistoryDetailOpen(false); }}
                 onReuseInput={handleReuseInput}
@@ -466,7 +457,27 @@ export default function Home() {
                 onUpgrade={() => setSidebarBillingOpen(true)}
               />
             </div>
-          </div>
+          ) : (
+            /* ── History list: single scrollable page ── */
+            <div className="absolute inset-0 overflow-y-auto">
+              <div>
+                <HistoryBottomPanels
+                  postTypeScores={postTypeScores}
+                  generationsHistory={generationsHistory}
+                  activeProject={activeProject}
+                />
+              </div>
+              <div>
+                <HistoryPanel
+                  onClose={() => { setShowHistory(false); setHistoryDetailOpen(false); }}
+                  onReuseInput={handleReuseInput}
+                  hideAnalysisSections
+                  onDetailViewChange={setHistoryDetailOpen}
+                  onUpgrade={() => setSidebarBillingOpen(true)}
+                />
+              </div>
+            </div>
+          )
         ) : isInitializing ? (
           <div className="flex-1 flex items-center justify-center p-12">
             <div className="flex flex-col items-center gap-4">

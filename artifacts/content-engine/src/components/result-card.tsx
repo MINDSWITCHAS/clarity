@@ -54,7 +54,7 @@ type RcStrings = {
 };
 const RcI18nCtx = createContext<RcStrings>({
   copy: "Copy", copied: "Copied", copyAll: "Copy all", copiedAll: "Copied!",
-  copyBrief: "Copy brief", visualBrief: "Visual brief", hookOptions: "Hook options", hookRecommended: "Tends to work for you",
+  copyBrief: "Copy brief", visualBrief: "Visual brief", hookOptions: "Openings", hookRecommended: "Tends to work for you",
   linkedInAngles: "3 LinkedIn Angles", anglesSubtitle: "Post · Short version · Slides · Visual brief",
   angleDescriptions: ["Insight-based", "Contrarian", "Practical"],
   restrictedMessage: "Upgrade to see all content and enable copy", upgrade: "Upgrade", variation: "Variation",
