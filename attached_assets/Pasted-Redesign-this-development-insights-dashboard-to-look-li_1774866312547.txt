@@ -1,0 +1,64 @@
+Redesign this development/insights dashboard to look like a modern premium SaaS analytics page (similar to Stripe, Linear, or Vercel).
+
+Improve visual hierarchy, spacing, and component clarity while keeping the design clean and minimal.
+
+Top Progress Section:
+- Make the progress card more prominent with a soft background and rounded corners
+- Improve progress bars with smoother styling, rounded edges, and subtle color
+- Increase contrast between labels (Progress, Rated) and values
+- Align progress elements cleanly with consistent spacing
+
+Recommendation Readiness:
+- Enhance the progress bar with better thickness and smooth rounded styling
+- Make percentage (12%) more visually prominent
+- Improve supporting text readability with better contrast and spacing
+
+Insights Section:
+- Redesign stat cards (Total, Rated, Top posts):
+  - Add soft shadows and hover effects
+  - Increase number size and reduce label prominence
+  - Add subtle icon or color accent for each card
+
+Recent Activity:
+- Improve chips (LinkedIn, Today):
+  - Use pill-style modern chips
+  - Add subtle background color and spacing
+  - Improve alignment and wrapping
+
+Post Cards (Most Important):
+- Redesign cards to feel more premium:
+  - Add soft shadow and rounded corners
+  - Increase padding and spacing inside cards
+  - Improve typography hierarchy (title > meta > labels)
+- Make platform badge (LinkedIn) more visually distinct
+- Improve "Post Type" and "Result" sections:
+  - Convert into pill-style tags with color coding:
+    - Underperformed → soft red
+    - As expected → neutral
+    - Outperformed → soft green
+- Improve "View post" and "Reuse" actions:
+  - Align properly and add hover states
+  - Make primary action more noticeable
+
+Typography:
+- Improve font hierarchy across the page
+- Increase line height for readability
+- Use stronger contrast for headings
+
+Spacing & Layout:
+- Increase spacing between sections
+- Align all components in a clean grid
+- Reduce clutter and improve breathing room
+
+Visual Style:
+- Use consistent border radius (10–12px)
+- Add soft shadows for depth (not heavy)
+- Use subtle background variations to separate sections
+
+Interactions:
+- Add hover effects to cards, buttons, and chips
+- Ensure smooth transitions and modern feel
+
+Overall:
+- Make the page feel more alive, structured, and premium
+- Maintain a clean, minimal, and professional SaaS look

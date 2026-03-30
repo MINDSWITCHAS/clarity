@@ -1,0 +1,63 @@
+Redesign this History/Development page to look like a modern, visually engaging SaaS analytics dashboard (similar to Linear, Stripe, or Notion).
+
+Improve visual hierarchy, spacing, and clarity while keeping it clean and minimal.
+
+Top Section (Progress + Recommendation Readiness):
+- Convert progress into a more visual component with a stronger progress bar
+- Add color feedback (low = soft red, medium = yellow, good = green)
+- Improve spacing and alignment between progress and text
+- Make percentage and stats more prominent
+- Add subtle card container with padding and shadow
+
+Insights Section:
+- Redesign stat cards (Total, Rated, Top posts) with:
+  - Larger numbers
+  - Softer background colors
+  - Icon support
+  - Better spacing and alignment
+- Improve "Recent Activity" chips with better spacing, rounded pill style, and subtle hover effects
+
+Your Development Section:
+- Improve section header with better hierarchy and spacing
+- Add subtle divider or background separation
+
+Post Cards:
+- Redesign each post card to look more premium:
+  - Add soft shadows and rounded corners
+  - Increase internal padding
+  - Improve spacing between elements
+- Improve header (LinkedIn + time):
+  - Better alignment and spacing
+  - Use subtle badge style for platform (LinkedIn)
+- Improve content readability:
+  - Increase line height
+  - Use better font contrast
+  - Limit text width for readability
+
+Post Type & Result:
+- Convert "Post Type" and "Result" into clean pill badges
+- Add color coding:
+  - Underperformed = soft red
+  - As expected = neutral gray
+  - Outperformed = soft green
+
+Actions:
+- Improve "View post" and "Reuse" buttons:
+  - Add icons
+  - Add hover effects
+  - Improve spacing and alignment
+
+Layout:
+- Add more vertical spacing between cards
+- Ensure consistent margins across all sections
+- Make layout feel breathable and not crowded
+
+Typography:
+- Improve hierarchy (section titles, labels, descriptions)
+- Use slightly larger headings and softer secondary text
+
+Overall:
+- Use consistent border radius (10–12px)
+- Apply soft shadows and depth
+- Keep design minimal but visually rich
+- Ensure responsive behavior and alignment
