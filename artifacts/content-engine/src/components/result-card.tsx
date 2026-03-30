@@ -974,7 +974,7 @@ export interface ResultCardProps {
 
 // ─── StandardResultCard ───────────────────────────────────────────────────────
 
-function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores }: ResultCardProps) {
+function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores, constrainHeight = false }: ResultCardProps & { constrainHeight?: boolean }) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t, locale } = useI18n();
@@ -1092,8 +1092,8 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
         </div>
       )}
 
-      {/* Content — scrollable when text is long */}
-      <div className="p-4 flex-1 min-h-0 overflow-y-auto max-h-[60vh] relative">
+      {/* Content — scrollable when constrained in detail view */}
+      <div className={cn("p-4 flex-1 relative", constrainHeight && "min-h-0 overflow-y-auto max-h-[60vh]")}>
         <p className={cn("whitespace-pre-wrap text-sm leading-relaxed text-foreground/80", isRestricted && "blur-sm select-none")}>{text}</p>
         {isRestricted && (
           <div className="absolute inset-0 bg-gradient-to-b from-transparent via-card/30 to-card/80 pointer-events-none" />
