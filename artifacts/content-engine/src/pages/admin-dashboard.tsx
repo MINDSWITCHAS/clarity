@@ -398,6 +398,7 @@ export default function AdminDashboard() {
       icon: Activity,
       iconBg: "bg-green-50",
       iconColor: "text-green-600",
+      cardBg: "bg-green-50/30",
       label: isDA ? "Aktive brugere (7d)" : "Active Users (7d)",
       value: stats?.activeUsers7d ?? "—",
       context: stats ? (isDA ? `${totalUsers} i alt` : `${totalUsers} total`) : "",
@@ -406,6 +407,7 @@ export default function AdminDashboard() {
       icon: UserPlus,
       iconBg: "bg-blue-50",
       iconColor: "text-blue-600",
+      cardBg: "bg-blue-50/30",
       label: isDA ? "Nye brugere" : "New Users",
       value: stats ? `${stats.newUsers7d} / ${stats.newUsers30d}` : "—",
       context: "7d / 30d",
@@ -414,6 +416,7 @@ export default function AdminDashboard() {
       icon: Zap,
       iconBg: "bg-purple-50",
       iconColor: "text-purple-600",
+      cardBg: "bg-purple-50/30",
       label: isDA ? "Genereringer" : "Generations",
       value: stats?.generationsThisMonth ?? "—",
       context: isDA ? "denne måned" : "this month",
@@ -422,6 +425,7 @@ export default function AdminDashboard() {
       icon: BarChart3,
       iconBg: "bg-amber-50",
       iconColor: "text-amber-600",
+      cardBg: "bg-amber-50/30",
       label: isDA ? "Brugeropdeling" : "Users Split",
       value: stats ? `${stats.freeUsers} ${isDA ? "Gratis" : "Free"} / ${stats.proUsers} Pro` : "—",
       context: stats ? `${conversionPct}% ${isDA ? "konvertering" : "conversion"}` : "",
@@ -430,6 +434,7 @@ export default function AdminDashboard() {
       icon: CreditCard,
       iconBg: "bg-emerald-50",
       iconColor: "text-emerald-600",
+      cardBg: "bg-emerald-50/30",
       label: isDA ? "Abonnementer" : "Subscriptions",
       value: stats?.activeSubscriptions ?? "—",
       context: isDA ? "aktive betalende" : "active paid",
@@ -467,7 +472,7 @@ export default function AdminDashboard() {
             {statCards.map((card, i) => (
               <div
                 key={i}
-                className="rounded-2xl border border-gray-200/60 bg-white p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col"
+                className={`rounded-2xl border border-gray-200/60 ${card.cardBg} p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200 flex flex-col`}
               >
                 <div className="flex items-center gap-2.5 mb-4">
                   <div className={`w-9 h-9 rounded-xl ${card.iconBg} flex items-center justify-center shrink-0`}>
@@ -734,7 +739,7 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage <= 1}
-                    className="p-2 rounded-xl border border-gray-200/80 hover:bg-gray-50 hover:border-gray-300/60 disabled:opacity-25 transition-all duration-200 min-w-[40px] min-h-[40px] flex items-center justify-center"
+                    className="p-2 rounded-full border border-gray-200/80 hover:bg-gray-50 hover:border-gray-300/60 disabled:opacity-25 transition-all duration-200 min-w-[40px] min-h-[40px] flex items-center justify-center"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -742,7 +747,7 @@ export default function AdminDashboard() {
                   <button
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage >= totalPages}
-                    className="p-2 rounded-xl border border-gray-200/80 hover:bg-gray-50 hover:border-gray-300/60 disabled:opacity-25 transition-all duration-200 min-w-[40px] min-h-[40px] flex items-center justify-center"
+                    className="p-2 rounded-full border border-gray-200/80 hover:bg-gray-50 hover:border-gray-300/60 disabled:opacity-25 transition-all duration-200 min-w-[40px] min-h-[40px] flex items-center justify-center"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
