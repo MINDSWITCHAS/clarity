@@ -23,7 +23,6 @@ router.post("/translate", requireAuth, async (req, res) => {
     }
 
     const lang = targetLanguage === "english" ? "English" : "Danish";
-    const langCode = targetLanguage === "english" ? "en" : "da";
 
     const result = await openai.chat.completions.create({
       model: "gpt-4o-mini",
