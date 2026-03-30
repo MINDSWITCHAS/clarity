@@ -23,22 +23,30 @@ router.post("/translate", requireAuth, async (req, res) => {
     }
 
     const lang = targetLanguage === "english" ? "English" : "Danish";
+    const langCode = targetLanguage === "english" ? "en" : "da";
 
     const result = await openai.chat.completions.create({
       model: "gpt-4o-mini",
       temperature: 0.1,
+      response_format: { type: "json_object" },
       messages: [
         {
           role: "system",
-          content: `Detect the language of the user's text. If it is already ${lang}, respond with exactly: SAME_LANGUAGE\nOtherwise, translate it into ${lang} preserving the original meaning, tone, and style. Output ONLY the translated text — no explanations, no quotes, no formatting.`,
+          content: `You are a professional translator. Detect the language of the user's text. Respond with a JSON object:
+- If the text is already in ${lang}, return: {"translated": false, "text": "<original text unchanged>"}
+- Otherwise, translate it into ${lang} preserving the original meaning, tone, and style, and return: {"translated": true, "text": "<translated text>"}`,
         },
         { role: "user", content: text.trim() },
       ],
     });
 
-    const output = result.choices[0]?.message?.content?.trim() ?? text;
-    const skipped = output === "SAME_LANGUAGE";
-    res.json({ text: skipped ? text.trim() : output, translated: !skipped });
+    const raw = result.choices[0]?.message?.content?.trim() ?? "";
+    try {
+      const parsed = JSON.parse(raw) as { translated: boolean; text: string };
+      res.json({ text: parsed.text || text.trim(), translated: !!parsed.translated });
+    } catch {
+      res.json({ text: raw || text.trim(), translated: true });
+    }
   } catch (err) {
     console.error("Translation error:", err);
     res.status(500).json({ error: "Translation failed" });
