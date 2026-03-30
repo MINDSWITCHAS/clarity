@@ -134,7 +134,7 @@ export function PrivacyPanel({ open, onClose }: PrivacyPanelProps) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 10 }}
               transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-              className="relative z-10 bg-card rounded-2xl border border-border shadow-2xl w-full sm:max-w-[800px] overflow-hidden"
+              className="relative z-10 bg-card rounded-2xl border border-border/60 shadow-xl w-full sm:max-w-[800px] overflow-hidden"
             >
               <div className="px-6 py-5 border-b border-border/50 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">

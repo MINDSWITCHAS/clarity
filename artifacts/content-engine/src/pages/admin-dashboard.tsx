@@ -759,8 +759,8 @@ export default function AdminDashboard() {
       </div>
 
       {deleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl border border-gray-200/60 shadow-2xl max-w-md w-full p-7">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="bg-card rounded-2xl border border-border/60 shadow-xl max-w-md w-full p-7">
             <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center mb-4">
               <Trash2 className="w-6 h-6 text-red-500" />
             </div>

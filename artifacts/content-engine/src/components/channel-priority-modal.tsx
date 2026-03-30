@@ -63,7 +63,7 @@ export function ChannelPriorityModal({ open, onClose }: ChannelPriorityModalProp
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose(); }}>
-      <DialogContent className="max-w-[460px] w-full p-0 overflow-hidden bg-card border border-border/60 shadow-2xl rounded-2xl gap-0 [&>button:last-child]:hidden">
+      <DialogContent className="max-w-[460px] w-full p-0 overflow-hidden bg-card border border-border/60 shadow-xl rounded-2xl gap-0 [&>button:last-child]:hidden">
         {/* Header */}
         <div className="px-6 pt-5 pb-4 border-b border-border/40 flex items-start justify-between gap-4">
           <div>

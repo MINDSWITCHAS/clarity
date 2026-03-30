@@ -117,7 +117,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 8 }}
               transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-              className="pointer-events-auto w-full bg-card rounded-2xl shadow-2xl border border-border flex flex-col"
+              className="pointer-events-auto w-full bg-card rounded-2xl shadow-xl border border-border/60 flex flex-col"
               style={{ maxWidth: isPro || isPromo ? 420 : 680 }}
             >
               {/* Header */}

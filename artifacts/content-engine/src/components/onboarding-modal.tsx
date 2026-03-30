@@ -82,7 +82,7 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.97 }}
         transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
-        className="relative z-10 bg-card rounded-2xl border border-border shadow-2xl w-full max-w-sm overflow-hidden"
+        className="relative z-10 bg-card rounded-2xl border border-border/60 shadow-xl w-full max-w-sm overflow-hidden"
       >
         {/* Header */}
         <div className="px-6 pt-6 pb-0 flex items-center justify-between">

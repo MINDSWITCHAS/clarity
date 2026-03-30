@@ -87,7 +87,7 @@ export function InfoModal({ title, body, secondary, className }: InfoModalProps)
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogPortal>
-          {/* Lightweight overlay — avoids stacking two full bg-black/80 backdrops
+          {/* Lighter overlay (bg-black/40) — avoids stacking two full-opacity backdrops
               when InfoModal is opened inside ProjectDialog or another dialog */}
           <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0" />
           <DialogPrimitive.Content className="fixed left-[50%] top-[50%] z-50 translate-x-[-50%] translate-y-[-50%] w-full max-w-[480px] p-0 overflow-hidden bg-card border border-border/60 shadow-xl rounded-2xl duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%]">
