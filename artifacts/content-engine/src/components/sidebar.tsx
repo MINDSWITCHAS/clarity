@@ -73,12 +73,6 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
     }
   }, [openNewProjectKey]);
 
-  useEffect(() => {
-    if (activeProjectId && !rolesExpanded) {
-      setRolesExpanded(true);
-    }
-  }, [activeProjectId]);
-
   const tier = user?.tier ?? "trial";
   const isPro = tier === "pro";
   const isPromo = tier === "promo";
