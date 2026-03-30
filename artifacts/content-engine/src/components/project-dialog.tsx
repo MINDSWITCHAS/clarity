@@ -1157,7 +1157,7 @@ export function ProjectDialog({
                   <input
                     ref={brandGuideInputRef}
                     type="file"
-                    accept=".pdf,.txt,.md"
+                    accept=".pdf,.txt"
                     className="hidden"
                     onChange={(e) => {
                       const file = e.target.files?.[0];

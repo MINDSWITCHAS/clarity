@@ -37,12 +37,11 @@ async function extractText(buffer: Buffer, mimeType: string): Promise<string | n
     if (mimeType === "application/pdf") {
       const parser = new PDFParse({ data: buffer, verbosityLevel: 0 });
       const parsed = await parser.getText();
-      return parsed.text?.trim() || null;
+      return parsed.text?.trim() ?? "";
     }
     if (mimeType === "text/plain") {
       return buffer.toString("utf-8").trim();
     }
-    // Images — handled via vision in generateDraft
     return null;
   } catch (err) {
     console.error("[files] PDF extract error:", err);
