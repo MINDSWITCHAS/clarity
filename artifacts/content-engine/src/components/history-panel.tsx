@@ -873,7 +873,6 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
                 items={selected.outputs as GeneratedContentItem[]}
                 language={selected.language}
                 onUpgrade={onUpgrade}
-                constrainHeight
               />
             </div>
           </div>
