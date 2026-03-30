@@ -85,6 +85,9 @@ async function extractText(buffer: Buffer, mimeType: string): Promise<string | n
       return text;
     } catch (err) {
       console.error("[files] Fallback path failed (default export):", err instanceof Error ? err.message : err);
+      if (err instanceof Error && err.stack) {
+        console.error("[files] Stack:", err.stack);
+      }
     }
   } else {
     console.warn("[files] No default export fallback available in pdf-parse module");
