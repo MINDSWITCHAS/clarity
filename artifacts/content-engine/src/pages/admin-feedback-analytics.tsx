@@ -11,6 +11,7 @@ import {
   TrendingUp,
   Hash,
   AlertCircle,
+  Loader2,
 } from "lucide-react";
 import {
   BarChart,
@@ -52,12 +53,12 @@ const CHANNEL_LABELS: Record<string, { en: string; da: string }> = {
 const STATUS_VALUES = ["all", "new", "reviewed", "in_progress", "planned"] as const;
 
 const PLATFORM_COLORS: Record<string, string> = {
-  x: "#000000",
+  x: "#1D1D1F",
   instagram: "#E1306C",
   facebook: "#1877F2",
-  newsletter: "#6B7280",
+  newsletter: "#8B8B8E",
 };
-const EMPTY_BAR = "#E5E3E0";
+const EMPTY_BAR = "#E8E6E3";
 
 
 type DateRange = "today" | "7days" | "this_month" | "last_month";
@@ -223,40 +224,19 @@ export default function AdminFeedbackAnalytics() {
     })),
   ];
 
+  const filterSelectClass = (isActive: boolean) =>
+    `px-4 py-2 text-[13px] font-medium rounded-full border cursor-pointer transition-all duration-200 appearance-none outline-none ${
+      isActive
+        ? "border-foreground/20 bg-foreground text-white shadow-sm"
+        : "border-gray-200/80 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50 hover:shadow-sm"
+    }`;
+
   if (loading) {
     return (
       <div className="h-screen bg-[#EDECEA] flex flex-col overflow-hidden">
         <AppHeader />
-        <div className="flex-1 overflow-auto">
-          <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-8 h-8 rounded-lg bg-gray-200 animate-pulse" />
-              <div className="space-y-1.5">
-                <div className="h-5 w-40 bg-gray-200 rounded animate-pulse" />
-                <div className="h-3 w-56 bg-gray-200 rounded animate-pulse" />
-              </div>
-            </div>
-            <div className="flex gap-2 mb-6">
-              <div className="h-9 w-28 bg-gray-200 rounded-full animate-pulse" />
-              <div className="h-9 w-28 bg-gray-200 rounded-full animate-pulse" />
-              <div className="h-9 w-28 bg-gray-200 rounded-full animate-pulse" />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-              {[0, 1, 2].map((i) => (
-                <div key={i} className="rounded-xl bg-white border border-gray-200 p-5 flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-gray-200 animate-pulse shrink-0" />
-                  <div className="space-y-2 flex-1">
-                    <div className="h-3 w-24 bg-gray-200 rounded animate-pulse" />
-                    <div className="h-7 w-16 bg-gray-200 rounded animate-pulse" />
-                  </div>
-                </div>
-              ))}
-            </div>
-            <div className="rounded-xl bg-white border border-gray-200 p-6">
-              <div className="h-4 w-40 bg-gray-200 rounded animate-pulse mb-6" />
-              <div className="h-[320px] bg-gray-100 rounded-lg animate-pulse" />
-            </div>
-          </div>
+        <div className="flex-1 flex items-center justify-center">
+          <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
         </div>
       </div>
     );
@@ -266,35 +246,36 @@ export default function AdminFeedbackAnalytics() {
     <div className="h-screen bg-[#EDECEA] flex flex-col overflow-hidden">
       <AppHeader />
       <div className="flex-1 overflow-auto">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-          <div className="flex items-center gap-3 mb-6">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+          <div className="flex items-center gap-3 mb-8">
             <button
               onClick={() => navigate("/admin/feedback")}
-              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-white/60 transition-colors"
+              className="p-2 rounded-xl text-gray-400 hover:text-foreground hover:bg-white/80 transition-all duration-200"
               aria-label={labels.back}
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-[18px] h-[18px]" />
             </button>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center">
-                <BarChart3 className="w-4 h-4 text-blue-600" />
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center">
+                <BarChart3 className="w-[18px] h-[18px] text-blue-600" />
               </div>
               <div>
-                <h1 className="text-lg font-semibold text-foreground">
+                <h1 className="text-[17px] font-semibold text-foreground tracking-tight">
                   {labels.title}
                 </h1>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-gray-500 mt-0.5">
                   {labels.subtitle}
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 mb-6">
+          <div className="flex flex-wrap gap-2 mb-8">
             <select
               value={dateRange}
               onChange={(e) => setDateRange(e.target.value as DateRange | "all")}
-              className="px-3 py-2 text-sm rounded-full border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 appearance-none cursor-pointer"
+              className={filterSelectClass(dateRange !== "all")}
               aria-label={labels.dateRangeLabel}
             >
               {dateRangeOptions.map((opt) => (
@@ -307,7 +288,7 @@ export default function AdminFeedbackAnalytics() {
             <select
               value={channelFilter}
               onChange={(e) => setChannelFilter(e.target.value)}
-              className="px-3 py-2 text-sm rounded-full border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 appearance-none cursor-pointer"
+              className={filterSelectClass(channelFilter !== "all")}
               aria-label={labels.channelLabel}
             >
               {channelFilterOptions.map((opt) => (
@@ -320,7 +301,7 @@ export default function AdminFeedbackAnalytics() {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-2 text-sm rounded-full border border-gray-200 bg-white focus:outline-none focus:ring-2 focus:ring-blue-200 appearance-none cursor-pointer"
+              className={filterSelectClass(statusFilter !== "all")}
               aria-label={labels.statusLabel}
             >
               {STATUS_VALUES.map((val) => {
@@ -340,124 +321,136 @@ export default function AdminFeedbackAnalytics() {
             </select>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-            <div className="rounded-xl bg-white border border-gray-200 p-5 flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
-                <Hash className="w-4 h-4 text-blue-600" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-                  {labels.totalReviews}
-                </p>
-                <p className="text-2xl font-bold text-foreground mt-0.5">
-                  {totalReviews}
-                </p>
-              </div>
-            </div>
-
-            <div className="rounded-xl bg-white border border-gray-200 p-5 flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-green-50 flex items-center justify-center shrink-0">
-                <TrendingUp className="w-4 h-4 text-green-600" />
-              </div>
-              <div>
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-                  {labels.mostReviewed}
-                </p>
-                <p className="text-2xl font-bold text-foreground mt-0.5">
-                  {mostReviewedChannel}
-                </p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <div className="rounded-2xl bg-white border border-gray-200/60 p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] transition-shadow duration-300">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center shrink-0">
+                  <Hash className="w-[18px] h-[18px] text-blue-600" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-gray-400 font-medium uppercase tracking-wider">
+                    {labels.totalReviews}
+                  </p>
+                  <p className="text-[28px] font-bold text-foreground leading-none mt-1 tabular-nums">
+                    {totalReviews}
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="rounded-xl bg-white border border-gray-200 p-5 flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-amber-50 flex items-center justify-center shrink-0">
-                <AlertCircle className="w-4 h-4 text-amber-600" />
+            <div className="rounded-2xl bg-white border border-gray-200/60 p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] transition-shadow duration-300">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
+                  <TrendingUp className="w-[18px] h-[18px] text-emerald-600" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-gray-400 font-medium uppercase tracking-wider">
+                    {labels.mostReviewed}
+                  </p>
+                  <p className="text-[28px] font-bold text-foreground leading-none mt-1">
+                    {mostReviewedChannel}
+                  </p>
+                </div>
               </div>
-              <div>
-                <p className="text-xs text-muted-foreground font-medium uppercase tracking-wide">
-                  {labels.noReviews}
-                </p>
-                <p className="text-lg font-bold text-foreground mt-0.5 leading-snug">
-                  {noReviewsPlatforms}
-                </p>
+            </div>
+
+            <div className="rounded-2xl bg-white border border-gray-200/60 p-6 shadow-[0_1px_3px_rgba(0,0,0,0.04)] hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] transition-shadow duration-300">
+              <div className="flex items-center gap-3.5">
+                <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center shrink-0">
+                  <AlertCircle className="w-[18px] h-[18px] text-amber-600" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-[11px] text-gray-400 font-medium uppercase tracking-wider">
+                    {labels.noReviews}
+                  </p>
+                  <p className="text-xl font-bold text-foreground leading-tight mt-1">
+                    {noReviewsPlatforms}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="rounded-xl bg-white border border-gray-200 overflow-hidden">
-            <div className="p-4 border-b border-gray-100 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-foreground">
+          <div className="rounded-2xl bg-white border border-gray-200/60 shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+              <h2 className="text-[14px] font-semibold text-foreground">
                 {labels.reviewsByPlatform}
               </h2>
-              <div className="flex items-center gap-1 bg-gray-100 rounded-lg p-0.5">
+              <div className="flex items-center gap-0.5 bg-gray-100/80 rounded-lg p-0.5">
                 <button
                   onClick={() => setChartType("bar")}
-                  className={`p-1.5 rounded-md transition-colors ${
+                  className={`p-2 rounded-[7px] transition-all duration-200 ${
                     chartType === "bar"
                       ? "bg-white shadow-sm text-foreground"
-                      : "text-muted-foreground hover:text-foreground"
+                      : "text-gray-400 hover:text-gray-600"
                   }`}
                   aria-label={labels.barChart}
                 >
-                  <BarChart3 className="w-4 h-4" />
+                  <BarChart3 className="w-3.5 h-3.5" />
                 </button>
                 <button
                   onClick={() => setChartType("doughnut")}
-                  className={`p-1.5 rounded-md transition-colors ${
+                  className={`p-2 rounded-[7px] transition-all duration-200 ${
                     chartType === "doughnut"
                       ? "bg-white shadow-sm text-foreground"
-                      : "text-muted-foreground hover:text-foreground"
+                      : "text-gray-400 hover:text-gray-600"
                   }`}
                   aria-label={labels.doughnutChart}
                 >
-                  <PieChartIcon className="w-4 h-4" />
+                  <PieChartIcon className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
 
-            <div className="p-6">
+            <div className="p-6 sm:p-8">
               {totalReviews === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <MessageSquare className="w-10 h-10 text-gray-300 mb-3" />
-                  <p className="text-sm text-muted-foreground">
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <div className="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center mb-4">
+                    <MessageSquare className="w-6 h-6 text-gray-300" />
+                  </div>
+                  <p className="text-sm font-medium text-gray-500">
                     {labels.noData}
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="text-xs text-gray-400 mt-1.5 max-w-[240px]">
                     {labels.noDataHint}
                   </p>
                 </div>
               ) : chartType === "bar" ? (
-                <div className="h-[320px]">
+                <div className="h-[340px]">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={barData}
-                      margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
+                      margin={{ top: 10, right: 10, left: -10, bottom: 5 }}
                     >
                       <CartesianGrid
                         strokeDasharray="3 3"
                         vertical={false}
-                        stroke="#E5E3E0"
+                        stroke="#F0EEEC"
                       />
                       <XAxis
                         dataKey="channel"
-                        tick={{ fontSize: 12, fill: "#888" }}
+                        tick={{ fontSize: 12, fill: "#9CA3AF", fontWeight: 500 }}
                         axisLine={false}
                         tickLine={false}
+                        dy={8}
                       />
                       <YAxis
                         allowDecimals={false}
-                        tick={{ fontSize: 12, fill: "#888" }}
+                        tick={{ fontSize: 11, fill: "#9CA3AF" }}
                         axisLine={false}
                         tickLine={false}
+                        dx={-4}
                       />
                       <Tooltip
-                        cursor={{ fill: "rgba(0,0,0,0.04)" }}
+                        cursor={{ fill: "rgba(0,0,0,0.03)", radius: 8 }}
                         contentStyle={{
                           backgroundColor: "#fff",
-                          border: "1px solid #e5e5e5",
-                          borderRadius: "8px",
+                          border: "1px solid #f0f0f0",
+                          borderRadius: "10px",
                           fontSize: "12px",
-                          boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                          fontWeight: 500,
+                          boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
+                          padding: "8px 12px",
                         }}
                         formatter={(value: number) => [
                           value,
@@ -466,8 +459,8 @@ export default function AdminFeedbackAnalytics() {
                       />
                       <Bar
                         dataKey="count"
-                        radius={[6, 6, 0, 0]}
-                        barSize={36}
+                        radius={[8, 8, 0, 0]}
+                        barSize={28}
                         animationDuration={600}
                         animationEasing="ease-out"
                       >
@@ -475,6 +468,7 @@ export default function AdminFeedbackAnalytics() {
                           <Cell
                             key={idx}
                             fill={entry.hasData ? entry.color : EMPTY_BAR}
+                            opacity={entry.hasData ? 0.85 : 0.5}
                           />
                         ))}
                       </Bar>
@@ -482,11 +476,13 @@ export default function AdminFeedbackAnalytics() {
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="h-[320px] flex items-center justify-center">
+                <div className="h-[340px] flex items-center justify-center">
                   {pieData.length === 0 ? (
                     <div className="text-center">
-                      <MessageSquare className="w-10 h-10 text-gray-300 mx-auto mb-3" />
-                      <p className="text-sm text-muted-foreground">
+                      <div className="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center mb-4 mx-auto">
+                        <MessageSquare className="w-6 h-6 text-gray-300" />
+                      </div>
+                      <p className="text-sm font-medium text-gray-500">
                         {labels.noData}
                       </p>
                     </div>
@@ -497,12 +493,13 @@ export default function AdminFeedbackAnalytics() {
                           data={pieData}
                           cx="50%"
                           cy="50%"
-                          innerRadius={70}
-                          outerRadius={120}
-                          paddingAngle={3}
+                          innerRadius={75}
+                          outerRadius={125}
+                          paddingAngle={4}
                           dataKey="value"
                           animationDuration={600}
                           animationEasing="ease-out"
+                          strokeWidth={0}
                         >
                           {pieData.map((entry, idx) => (
                             <Cell key={idx} fill={entry.fill} stroke="none" />
@@ -511,10 +508,12 @@ export default function AdminFeedbackAnalytics() {
                         <Tooltip
                           contentStyle={{
                             backgroundColor: "#fff",
-                            border: "1px solid #e5e5e5",
-                            borderRadius: "8px",
+                            border: "1px solid #f0f0f0",
+                            borderRadius: "10px",
                             fontSize: "12px",
-                            boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
+                            fontWeight: 500,
+                            boxShadow: "0 8px 24px rgba(0,0,0,0.08)",
+                            padding: "8px 12px",
                           }}
                           formatter={(value: number, name: string) => [
                             `${value} ${labels.reviews}`,
@@ -529,15 +528,18 @@ export default function AdminFeedbackAnalytics() {
             </div>
 
             {chartType === "doughnut" && pieData.length > 0 && (
-              <div className="px-6 pb-4 flex flex-wrap items-center justify-center gap-4">
+              <div className="px-6 pb-6 flex flex-wrap items-center justify-center gap-5">
                 {pieData.map((entry, idx) => (
-                  <div key={idx} className="flex items-center gap-1.5 text-xs">
+                  <div key={idx} className="flex items-center gap-2 text-[13px]">
                     <div
-                      className="w-2.5 h-2.5 rounded-sm"
+                      className="w-3 h-3 rounded-[4px]"
                       style={{ backgroundColor: entry.fill }}
                     />
-                    <span className="text-muted-foreground">
-                      {entry.name} ({entry.value})
+                    <span className="text-gray-600 font-medium">
+                      {entry.name}
+                    </span>
+                    <span className="text-gray-400 tabular-nums">
+                      {entry.value}
                     </span>
                   </div>
                 ))}

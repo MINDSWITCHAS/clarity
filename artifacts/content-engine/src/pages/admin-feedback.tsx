@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
   MessageSquare,
-  Filter,
   ChevronDown,
   ChevronUp,
   X,
@@ -51,11 +50,19 @@ const STATUS_OPTIONS = [
   { value: "planned", labelEn: "Planned", labelDa: "Planlagt" },
 ];
 
-const STATUS_COLORS: Record<string, { bg: string; text: string }> = {
-  new: { bg: "bg-blue-50 dark:bg-blue-950/40", text: "text-blue-700 dark:text-blue-300" },
-  reviewed: { bg: "bg-green-50 dark:bg-green-950/40", text: "text-green-700 dark:text-green-300" },
-  in_progress: { bg: "bg-amber-50 dark:bg-amber-950/40", text: "text-amber-700 dark:text-amber-300" },
-  planned: { bg: "bg-purple-50 dark:bg-purple-950/40", text: "text-purple-700 dark:text-purple-300" },
+const STATUS_COLORS: Record<string, { bg: string; text: string; ring: string }> = {
+  new: { bg: "bg-blue-50", text: "text-blue-700", ring: "ring-blue-600/10" },
+  reviewed: { bg: "bg-emerald-50", text: "text-emerald-700", ring: "ring-emerald-600/10" },
+  in_progress: { bg: "bg-amber-50", text: "text-amber-700", ring: "ring-amber-600/10" },
+  planned: { bg: "bg-violet-50", text: "text-violet-700", ring: "ring-violet-600/10" },
+};
+
+const CHANNEL_BADGE_COLORS: Record<string, { bg: string; text: string }> = {
+  x: { bg: "bg-gray-900", text: "text-white" },
+  instagram: { bg: "bg-pink-50", text: "text-pink-700" },
+  facebook: { bg: "bg-blue-50", text: "text-blue-700" },
+  vip: { bg: "bg-violet-50", text: "text-violet-700" },
+  newsletter: { bg: "bg-gray-100", text: "text-gray-600" },
 };
 
 const FALLBACK_FEATURE_LABELS: Record<string, { en: string; da: string }> = {
@@ -181,16 +188,16 @@ export default function AdminFeedback() {
         .map(([key, val]) => {
           const label = getFeatureLabel(key, entry.channel);
           return (
-            <span key={key} className="inline-flex items-center gap-1.5 text-[11px]">
-              <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-brand/10 text-brand text-[10px] font-bold shrink-0">
+            <div key={key} className="flex items-center gap-2 py-0.5">
+              <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-md bg-foreground/[0.06] text-foreground/60 text-[10px] font-semibold shrink-0 tabular-nums">
                 {val}
               </span>
-              <span className="font-medium text-foreground">{label}</span>
-            </span>
+              <span className="text-[12px] text-foreground/80">{label}</span>
+            </div>
           );
         });
       if (items.length > 0) {
-        return <div className="flex flex-col gap-1">{items}</div>;
+        return <div className="flex flex-col gap-0.5">{items}</div>;
       }
     }
 
@@ -199,28 +206,33 @@ export default function AdminFeedback() {
       entry.priority2Feature,
       entry.priority3Feature,
     ].filter(Boolean);
-    if (priorities.length === 0) return <span className="text-muted-foreground text-xs">—</span>;
+    if (priorities.length === 0) return <span className="text-gray-400 text-xs">—</span>;
     return (
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-0.5">
         {priorities.map((p, i) => (
-          <span key={i} className="inline-flex items-center gap-1.5 text-[11px]">
-            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-brand/10 text-brand text-[10px] font-bold shrink-0">
+          <div key={i} className="flex items-center gap-2 py-0.5">
+            <span className="inline-flex items-center justify-center w-[18px] h-[18px] rounded-md bg-foreground/[0.06] text-foreground/60 text-[10px] font-semibold shrink-0 tabular-nums">
               {i + 1}
             </span>
-            <span className="font-medium text-foreground">
+            <span className="text-[12px] text-foreground/80">
               {getFeatureLabel(p!, entry.channel)}
             </span>
-          </span>
+          </div>
         ))}
       </div>
     );
   };
 
   const channelBadge = (channel: string | null) => {
-    if (!channel) return <span className="text-muted-foreground text-xs">—</span>;
+    if (!channel) return <span className="text-gray-400 text-xs">—</span>;
     const ch = CHANNELS.find((c) => c.value === channel);
+    const colors = CHANNEL_BADGE_COLORS[channel] ?? { bg: "bg-gray-100", text: "text-gray-600" };
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-muted text-foreground/80 uppercase tracking-wide">
+      <span className={cn(
+        "inline-flex items-center px-2.5 py-1 rounded-md text-[11px] font-semibold tracking-wide",
+        colors.bg,
+        colors.text
+      )}>
         {ch?.[isDA ? "labelDa" : "labelEn"] ?? channel}
       </span>
     );
@@ -228,36 +240,37 @@ export default function AdminFeedback() {
 
   if (loading) {
     return (
-      <div className="h-screen bg-background flex flex-col">
+      <div className="h-screen bg-[#EDECEA] flex flex-col">
         <AppHeader />
         <div className="flex-1 flex items-center justify-center">
-          <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          <Loader2 className="w-5 h-5 animate-spin text-gray-400" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="h-screen bg-background flex flex-col overflow-hidden">
+    <div className="h-screen bg-[#EDECEA] flex flex-col overflow-hidden">
       <AppHeader />
       <div className="flex-1 overflow-auto">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
-          <div className="flex items-center gap-3 mb-6">
+        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
+
+          <div className="flex items-center gap-3 mb-8">
             <button
               onClick={() => navigate("/admin-dashboard")}
-              className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+              className="p-2 rounded-xl text-gray-400 hover:text-foreground hover:bg-white/80 transition-all duration-200"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-[18px] h-[18px]" />
             </button>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center">
-                <MessageSquare className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center">
+                <MessageSquare className="w-[18px] h-[18px] text-blue-600" />
               </div>
               <div>
-                <h1 className="text-lg font-semibold text-foreground">
+                <h1 className="text-[17px] font-semibold text-foreground tracking-tight">
                   {isDA ? "Brugerfeedback" : "User Feedback"}
                 </h1>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-gray-500 mt-0.5">
                   {isDA
                     ? `${feedback.length} besvarelser i alt`
                     : `${feedback.length} responses total`}
@@ -267,54 +280,56 @@ export default function AdminFeedback() {
           </div>
 
           {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 dark:bg-red-950/30 dark:border-red-900/40 p-4 mb-6 flex items-start justify-between gap-3">
-              <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
+            <div className="rounded-xl border border-red-200 bg-red-50 p-4 mb-6 flex items-start justify-between gap-3">
+              <p className="text-sm text-red-700">{error}</p>
               <button
                 onClick={() => setError(null)}
-                className="text-red-400 hover:text-red-600 transition-colors shrink-0"
+                className="text-red-400 hover:text-red-600 transition-colors shrink-0 p-0.5 rounded-md hover:bg-red-100"
               >
-                <X className="w-4 h-4" />
+                <X className="w-3.5 h-3.5" />
               </button>
             </div>
           )}
 
-          <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden">
-            <div className="p-4 border-b border-border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <h2 className="text-sm font-semibold text-foreground">
+          <div className="rounded-2xl border border-gray-200/60 bg-white shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden">
+            <div className="px-5 py-4 border-b border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <h2 className="text-[14px] font-semibold text-foreground">
                   {isDA ? "Alle besvarelser" : "All Responses"}
                 </h2>
                 <button
                   onClick={() => navigate("/admin/feedback/analytics")}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium rounded-full border border-border bg-background hover:bg-muted/50 text-muted-foreground hover:text-foreground transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium rounded-lg border border-gray-200/80 bg-white hover:bg-gray-50 text-gray-500 hover:text-foreground transition-all duration-200 hover:shadow-sm"
                 >
                   <BarChart3 className="w-3 h-3" />
                   {isDA ? "Analyse" : "Analytics"}
                 </button>
               </div>
-              <div className="flex items-center gap-3 w-full sm:w-auto">
-                <div className="relative flex-1 sm:flex-initial sm:w-48">
-                  <Filter className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground pointer-events-none" />
-                  <select
-                    value={channelFilter}
-                    onChange={(e) => setChannelFilter(e.target.value)}
-                    className="w-full pl-8 pr-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand/60 appearance-none cursor-pointer"
-                  >
-                    {CHANNELS.map((ch) => (
-                      <option key={ch.value} value={ch.value}>
-                        {isDA ? ch.labelDa : ch.labelEn}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="relative flex-1 sm:flex-initial sm:w-48">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+              <div className="flex items-center gap-2.5 w-full sm:w-auto">
+                <select
+                  value={channelFilter}
+                  onChange={(e) => setChannelFilter(e.target.value)}
+                  className={cn(
+                    "px-3.5 py-2 text-[13px] font-medium rounded-lg border cursor-pointer transition-all duration-200 appearance-none outline-none",
+                    channelFilter !== "all"
+                      ? "border-foreground/20 bg-foreground text-white"
+                      : "border-gray-200/80 bg-gray-50/80 text-gray-600 hover:bg-gray-100"
+                  )}
+                >
+                  {CHANNELS.map((ch) => (
+                    <option key={ch.value} value={ch.value}>
+                      {isDA ? ch.labelDa : ch.labelEn}
+                    </option>
+                  ))}
+                </select>
+                <div className="relative flex-1 sm:flex-initial sm:w-52">
+                  <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400 pointer-events-none" />
                   <input
                     type="text"
                     placeholder={isDA ? "Søg email..." : "Search email..."}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-border bg-background focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand/60"
+                    className="w-full pl-9 pr-4 py-2 text-[13px] rounded-lg border border-gray-200/80 bg-gray-50/80 text-foreground placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-foreground/10 focus:border-gray-300 focus:bg-white transition-all duration-200"
                   />
                 </div>
               </div>
@@ -323,57 +338,60 @@ export default function AdminFeedback() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-muted/30">
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide w-[200px]">
+                  <tr className="border-b border-gray-100 bg-gray-50/50">
+                    <th className="text-left px-5 py-3 font-medium text-gray-400 text-[11px] uppercase tracking-wider w-[200px]">
                       {isDA ? "Bruger" : "User"}
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide w-[100px]">
+                    <th className="text-left px-5 py-3 font-medium text-gray-400 text-[11px] uppercase tracking-wider w-[100px]">
                       {isDA ? "Kanal" : "Channel"}
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide w-[240px]">
+                    <th className="text-left px-5 py-3 font-medium text-gray-400 text-[11px] uppercase tracking-wider w-[220px]">
                       {isDA ? "Prioriteter" : "Priorities"}
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide">
+                    <th className="text-left px-5 py-3 font-medium text-gray-400 text-[11px] uppercase tracking-wider">
                       {isDA ? "Besked" : "Message"}
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide w-[120px]">
+                    <th className="text-left px-5 py-3 font-medium text-gray-400 text-[11px] uppercase tracking-wider w-[120px]">
                       {isDA ? "Status" : "Status"}
                     </th>
-                    <th className="text-left px-4 py-3 font-medium text-muted-foreground text-xs uppercase tracking-wide hidden lg:table-cell w-[160px]">
+                    <th className="text-left px-5 py-3 font-medium text-gray-400 text-[11px] uppercase tracking-wider hidden lg:table-cell w-[150px]">
                       {isDA ? "Dato" : "Date"}
                     </th>
                   </tr>
                 </thead>
                 <tbody>
-                  {paginated.map((entry) => {
+                  {paginated.map((entry, rowIdx) => {
                     const isExpanded = expandedRows.has(entry.id);
                     const hasLongText = entry.customText && entry.customText.length > 80;
-                    const statusStyle = STATUS_COLORS[entry.status] ?? { bg: "bg-muted", text: "text-muted-foreground" };
+                    const statusStyle = STATUS_COLORS[entry.status] ?? { bg: "bg-gray-100", text: "text-gray-600", ring: "ring-gray-600/10" };
 
                     return (
                       <tr
                         key={entry.id}
-                        className="border-b border-border/50 hover:bg-muted/20 transition-colors group"
+                        className={cn(
+                          "border-b border-gray-100/80 hover:bg-blue-50/30 transition-colors duration-150 group",
+                          rowIdx % 2 === 1 && "bg-gray-50/30"
+                        )}
                       >
-                        <td className="px-4 py-3 align-top">
-                          <p className="font-medium text-foreground text-sm truncate max-w-[180px]">
+                        <td className="px-5 py-2.5 align-top">
+                          <p className="font-medium text-foreground text-[13px] truncate max-w-[180px]">
                             {entry.userEmail}
                           </p>
-                          <p className="text-[11px] text-muted-foreground mt-0.5">
+                          <p className="text-[11px] text-gray-400 mt-0.5 tabular-nums">
                             ID: {entry.userId}
                           </p>
                         </td>
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-5 py-2.5 align-top">
                           {channelBadge(entry.channel)}
                         </td>
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-5 py-2.5 align-top">
                           {renderPriorities(entry)}
                         </td>
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-5 py-2.5 align-top">
                           {entry.customText ? (
                             <div>
                               <p className={cn(
-                                "text-xs text-foreground leading-relaxed",
+                                "text-[12px] text-foreground/70 leading-relaxed",
                                 !isExpanded && hasLongText && "line-clamp-2"
                               )}>
                                 {entry.customText}
@@ -381,7 +399,7 @@ export default function AdminFeedback() {
                               {hasLongText && (
                                 <button
                                   onClick={() => toggleExpanded(entry.id)}
-                                  className="inline-flex items-center gap-0.5 mt-1 text-[11px] text-brand hover:text-brand/80 font-medium transition-colors"
+                                  className="inline-flex items-center gap-0.5 mt-1.5 text-[11px] text-foreground/50 hover:text-foreground font-medium transition-colors duration-200"
                                 >
                                   {isExpanded ? (
                                     <>
@@ -398,12 +416,12 @@ export default function AdminFeedback() {
                               )}
                             </div>
                           ) : (
-                            <span className="text-muted-foreground text-xs">—</span>
+                            <span className="text-gray-400 text-xs">—</span>
                           )}
                         </td>
-                        <td className="px-4 py-3 align-top">
+                        <td className="px-5 py-2.5 align-top">
                           {statusLoading === entry.id ? (
-                            <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-gray-400" />
                           ) : (
                             <select
                               value={entry.status}
@@ -411,9 +429,10 @@ export default function AdminFeedback() {
                                 handleStatusChange(entry.id, e.target.value)
                               }
                               className={cn(
-                                "text-[11px] font-semibold rounded-full px-2.5 py-1 border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand/30 appearance-none",
+                                "text-[11px] font-semibold rounded-md px-2.5 py-1 ring-1 border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-foreground/10 appearance-none transition-colors duration-200",
                                 statusStyle.bg,
-                                statusStyle.text
+                                statusStyle.text,
+                                statusStyle.ring
                               )}
                             >
                               {STATUS_OPTIONS.map((s) => (
@@ -424,8 +443,8 @@ export default function AdminFeedback() {
                             </select>
                           )}
                         </td>
-                        <td className="px-4 py-3 align-top hidden lg:table-cell">
-                          <span className="text-muted-foreground text-xs">
+                        <td className="px-5 py-2.5 align-top hidden lg:table-cell">
+                          <span className="text-gray-400 text-[12px] tabular-nums">
                             {formatDate(entry.createdAt)}
                           </span>
                         </td>
@@ -436,10 +455,12 @@ export default function AdminFeedback() {
                     <tr>
                       <td
                         colSpan={6}
-                        className="px-4 py-12 text-center"
+                        className="px-5 py-16 text-center"
                       >
-                        <MessageSquare className="w-8 h-8 text-muted-foreground/30 mx-auto mb-3" />
-                        <p className="text-sm text-muted-foreground">
+                        <div className="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center mb-4 mx-auto">
+                          <MessageSquare className="w-6 h-6 text-gray-300" />
+                        </div>
+                        <p className="text-sm font-medium text-gray-500">
                           {search || channelFilter !== "all"
                             ? isDA
                               ? "Ingen feedback fundet"
@@ -447,6 +468,11 @@ export default function AdminFeedback() {
                             : isDA
                               ? "Ingen feedback endnu"
                               : "No feedback yet"}
+                        </p>
+                        <p className="text-xs text-gray-400 mt-1">
+                          {search || channelFilter !== "all"
+                            ? isDA ? "Prøv at ændre dine filtre" : "Try adjusting your filters"
+                            : isDA ? "Feedback vises her når det er modtaget" : "Feedback will appear here when received"}
                         </p>
                       </td>
                     </tr>
@@ -456,26 +482,26 @@ export default function AdminFeedback() {
             </div>
 
             {totalPages > 1 && (
-              <div className="p-4 border-t border-border flex items-center justify-between">
-                <p className="text-xs text-muted-foreground">
+              <div className="px-5 py-3.5 border-t border-gray-100 flex items-center justify-between">
+                <p className="text-[12px] text-gray-400 tabular-nums">
                   {isDA
                     ? `Side ${currentPage} af ${totalPages}`
                     : `Page ${currentPage} of ${totalPages}`}
                 </p>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5">
                   <button
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
                     disabled={currentPage <= 1}
-                    className="p-2 rounded-lg border border-border hover:bg-muted/50 disabled:opacity-30 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                    className="p-2 rounded-lg border border-gray-200/80 hover:bg-gray-50 hover:border-gray-300 disabled:opacity-25 disabled:hover:bg-transparent disabled:hover:border-gray-200/80 transition-all duration-200 min-w-[34px] min-h-[34px] flex items-center justify-center"
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                     disabled={currentPage >= totalPages}
-                    className="p-2 rounded-lg border border-border hover:bg-muted/50 disabled:opacity-30 transition-colors min-w-[36px] min-h-[36px] flex items-center justify-center"
+                    className="p-2 rounded-lg border border-gray-200/80 hover:bg-gray-50 hover:border-gray-300 disabled:opacity-25 disabled:hover:bg-transparent disabled:hover:border-gray-200/80 transition-all duration-200 min-w-[34px] min-h-[34px] flex items-center justify-center"
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
@@ -483,7 +509,6 @@ export default function AdminFeedback() {
           </div>
         </div>
       </div>
-
     </div>
   );
 }
