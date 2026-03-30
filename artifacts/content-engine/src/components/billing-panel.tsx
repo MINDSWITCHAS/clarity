@@ -106,7 +106,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"
             onClick={onClose}
           />
 
@@ -121,8 +121,8 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
               style={{ maxWidth: isPro || isPromo ? 420 : 680 }}
             >
               {/* Header */}
-              <div className="px-5 py-4 border-b border-border/50 flex items-center justify-between shrink-0">
-                <h2 className="text-sm font-bold">{tb.title}</h2>
+              <div className="px-6 py-5 border-b border-border/50 flex items-center justify-between shrink-0">
+                <h2 className="text-base font-bold">{tb.title}</h2>
                 <button
                   type="button"
                   onClick={onClose}
@@ -133,7 +133,7 @@ export function BillingPanel({ open, onClose, onPromoSuccess }: BillingPanelProp
               </div>
 
               {/* Body */}
-              <div className="p-5">
+              <div className="p-6">
 
                 {/* ── PRO / PROMO VIEW ─────────────────────────────── */}
                 {(isPro || isPromo) && (

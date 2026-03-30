@@ -237,7 +237,7 @@ function FeaturePriorityModal({
           <button
             type="button"
             onClick={handleClose}
-            className="mt-0.5 text-muted-foreground/35 hover:text-muted-foreground transition-colors shrink-0"
+            className="mt-0.5 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
