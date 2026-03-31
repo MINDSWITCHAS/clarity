@@ -219,6 +219,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const { inputText, language, ctaPreset, selectedOutputs, templateId, length } = state;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const fileDraftRef = useRef<string | null>(null);
   const [showRefInfo, setShowRefInfo] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState(0);
   const [savedFeedback, setSavedFeedback] = useState(false);
@@ -335,21 +336,25 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     setState((s) => ({ ...s, inputText: text })), []);
 
   const setLanguage = useCallback(async (lang: GenerateContentBodyLanguage) => {
-    setState((prev) => {
-      if (prev.language === lang) return prev;
-      return { ...prev, language: lang };
-    });
     if (lang === language) return;
+    if (files.length > 0) {
+      const userEdited = fileDraftRef.current !== null && inputText !== fileDraftRef.current;
+      if (userEdited && !window.confirm(t.form.redraftOverwriteConfirm)) {
+        return;
+      }
+    }
+    setState((prev) => ({ ...prev, language: lang }));
     if (files.length > 0) {
       const result = await redraft(lang);
       if (result.imageOnly) {
         toast({ description: t.form.redraftImageOnly });
       } else if (result.draftText) {
         setInputText(result.draftText);
+        fileDraftRef.current = result.draftText;
         onAnyChange?.();
       }
     }
-  }, [language, files.length, redraft, setInputText, onAnyChange, toast, t.form.redraftImageOnly]);
+  }, [language, inputText, files.length, redraft, setInputText, onAnyChange, toast, t.form.redraftImageOnly, t.form.redraftOverwriteConfirm]);
 
   const setCtaPreset = useCallback((preset: GenerateContentBodyCtaPreset | null) =>
     setState((s) => ({ ...s, ctaPreset: s.ctaPreset === preset ? null : preset })), []);
@@ -409,6 +414,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     if (fileInputRef.current) fileInputRef.current.value = "";
     if (result.draftText) {
       setInputText(result.draftText);
+      fileDraftRef.current = result.draftText;
       onAnyChange?.();
     }
     if (result.truncated) {
