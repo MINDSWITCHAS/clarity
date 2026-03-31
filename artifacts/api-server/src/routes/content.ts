@@ -688,6 +688,39 @@ function buildPostTypeSection(postType: string | undefined, lang: "danish" | "en
   return `\n\n${lang === "danish" ? guidance.da : guidance.en}`;
 }
 
+const REFERENCE_CHAR_LIMIT_PER_FILE = 12000;
+const REFERENCE_CHAR_LIMIT_TOTAL = 30000;
+
+function buildReferenceContext(
+  projectFiles: Array<{ filename: string; textContent: string | null }>
+): string {
+  const parts: string[] = [];
+  let totalLen = 0;
+
+  for (const f of projectFiles) {
+    if (!f.textContent) continue;
+
+    let text = f.textContent;
+    if (text.length > REFERENCE_CHAR_LIMIT_PER_FILE) {
+      text = text.slice(0, REFERENCE_CHAR_LIMIT_PER_FILE) + "\n[... truncated]";
+    }
+
+    if (totalLen + text.length > REFERENCE_CHAR_LIMIT_TOTAL) {
+      const remaining = REFERENCE_CHAR_LIMIT_TOTAL - totalLen;
+      if (remaining > 200) {
+        text = text.slice(0, remaining) + "\n[... truncated]";
+        parts.push(`--- Reference: ${f.filename} ---\n${text}`);
+      }
+      break;
+    }
+
+    parts.push(`--- Reference: ${f.filename} ---\n${text}`);
+    totalLen += text.length;
+  }
+
+  return parts.join("\n\n");
+}
+
 function buildSystemPrompt(
   projectName: string,
   purpose: string,
@@ -932,10 +965,7 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
     .from(projectFilesTable)
     .where(eq(projectFilesTable.projectId, projectId));
 
-  const referenceContext = projectFiles
-    .filter((f) => f.textContent)
-    .map((f) => `--- Reference: ${f.filename} ---\n${f.textContent}`)
-    .join("\n\n");
+  const referenceContext = buildReferenceContext(projectFiles);
 
   const markets = parseMarkets(project.markets);
 
@@ -1008,10 +1038,7 @@ router.post("/content/adjust", requireAuth, async (req: any, res: any) => {
     .from(projectFilesTable)
     .where(eq(projectFilesTable.projectId, Number(projectId)));
 
-  const referenceContext = projectFiles
-    .filter((f) => f.textContent)
-    .map((f) => `--- Reference: ${f.filename} ---\n${f.textContent}`)
-    .join("\n\n");
+  const referenceContext = buildReferenceContext(projectFiles);
 
   const absPercent = Math.abs(Number(lengthPercent));
   let lengthInstruction = "";
