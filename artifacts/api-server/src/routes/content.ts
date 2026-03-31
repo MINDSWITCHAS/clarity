@@ -868,21 +868,6 @@ async function fetchAndSummarizeUrl(url: string): Promise<string | null> {
   }
 }
 
-async function buildUrlBullets(urls: string[]): Promise<string> {
-  const results = await Promise.allSettled(urls.map((u) => fetchAndSummarizeUrl(u)));
-  const lines: string[] = [];
-  for (let i = 0; i < urls.length; i++) {
-    const result = results[i];
-    const summary = result.status === "fulfilled" ? result.value : null;
-    if (summary) {
-      lines.push(`- ${urls[i]}\n  Summary: ${summary}`);
-    } else {
-      lines.push(`- ${urls[i]}`);
-    }
-  }
-  return lines.join("\n");
-}
-
 const LINKS_TOTAL_TIMEOUT = 15000;
 
 async function buildProjectLinksSection(links: ProjectLinks | undefined, lang: "danish" | "english"): Promise<string> {
