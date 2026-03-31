@@ -1,4 +1,5 @@
 import { pgTable, text, serial, integer, boolean, timestamp } from "drizzle-orm/pg-core";
+import { usersTable } from "./users";
 
 export const promoCodesTable = pgTable("promo_codes", {
   id: serial("id").primaryKey(),
@@ -16,7 +17,7 @@ export type PromoCode = typeof promoCodesTable.$inferSelect;
 
 export const promoRedemptionsTable = pgTable("promo_redemptions", {
   id: serial("id").primaryKey(),
-  userId: integer("user_id").notNull(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
   code: text("code").notNull(),
   redeemedAt: timestamp("redeemed_at", { withTimezone: true }).notNull().defaultNow(),
 });

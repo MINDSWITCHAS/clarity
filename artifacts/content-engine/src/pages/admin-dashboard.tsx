@@ -769,8 +769,8 @@ export default function AdminDashboard() {
             </h3>
             <p className="text-sm text-muted-foreground/80 mb-1 leading-relaxed">
               {isDA
-                ? "Er du sikker på, at du vil slette denne bruger og alle deres data?"
-                : "Are you sure you want to delete this user and all their data?"}
+                ? "Dette vil permanent slette brugeren og alle tilknyttede data, herunder projekter, indholdshistorik og uploadede filer."
+                : "This will permanently delete the user and all associated data, including projects, content history, and uploaded files."}
             </p>
             <p className="text-sm font-semibold text-foreground mb-6">
               {deleteConfirm.email}

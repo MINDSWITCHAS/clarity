@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { eq, count, gte, and, isNotNull, ne, sql, like, desc } from "drizzle-orm";
-import { db, usersTable, generationsTable, projectsTable, appSettingsTable, featurePrioritiesTable } from "@workspace/db";
+import { eq, count, gte, and, isNotNull, ne, sql, like, desc, inArray } from "drizzle-orm";
+import { db, usersTable, generationsTable, projectsTable, appSettingsTable, featurePrioritiesTable, projectFilesTable, promoRedemptionsTable } from "@workspace/db";
 import { requireAdmin } from "../middleware/auth";
 
 const router: IRouter = Router();
@@ -144,7 +144,7 @@ router.delete("/admin/users/:id", requireAdmin, async (req, res): Promise<void> 
   }
 
   const [existing] = await db
-    .select({ id: usersTable.id })
+    .select({ id: usersTable.id, email: usersTable.email })
     .from(usersTable)
     .where(eq(usersTable.id, userId));
 
@@ -153,12 +153,27 @@ router.delete("/admin/users/:id", requireAdmin, async (req, res): Promise<void> 
     return;
   }
 
-  await db.delete(generationsTable).where(eq(generationsTable.userId, userId));
-  const userProjects = await db.select({ id: projectsTable.id }).from(projectsTable).where(eq(projectsTable.userId, userId));
-  if (userProjects.length > 0) {
-    await db.delete(projectsTable).where(eq(projectsTable.userId, userId));
-  }
-  await db.delete(usersTable).where(eq(usersTable.id, userId));
+  const adminEmail = req.user!.email;
+  const targetEmail = existing.email;
+
+  await db.transaction(async (tx) => {
+    const userProjects = await tx
+      .select({ id: projectsTable.id })
+      .from(projectsTable)
+      .where(eq(projectsTable.userId, userId));
+
+    if (userProjects.length > 0) {
+      const projectIds = userProjects.map((p) => p.id);
+      await tx.delete(projectFilesTable).where(inArray(projectFilesTable.projectId, projectIds));
+    }
+
+    await tx.delete(generationsTable).where(eq(generationsTable.userId, userId));
+    await tx.delete(promoRedemptionsTable).where(eq(promoRedemptionsTable.userId, userId));
+    await tx.delete(projectsTable).where(eq(projectsTable.userId, userId));
+    await tx.delete(usersTable).where(eq(usersTable.id, userId));
+  });
+
+  console.log(`[ADMIN] User ${adminEmail} deleted user ${targetEmail} (id=${userId}) at ${new Date().toISOString()}`);
 
   res.json({ ok: true, userId });
 });
