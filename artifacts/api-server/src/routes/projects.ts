@@ -113,7 +113,7 @@ router.delete("/projects/:id", requireAuth, async (req, res): Promise<void> => {
     if (!project) return null;
 
     await tx.delete(generationsTable).where(eq(generationsTable.projectId, projectId));
-    await tx.delete(projectsTable).where(eq(projectsTable.id, projectId));
+    await tx.delete(projectsTable).where(and(eq(projectsTable.id, projectId), eq(projectsTable.userId, userId)));
     return project;
   });
 
