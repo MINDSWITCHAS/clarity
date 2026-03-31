@@ -79,7 +79,11 @@ const POST_TYPE_ICONS: Record<string, IconComponent> = {
   "Offer / campaign": Tag,
 };
 
-const PERFORMANCE_VALUES = ["underperformer", "expected", "overperformer"] as const;
+const PERFORMANCE_VALUES = [
+  "underperformer",
+  "expected",
+  "overperformer",
+] as const;
 type PerformanceValue = (typeof PERFORMANCE_VALUES)[number];
 
 const READINESS_THRESHOLD = 25;
@@ -93,7 +97,11 @@ type RelativeTimeT = {
   daysAgo: string;
 };
 
-function formatRelativeTime(dateStr: string, rt: RelativeTimeT, locale: string): string {
+function formatRelativeTime(
+  dateStr: string,
+  rt: RelativeTimeT,
+  locale: string,
+): string {
   const date = new Date(dateStr);
   const diff = Date.now() - date.getTime();
   const mins = Math.floor(diff / 60_000);
@@ -116,7 +124,13 @@ function getOutputTypes(outputs: GeneratedContentItem[]): string[] {
 
 // ─── Readiness Bar ────────────────────────────────────────────────────────────
 
-function ReadinessBar({ count, t }: { count: number; t: ReturnType<typeof useI18n>["t"] }) {
+function ReadinessBar({
+  count,
+  t,
+}: {
+  count: number;
+  t: ReturnType<typeof useI18n>["t"];
+}) {
   const rd = t.history.readiness;
   const progress = Math.min(count / READINESS_THRESHOLD, 1);
   const pct = Math.round(progress * 100);
@@ -127,14 +141,14 @@ function ReadinessBar({ count, t }: { count: number; t: ReturnType<typeof useI18
     state === "ready"
       ? "bg-emerald-500"
       : state === "building"
-      ? "bg-brand/70"
-      : "bg-muted-foreground/25";
+        ? "bg-brand/70"
+        : "bg-muted-foreground/25";
   const stateColor =
     state === "ready"
       ? "text-emerald-600 dark:text-emerald-400"
       : state === "building"
-      ? "text-brand"
-      : "text-muted-foreground/50";
+        ? "text-brand"
+        : "text-muted-foreground/50";
 
   return (
     <div className="border border-border/50 rounded-2xl bg-card p-4 space-y-3">
@@ -150,7 +164,10 @@ function ReadinessBar({ count, t }: { count: number; t: ReturnType<typeof useI18
       <div className="space-y-1.5">
         <div className="h-1.5 w-full rounded-full bg-border/50 overflow-hidden">
           <div
-            className={cn("h-full rounded-full transition-all duration-700", barColor)}
+            className={cn(
+              "h-full rounded-full transition-all duration-700",
+              barColor,
+            )}
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -220,7 +237,7 @@ function PostTypeBadge({
               }}
               className={cn(
                 "text-xs gap-2 cursor-pointer",
-                pt === postType && "bg-muted font-medium"
+                pt === postType && "bg-muted font-medium",
               )}
             >
               <PtIcon className="w-3.5 h-3.5 shrink-0" />
@@ -246,7 +263,10 @@ function CardPerformanceToggle({
   onChange: (id: number, val: string) => void;
   t: ReturnType<typeof useI18n>["t"];
 }) {
-  const perf = (t.history as Record<string, unknown>).performance as Record<string, string>;
+  const perf = (t.history as Record<string, unknown>).performance as Record<
+    string,
+    string
+  >;
 
   const options: Array<{ val: PerformanceValue; label: string }> = [
     { val: "underperformer", label: perf.underperformer },
@@ -276,7 +296,7 @@ function CardPerformanceToggle({
             i > 0 && "border-l border-border/50",
             value === val
               ? activeColors[val]
-              : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
+              : "text-muted-foreground hover:text-foreground hover:bg-muted/60",
           )}
         >
           {label}
@@ -299,7 +319,10 @@ function PerformanceSelector({
   onChange: (id: number, val: string) => void;
   t: ReturnType<typeof useI18n>["t"];
 }) {
-  const perf = (t.history as Record<string, unknown>).performance as Record<string, string>;
+  const perf = (t.history as Record<string, unknown>).performance as Record<
+    string,
+    string
+  >;
 
   const options: Array<{ val: PerformanceValue; icon: IconComponent }> = [
     { val: "underperformer", icon: TrendingDown },
@@ -334,7 +357,7 @@ function PerformanceSelector({
               "flex items-center gap-1.5 text-[11px] font-medium px-3 py-1.5 rounded-lg border transition-all",
               value === val
                 ? activeDetailColors[val]
-                : "border-border/40 text-muted-foreground hover:border-border hover:text-foreground/70"
+                : "border-border/40 text-muted-foreground hover:border-border hover:text-foreground/70",
             )}
           >
             <Icon className="w-3 h-3 shrink-0" />
@@ -363,7 +386,10 @@ function PatternInsights({
   const labels = t.history.postTypeLabels as Record<string, string>;
 
   const typeCounts: Record<string, number> = {};
-  const perfByType: Record<string, { over: number; under: number; total: number }> = {};
+  const perfByType: Record<
+    string,
+    { over: number; under: number; total: number }
+  > = {};
 
   for (const gen of generations) {
     const pt = localPostTypes[gen.id] ?? gen.postType ?? "Professional insight";
@@ -381,7 +407,7 @@ function PatternInsights({
   const diversity = uniqueTypes >= Math.min(4, Math.ceil(count / 3));
 
   const hasPerformanceData = generations.some(
-    (g) => (localPerformance[g.id] ?? g.performanceSignal) != null
+    (g) => (localPerformance[g.id] ?? g.performanceSignal) != null,
   );
 
   const performanceInsights: string[] = [];
@@ -391,17 +417,17 @@ function PatternInsights({
       const label = labels[type] ?? type;
       if (ps.over / ps.total >= 0.5) {
         performanceInsights.push(
-          `${label} ${pat.performanceTitle?.toLowerCase() ?? "tends to perform well"}.`
+          `${label} ${pat.performanceTitle?.toLowerCase() ?? "tends to perform well"}.`,
         );
       }
     }
     const dominantUnder = Object.entries(perfByType).find(
-      ([, ps]) => ps.total >= 2 && ps.under / ps.total >= 0.5
+      ([, ps]) => ps.total >= 2 && ps.under / ps.total >= 0.5,
     );
     if (dominantUnder) {
       const label = labels[dominantUnder[0]] ?? dominantUnder[0];
       performanceInsights.push(
-        `${label} often underperforms — consider mixing in other types.`
+        `${label} often underperforms — consider mixing in other types.`,
       );
     }
   }
@@ -422,7 +448,9 @@ function PatternInsights({
           {performanceInsights.map((insight, i) => (
             <div key={i} className="flex items-start gap-2">
               <Sparkles className="w-3 h-3 text-brand/60 shrink-0 mt-0.5" />
-              <p className="text-[12.5px] text-foreground/75 leading-snug">{insight}</p>
+              <p className="text-[12.5px] text-foreground/75 leading-snug">
+                {insight}
+              </p>
             </div>
           ))}
           <p className="text-[12px] text-muted-foreground/70 leading-relaxed italic pt-0.5">
@@ -432,11 +460,15 @@ function PatternInsights({
       )}
 
       {hasPerformanceData && performanceInsights.length === 0 && (
-        <p className="text-[12px] text-muted-foreground/60 italic">{pat.performanceEmpty}</p>
+        <p className="text-[12px] text-muted-foreground/60 italic">
+          {pat.performanceEmpty}
+        </p>
       )}
 
       {!hasPerformanceData && (
-        <p className="text-[12px] text-muted-foreground/60 italic">{pat.performanceEmpty}</p>
+        <p className="text-[12px] text-muted-foreground/60 italic">
+          {pat.performanceEmpty}
+        </p>
       )}
 
       <div className="space-y-2 pt-1 border-t border-border/30">
@@ -447,14 +479,16 @@ function PatternInsights({
             ps && ps.total >= 2 && ps.over / ps.total >= 0.5
               ? "bg-emerald-500/50"
               : ps && ps.total >= 2 && ps.under / ps.total >= 0.5
-              ? "bg-muted-foreground/30"
-              : "bg-brand/35";
+                ? "bg-muted-foreground/30"
+                : "bg-brand/35";
           const Icon = POST_TYPE_ICONS[type];
           return (
             <div key={type} className="space-y-0.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
-                  {Icon && <Icon className="w-3 h-3 text-foreground/35 shrink-0" />}
+                  {Icon && (
+                    <Icon className="w-3 h-3 text-foreground/35 shrink-0" />
+                  )}
                   <span className="text-[11.5px] text-foreground/70 font-medium truncate">
                     {labels[type] ?? type}
                   </span>
@@ -465,7 +499,10 @@ function PatternInsights({
               </div>
               <div className="h-1 w-full rounded-full bg-border/40 overflow-hidden">
                 <div
-                  className={cn("h-full rounded-full transition-all duration-500", barClass)}
+                  className={cn(
+                    "h-full rounded-full transition-all duration-500",
+                    barClass,
+                  )}
                   style={{ width: `${pct}%` }}
                 />
               </div>
@@ -486,7 +523,12 @@ interface GroupedResultsProps {
   constrainHeight?: boolean;
 }
 
-function GroupedResults({ items, language, onUpgrade, constrainHeight }: GroupedResultsProps) {
+function GroupedResults({
+  items,
+  language,
+  onUpgrade,
+  constrainHeight,
+}: GroupedResultsProps) {
   const { t } = useI18n();
   const isBoth = language === "both";
   const langs: Array<"danish" | "english"> = isBoth
@@ -502,9 +544,13 @@ function GroupedResults({ items, language, onUpgrade, constrainHeight }: Grouped
           <div key={lang}>
             {isBoth && (
               <div className="flex items-center gap-2 mb-4">
-                <span className="text-sm">{lang === "danish" ? "🇩🇰" : "🇬🇧"}</span>
+                <span className="text-sm">
+                  {lang === "danish" ? "🇩🇰" : "🇬🇧"}
+                </span>
                 <h3 className="text-sm font-bold">
-                  {lang === "danish" ? t.home.languageDanish : t.home.languageEnglish}
+                  {lang === "danish"
+                    ? t.home.languageDanish
+                    : t.home.languageEnglish}
                 </h3>
                 <div className="flex-1 h-px bg-border/50" />
               </div>
@@ -527,7 +573,7 @@ function GroupedResults({ items, language, onUpgrade, constrainHeight }: Grouped
                         "grid gap-3",
                         type === "content_pack" || type === "linkedin_angles"
                           ? "grid-cols-1"
-                          : "grid-cols-1 xl:grid-cols-2"
+                          : "grid-cols-1 xl:grid-cols-1",
                       )}
                     >
                       {typeItems.map((item, i) => (
@@ -584,7 +630,10 @@ function HistoryCard({
   const types = getOutputTypes(gen.outputs as GeneratedContentItem[]);
   const effectivePostType = localPostType ?? gen.postType;
   const effectivePerf = localPerf ?? gen.performanceSignal;
-  const perf = (t.history as Record<string, unknown>).performance as Record<string, string>;
+  const perf = (t.history as Record<string, unknown>).performance as Record<
+    string,
+    string
+  >;
 
   const PLATFORM_BADGE_COLORS: Record<string, string> = {
     linkedin_post: "bg-[#0A66C2]/10 text-[#0A66C2] border-[#0A66C2]/20",
@@ -600,8 +649,8 @@ function HistoryCard({
     ? effectivePerf === "overperformer"
       ? "bg-emerald-50 text-emerald-600 border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30"
       : effectivePerf === "underperformer"
-      ? "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/30"
-      : "bg-gray-50 text-gray-500 border-gray-200 dark:bg-gray-500/10 dark:border-gray-500/30"
+        ? "bg-rose-50 text-rose-600 border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/30"
+        : "bg-gray-50 text-gray-500 border-gray-200 dark:bg-gray-500/10 dark:border-gray-500/30"
     : null;
 
   return (
@@ -613,7 +662,8 @@ function HistoryCard({
               key={type}
               className={cn(
                 "text-[10.5px] font-semibold px-2.5 py-1 rounded-full border",
-                PLATFORM_BADGE_COLORS[type] ?? "bg-muted text-muted-foreground border-border/40"
+                PLATFORM_BADGE_COLORS[type] ??
+                  "bg-muted text-muted-foreground border-border/40",
               )}
             >
               {TYPE_LABELS[type] ?? type}
@@ -655,7 +705,12 @@ function HistoryCard({
           t={t}
         />
         {perfBadge && (
-          <span className={cn("text-[10px] font-semibold px-2 py-0.5 rounded-full border", perfBadge)}>
+          <span
+            className={cn(
+              "text-[10px] font-semibold px-2 py-0.5 rounded-full border",
+              perfBadge,
+            )}
+          >
             {perf[effectivePerf!]}
           </span>
         )}
@@ -696,22 +751,40 @@ function HistoryCard({
 
 interface HistoryPanelProps {
   onClose: () => void;
-  onReuseInput: (projectId: number, projectName: string, inputText: string) => void;
+  onReuseInput: (
+    projectId: number,
+    projectName: string,
+    inputText: string,
+  ) => void;
   hideAnalysisSections?: boolean;
   onDetailViewChange?: (isDetailOpen: boolean) => void;
   onUpgrade?: () => void;
 }
 
-export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = false, onDetailViewChange, onUpgrade }: HistoryPanelProps) {
+export function HistoryPanel({
+  onClose,
+  onReuseInput,
+  hideAnalysisSections = false,
+  onDetailViewChange,
+  onUpgrade,
+}: HistoryPanelProps) {
   const { t, locale } = useI18n();
   const rt = t.history.relativeTime;
   const { getStoredRole } = useRoleSetup();
   const activeRole = getStoredRole() ?? undefined;
-  const { data: generations, isLoading, refetch } = useListGenerations(activeRole);
+  const {
+    data: generations,
+    isLoading,
+    refetch,
+  } = useListGenerations(activeRole);
   const deleteGeneration = useDeleteGeneration();
   const [selectedId, setSelectedId] = useState<number | null>(null);
-  const [localPostTypes, setLocalPostTypes] = useState<Record<number, string>>({});
-  const [localPerformance, setLocalPerformance] = useState<Record<number, string>>({});
+  const [localPostTypes, setLocalPostTypes] = useState<Record<number, string>>(
+    {},
+  );
+  const [localPerformance, setLocalPerformance] = useState<
+    Record<number, string>
+  >({});
 
   const gens = (generations as Generation[] | undefined) ?? [];
   const selected = gens.find((g) => g.id === selectedId) ?? null;
@@ -743,7 +816,10 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
     }
   };
 
-  const handlePerformanceChange = async (genId: number, performanceSignal: string) => {
+  const handlePerformanceChange = async (
+    genId: number,
+    performanceSignal: string,
+  ) => {
     setLocalPerformance((prev) => ({ ...prev, [genId]: performanceSignal }));
     try {
       const res = await fetch(`/api/generations/${genId}`, {
@@ -758,7 +834,10 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
     }
   };
 
-  const perf = (t.history as Record<string, unknown>).performance as Record<string, string>;
+  const perf = (t.history as Record<string, unknown>).performance as Record<
+    string,
+    string
+  >;
   const postTypeInfo = (t.history as Record<string, unknown>).postTypeInfo as {
     title: string;
     body: string;
@@ -785,7 +864,8 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
                 <h2 className="font-semibold text-sm">{t.history.title}</h2>
                 {count > 0 && (
                   <p className="text-[11px] text-muted-foreground mt-px">
-                    {count} {count === 1 ? "post" : "posts"} · {t.history.progressionLabel}
+                    {count} {count === 1 ? "post" : "posts"} ·{" "}
+                    {t.history.progressionLabel}
                   </p>
                 )}
               </div>
@@ -827,8 +907,8 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
                   {selected.language === "both"
                     ? `${t.home.languageDanish} + ${t.home.languageEnglish}`
                     : selected.language === "danish"
-                    ? t.home.languageDanish
-                    : t.home.languageEnglish}
+                      ? t.home.languageDanish
+                      : t.home.languageEnglish}
                 </p>
                 <PostTypeBadge
                   genId={selected.id}
@@ -842,7 +922,11 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
               size="sm"
               className="gap-1.5 text-xs h-8 rounded-lg shrink-0"
               onClick={() =>
-                onReuseInput(selected.projectId, selected.projectName, selected.inputText)
+                onReuseInput(
+                  selected.projectId,
+                  selected.projectName,
+                  selected.inputText,
+                )
               }
             >
               <Repeat2 className="w-3.5 h-3.5" />
@@ -883,14 +967,19 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
           {isLoading ? (
             <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
               {[1, 2, 3, 4, 5, 6].map((i) => (
-                <div key={i} className="h-52 bg-muted/60 rounded-2xl animate-pulse" />
+                <div
+                  key={i}
+                  className="h-52 bg-muted/60 rounded-2xl animate-pulse"
+                />
               ))}
             </div>
           ) : !gens.length ? (
             <div className="flex-1 flex items-center justify-center p-16">
               <div className="text-center space-y-3">
                 <Clock className="w-10 h-10 text-muted-foreground/20 mx-auto" />
-                <p className="text-sm font-medium text-foreground/50">{t.history.empty}</p>
+                <p className="text-sm font-medium text-foreground/50">
+                  {t.history.empty}
+                </p>
                 <p className="text-xs text-muted-foreground leading-relaxed max-w-xs">
                   {t.history.emptyHint}
                 </p>
@@ -903,7 +992,9 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
                   <div
                     className={cn(
                       "grid gap-5",
-                      count >= PATTERNS_MIN ? "grid-cols-1 lg:grid-cols-2" : "grid-cols-1"
+                      count >= PATTERNS_MIN
+                        ? "grid-cols-1 lg:grid-cols-2"
+                        : "grid-cols-1",
                     )}
                   >
                     <ReadinessBar count={count} t={t} />
@@ -922,7 +1013,10 @@ export function HistoryPanel({ onClose, onReuseInput, hideAnalysisSections = fal
                       <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/40">
                         {t.history.postTypeLabel}
                       </span>
-                      <InfoModal title={postTypeInfo.title} body={postTypeInfo.body} />
+                      <InfoModal
+                        title={postTypeInfo.title}
+                        body={postTypeInfo.body}
+                      />
                     </div>
                     <span className="text-muted-foreground/20">·</span>
                     <div className="flex items-center gap-1">
