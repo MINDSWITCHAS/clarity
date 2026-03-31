@@ -127,10 +127,9 @@ export function useQuickStart({
           );
         } catch {}
 
-        // Skip role chooser — mark as chosen with consultant role
         try {
-          localStorage.setItem("ce-role-chosen", "1");
-          localStorage.setItem("ce-user-role", "konsulent");
+          localStorage.setItem("ce-project-chosen", "1");
+          localStorage.setItem("ce-user-project", "konsulent");
         } catch {}
 
         // Mark quick-start done

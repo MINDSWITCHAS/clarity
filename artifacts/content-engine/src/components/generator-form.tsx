@@ -7,7 +7,7 @@ import {
   ContentOutputRequest,
   useListGenerations,
 } from "@workspace/api-client-react";
-import { useRoleSetup } from "@/components/role-chooser";
+import { useProjectSetup } from "@/components/project-chooser";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -199,8 +199,8 @@ function StepBadge({ n, done }: { n: number; done: boolean }) {
 
 function getRolePlaceholder(rolePlaceholders: Record<string, string>, fallback: string): string {
   try {
-    const role = localStorage.getItem("ce-user-role");
-    if (role && rolePlaceholders[role]) return rolePlaceholders[role];
+    const proj = localStorage.getItem("ce-user-project") ?? localStorage.getItem("ce-user-role");
+    if (proj && rolePlaceholders[proj]) return rolePlaceholders[proj];
   } catch {}
   return fallback;
 }
@@ -227,8 +227,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const { files, isUploading, isRedrafting, upload, redraft, remove } = useProjectFiles(project.id);
 
   // Activity gauge — compare recent generations to the chosen posting cadence (scoped to active role)
-  const { getStoredRole } = useRoleSetup();
-  const { data: allGenerations } = useListGenerations(getStoredRole() ?? undefined);
+  const { getStoredProject } = useProjectSetup();
+  const { data: allGenerations } = useListGenerations(getStoredProject() ?? undefined);
   const activityGauge = useMemo(() => {
     const cadence = (project.postingCadence ?? "consistent") as "low" | "consistent" | "high";
     const weeklyTarget = cadence === "low" ? 1 : cadence === "high" ? 4 : 2.5;

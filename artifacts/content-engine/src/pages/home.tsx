@@ -15,7 +15,7 @@ import { HistoryPanel } from "@/components/history-panel";
 import { ExportButton } from "@/components/export-button";
 import { UpgradeDialog } from "@/components/upgrade-dialog";
 import { OnboardingModal, useOnboarding } from "@/components/onboarding-modal";
-import { RoleChooser, useRoleSetup, ROLE_PREFILLS, type RolePrefills } from "@/components/role-chooser";
+import { ProjectChooser, useProjectSetup, PROJECT_PREFILLS, type ProjectPrefills } from "@/components/project-chooser";
 import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
@@ -79,7 +79,7 @@ export default function Home() {
   if (typeof window !== "undefined" && sessionStorage.getItem("ce-just-verified") === "1") {
     sessionStorage.removeItem("ce-just-verified");
     localStorage.setItem("ce-onboarding-done", "1");
-    localStorage.setItem("ce-role-chosen", "1");
+    localStorage.setItem("ce-project-chosen", "1");
   }
 
   const { t, locale } = useI18n();
@@ -108,14 +108,11 @@ export default function Home() {
   const generateMutation = useGenerateContent();
   const createGenerationMutation = useCreateGeneration();
 
-  // Role chooser (must be before useListGenerations so activeRole is available)
-  const { isChosen, getStoredRole } = useRoleSetup();
-  const [showRoleChooser, setShowRoleChooser] = useState(false);
-  const [rolePrefills, setRolePrefills] = useState<RolePrefills | null>(null);
+  const { isChosen, getStoredProject } = useProjectSetup();
+  const [showProjectChooser, setShowProjectChooser] = useState(false);
+  const [projectPrefills, setProjectPrefills] = useState<ProjectPrefills | null>(null);
 
-  // Active role — getStoredRole() reads localStorage; re-runs on every render after a role change
-  // because rolePrefills state change triggers a re-render, giving getStoredRole() the new value
-  const activeRole = getStoredRole() ?? undefined;
+  const activeRole = getStoredProject() ?? undefined;
 
   // Compute post type performance scores from history for hook ordering (scoped to active role)
   const { data: generationsHistory } = useListGenerations(activeRole);
@@ -169,37 +166,34 @@ export default function Home() {
 
   const handleOnboardingClose = () => {
     onboarding.dismiss();
-    if (!isChosen() && projects !== undefined && projects.length === 0) setShowRoleChooser(true);
+    if (!isChosen() && projects !== undefined && projects.length === 0) setShowProjectChooser(true);
   };
 
-  // Load role prefills from stored role on mount (if already set)
   useEffect(() => {
-    const stored = getStoredRole();
-    if (stored && ROLE_PREFILLS[stored]) {
-      setRolePrefills(ROLE_PREFILLS[stored]);
+    const stored = getStoredProject();
+    if (stored && PROJECT_PREFILLS[stored]) {
+      setProjectPrefills(PROJECT_PREFILLS[stored]);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Locale-aware demo text — updates when UI language changes
   const localeDemoText = useMemo(() => {
-    const role = getStoredRole();
-    if (!role) return rolePrefills?.demoInputText;
+    const proj = getStoredProject();
+    if (!proj) return projectPrefills?.demoInputText;
     const rd = t.form.roleDemoTexts as Record<string, string>;
-    return rd[role] ?? rolePrefills?.demoInputText;
+    return rd[proj] ?? projectPrefills?.demoInputText;
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rolePrefills, t]);
+  }, [projectPrefills, t]);
 
-  // Locale-aware project dialog prefills — purpose/toneOfVoice/etc in correct language
-  const localeRolePrefills = useMemo(() => {
-    if (!rolePrefills) return null;
-    const role = getStoredRole();
-    if (!role) return rolePrefills;
-    const pd = (t.form.rolePrefillData as Record<string, Record<string, string>>)[role];
-    if (!pd) return rolePrefills;
-    return { ...rolePrefills, ...pd };
+  const localeProjectPrefills = useMemo(() => {
+    if (!projectPrefills) return null;
+    const proj = getStoredProject();
+    if (!proj) return projectPrefills;
+    const pd = (t.form.rolePrefillData as Record<string, Record<string, string>>)[proj];
+    if (!pd) return projectPrefills;
+    return { ...projectPrefills, ...pd };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [rolePrefills, t]);
+  }, [projectPrefills, t]);
 
   // Upgrade dialog state
   const [upgradeOpen, setUpgradeOpen] = useState(false);
@@ -321,12 +315,12 @@ export default function Home() {
             inputText: data.inputText,
             language: data.language,
             outputs: response.items,
-            roleSlug: getStoredRole() ?? undefined,
+            roleSlug: getStoredProject() ?? undefined,
           },
         },
         {
           onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: getListGenerationsQueryKey(getStoredRole() ?? undefined) });
+            queryClient.invalidateQueries({ queryKey: getListGenerationsQueryKey(getStoredProject() ?? undefined) });
           },
         },
       );
@@ -410,8 +404,8 @@ export default function Home() {
     onSelectProject: isMobile ? handleSelectProjectMobile : handleSelectProject,
     onShowHistory: isMobile ? handleShowHistoryMobile : handleShowHistory,
     historyActive: showHistory,
-    rolePrefills: localeRolePrefills,
-    onRoleChange: () => setShowRoleChooser(true),
+    rolePrefills: localeProjectPrefills,
+    onRoleChange: () => setShowProjectChooser(true),
     openNewProjectKey,
     onUpgrade: () => setSidebarBillingOpen(true),
   };
@@ -911,20 +905,20 @@ export default function Home() {
       <OnboardingModal open={onboarding.show} onClose={handleOnboardingClose} />
 
       {/* Role chooser */}
-      <RoleChooser
-        open={showRoleChooser}
+      <ProjectChooser
+        open={showProjectChooser}
         onClose={() => {
-          setRolePrefills(null);
-          setShowRoleChooser(false);
+          setProjectPrefills(null);
+          setShowProjectChooser(false);
         }}
-        onRolePicked={(_role, prefills) => {
-          setRolePrefills(prefills.purpose ? prefills : null);
-          setShowRoleChooser(false);
+        onProjectPicked={(_project, prefills) => {
+          setProjectPrefills(prefills.purpose ? prefills : null);
+          setShowProjectChooser(false);
           setOpenNewProjectKey(k => k + 1);
         }}
         onCreateBlank={() => {
-          setRolePrefills(null);
-          setShowRoleChooser(false);
+          setProjectPrefills(null);
+          setShowProjectChooser(false);
           setOpenNewProjectKey(k => k + 1);
         }}
       />

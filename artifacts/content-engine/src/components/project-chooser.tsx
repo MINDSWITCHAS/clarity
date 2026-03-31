@@ -19,7 +19,7 @@ export type DanishTemplateKey =
   | "kreativ"
   | "jobsogende";
 
-export interface RolePrefills {
+export interface ProjectPrefills {
   purpose: string;
   toneOfVoice: string;
   audience: string;
@@ -30,7 +30,10 @@ export interface RolePrefills {
   templateName?: string;
 }
 
-export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
+/** @deprecated Use ProjectPrefills instead */
+export type RolePrefills = ProjectPrefills;
+
+export const PROJECT_PREFILLS: Record<RoleKey, ProjectPrefills> = {
   recruiter: {
     purpose:
       "We help attract, engage, and convert candidates through clear, professional job communication and employer branding content.",
@@ -115,6 +118,9 @@ export const ROLE_PREFILLS: Record<RoleKey, RolePrefills> = {
   },
 };
 
+/** @deprecated Use PROJECT_PREFILLS instead */
+export const ROLE_PREFILLS = PROJECT_PREFILLS;
+
 export const TEMPLATE_KEYS: Array<{ key: DanishTemplateKey; icon: string }> = [
   { key: "konsulent", icon: "💡" },
   { key: "b2b", icon: "🤝" },
@@ -123,52 +129,78 @@ export const TEMPLATE_KEYS: Array<{ key: DanishTemplateKey; icon: string }> = [
   { key: "jobsogende", icon: "🎯" },
 ];
 
-const LS_KEY = "ce-role-chosen";
-const LS_ROLE = "ce-user-role";
+const LS_KEY_NEW = "ce-project-chosen";
+const LS_PROJECT = "ce-user-project";
+const LS_KEY_OLD = "ce-role-chosen";
+const LS_ROLE_OLD = "ce-user-role";
 
-export function useRoleSetup() {
+function migrateLocalStorage() {
+  try {
+    if (!localStorage.getItem(LS_KEY_NEW) && localStorage.getItem(LS_KEY_OLD)) {
+      localStorage.setItem(LS_KEY_NEW, localStorage.getItem(LS_KEY_OLD)!);
+      localStorage.removeItem(LS_KEY_OLD);
+    }
+    if (!localStorage.getItem(LS_PROJECT) && localStorage.getItem(LS_ROLE_OLD)) {
+      localStorage.setItem(LS_PROJECT, localStorage.getItem(LS_ROLE_OLD)!);
+      localStorage.removeItem(LS_ROLE_OLD);
+    }
+  } catch {}
+}
+
+export function useProjectSetup() {
+  migrateLocalStorage();
+
   const isChosen = (): boolean => {
     try {
-      return !!localStorage.getItem(LS_KEY);
+      return !!localStorage.getItem(LS_KEY_NEW);
     } catch {
       return false;
     }
   };
 
-  const getStoredRole = (): RoleKey | null => {
+  const getStoredProject = (): RoleKey | null => {
     try {
-      return localStorage.getItem(LS_ROLE) as RoleKey | null;
+      return localStorage.getItem(LS_PROJECT) as RoleKey | null;
     } catch {
       return null;
     }
   };
 
-  const storeRole = (role: string) => {
+  const storeProject = (project: string) => {
     try {
-      localStorage.setItem(LS_ROLE, role);
-      localStorage.setItem(LS_KEY, "1");
+      localStorage.setItem(LS_PROJECT, project);
+      localStorage.setItem(LS_KEY_NEW, "1");
     } catch {}
   };
 
-  const resetRole = () => {
+  const resetProject = () => {
     try {
-      localStorage.removeItem(LS_KEY);
-      localStorage.removeItem(LS_ROLE);
+      localStorage.removeItem(LS_KEY_NEW);
+      localStorage.removeItem(LS_PROJECT);
     } catch {}
   };
 
-  return { isChosen, getStoredRole, storeRole, resetRole };
+  return { isChosen, getStoredProject, storeProject, resetProject };
 }
 
-interface RoleChooserProps {
+/** @deprecated Use useProjectSetup instead */
+export const useRoleSetup = useProjectSetup;
+/** @deprecated Use getStoredProject from useProjectSetup instead */
+export const getStoredRole = () => useProjectSetup().getStoredProject();
+/** @deprecated Use storeProject from useProjectSetup instead */
+export const storeRole = (r: string) => useProjectSetup().storeProject(r);
+/** @deprecated Use resetProject from useProjectSetup instead */
+export const resetRole = () => useProjectSetup().resetProject();
+
+interface ProjectChooserProps {
   open: boolean;
   onClose: () => void;
-  onRolePicked: (role: string, prefills: RolePrefills) => void;
+  onProjectPicked: (project: string, prefills: ProjectPrefills) => void;
   onCreateBlank?: () => void;
 }
 
-export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: RoleChooserProps) {
-  const { storeRole } = useRoleSetup();
+export function ProjectChooser({ open, onClose, onProjectPicked, onCreateBlank }: ProjectChooserProps) {
+  const { storeProject } = useProjectSetup();
   const { t } = useI18n();
   const rc = t.roleChooser;
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
@@ -176,20 +208,20 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
   const hasUserProjects = (userProjects?.length ?? 0) > 0;
 
   const handleSkip = () => {
-    storeRole("other");
+    storeProject("other");
     onClose();
   };
 
   const handleTemplateSelect = (key: DanishTemplateKey) => {
-    storeRole(key);
+    storeProject(key);
     const tpl = rc.templates[key];
-    onRolePicked(key, tpl.prefills);
+    onProjectPicked(key, tpl.prefills);
     onClose();
   };
 
   const handleUserProjectSelect = (project: NonNullable<typeof userProjects>[number]) => {
-    storeRole("other");
-    onRolePicked(project.name, {
+    storeProject("other");
+    onProjectPicked(project.name, {
       purpose: project.purpose ?? "",
       toneOfVoice: project.toneOfVoice ?? "",
       audience: project.audience ?? "",
@@ -203,7 +235,7 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
   };
 
   const handleCreateBlank = () => {
-    storeRole("other");
+    storeProject("other");
     if (onCreateBlank) {
       onCreateBlank();
     }
@@ -212,7 +244,6 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
 
   if (!open) return null;
 
-  // Shared card height so all cards (user + template) are visually consistent
   const CARD_H = "h-[88px]";
 
   return (
@@ -227,14 +258,13 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
         />
 
         <motion.div
-          key="role-modal"
+          key="project-modal"
           initial={{ opacity: 0, scale: 0.97, y: 10 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.97 }}
           transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
           className="relative z-10 bg-card rounded-2xl border border-border/60 shadow-xl w-full max-w-lg overflow-hidden"
         >
-          {/* Header */}
           <div className="px-6 pt-5 pb-4 border-b border-border/50 bg-card">
             <div className="flex items-start justify-between gap-3">
               <div>
@@ -255,7 +285,6 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
 
           <div className="overflow-y-auto max-h-[72vh] bg-background/40">
 
-            {/* ── Brugerens egne roller (kompakt horisontal stribe) ── */}
             {hasUserProjects && (
               <>
                 <div className="px-4 pt-4 pb-2">
@@ -299,7 +328,6 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
               </>
             )}
 
-            {/* ── Divider ── */}
             <div className={cn("px-4 flex items-center gap-3", hasUserProjects ? "py-3" : "pt-4 pb-3")}>
               <div className="flex-1 border-t border-border/60" />
               <span className="text-[11px] text-muted-foreground font-semibold shrink-0 uppercase tracking-wider">
@@ -308,7 +336,6 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
               <div className="flex-1 border-t border-border/60" />
             </div>
 
-            {/* ── Template grid ── */}
             <div className="px-4 pb-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
               {TEMPLATE_KEYS.map((template) => {
                 const isHovered = hoveredKey === template.key;
@@ -354,7 +381,6 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
                 );
               })}
 
-              {/* "+ Opret ny rolle" — altid sidst i grid */}
               {(() => {
                 const hk = "create-new";
                 const isHovered = hoveredKey === hk;
@@ -395,7 +421,6 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
             </div>
           </div>
 
-          {/* Footer */}
           <div className="px-4 py-3 border-t border-border/50 bg-muted/30 flex justify-end">
             <button
               type="button"
@@ -410,3 +435,6 @@ export function RoleChooser({ open, onClose, onRolePicked, onCreateBlank }: Role
     </AnimatePresence>
   );
 }
+
+/** @deprecated Use ProjectChooser instead */
+export const RoleChooser = ProjectChooser;

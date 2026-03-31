@@ -5,7 +5,7 @@ import { useProjectMutations } from "@/hooks/use-project-mutations";
 import { ProjectDialog } from "./project-dialog";
 
 import { InfoModal } from "./info-modal";
-import { TEMPLATE_KEYS } from "./role-chooser";
+import { TEMPLATE_KEYS } from "./project-chooser";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Plus, Pencil, Trash2, Copy, Crown, AlertTriangle, Zap } from "lucide-react";
@@ -34,7 +34,7 @@ interface SidebarProps {
   onSelectProject: (id: number) => void;
   onShowHistory: () => void;
   historyActive?: boolean;
-  rolePrefills?: import("./role-chooser").RolePrefills | null;
+  rolePrefills?: import("./project-chooser").ProjectPrefills | null;
   onRoleChange?: () => void;
   openNewProjectKey?: number;
   onUpgrade?: () => void;
@@ -58,8 +58,7 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
   const [editingProject, setEditingProject] = useState<Project | null>(null);
   const [duplicateSource, setDuplicateSource] = useState<Project | null>(null);
   const [projectToDelete, setProjectToDelete] = useState<number | null>(null);
-  // Prefills from a clicked sidebar template (overrides parent-provided rolePrefills)
-  const [pendingPrefills, setPendingPrefills] = useState<import("./role-chooser").RolePrefills | null>(null);
+  const [pendingPrefills, setPendingPrefills] = useState<import("./project-chooser").ProjectPrefills | null>(null);
 
   const prevOpenKeyRef = useRef<number | undefined>(openNewProjectKey);
   useEffect(() => {

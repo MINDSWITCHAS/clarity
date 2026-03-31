@@ -39,7 +39,7 @@ import {
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { useI18n } from "@/i18n/use-i18n";
-import { useRoleSetup } from "@/components/role-chooser";
+import { useProjectSetup } from "@/components/project-chooser";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -770,8 +770,8 @@ export function HistoryPanel({
 }: HistoryPanelProps) {
   const { t, locale } = useI18n();
   const rt = t.history.relativeTime;
-  const { getStoredRole } = useRoleSetup();
-  const activeRole = getStoredRole() ?? undefined;
+  const { getStoredProject } = useProjectSetup();
+  const activeRole = getStoredProject() ?? undefined;
   const {
     data: generations,
     isLoading,
