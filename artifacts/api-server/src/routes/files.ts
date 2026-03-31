@@ -97,6 +97,40 @@ async function extractText(buffer: Buffer, mimeType: string): Promise<string | n
   return null;
 }
 
+async function describeImage(buffer: Buffer, mimeType: string): Promise<string | null> {
+  try {
+    const base64 = buffer.toString("base64");
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: "You are an image analysis assistant. Describe the content of the image in objective, factual English. Focus on: the subject matter, any visible text, key visual elements, context, and the overall message or theme. Do not write marketing copy or a draft — just describe what you see. Keep the description between 100 and 400 words.",
+        },
+        {
+          role: "user",
+          content: [
+            {
+              type: "image_url",
+              image_url: { url: `data:${mimeType};base64,${base64}`, detail: "low" },
+            },
+            { type: "text", text: "Describe the content of this image in detail. Include any visible text, objects, people, settings, branding elements, and the overall theme or message. Write in English." },
+          ],
+        },
+      ],
+      max_completion_tokens: 500,
+    });
+    const description = response.choices[0]?.message?.content?.trim() ?? null;
+    if (description) {
+      console.log(`[files] Image description extracted: ${description.length} chars`);
+    }
+    return description;
+  } catch (err) {
+    console.error("[files] Image description error:", err);
+    return null;
+  }
+}
+
 const DRAFT_TEXT_LIMIT = 12000;
 
 async function generateDraft(
@@ -282,7 +316,13 @@ router.post(
     const language: "danish" | "english" =
       req.body?.language === "english" ? "english" : "danish";
 
-    const textContent = await extractText(req.file.buffer, req.file.mimetype);
+    const isImage = req.file.mimetype.startsWith("image/");
+    let textContent = await extractText(req.file.buffer, req.file.mimetype);
+
+    if (isImage && !textContent) {
+      textContent = await describeImage(req.file.buffer, req.file.mimetype);
+    }
+
     const wasTruncated = textContent !== null && textContent.length > DRAFT_TEXT_LIMIT;
 
     const [inserted] = await db
