@@ -35,8 +35,10 @@ router.put("/account/email", requireAuth, async (req, res): Promise<void> => {
 router.delete("/account/data", requireAuth, async (req, res): Promise<void> => {
   const userId = req.user!.id;
 
-  await db.delete(generationsTable).where(eq(generationsTable.userId, userId));
-  await db.delete(projectsTable).where(eq(projectsTable.userId, userId));
+  await db.transaction(async (tx) => {
+    await tx.delete(generationsTable).where(eq(generationsTable.userId, userId));
+    await tx.delete(projectsTable).where(eq(projectsTable.userId, userId));
+  });
 
   res.json({ ok: true });
 });
@@ -44,9 +46,11 @@ router.delete("/account/data", requireAuth, async (req, res): Promise<void> => {
 router.delete("/account", requireAuth, async (req, res): Promise<void> => {
   const userId = req.user!.id;
 
-  await db.delete(generationsTable).where(eq(generationsTable.userId, userId));
-  await db.delete(projectsTable).where(eq(projectsTable.userId, userId));
-  await db.delete(usersTable).where(eq(usersTable.id, userId));
+  await db.transaction(async (tx) => {
+    await tx.delete(generationsTable).where(eq(generationsTable.userId, userId));
+    await tx.delete(projectsTable).where(eq(projectsTable.userId, userId));
+    await tx.delete(usersTable).where(eq(usersTable.id, userId));
+  });
 
   res.clearCookie("token");
   res.json({ ok: true });

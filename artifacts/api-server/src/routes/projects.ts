@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
-import { db, projectsTable } from "@workspace/db";
+import { db, projectsTable, generationsTable } from "@workspace/db";
 import type { Project } from "@workspace/db";
 import {
   CreateProjectBody,
@@ -102,15 +102,23 @@ router.delete("/projects/:id", requireAuth, async (req, res): Promise<void> => {
     return;
   }
 
-  const [project] = await db
-    .delete(projectsTable)
-    .where(and(eq(projectsTable.id, params.data.id), eq(projectsTable.userId, req.user!.id)))
-    .returning();
+  const projectId = params.data.id;
+  const userId = req.user!.id;
 
-  if (!project) {
+  const [existing] = await db
+    .select({ id: projectsTable.id })
+    .from(projectsTable)
+    .where(and(eq(projectsTable.id, projectId), eq(projectsTable.userId, userId)));
+
+  if (!existing) {
     res.status(404).json({ error: "Project not found" });
     return;
   }
+
+  await db.transaction(async (tx) => {
+    await tx.delete(generationsTable).where(eq(generationsTable.projectId, projectId));
+    await tx.delete(projectsTable).where(and(eq(projectsTable.id, projectId), eq(projectsTable.userId, userId)));
+  });
 
   res.sendStatus(204);
 });
