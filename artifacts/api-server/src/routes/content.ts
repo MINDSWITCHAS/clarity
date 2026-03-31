@@ -731,14 +731,166 @@ interface ProjectLinks {
   inspiration2?: string | null;
 }
 
-function buildProjectLinksSection(links: ProjectLinks | undefined, lang: "danish" | "english"): string {
+const LINK_SUMMARY_CACHE = new Map<string, { summary: string; fetchedAt: number }>();
+const LINK_CACHE_TTL = 24 * 60 * 60 * 1000;
+const LINK_SUMMARY_MAX_CHARS = 300;
+const LINK_FETCH_TIMEOUT = 10000;
+const HTML_EXTRACT_LIMIT = 5000;
+
+function stripHtmlToText(html: string): string {
+  let text = html;
+  text = text.replace(/<script[\s\S]*?<\/script>/gi, " ");
+  text = text.replace(/<style[\s\S]*?<\/style>/gi, " ");
+  text = text.replace(/<nav[\s\S]*?<\/nav>/gi, " ");
+  text = text.replace(/<footer[\s\S]*?<\/footer>/gi, " ");
+  text = text.replace(/<header[\s\S]*?<\/header>/gi, " ");
+  text = text.replace(/<[^>]+>/g, " ");
+  text = text.replace(/&nbsp;/g, " ");
+  text = text.replace(/&amp;/g, "&");
+  text = text.replace(/&lt;/g, "<");
+  text = text.replace(/&gt;/g, ">");
+  text = text.replace(/&quot;/g, '"');
+  text = text.replace(/&#39;/g, "'");
+  text = text.replace(/\s+/g, " ");
+  return text.trim();
+}
+
+function isUrlSafe(urlString: string): boolean {
+  try {
+    const parsed = new URL(urlString);
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
+    const host = parsed.hostname.toLowerCase();
+    if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host === "0.0.0.0") return false;
+    if (host.endsWith(".local") || host.endsWith(".internal") || host === "metadata.google.internal") return false;
+    if (host === "169.254.169.254") return false;
+    const parts = host.split(".");
+    if (parts[0] === "10") return false;
+    if (parts[0] === "172" && parseInt(parts[1]) >= 16 && parseInt(parts[1]) <= 31) return false;
+    if (parts[0] === "192" && parts[1] === "168") return false;
+    if (parsed.port && !["80", "443", ""].includes(parsed.port)) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const MAX_RESPONSE_SIZE = 2 * 1024 * 1024;
+
+async function fetchAndSummarizeUrl(url: string): Promise<string | null> {
+  try {
+    if (!isUrlSafe(url)) {
+      console.warn(`[links] Blocked unsafe URL: ${url}`);
+      return null;
+    }
+
+    const cached = LINK_SUMMARY_CACHE.get(url);
+    if (cached && Date.now() - cached.fetchedAt < LINK_CACHE_TTL) {
+      console.log(`[links] Cache hit for ${url}`);
+      return cached.summary;
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), LINK_FETCH_TIMEOUT);
+
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        signal: controller.signal,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (compatible; ClarityBot/1.0)",
+          "Accept": "text/html,application/xhtml+xml,text/plain",
+        },
+        redirect: "follow",
+      });
+
+      const finalUrl = response.url;
+      if (finalUrl !== url && !isUrlSafe(finalUrl)) {
+        console.warn(`[links] Redirect to unsafe URL blocked: ${url} → ${finalUrl}`);
+        return null;
+      }
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    if (!response.ok) {
+      console.warn(`[links] Fetch failed for ${url}: HTTP ${response.status}`);
+      return null;
+    }
+
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.includes("text/html") && !contentType.includes("text/plain") && !contentType.includes("application/xhtml")) {
+      console.warn(`[links] Unsupported content type for ${url}: ${contentType}`);
+      return null;
+    }
+
+    const contentLength = parseInt(response.headers.get("content-length") ?? "0", 10);
+    if (contentLength > MAX_RESPONSE_SIZE) {
+      console.warn(`[links] Response too large for ${url}: ${contentLength} bytes`);
+      return null;
+    }
+
+    const html = await response.text();
+    const extracted = stripHtmlToText(html).slice(0, HTML_EXTRACT_LIMIT);
+
+    if (extracted.length < 100) {
+      console.warn(`[links] Too little text extracted from ${url}: ${extracted.length} chars`);
+      return null;
+    }
+
+    const completion = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      messages: [
+        {
+          role: "system",
+          content: "Summarize this webpage content in 2-3 sentences. Focus on: what the company/person does, their positioning, and communication style. Be factual and concise.",
+        },
+        {
+          role: "user",
+          content: extracted,
+        },
+      ],
+      max_completion_tokens: 200,
+    });
+
+    let summary = completion.choices[0]?.message?.content?.trim() ?? null;
+    if (!summary) return null;
+
+    if (summary.length > LINK_SUMMARY_MAX_CHARS) {
+      summary = summary.slice(0, LINK_SUMMARY_MAX_CHARS).replace(/\s\S*$/, "...");
+    }
+
+    LINK_SUMMARY_CACHE.set(url, { summary, fetchedAt: Date.now() });
+    console.log(`[links] Summarized ${url}: ${summary.length} chars`);
+    return summary;
+  } catch (err) {
+    console.warn(`[links] Error processing ${url}:`, err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
+async function buildUrlBullets(urls: string[]): Promise<string> {
+  const results = await Promise.allSettled(urls.map((u) => fetchAndSummarizeUrl(u)));
+  const lines: string[] = [];
+  for (let i = 0; i < urls.length; i++) {
+    const result = results[i];
+    const summary = result.status === "fulfilled" ? result.value : null;
+    if (summary) {
+      lines.push(`- ${urls[i]}\n  Summary: ${summary}`);
+    } else {
+      lines.push(`- ${urls[i]}`);
+    }
+  }
+  return lines.join("\n");
+}
+
+async function buildProjectLinksSection(links: ProjectLinks | undefined, lang: "danish" | "english"): Promise<string> {
   if (!links) return "";
 
   const sections: string[] = [];
 
   const sourceUrls = [links.sourceWebsite, links.sourceLinkedin, links.sourceExtra].filter((u): u is string => !!u?.trim());
   if (sourceUrls.length > 0) {
-    const bullets = sourceUrls.map((u) => `- ${u}`).join("\n");
+    const bullets = await buildUrlBullets(sourceUrls);
     if (lang === "danish") {
       sections.push(`\nBrandets online tilstedeværelse:\n${bullets}\nBrug disse som kontekst for brandets positionering og kommunikationsstil. Kopier ikke indhold fra dem.`);
     } else {
@@ -748,7 +900,7 @@ function buildProjectLinksSection(links: ProjectLinks | undefined, lang: "danish
 
   const competitorUrls = [links.competitor1, links.competitor2].filter((u): u is string => !!u?.trim());
   if (competitorUrls.length > 0) {
-    const bullets = competitorUrls.map((u) => `- ${u}`).join("\n");
+    const bullets = await buildUrlBullets(competitorUrls);
     if (lang === "danish") {
       sections.push(`\nKonkurrenter:\n${bullets}\nDit indhold skal differentiere sig fra disse konkurrenter. Undgå at kopiere deres positionering, tone eller budskaber.`);
     } else {
@@ -758,7 +910,7 @@ function buildProjectLinksSection(links: ProjectLinks | undefined, lang: "danish
 
   const inspirationUrls = [links.inspiration1, links.inspiration2].filter((u): u is string => !!u?.trim());
   if (inspirationUrls.length > 0) {
-    const bullets = inspirationUrls.map((u) => `- ${u}`).join("\n");
+    const bullets = await buildUrlBullets(inspirationUrls);
     if (lang === "danish") {
       sections.push(`\nKommunikationsinspiration:\n${bullets}\nBrug disse som retningsgivende signal for kommunikationsstil og redaktionel tilgang — men kopier aldrig deres stemme eller brandidentitet.`);
     } else {
@@ -769,7 +921,7 @@ function buildProjectLinksSection(links: ProjectLinks | undefined, lang: "danish
   return sections.join("");
 }
 
-function buildSystemPrompt(
+async function buildSystemPrompt(
   projectName: string,
   purpose: string,
   toneOfVoice: string,
@@ -782,7 +934,7 @@ function buildSystemPrompt(
   markets: Array<"danish" | "international">,
   preferredPostType?: string,
   projectLinks?: ProjectLinks
-): string {
+): Promise<string> {
   const ctaInstruction = ctaPreset
     ? `\nClosing / CTA approach for this generation:\n${CTA_PRESET_INSTRUCTIONS[ctaPreset]?.[lang === "danish" ? "da" : "en"] ?? CTA_PRESET_INSTRUCTIONS[ctaPreset]?.en}`
     : `\nClosing style: ${ctaStyle}`;
@@ -799,7 +951,7 @@ CRITICAL — how to use source material:
 5. The source material may inspire the angle, topic, or context — nothing else.`
     : "";
 
-  const linksSection = buildProjectLinksSection(projectLinks, lang);
+  const linksSection = await buildProjectLinksSection(projectLinks, lang);
   const marketSection = buildMarketContext(markets, lang);
   const postTypeSection = buildPostTypeSection(preferredPostType, lang);
 
@@ -1032,7 +1184,7 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
   }> = [];
 
   for (const lang of languages) {
-    const systemPrompt = buildSystemPrompt(
+    const systemPrompt = await buildSystemPrompt(
       project.name,
       project.purpose,
       project.toneOfVoice,
@@ -1115,7 +1267,7 @@ router.post("/content/adjust", requireAuth, async (req: any, res: any) => {
 
   const adjustMarkets = parseMarkets(project.markets);
 
-  const systemPrompt = buildSystemPrompt(
+  const systemPrompt = await buildSystemPrompt(
     project.name,
     project.purpose,
     project.toneOfVoice,
