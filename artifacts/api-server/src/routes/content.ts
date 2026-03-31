@@ -883,14 +883,44 @@ async function buildUrlBullets(urls: string[]): Promise<string> {
   return lines.join("\n");
 }
 
+const LINKS_TOTAL_TIMEOUT = 15000;
+
 async function buildProjectLinksSection(links: ProjectLinks | undefined, lang: "danish" | "english"): Promise<string> {
   if (!links) return "";
 
+  const sourceUrls = [links.sourceWebsite, links.sourceLinkedin, links.sourceExtra].filter((u): u is string => !!u?.trim());
+  const competitorUrls = [links.competitor1, links.competitor2].filter((u): u is string => !!u?.trim());
+  const inspirationUrls = [links.inspiration1, links.inspiration2].filter((u): u is string => !!u?.trim());
+
+  const allUrls = [...sourceUrls, ...competitorUrls, ...inspirationUrls];
+  if (allUrls.length === 0) return "";
+
+  let summaryMap = new Map<string, string | null>();
+  try {
+    const timeoutPromise = new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("links timeout")), LINKS_TOTAL_TIMEOUT)
+    );
+    const fetchAll = Promise.allSettled(allUrls.map((u) => fetchAndSummarizeUrl(u)));
+    const results = await Promise.race([fetchAll, timeoutPromise]) as PromiseSettledResult<string | null>[];
+    allUrls.forEach((url, i) => {
+      const r = results[i];
+      summaryMap.set(url, r.status === "fulfilled" ? r.value : null);
+    });
+  } catch {
+    console.warn("[links] Total timeout reached — using URL-only fallback for remaining links");
+  }
+
+  function formatBullets(urls: string[]): string {
+    return urls.map((u) => {
+      const summary = summaryMap.get(u);
+      return summary ? `- ${u}\n  Summary: ${summary}` : `- ${u}`;
+    }).join("\n");
+  }
+
   const sections: string[] = [];
 
-  const sourceUrls = [links.sourceWebsite, links.sourceLinkedin, links.sourceExtra].filter((u): u is string => !!u?.trim());
   if (sourceUrls.length > 0) {
-    const bullets = await buildUrlBullets(sourceUrls);
+    const bullets = formatBullets(sourceUrls);
     if (lang === "danish") {
       sections.push(`\nBrandets online tilstedeværelse:\n${bullets}\nBrug disse som kontekst for brandets positionering og kommunikationsstil. Kopier ikke indhold fra dem.`);
     } else {
@@ -898,9 +928,8 @@ async function buildProjectLinksSection(links: ProjectLinks | undefined, lang: "
     }
   }
 
-  const competitorUrls = [links.competitor1, links.competitor2].filter((u): u is string => !!u?.trim());
   if (competitorUrls.length > 0) {
-    const bullets = await buildUrlBullets(competitorUrls);
+    const bullets = formatBullets(competitorUrls);
     if (lang === "danish") {
       sections.push(`\nKonkurrenter:\n${bullets}\nDit indhold skal differentiere sig fra disse konkurrenter. Undgå at kopiere deres positionering, tone eller budskaber.`);
     } else {
@@ -908,9 +937,8 @@ async function buildProjectLinksSection(links: ProjectLinks | undefined, lang: "
     }
   }
 
-  const inspirationUrls = [links.inspiration1, links.inspiration2].filter((u): u is string => !!u?.trim());
   if (inspirationUrls.length > 0) {
-    const bullets = await buildUrlBullets(inspirationUrls);
+    const bullets = formatBullets(inspirationUrls);
     if (lang === "danish") {
       sections.push(`\nKommunikationsinspiration:\n${bullets}\nBrug disse som retningsgivende signal for kommunikationsstil og redaktionel tilgang — men kopier aldrig deres stemme eller brandidentitet.`);
     } else {
