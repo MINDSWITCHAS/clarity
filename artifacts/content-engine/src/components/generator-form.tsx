@@ -252,7 +252,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const isDemo = !!demoInputText && inputText.length > 0 && inputText === demoInputText;
 
-  useEffect(() => { setState(loadFormState(project.id, demoInputText)); }, [project.id]);
+  useEffect(() => { setState(loadFormState(project.id, demoInputText)); fileDraftRef.current = null; }, [project.id]);
 
   const skipDemoOnceRef = useRef(() => {
     try {
@@ -567,7 +567,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                       </span>
                     )}
                     <button
-                      onClick={() => remove(file.id)}
+                      onClick={() => { remove(file.id); if (files.length <= 1) fileDraftRef.current = null; }}
                       className="w-5 h-5 flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors shrink-0 rounded"
                     >
                       <X className="w-3.5 h-3.5" />
