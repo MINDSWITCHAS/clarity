@@ -362,7 +362,7 @@ export default function AdminFeedback() {
                   className={cn(
                     "px-3.5 py-2 text-[13px] font-medium rounded-lg border cursor-pointer transition-all duration-200 appearance-none outline-none",
                     channelFilter !== "all"
-                      ? "border-foreground/20 bg-foreground text-white"
+                      ? "border-primary/30 bg-primary/10 text-primary"
                       : "border-gray-200/80 bg-gray-50/80 text-gray-600 hover:bg-gray-100"
                   )}
                 >
@@ -426,9 +426,6 @@ export default function AdminFeedback() {
                         <td className="px-5 py-2.5 align-top">
                           <p className="font-medium text-foreground text-[13px] truncate max-w-[180px]">
                             {entry.userEmail}
-                          </p>
-                          <p className="text-[11px] text-gray-400 mt-0.5 tabular-nums">
-                            ID: {entry.userId}
                           </p>
                         </td>
                         <td className="px-5 py-2.5 align-top">

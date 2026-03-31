@@ -226,7 +226,7 @@ export default function AdminFeedbackAnalytics() {
   const filterSelectClass = (isActive: boolean) =>
     `px-4 py-2 text-[13px] font-medium rounded-full border cursor-pointer transition-all duration-200 appearance-none outline-none ${
       isActive
-        ? "border-foreground/20 bg-foreground text-white shadow-sm"
+        ? "border-primary/30 bg-primary/10 text-primary shadow-sm"
         : "border-gray-200/80 bg-white text-gray-600 hover:border-gray-300 hover:bg-gray-50 hover:shadow-sm"
     }`;
 

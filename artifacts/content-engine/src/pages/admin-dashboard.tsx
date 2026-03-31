@@ -649,19 +649,22 @@ export default function AdminDashboard() {
                           <p className="font-semibold text-foreground text-sm truncate max-w-[220px]">
                             {u.email}
                           </p>
-                          <p className="text-[11px] text-muted-foreground/60 mt-0.5">
-                            ID: {u.id}
-                            {!u.emailVerified && (
-                              <span className="ml-1.5 text-amber-600 font-medium">
-                                ({isDA ? "ikke verificeret" : "unverified"})
-                              </span>
-                            )}
-                            {!u.active && (
-                              <span className="ml-1.5 text-red-600 font-medium">
-                                ({isDA ? "deaktiveret" : "disabled"})
-                              </span>
-                            )}
-                          </p>
+                          {(!u.emailVerified || !u.active) && (
+                            <p className="text-[11px] text-muted-foreground/60 mt-0.5">
+                              {!u.emailVerified && (
+                                <span className="text-amber-600 font-medium">
+                                  ({isDA ? "ikke verificeret" : "unverified"})
+                                </span>
+                              )}
+                              {!u.active && (
+                                <span className={u.emailVerified ? "" : "ml-1.5"}>
+                                  <span className="text-red-600 font-medium">
+                                    ({isDA ? "deaktiveret" : "disabled"})
+                                  </span>
+                                </span>
+                              )}
+                            </p>
+                          )}
                         </div>
                       </td>
                       <td className="px-5 py-3.5">{roleBadge(u.role)}</td>
