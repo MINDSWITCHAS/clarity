@@ -223,7 +223,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const [loadingPhase, setLoadingPhase] = useState(0);
   const [savedFeedback, setSavedFeedback] = useState(false);
 
-  const { files, isUploading, upload, remove } = useProjectFiles(project.id);
+  const { files, isUploading, isRedrafting, upload, redraft, remove } = useProjectFiles(project.id);
 
   // Activity gauge — compare recent generations to the chosen posting cadence (scoped to active role)
   const { getStoredRole } = useRoleSetup();
@@ -334,8 +334,22 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const setInputText = useCallback((text: string) =>
     setState((s) => ({ ...s, inputText: text })), []);
 
-  const setLanguage = useCallback((lang: GenerateContentBodyLanguage) =>
-    setState((s) => ({ ...s, language: lang })), []);
+  const setLanguage = useCallback(async (lang: GenerateContentBodyLanguage) => {
+    setState((prev) => {
+      if (prev.language === lang) return prev;
+      return { ...prev, language: lang };
+    });
+    if (lang === language) return;
+    if (files.length > 0) {
+      const result = await redraft(lang);
+      if (result.imageOnly) {
+        toast({ description: t.form.redraftImageOnly });
+      } else if (result.draftText) {
+        setInputText(result.draftText);
+        onAnyChange?.();
+      }
+    }
+  }, [language, files.length, redraft, setInputText, onAnyChange, toast, t.form.redraftImageOnly]);
 
   const setCtaPreset = useCallback((preset: GenerateContentBodyCtaPreset | null) =>
     setState((s) => ({ ...s, ctaPreset: s.ctaPreset === preset ? null : preset })), []);
@@ -498,8 +512,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     key={lang}
                     type="button"
                     onClick={() => setLanguage(lang)}
+                    disabled={isRedrafting}
                     className={cn(
-                      "text-xs px-2.5 py-1 rounded-full border transition-all font-medium",
+                      "text-xs px-2.5 py-1 rounded-full border transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed",
                       active
                         ? "bg-brand text-brand-foreground border-brand"
                         : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
@@ -680,12 +695,25 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               );
             })()}
 
-            <Textarea
-              placeholder={getRolePlaceholder(t.form.rolePlaceholders as Record<string, string>, t.form.steps.sourceTextPlaceholder)}
-              className="min-h-[240px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:border-brand/60 rounded-2xl resize-y shadow-sm transition-shadow duration-200 placeholder:text-muted-foreground/40"
-              value={inputText}
-              onChange={(e) => { setInputText(e.target.value); onAnyChange?.(); }}
-            />
+            <div className="relative">
+              <Textarea
+                placeholder={getRolePlaceholder(t.form.rolePlaceholders as Record<string, string>, t.form.steps.sourceTextPlaceholder)}
+                className={cn(
+                  "min-h-[240px] text-sm leading-relaxed p-4 bg-card border-border/60 focus-visible:ring-2 focus-visible:ring-brand/30 focus-visible:border-brand/60 rounded-2xl resize-y shadow-sm transition-shadow duration-200 placeholder:text-muted-foreground/40",
+                  isRedrafting && "opacity-40 pointer-events-none"
+                )}
+                value={inputText}
+                onChange={(e) => { setInputText(e.target.value); onAnyChange?.(); }}
+              />
+              {isRedrafting && (
+                <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-card/60 backdrop-blur-[2px]">
+                  <div className="flex items-center gap-2 text-sm text-brand font-medium">
+                    <Upload className="w-4 h-4 animate-bounce" />
+                    {t.form.redrafting}
+                  </div>
+                </div>
+              )}
+            </div>
 
             <div className="flex items-center justify-between mt-2">
               <p className="text-[11px] text-muted-foreground/60">

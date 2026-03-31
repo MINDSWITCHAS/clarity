@@ -1,7 +1,7 @@
 import { Router, type IRouter } from "express";
 import { createRequire } from "node:module";
 import multer from "multer";
-import { eq, and } from "drizzle-orm";
+import { eq, and, desc } from "drizzle-orm";
 import { db, projectsTable, projectFilesTable } from "@workspace/db";
 import { requireAuth } from "../middleware/auth";
 import { openai } from "@workspace/integrations-openai-ai-server";
@@ -317,6 +317,79 @@ router.post(
       draftText: draftText ?? null,
       truncated: wasTruncated,
     });
+  }
+);
+
+// Re-generate draft text in a different language (uses stored textContent)
+router.post(
+  "/projects/:id/files/redraft",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const projectId = parseInt(req.params.id, 10);
+    if (isNaN(projectId)) {
+      res.status(400).json({ error: "Invalid project id" });
+      return;
+    }
+
+    const language: "danish" | "english" =
+      req.body?.language === "english" ? "english" : "danish";
+
+    const userId = (req as any).user?.id as number | undefined;
+    const projectWhereClause = userId
+      ? and(eq(projectsTable.id, projectId), eq(projectsTable.userId, userId))
+      : eq(projectsTable.id, projectId);
+
+    const [project] = await db
+      .select()
+      .from(projectsTable)
+      .where(projectWhereClause);
+    if (!project) {
+      res.status(404).json({ error: "Project not found" });
+      return;
+    }
+
+    const [latest] = await db
+      .select({
+        id: projectFilesTable.id,
+        filename: projectFilesTable.filename,
+        mimeType: projectFilesTable.mimeType,
+        textContent: projectFilesTable.textContent,
+      })
+      .from(projectFilesTable)
+      .where(eq(projectFilesTable.projectId, projectId))
+      .orderBy(desc(projectFilesTable.createdAt))
+      .limit(1);
+
+    if (!latest) {
+      res.status(404).json({ error: "NO_FILES" });
+      return;
+    }
+    const isImage = latest.mimeType.startsWith("image/");
+
+    if (isImage && !latest.textContent) {
+      res.status(200).json({ draftText: null, imageOnly: true });
+      return;
+    }
+
+    if (!latest.textContent) {
+      res.status(200).json({ draftText: null });
+      return;
+    }
+
+    const draftText = await generateDraft(
+      Buffer.alloc(0),
+      "text/plain",
+      latest.textContent,
+      {
+        name: project.name,
+        purpose: project.purpose ?? "",
+        toneOfVoice: project.toneOfVoice ?? "",
+        audience: project.audience ?? "",
+      },
+      language
+    );
+
+    res.json({ draftText: draftText ?? null });
   }
 );
 

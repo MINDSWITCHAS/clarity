@@ -14,10 +14,17 @@ export interface UploadResult {
   truncated: boolean;
 }
 
+export interface RedraftResult {
+  success: boolean;
+  draftText: string | null;
+  imageOnly?: boolean;
+}
+
 export function useProjectFiles(projectId: number) {
   const [files, setFiles] = useState<ProjectFile[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isRedrafting, setIsRedrafting] = useState(false);
 
   const load = useCallback(async () => {
     setIsLoading(true);
@@ -50,6 +57,24 @@ export function useProjectFiles(projectId: number) {
     finally { setIsUploading(false); }
   }, [projectId, load]);
 
+  const redraft = useCallback(async (language: "danish" | "english"): Promise<RedraftResult> => {
+    setIsRedrafting(true);
+    try {
+      const res = await fetch(`/api/projects/${projectId}/files/redraft`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ language }),
+      });
+      if (res.ok) {
+        const data = await res.json() as { draftText: string | null; imageOnly?: boolean };
+        return { success: true, draftText: data.draftText ?? null, imageOnly: !!data.imageOnly };
+      }
+      return { success: false, draftText: null };
+    } catch { return { success: false, draftText: null }; }
+    finally { setIsRedrafting(false); }
+  }, [projectId]);
+
   const remove = useCallback(async (fileId: number) => {
     await fetch(`/api/projects/${projectId}/files/${fileId}`, {
       method: "DELETE",
@@ -57,5 +82,5 @@ export function useProjectFiles(projectId: number) {
     setFiles((prev) => prev.filter((f) => f.id !== fileId));
   }, [projectId]);
 
-  return { files, isLoading, isUploading, upload, remove };
+  return { files, isLoading, isUploading, isRedrafting, upload, redraft, remove };
 }
