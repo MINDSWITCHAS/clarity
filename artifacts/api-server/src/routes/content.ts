@@ -721,6 +721,54 @@ function buildReferenceContext(
   return parts.join("\n\n");
 }
 
+interface ProjectLinks {
+  sourceWebsite?: string | null;
+  sourceLinkedin?: string | null;
+  sourceExtra?: string | null;
+  competitor1?: string | null;
+  competitor2?: string | null;
+  inspiration1?: string | null;
+  inspiration2?: string | null;
+}
+
+function buildProjectLinksSection(links: ProjectLinks | undefined, lang: "danish" | "english"): string {
+  if (!links) return "";
+
+  const sections: string[] = [];
+
+  const sourceUrls = [links.sourceWebsite, links.sourceLinkedin, links.sourceExtra].filter((u): u is string => !!u?.trim());
+  if (sourceUrls.length > 0) {
+    const bullets = sourceUrls.map((u) => `- ${u}`).join("\n");
+    if (lang === "danish") {
+      sections.push(`\nBrandets online tilstedeværelse:\n${bullets}\nBrug disse som kontekst for brandets positionering og kommunikationsstil. Kopier ikke indhold fra dem.`);
+    } else {
+      sections.push(`\nBrand's online presence:\n${bullets}\nUse these as context for the brand's positioning and communication style. Do not copy content from them.`);
+    }
+  }
+
+  const competitorUrls = [links.competitor1, links.competitor2].filter((u): u is string => !!u?.trim());
+  if (competitorUrls.length > 0) {
+    const bullets = competitorUrls.map((u) => `- ${u}`).join("\n");
+    if (lang === "danish") {
+      sections.push(`\nKonkurrenter:\n${bullets}\nDit indhold skal differentiere sig fra disse konkurrenter. Undgå at kopiere deres positionering, tone eller budskaber.`);
+    } else {
+      sections.push(`\nCompetitors:\n${bullets}\nYour content must differentiate from these competitors. Avoid echoing their positioning, tone, or messaging patterns.`);
+    }
+  }
+
+  const inspirationUrls = [links.inspiration1, links.inspiration2].filter((u): u is string => !!u?.trim());
+  if (inspirationUrls.length > 0) {
+    const bullets = inspirationUrls.map((u) => `- ${u}`).join("\n");
+    if (lang === "danish") {
+      sections.push(`\nKommunikationsinspiration:\n${bullets}\nBrug disse som retningsgivende signal for kommunikationsstil og redaktionel tilgang — men kopier aldrig deres stemme eller brandidentitet.`);
+    } else {
+      sections.push(`\nCommunication inspiration:\n${bullets}\nUse these as a directional signal for communication approach and editorial style — but never copy their voice or brand identity.`);
+    }
+  }
+
+  return sections.join("");
+}
+
 function buildSystemPrompt(
   projectName: string,
   purpose: string,
@@ -732,7 +780,8 @@ function buildSystemPrompt(
   referenceContext: string,
   lang: "danish" | "english",
   markets: Array<"danish" | "international">,
-  preferredPostType?: string
+  preferredPostType?: string,
+  projectLinks?: ProjectLinks
 ): string {
   const ctaInstruction = ctaPreset
     ? `\nClosing / CTA approach for this generation:\n${CTA_PRESET_INSTRUCTIONS[ctaPreset]?.[lang === "danish" ? "da" : "en"] ?? CTA_PRESET_INSTRUCTIONS[ctaPreset]?.en}`
@@ -750,6 +799,7 @@ CRITICAL — how to use source material:
 5. The source material may inspire the angle, topic, or context — nothing else.`
     : "";
 
+  const linksSection = buildProjectLinksSection(projectLinks, lang);
   const marketSection = buildMarketContext(markets, lang);
   const postTypeSection = buildPostTypeSection(preferredPostType, lang);
 
@@ -765,7 +815,7 @@ ${projectName}'s brandidentitet:
 - Hvem der læser det: ${audience}
 - Hvad der er på- og off-brand: ${brandGuidelines}
 ${ctaInstruction}
-${refSection}${marketSection}${postTypeSection}
+${refSection}${linksSection}${marketSection}${postTypeSection}
 
 Din stemme på dansk:
 - Skarp og direkte — sig det direkte, ikke det sikre
@@ -799,7 +849,7 @@ ${projectName}'s brand identity:
 - Who reads this: ${audience}
 - What's on- and off-brand: ${brandGuidelines}
 ${ctaInstruction}
-${refSection}${marketSection}${postTypeSection}
+${refSection}${linksSection}${marketSection}${postTypeSection}
 
 Writing laws you follow without exception:
 1. Open with the sharpest thing. No warm-up. No scene-setting. No "I've been thinking about X lately."
@@ -993,7 +1043,16 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
       referenceContext,
       lang,
       markets,
-      preferredPostType
+      preferredPostType,
+      {
+        sourceWebsite: project.sourceWebsite,
+        sourceLinkedin: project.sourceLinkedin,
+        sourceExtra: project.sourceExtra,
+        competitor1: project.competitor1,
+        competitor2: project.competitor2,
+        inspiration1: project.inspiration1,
+        inspiration2: project.inspiration2,
+      }
     );
 
     for (const output of outputs) {
@@ -1066,7 +1125,17 @@ router.post("/content/adjust", requireAuth, async (req: any, res: any) => {
     ctaPreset,
     referenceContext,
     language as "danish" | "english",
-    adjustMarkets
+    adjustMarkets,
+    undefined,
+    {
+      sourceWebsite: project.sourceWebsite,
+      sourceLinkedin: project.sourceLinkedin,
+      sourceExtra: project.sourceExtra,
+      competitor1: project.competitor1,
+      competitor2: project.competitor2,
+      inspiration1: project.inspiration1,
+      inspiration2: project.inspiration2,
+    }
   );
 
   const content = await generateItem(

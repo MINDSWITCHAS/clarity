@@ -1,0 +1,64 @@
+Let me do a thorough analysis of the entire application workflow — from project creation through content generation — to map exactly where each link field should be integrated.
+
+Now let me also check the translate and files routes for any use of these fields:
+
+Now let me also check the project-dialog to understand the visual sections and how brand source mode works:
+
+Now I have a complete, code-verified picture. Here's the full analysis:
+
+Detailed Analysis: Project Link Fields — Current State & Integration Points
+The 7 Link Fields (from your screenshot)
+#	UI Label	DB Column	Currently Used?
+1	Website	source_website	Stored only — never read by any backend route
+2	Web address / URL (LinkedIn)	source_linkedin	Stored only — never read by any backend route
+3	Other link	source_extra	Stored only — never read by any backend route
+4	Competitor 1	competitor1	Stored only — never read by any backend route
+5	Competitor 2	competitor2	Stored only — never read by any backend route
+6	Inspiration 1	inspiration1	Stored only — never read by any backend route
+7	Inspiration 2	inspiration2	Stored only — never read by any backend route
+I verified this across all 5 API route files (content.ts, brand-identity.ts, translate.ts, transcribe.ts, files.ts). None of them read these fields.
+
+The App's Content Generation Workflow (Verified)
+Here's how the flow works today:
+
+Project creation/edit → User fills in all fields including the 7 links → Saved to projects table
+Content generation (POST /content/generate) → Fetches the project from DB → Passes only these 6 fields to buildSystemPrompt():
+project.name, project.purpose, project.toneOfVoice, project.audience, project.brandGuidelines, project.ctaStyle
+Plus: project.markets, uploaded file text (project_files), user's input text
+Content adjust (POST /content/adjust) → Same 6 fields, same pattern
+Brand identity generation (POST /brand-identity/generate) → Separate flow, only uses a LinkedIn URL and CV file from the onboarding step (not the project's stored links)
+Where Each Field Should Be Integrated
+1. Source Links (Website + LinkedIn + Other link)
+Purpose: These represent the brand's own online presence — the brand's voice, positioning, and how they present themselves publicly.
+
+Where to integrate:
+
+buildSystemPrompt() in content.ts — Add a new "Brand reference sources" section to the system prompt. This gives the AI grounding context about who the brand is beyond the text fields. The prompt should instruct the model: "These are the brand's own web presences. Use them to understand positioning, vocabulary, and market context — but do not copy content from them."
+brand-identity/generate in brand-identity.ts — Currently only accepts a LinkedIn URL from the onboarding wizard. If the project already has a website and LinkedIn stored, these could be passed into the brand identity prompt alongside the CV, giving the AI much richer material to generate the 5 brand identity fields from.
+2. Competitor Links (Competitor 1 + Competitor 2)
+Purpose: These represent who the brand competes with — essential for differentiation.
+
+Where to integrate:
+
+buildSystemPrompt() in content.ts — Add a "Competitive context" section. The prompt instruction should be: "These are competitors. Your content must differentiate from them — never echo their positioning, tone, or messaging patterns. Be aware of their market position to ensure the brand stands apart."
+This is a strategic prompt addition — it shapes how the AI avoids generic industry language and positions the brand uniquely.
+3. Inspiration Links (Inspiration 1 + Inspiration 2)
+Purpose: These represent communication styles the user admires — how they want their content to feel.
+
+Where to integrate:
+
+buildSystemPrompt() in content.ts — Add an "Inspiration references" section. The prompt instruction should be: "These profiles/companies communicate in a style that this brand admires. Use them as a directional signal for communication approach, rhythm, and editorial confidence — but never copy their identity or brand voice."
+This directly influences tone and style without overriding the brand's own voice.
+Technical Implementation Summary
+The core change is expanding buildSystemPrompt() — which is the single function that constructs the system prompt for all content generation. It currently takes 11 parameters. The implementation would:
+
+Add 7 new parameters to buildSystemPrompt() (the 7 link fields)
+Build 3 new prompt sections inside it:
+Brand sources section (website + LinkedIn + other link)
+Competitive context section (competitor 1 + 2)
+Inspiration section (inspiration 1 + 2)
+Pass the project fields from both the /content/generate and /content/adjust routes (where the project is already fully fetched from DB)
+Optionally enhance brand-identity/generate to accept the stored source links when re-generating a brand identity for an existing project
+No database changes needed — the fields are already stored correctly. No frontend changes needed — the form already saves them. It's purely a backend prompt engineering change.
+
+Would you like me to create a task to implement this?
