@@ -355,6 +355,7 @@ router.post(
       hasText: inserted.textContent !== null,
       createdAt: inserted.createdAt.toISOString(),
       draftText: draftText ?? null,
+      extractedText: textContent ?? null,
       truncated: wasTruncated,
     });
   }

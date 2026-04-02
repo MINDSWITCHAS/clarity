@@ -40,7 +40,16 @@ import {
   GraduationCap,
   Camera,
   Lightbulb,
+  FileType,
+  Wand2,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { computeSuggestion } from "@/lib/post-type-suggestion";
 import type { Generation } from "@workspace/api-client-react";
 import { clsx, type ClassValue } from "clsx";
@@ -290,6 +299,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const [isTranslating, setIsTranslating] = useState(false);
   const [selectedChannel, setSelectedChannel] = useState<string>("linkedin");
   const [dismissedSuggestion, setDismissedSuggestion] = useState(false);
+  const [fileChoiceDialog, setFileChoiceDialog] = useState<{ draftText: string; extractedText: string; truncated: boolean } | null>(null);
+  const langCacheRef = useRef<{ danish?: string; english?: string }>({});
   const { open: openFeaturePriority } = useFeaturePriority();
 
   const postTypeSuggestion = useMemo(() => {
@@ -337,6 +348,19 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const setLanguage = useCallback(async (lang: GenerateContentBodyLanguage) => {
     if (lang === language) return;
+
+    const prevLang = language as "danish" | "english";
+    if (inputText.trim().length > 0) {
+      langCacheRef.current[prevLang] = inputText;
+    }
+
+    if (langCacheRef.current[lang]) {
+      setState((prev) => ({ ...prev, language: lang, inputText: langCacheRef.current[lang]! }));
+      fileDraftRef.current = langCacheRef.current[lang]!;
+      onAnyChange?.();
+      return;
+    }
+
     if (files.length > 0) {
       const userEdited = fileDraftRef.current !== null && inputText !== fileDraftRef.current;
       if (userEdited && !window.confirm(t.form.redraftOverwriteConfirm)) {
@@ -351,6 +375,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       } else if (result.draftText) {
         setInputText(result.draftText);
         fileDraftRef.current = result.draftText;
+        langCacheRef.current[lang] = result.draftText;
         onAnyChange?.();
       }
     } else if (inputText.trim().length > 0) {
@@ -366,7 +391,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
         const data = (await res.json()) as { text: string; translated: boolean };
         if (data.translated && data.text) {
           setInputText(data.text);
+          langCacheRef.current[lang] = data.text;
           onAnyChange?.();
+        } else {
+          langCacheRef.current[lang] = inputText;
         }
       } catch {
         toast({ description: t.form.translationFailed, variant: "destructive" });
@@ -432,14 +460,32 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     const lang: "danish" | "english" = language === "english" ? "english" : "danish";
     const result = await upload(file, lang);
     if (fileInputRef.current) fileInputRef.current.value = "";
-    if (result.draftText) {
+    langCacheRef.current = {};
+    if (result.draftText && result.extractedText) {
+      setFileChoiceDialog({ draftText: result.draftText, extractedText: result.extractedText, truncated: result.truncated });
+    } else if (result.draftText) {
       setInputText(result.draftText);
       fileDraftRef.current = result.draftText;
+      langCacheRef.current = { [lang]: result.draftText };
       onAnyChange?.();
+      if (result.truncated) {
+        toast({ description: t.form.fileTruncated });
+      }
     }
-    if (result.truncated) {
+  };
+
+  const handleFileChoice = (choice: "original" | "ai") => {
+    if (!fileChoiceDialog) return;
+    const lang: "danish" | "english" = language === "english" ? "english" : "danish";
+    const text = choice === "original" ? fileChoiceDialog.extractedText : fileChoiceDialog.draftText;
+    setInputText(text);
+    fileDraftRef.current = text;
+    langCacheRef.current = { [lang]: text };
+    onAnyChange?.();
+    if (fileChoiceDialog.truncated) {
       toast({ description: t.form.fileTruncated });
     }
+    setFileChoiceDialog(null);
   };
 
   const hasText = inputText.trim().length > 10;
@@ -729,7 +775,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                   isRedrafting && "opacity-40 pointer-events-none"
                 )}
                 value={inputText}
-                onChange={(e) => { setInputText(e.target.value); onAnyChange?.(); }}
+                onChange={(e) => { setInputText(e.target.value); langCacheRef.current = {}; onAnyChange?.(); }}
               />
               {isRedrafting && (
                 <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-card/60 backdrop-blur-[2px]">
@@ -1009,6 +1055,38 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           </div>
         </div>
       )}
+      <Dialog open={!!fileChoiceDialog} onOpenChange={(open) => { if (!open) setFileChoiceDialog(null); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>{t.form.fileChoiceTitle}</DialogTitle>
+            <DialogDescription className="sr-only">{t.form.fileChoiceTitle}</DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-3 mt-2">
+            <button
+              type="button"
+              onClick={() => handleFileChoice("original")}
+              className="flex items-start gap-3 p-4 rounded-xl border border-border/60 bg-card hover:border-brand/40 hover:bg-brand/[0.03] transition-all text-left group"
+            >
+              <FileType className="w-5 h-5 text-muted-foreground group-hover:text-brand mt-0.5 shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-foreground">{t.form.fileChoiceOriginal}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{t.form.fileChoiceOriginalDesc}</p>
+              </div>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleFileChoice("ai")}
+              className="flex items-start gap-3 p-4 rounded-xl border border-brand/30 bg-brand/[0.04] hover:bg-brand/[0.08] transition-all text-left group"
+            >
+              <Wand2 className="w-5 h-5 text-brand mt-0.5 shrink-0" />
+              <div>
+                <p className="text-sm font-semibold text-foreground">{t.form.fileChoiceAI}</p>
+                <p className="text-xs text-muted-foreground mt-0.5">{t.form.fileChoiceAIDesc}</p>
+              </div>
+            </button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
