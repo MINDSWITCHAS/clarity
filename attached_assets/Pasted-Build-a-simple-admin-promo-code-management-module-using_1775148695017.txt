@@ -1,0 +1,97 @@
+Build a simple admin promo code management module using the existing promo_codes table and existing promo logic.
+
+Goal:
+Add a minimal admin UI + backend to create and delete discount promo codes only.
+
+STRICT SCOPE:
+- Create promo code
+- Fields:
+  - code
+  - discount_percent
+  - valid_days
+- On create:
+  - type must always be "discount"
+  - is_active = true
+  - expires_at = now + valid_days
+  - max_uses = null
+  - uses_count = 0
+- Delete promo code
+- Show list of existing promo codes
+- No edit
+- No type selector
+- No Stripe work
+- No extra business logic
+- No redesign outside this module
+
+BACKEND:
+1. Add admin-only endpoints:
+- GET /api/admin/promo-codes
+- POST /api/admin/promo-codes
+- DELETE /api/admin/promo-codes/:id
+
+2. GET should return:
+- id
+- code
+- discount_percent
+- is_active
+- expires_at
+- uses_count
+- created_at
+
+3. POST should:
+- accept { code, discount_percent, valid_days }
+- uppercase and trim code
+- validate:
+  - code required
+  - code unique
+  - discount_percent must be integer between 1 and 100
+  - valid_days must be integer >= 1
+- insert into promo_codes with:
+  - type = "discount"
+  - is_active = true
+  - expires_at = NOW() + valid_days days
+  - max_uses = null
+  - uses_count = 0
+
+4. DELETE should:
+- hard delete by id
+- admin-only
+- return success true
+
+FRONTEND:
+Add a simple section in the existing admin dashboard called "Promo codes".
+
+UI requirements:
+- Small create form at top:
+  - Code
+  - Discount %
+  - Valid for days
+  - Create button
+- Below: table/list of existing promo codes with columns:
+  - Code
+  - Discount %
+  - Expires
+  - Uses
+  - Created
+  - Delete action
+- Delete should ask for confirmation
+- Keep styling consistent with current admin dashboard
+- Minimal, clean, no overdesign
+
+IMPORTANT:
+- Reuse existing admin auth pattern
+- Reuse existing API/client patterns
+- Do not change existing promo apply logic
+- Do not touch user-facing promo UI except where required by typing/api compatibility
+
+DONE ONLY IF:
+- I can create a code from admin
+- I can see it in the admin list immediately
+- I can delete it from admin
+- Existing /api/promo/apply still works unchanged for the new code
+
+At the end return ONLY:
+1. Files changed
+2. What was implemented
+3. Any migration needed
+4. Exact manual test steps
