@@ -783,39 +783,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               {t.form.sourceTextHelper}
             </p>
 
-            <AnimatePresence>
-              {langMismatch && !isTranslating && (
-                <motion.div
-                  initial={{ opacity: 0, y: -4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.2 }}
-                  className="mb-3"
-                >
-                  <div className="flex items-center gap-2 px-3 py-2 bg-amber-50/95 dark:bg-amber-950/90 border border-amber-200/60 dark:border-amber-800/40 rounded-xl text-[12px] shadow-sm">
-                    <Languages className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                    <span className="flex-1 text-amber-800 dark:text-amber-300">
-                      {(t.form.langMismatchPrompt as string).replace("{detected}", langMismatch.detectedLang)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleLangMismatchTranslate}
-                      className="text-[11px] font-semibold text-brand hover:text-brand/80 transition-colors whitespace-nowrap"
-                    >
-                      {(t.form.langMismatchTranslate as string).replace("{target}", language === "danish" ? "dansk" : "English")}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setLangMismatch(null)}
-                      className="text-amber-400 hover:text-amber-600 dark:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
             {/* Voice button — prominent mic button above textarea */}
             {speechSupported && (
               <div className="mb-3">
@@ -915,6 +882,38 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                   </div>
                 </div>
               )}
+              <AnimatePresence>
+                {langMismatch && !isTranslating && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 4 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute bottom-2 left-2 right-2 z-10"
+                  >
+                    <div className="flex items-center gap-2 px-3 py-2 bg-amber-50/95 dark:bg-amber-950/90 border border-amber-200/60 dark:border-amber-800/40 rounded-xl text-[12px] shadow-sm backdrop-blur-sm">
+                      <Languages className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                      <span className="flex-1 text-amber-800 dark:text-amber-300">
+                        {(t.form.langMismatchPrompt as string).replace("{detected}", langMismatch.detectedLang)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleLangMismatchTranslate}
+                        className="text-[11px] font-semibold text-brand hover:text-brand/80 transition-colors whitespace-nowrap"
+                      >
+                        {(t.form.langMismatchTranslate as string).replace("{target}", language === "danish" ? "dansk" : "English")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLangMismatch(null)}
+                        className="text-amber-400 hover:text-amber-600 dark:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             <div className="flex items-center justify-between mt-2">
