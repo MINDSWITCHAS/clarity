@@ -395,6 +395,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           onAnyChange?.();
         } else {
           langCacheRef.current[lang] = inputText;
+          delete langCacheRef.current[prevLang];
         }
       } catch {
         toast({ description: t.form.translationFailed, variant: "destructive" });
