@@ -620,32 +620,27 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-gray-200/60 bg-white shadow-sm mb-8 overflow-hidden">
+          <div className="border border-[#e5e7eb] bg-white mb-8 overflow-hidden">
             <button
               type="button"
               onClick={() => setPromoOpen((v) => !v)}
-              className="w-full p-5 border-b border-gray-100 flex items-center justify-between gap-3 hover:bg-gray-50/60 transition-colors cursor-pointer"
+              className="w-full px-5 py-4 border-b border-[#e5e7eb] flex items-center justify-between cursor-pointer"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
-                  <Tag className="w-[18px] h-[18px] text-indigo-600" />
-                </div>
-                <h2 className="text-base font-bold text-foreground tracking-tight">
-                  {isDA ? "Promo-koder" : "Promo Codes"}
-                  <span className="text-muted-foreground/60 font-medium text-sm ml-1.5">({promoCodes.length})</span>
-                </h2>
-              </div>
-              <ChevronDown className={`w-5 h-5 text-muted-foreground/50 transition-transform duration-200 shrink-0 ${promoOpen ? "rotate-180" : ""}`} />
+              <h2 className="text-xs font-light tracking-[0.15em] uppercase text-[#0f0f0f]">
+                {isDA ? "PROMO-KODER" : "PROMO CODES"}
+                <span className="text-[#6b7280] ml-2">({promoCodes.length})</span>
+              </h2>
+              <ChevronDown className={`w-4 h-4 text-[#6b7280] transition-transform duration-200 ${promoOpen ? "rotate-180" : ""}`} />
             </button>
 
-            {promoOpen && <><div className="p-5 border-b border-gray-100">
-              <div className="flex flex-col sm:flex-row gap-3">
+            {promoOpen && <><div className="px-5 py-4 border-b border-[#e5e7eb]">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   type="text"
                   placeholder={isDA ? "Kode" : "Code"}
                   value={newCode}
                   onChange={(e) => setNewCode(e.target.value.toUpperCase())}
-                  className="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-gray-200/80 bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand/40 transition-all font-mono tracking-wider uppercase placeholder:text-muted-foreground/40 placeholder:font-sans placeholder:tracking-normal placeholder:normal-case"
+                  className="flex-1 px-3 py-2 text-sm border border-[#e5e7eb] bg-white focus:outline-none focus:border-[#059669] font-mono tracking-wider uppercase placeholder:font-sans placeholder:tracking-normal placeholder:normal-case placeholder:text-[#6b7280]"
                 />
                 <input
                   type="number"
@@ -654,7 +649,7 @@ export default function AdminDashboard() {
                   placeholder={isDA ? "Rabat %" : "Discount %"}
                   value={newDiscount}
                   onChange={(e) => setNewDiscount(e.target.value)}
-                  className="w-full sm:w-28 px-3.5 py-2.5 text-sm rounded-xl border border-gray-200/80 bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand/40 transition-all placeholder:text-muted-foreground/40"
+                  className="w-full sm:w-28 px-3 py-2 text-sm border border-[#e5e7eb] bg-white focus:outline-none focus:border-[#059669] placeholder:text-[#6b7280]"
                 />
                 <input
                   type="number"
@@ -662,90 +657,85 @@ export default function AdminDashboard() {
                   placeholder={isDA ? "Gyldige dage" : "Valid days"}
                   value={newDays}
                   onChange={(e) => setNewDays(e.target.value)}
-                  className="w-full sm:w-32 px-3.5 py-2.5 text-sm rounded-xl border border-gray-200/80 bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand/40 transition-all placeholder:text-muted-foreground/40"
+                  className="w-full sm:w-32 px-3 py-2 text-sm border border-[#e5e7eb] bg-white focus:outline-none focus:border-[#059669] placeholder:text-[#6b7280]"
                 />
                 <button
                   onClick={handleCreatePromo}
                   disabled={promoCreateLoading}
-                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-brand text-white hover:bg-brand/90 disabled:opacity-50 transition-all min-h-[44px] shrink-0"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2 text-xs font-light tracking-[0.15em] uppercase bg-[#0f0f0f] text-white hover:bg-[#059669] disabled:opacity-50 transition-colors shrink-0"
                 >
                   {promoCreateLoading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <Plus className="w-4 h-4" />
+                    <Plus className="w-3.5 h-3.5" />
                   )}
-                  {isDA ? "Opret" : "Create"}
+                  {isDA ? "OPRET" : "CREATE"}
                 </button>
               </div>
               {promoError && (
-                <p className="text-xs text-red-600 mt-2 font-medium">{promoError}</p>
+                <p className="text-xs text-red-600 mt-2">{promoError}</p>
               )}
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-gray-100 bg-gray-50/40">
-                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider">{isDA ? "Kode" : "Code"}</th>
-                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider">{isDA ? "Type" : "Type"}</th>
-                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider">{isDA ? "Rabat" : "Discount"}</th>
-                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider hidden sm:table-cell">{isDA ? "Udløber" : "Expires"}</th>
-                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider hidden sm:table-cell">{isDA ? "Brugt" : "Uses"}</th>
-                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider hidden md:table-cell">{isDA ? "Oprettet" : "Created"}</th>
-                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider"></th>
+                  <tr className="border-b border-[#e5e7eb]">
+                    <th className="text-left px-5 py-3 text-[10px] font-light tracking-[0.15em] uppercase text-[#6b7280]">{isDA ? "KODE" : "CODE"}</th>
+                    <th className="text-left px-5 py-3 text-[10px] font-light tracking-[0.15em] uppercase text-[#6b7280]">TYPE</th>
+                    <th className="text-left px-5 py-3 text-[10px] font-light tracking-[0.15em] uppercase text-[#6b7280]">{isDA ? "RABAT" : "DISCOUNT"}</th>
+                    <th className="text-left px-5 py-3 text-[10px] font-light tracking-[0.15em] uppercase text-[#6b7280] hidden sm:table-cell">{isDA ? "UDLØBER" : "EXPIRES"}</th>
+                    <th className="text-left px-5 py-3 text-[10px] font-light tracking-[0.15em] uppercase text-[#6b7280] hidden sm:table-cell">{isDA ? "BRUGT" : "USES"}</th>
+                    <th className="text-left px-5 py-3 text-[10px] font-light tracking-[0.15em] uppercase text-[#6b7280] hidden md:table-cell">{isDA ? "OPRETTET" : "CREATED"}</th>
+                    <th className="px-5 py-3"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {promoLoading ? (
                     <tr>
                       <td colSpan={7} className="px-5 py-8 text-center">
-                        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground mx-auto" />
+                        <Loader2 className="w-4 h-4 animate-spin text-[#6b7280] mx-auto" />
                       </td>
                     </tr>
                   ) : promoCodes.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-5 py-8 text-center text-muted-foreground/60 text-sm">
-                        {isDA ? "Ingen promo-koder endnu" : "No promo codes yet"}
+                      <td colSpan={7} className="px-5 py-8 text-center text-[#6b7280] text-xs tracking-wide uppercase">
+                        {isDA ? "INGEN PROMO-KODER ENDNU" : "NO PROMO CODES YET"}
                       </td>
                     </tr>
                   ) : (
                     promoCodes.map((pc) => {
                       const expired = pc.expiresAt && new Date(pc.expiresAt) < new Date();
                       return (
-                        <tr key={pc.id} className={`border-b border-gray-100/80 hover:bg-gray-50/60 transition-colors ${expired ? "opacity-50" : ""}`}>
+                        <tr key={pc.id} className={`border-b border-[#e5e7eb] ${expired ? "opacity-40" : ""}`}>
                           <td className="px-5 py-3">
-                            <span className="font-mono font-semibold tracking-wider text-foreground">{pc.code}</span>
+                            <span className="font-mono text-xs tracking-wider text-[#0f0f0f]">{pc.code}</span>
                           </td>
                           <td className="px-5 py-3">
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide ${
-                              pc.type === "discount" ? "bg-indigo-100 text-indigo-700"
-                              : pc.type === "pro30" ? "bg-green-100 text-green-700"
-                              : pc.type === "earlyaccess" ? "bg-blue-100 text-blue-700"
-                              : "bg-gray-100 text-gray-600"
-                            }`}>
+                            <span className="text-[10px] font-light tracking-[0.1em] uppercase text-[#6b7280]">
                               {pc.type}
                             </span>
                           </td>
-                          <td className="px-5 py-3 font-semibold tabular-nums">
+                          <td className="px-5 py-3 text-xs tabular-nums text-[#0f0f0f]">
                             {pc.discountPercent > 0 ? `${pc.discountPercent}%` : "—"}
                           </td>
-                          <td className="px-5 py-3 hidden sm:table-cell text-xs text-muted-foreground/70">
+                          <td className="px-5 py-3 hidden sm:table-cell text-xs text-[#6b7280]">
                             {pc.expiresAt
                               ? new Date(pc.expiresAt).toLocaleDateString(isDA ? "da-DK" : "en-US", { year: "numeric", month: "short", day: "numeric" })
                               : "—"}
-                            {expired && <span className="ml-1 text-red-500 font-semibold">({isDA ? "udløbet" : "expired"})</span>}
+                            {expired && <span className="ml-1 text-[#ef4444]">({isDA ? "udløbet" : "expired"})</span>}
                           </td>
-                          <td className="px-5 py-3 hidden sm:table-cell tabular-nums">
+                          <td className="px-5 py-3 hidden sm:table-cell text-xs tabular-nums text-[#0f0f0f]">
                             {pc.usesCount}{pc.maxUses !== null ? ` / ${pc.maxUses}` : ""}
                           </td>
-                          <td className="px-5 py-3 hidden md:table-cell text-xs text-muted-foreground/70">
+                          <td className="px-5 py-3 hidden md:table-cell text-xs text-[#6b7280]">
                             {new Date(pc.createdAt).toLocaleDateString(isDA ? "da-DK" : "en-US", { year: "numeric", month: "short", day: "numeric" })}
                           </td>
                           <td className="px-5 py-3">
                             <button
                               onClick={() => handleDeletePromo(pc.id, pc.code)}
                               title={isDA ? "Slet" : "Delete"}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center text-red-400 bg-red-50/80 hover:bg-red-100 hover:text-red-600 transition-all duration-200"
+                              className="w-7 h-7 flex items-center justify-center text-[#6b7280] hover:text-[#ef4444] transition-colors"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
