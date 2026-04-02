@@ -341,6 +341,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const replaceTranscript = useCallback(async (text: string) => {
     setSpeechError(null);
+    langCacheRef.current = {};
     const targetLang = languageRef.current;
     setIsTranslating(true);
     try {
