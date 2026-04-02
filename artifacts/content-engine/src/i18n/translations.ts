@@ -1044,6 +1044,10 @@ export const translations = {
           title: "Primary target audience",
           body: "Describe who you want to reach with your post. It is not everyone — it is a specific type of person.\n\nIf you try to reach everyone, you reach no one. The sharper you can segment your audience, the better your text.\n\nExamples:\n- Sales managers with experience from manufacturing companies in the metal industry\n- Owner-managed businesses in small trades\n- Recent MSc graduates with an interest in B2B sales\n- Store managers in chain-based retail\n\nBe specific about experience, industry, and seniority.\n\nAvoid phrases like \"everyone\", \"broad audience\" or \"companies in general\".",
         },
+        kanal: {
+          title: "Channel",
+          body: "Choose the channel your content will be published on. This adjusts the output to match the platform's conventions.\n\nEach channel has different standards for length, tone and format:\n\n• LinkedIn: Professional but human. Longer posts perform well when the opening is sharp. Depth is rewarded — 200–3,000 characters.\n\n• Facebook: Conversational and visual. Shorter paragraphs, more white space. Sweet spot is 100–500 characters.\n\n• X (Twitter): Maximum 280 characters per post. Every word counts. Punchier is always better.\n\n• Newsletter: Readers opted in — longer, more editorial tone is expected. Personal and direct. 500–2,000+ characters.\n\nThe channel also affects the AI instructions behind the scenes, so the tone and structure automatically adapt to where the content will live.",
+        },
         kildemateriale: {
           title: "Source material",
           body: "Paste the material the text should be based on. It can be anything from raw notes to text from a website.\n\nIt is used as inspiration — not to be copied directly. If you paste text from another company, names and phrases will not be reused.\n\nExamples:\n- Text from the company website\n- Notes from a meeting or client conversation\n- Draft job description\n- Points about role, responsibilities, and requirements\n\nGood source material makes the text more precise. Poor or messy input gives a weaker result.\n\nAvoid:\n- Pasting entire documents without direction\n- Text you do not understand or cannot stand behind",
@@ -2337,6 +2341,10 @@ export const translations = {
         primaerMaalgruppe: {
           title: "Primær målgruppe",
           body: "Beskriv hvem du vil ramme med dit opslag. Det er ikke alle — det er en bestemt type person.\n\nHvis du prøver at ramme alle, rammer du ingen. Jo skarpere du kan segmentere din målgruppe, jo bedre bliver din tekst.\n\nEksempler:\n- Salgschefer med erfaring fra produktionsvirksomheder i metalindustrien\n- Ejerledere i mindre håndværksvirksomheder\n- Nyuddannede cand.merc.-profiler med interesse for B2B-salg\n- Butikschefer i kædebaseret detailhandel\n\nVær konkret omkring erfaring, branche og niveau.\n\nUndgå formuleringer som \"alle\", \"bred målgruppe\" eller \"virksomheder generelt\".",
+        },
+        kanal: {
+          title: "Kanal",
+          body: "Vælg den kanal, dit indhold skal publiceres på. Det tilpasser outputtet til platformens konventioner.\n\nHver kanal har forskellige standarder for længde, tone og format:\n\n• LinkedIn: Professionelt men menneskeligt. Længere opslag performer godt, når åbningen er skarp. Dybde belønnes — 200–3.000 tegn.\n\n• Facebook: Samtalebaseret og visuelt. Kortere afsnit, mere luft. Sweet spot er 100–500 tegn.\n\n• X (Twitter): Maks 280 tegn pr. opslag. Hvert ord tæller. Punchigere er altid bedre.\n\n• Nyhedsbrev: Læserne har tilmeldt sig — længere, mere redaktionel tone forventes. Personligt og direkte. 500–2.000+ tegn.\n\nKanalen påvirker også AI-instruktionerne bag kulisserne, så tone og struktur automatisk tilpasses den platform, indholdet skal leve på.",
         },
         kildemateriale: {
           title: "Kildemateriale",

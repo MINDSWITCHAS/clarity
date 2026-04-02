@@ -717,6 +717,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               <span className="text-sm font-semibold text-foreground/90">
                 {language === "danish" ? "KANAL" : "CHANNEL"}
               </span>
+              <InfoModal title={t.infoModals.fields.kanal.title} body={t.infoModals.fields.kanal.body} />
             </div>
             <p className="text-xs text-muted-foreground mb-2.5 leading-relaxed">
               {language === "danish" ? "Vælg den kanal, dit indhold skal bruges på." : "Choose the channel your content will be published on."}
