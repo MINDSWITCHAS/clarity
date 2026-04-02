@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, count, gte, and, isNotNull, ne, sql, like, desc, inArray, asc } from "drizzle-orm";
+import { eq, count, gte, and, isNotNull, ne, sql, like, desc, inArray } from "drizzle-orm";
 import { db, usersTable, generationsTable, projectsTable, appSettingsTable, featurePrioritiesTable, projectFilesTable, promoRedemptionsTable, promoCodesTable } from "@workspace/db";
 import { requireAdmin } from "../middleware/auth";
 
