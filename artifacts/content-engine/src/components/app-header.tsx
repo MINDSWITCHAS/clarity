@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { Zap, User, CreditCard, Shield, LogOut, ChevronDown, Menu, LayoutDashboard, Clock, HelpCircle } from "lucide-react";
+import { User, CreditCard, Shield, LogOut, ChevronDown, Menu, LayoutDashboard, Clock, HelpCircle } from "lucide-react";
+import { ClarityLogo } from "./clarity-logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
 import {
@@ -70,8 +71,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
               onClick={() => { if (location !== "/") navigate("/"); }}
               className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer bg-transparent border-none p-0"
             >
-              <Zap className="w-4 h-4 text-foreground/55 shrink-0" />
-              <span className="font-semibold text-sm tracking-[0.12em] uppercase text-foreground">CLARITY</span>
+              <ClarityLogo height={22} />
             </button>
             {activeProjectName && (
               <span className="md:hidden text-xs text-muted-foreground truncate max-w-[140px]">

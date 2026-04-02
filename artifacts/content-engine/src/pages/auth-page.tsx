@@ -4,7 +4,8 @@ import { useI18n } from "@/i18n/use-i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Zap, AlertCircle, CheckCircle2, ArrowLeft, Mail, Check, Tag, Eye, EyeOff } from "lucide-react";
+import { AlertCircle, CheckCircle2, ArrowLeft, Mail, Check, Tag, Eye, EyeOff } from "lucide-react";
+import { ClarityLogo } from "@/components/clarity-logo";
 
 import { PromoCodeInput } from "@/components/promo-code-input";
 import { AppHeader } from "@/components/app-header";
@@ -200,9 +201,8 @@ export default function AuthPage() {
       {/* ── LEFT: Brand hero — split layout (sm+) ── */}
       {showValueProp && (
         <div className="hidden sm:flex flex-col justify-center px-10 py-12 w-[45%] bg-background border-r border-border/30">
-          <div className="flex items-center gap-2 mb-8">
-            <Zap className="w-5 h-5 text-foreground/50 shrink-0" />
-            <span className="font-semibold text-base tracking-[0.14em] uppercase text-foreground">CLARITY</span>
+          <div className="flex items-center mb-8">
+            <ClarityLogo height={28} />
           </div>
           <h1 className="text-[26px] font-bold text-foreground leading-snug tracking-tight mb-4">
             {vp.headline}
@@ -219,9 +219,8 @@ export default function AuthPage() {
         {/* Mobile: logo + compact headline above card */}
         {showValueProp && (
           <div className="sm:hidden w-full max-w-[320px] mb-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Zap className="w-4 h-4 text-foreground/50 shrink-0" />
-              <span className="font-semibold text-sm tracking-[0.14em] uppercase text-foreground">CLARITY</span>
+            <div className="flex items-center mb-4">
+              <ClarityLogo height={20} />
             </div>
             <h1 className="text-[15px] font-bold text-foreground leading-tight mb-1">{vp.headline}</h1>
             <p className="text-[12px] text-muted-foreground leading-snug">{vp.sub}</p>
@@ -230,9 +229,8 @@ export default function AuthPage() {
 
         {/* Non-showValueProp: logo */}
         {!showValueProp && (
-          <div className="flex items-center gap-2 mb-8">
-            <Zap className="w-[18px] h-[18px] text-foreground/55 shrink-0" />
-            <span className="font-semibold text-lg tracking-[0.12em] uppercase text-foreground">CLARITY</span>
+          <div className="flex items-center mb-8">
+            <ClarityLogo height={26} />
           </div>
         )}
 
