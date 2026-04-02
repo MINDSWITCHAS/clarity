@@ -42,6 +42,7 @@ import {
   Lightbulb,
   FileType,
   Wand2,
+  Languages,
 } from "lucide-react";
 import {
   Dialog,
@@ -301,6 +302,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const [dismissedSuggestion, setDismissedSuggestion] = useState(false);
   const [fileChoiceDialog, setFileChoiceDialog] = useState<{ draftText: string; extractedText: string; truncated: boolean } | null>(null);
   const langCacheRef = useRef<{ danish?: string; english?: string }>({});
+  const [langMismatch, setLangMismatch] = useState<{ translatedText: string; detectedLang: string } | null>(null);
+  const langCheckTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { open: openFeaturePriority } = useFeaturePriority();
 
   const postTypeSuggestion = useMemo(() => {
@@ -311,6 +314,29 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const languageRef = useRef(language);
   useEffect(() => { languageRef.current = language; }, [language]);
+
+  useEffect(() => {
+    setLangMismatch(null);
+    if (langCheckTimerRef.current) clearTimeout(langCheckTimerRef.current);
+    if (inputText.trim().length < 20) return;
+    langCheckTimerRef.current = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/translate", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: inputText.trim().slice(0, 200), targetLanguage: languageRef.current }),
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as { text: string; translated: boolean };
+        if (data.translated && data.text) {
+          const detected = languageRef.current === "danish" ? "English" : "dansk";
+          setLangMismatch({ translatedText: data.text, detectedLang: detected });
+        }
+      } catch {}
+    }, 1500);
+    return () => { if (langCheckTimerRef.current) clearTimeout(langCheckTimerRef.current); };
+  }, [inputText]);
 
   const replaceTranscript = useCallback(async (text: string) => {
     setSpeechError(null);
@@ -527,6 +553,35 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       toast({ description: t.form.fileTruncated });
     }
   };
+
+  const handleLangMismatchTranslate = useCallback(async () => {
+    if (!langMismatch) return;
+    const lang = language as "danish" | "english";
+    const otherLang = lang === "danish" ? "english" : "danish";
+    const originalText = inputText;
+    setLangMismatch(null);
+    setIsTranslating(true);
+    try {
+      const textToTranslate = originalText.length > 4900 ? originalText.slice(0, 4900) : originalText;
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: textToTranslate, targetLanguage: lang }),
+      });
+      if (!res.ok) throw new Error("Translation failed");
+      const data = (await res.json()) as { text: string; translated: boolean };
+      if (data.translated && data.text) {
+        setInputText(data.text);
+        langCacheRef.current = { [lang]: data.text, [otherLang]: originalText };
+        onAnyChange?.();
+      }
+    } catch {
+      toast({ description: t.form.translationFailed, variant: "destructive" });
+    } finally {
+      setIsTranslating(false);
+    }
+  }, [langMismatch, language, inputText, setInputText, onAnyChange, toast, t.form.translationFailed]);
 
   const hasText = inputText.trim().length > 10;
   const hasOutputs = Object.keys(selectedOutputs).length > 0;
@@ -826,6 +881,39 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 </div>
               )}
             </div>
+
+            <AnimatePresence>
+              {langMismatch && !isTranslating && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden"
+                >
+                  <div className="flex items-center gap-2.5 mt-2 px-3.5 py-2.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 rounded-xl text-[12px]">
+                    <Languages className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <span className="flex-1 text-amber-800 dark:text-amber-300">
+                      {(t.form.langMismatchPrompt as string).replace("{detected}", langMismatch.detectedLang)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleLangMismatchTranslate}
+                      className="text-[11px] font-semibold text-brand hover:text-brand/80 transition-colors whitespace-nowrap"
+                    >
+                      {(t.form.langMismatchTranslate as string).replace("{target}", language === "danish" ? "dansk" : "English")}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLangMismatch(null)}
+                      className="text-amber-400 hover:text-amber-600 dark:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <div className="flex items-center justify-between mt-2">
               <p className="text-[11px] text-muted-foreground/60">
