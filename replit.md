@@ -106,6 +106,15 @@ A brand content generation tool. Lives at `/` (root preview path).
 
 **Promo codes** (seeded): `TEST100` (100%), `TEST50` (50%), `BETA` (100%), `EARLY50` (50%), `TEST95` (95%)
 
+**Brand Rules (STRICT):**
+- Colors: `#059669` (green), `#0f0f0f` (near-black), `#ffffff` (white) ONLY
+- Typography: Helvetica Neue, light weight, ALL CAPS
+- Style: minimal, structured, premium
+- No gradients, shadows, glow, or effects
+- No reinterpretation of logo or identity
+- Clean, geometric layouts
+- Prefer less over more — if unsure, choose simplest solution
+
 **Design Token System** (`src/index.css`):
 | Token | Value | Usage |
 |-------|-------|-------|
