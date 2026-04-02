@@ -13,6 +13,7 @@ import {
   ArrowUpDown,
   ArrowUp,
   ArrowDown,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Trash2,
@@ -176,6 +177,8 @@ export default function AdminDashboard() {
   const [newCode, setNewCode] = useState("");
   const [newDiscount, setNewDiscount] = useState("");
   const [newDays, setNewDays] = useState("");
+  const [promoOpen, setPromoOpen] = useState(false);
+  const [usersOpen, setUsersOpen] = useState(true);
 
   const isDA = locale === "da";
 
@@ -618,16 +621,24 @@ export default function AdminDashboard() {
           </div>
 
           <div className="rounded-2xl border border-gray-200/60 bg-white shadow-sm mb-8 overflow-hidden">
-            <div className="p-5 border-b border-gray-100 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
-                <Tag className="w-[18px] h-[18px] text-indigo-600" />
+            <button
+              type="button"
+              onClick={() => setPromoOpen((v) => !v)}
+              className="w-full p-5 border-b border-gray-100 flex items-center justify-between gap-3 hover:bg-gray-50/60 transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
+                  <Tag className="w-[18px] h-[18px] text-indigo-600" />
+                </div>
+                <h2 className="text-base font-bold text-foreground tracking-tight">
+                  {isDA ? "Promo-koder" : "Promo Codes"}
+                  <span className="text-muted-foreground/60 font-medium text-sm ml-1.5">({promoCodes.length})</span>
+                </h2>
               </div>
-              <h2 className="text-base font-bold text-foreground tracking-tight">
-                {isDA ? "Promo-koder" : "Promo Codes"}
-              </h2>
-            </div>
+              <ChevronDown className={`w-5 h-5 text-muted-foreground/50 transition-transform duration-200 shrink-0 ${promoOpen ? "rotate-180" : ""}`} />
+            </button>
 
-            <div className="p-5 border-b border-gray-100">
+            {promoOpen && <><div className="p-5 border-b border-gray-100">
               <div className="flex flex-col sm:flex-row gap-3">
                 <input
                   type="text"
@@ -745,7 +756,7 @@ export default function AdminDashboard() {
                   )}
                 </tbody>
               </table>
-            </div>
+            </div></>}
           </div>
 
           {error && (
@@ -761,11 +772,24 @@ export default function AdminDashboard() {
           )}
 
           <div className="rounded-2xl border border-gray-200/60 bg-white shadow-sm overflow-hidden">
-            <div className="p-5 border-b border-gray-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <h2 className="text-base font-bold text-foreground tracking-tight">
-                {isDA ? "Alle brugere" : "All Users"}{" "}
-                <span className="text-muted-foreground/60 font-medium text-sm">({filtered.length})</span>
-              </h2>
+            <button
+              type="button"
+              onClick={() => setUsersOpen((v) => !v)}
+              className="w-full p-5 border-b border-gray-100 flex items-center justify-between gap-4 hover:bg-gray-50/60 transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
+                  <Users className="w-[18px] h-[18px] text-gray-600" />
+                </div>
+                <h2 className="text-base font-bold text-foreground tracking-tight">
+                  {isDA ? "Alle brugere" : "All Users"}{" "}
+                  <span className="text-muted-foreground/60 font-medium text-sm">({filtered.length})</span>
+                </h2>
+              </div>
+              <ChevronDown className={`w-5 h-5 text-muted-foreground/50 transition-transform duration-200 shrink-0 ${usersOpen ? "rotate-180" : ""}`} />
+            </button>
+
+            {usersOpen && <><div className="p-5 border-b border-gray-100">
               <div className="relative w-full sm:w-72">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
                 <input
@@ -959,7 +983,7 @@ export default function AdminDashboard() {
                   </button>
                 </div>
               </div>
-            )}
+            )}</>}
           </div>
         </div>
       </div>
