@@ -438,6 +438,9 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/GeneratedContentItem"
+        channel:
+          type: string
+          nullable: true
         createdAt:
           type: string
       required:
@@ -464,6 +467,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/GeneratedContentItem"
+        roleSlug:
+          type: string
+        channel:
+          type: string
       required:
         - projectId
         - projectName

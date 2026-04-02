@@ -155,6 +155,7 @@ export interface Generation {
   outputs: GeneratedContentItem[];
   postType?: string | null;
   performanceSignal?: string | null;
+  channel?: string | null;
   createdAt: string;
 }
 
@@ -164,4 +165,6 @@ export interface CreateGenerationBody {
   inputText: string;
   language: string;
   outputs: GeneratedContentItem[];
+  roleSlug?: string;
+  channel?: string;
 }
