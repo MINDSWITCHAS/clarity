@@ -329,7 +329,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
         });
         if (!res.ok) return;
         const data = (await res.json()) as { text: string; translated: boolean };
-        if (data.translated && data.text) {
+        const sample = inputText.trim().slice(0, 200);
+        if (data.translated && data.text && data.text.trim().toLowerCase() !== sample.toLowerCase()) {
           const detected = languageRef.current === "danish" ? "English" : "dansk";
           setLangMismatch({ translatedText: data.text, detectedLang: detected });
         }
