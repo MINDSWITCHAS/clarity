@@ -41,11 +41,11 @@ router.get("/generations", requireAuth, async (req, res) => {
 
 router.post("/generations", requireAuth, async (req, res) => {
   try {
-    const { projectId, projectName, inputText, language, outputs, roleSlug } = req.body;
+    const { projectId, projectName, inputText, language, outputs, roleSlug, channel } = req.body;
     const postType = classifyPostType(inputText ?? "");
     const [row] = await db
       .insert(generationsTable)
-      .values({ projectId, projectName, inputText, language, outputs, userId: req.user!.id, postType, roleSlug: roleSlug ?? null })
+      .values({ projectId, projectName, inputText, language, outputs, userId: req.user!.id, postType, roleSlug: roleSlug ?? null, channel: channel ?? null })
       .returning();
     res.status(201).json(row);
   } catch (err) {

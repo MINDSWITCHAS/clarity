@@ -1,0 +1,78 @@
+Build channel-first content generation.
+
+GOAL:
+The user must choose a content channel BEFORE generating.
+The selected channel must control generation constraints automatically.
+
+CHANNELS:
+- LinkedIn
+- Facebook
+- X
+- Newsletter
+
+STRICT PRODUCT RULES:
+- User chooses only the channel
+- System applies the correct constraints automatically
+- Do not ask the user for length
+- Do not reuse one channel output and shorten/expand it into another
+- Each channel must generate natively from the same source input
+
+UI:
+1. In the generation flow, add a required "Channel" selector before generation.
+2. Show these options:
+- LinkedIn
+- Facebook
+- X
+- Newsletter
+3. Keep current styling and hierarchy consistent with the app.
+4. Channel must be saved with the generated item in history.
+
+GENERATION LOGIC:
+Create channel-specific prompt constraints.
+
+LINKEDIN
+- Target: 600–1200 characters
+- Tone: professional but human
+- Format: strong hook, line breaks, clear takeaway
+- Optimized for thought leadership / insight posts
+
+FACEBOOK
+- Target: 100–300 words
+- Tone: more personal, casual, relatable
+- Format: simple flow, lighter structure, can include a soft question or conversational ending
+- Optimized for engagement and readability, less formal than LinkedIn
+
+X
+- Max: 280 characters
+- Target: 180–260 characters
+- Tone: sharp, concise, direct
+- Format: one idea, one punch, no fluff
+- Must respect the hard max character limit
+
+NEWSLETTER
+- Target: 500–1200 words
+- Tone: clear, valuable, editorial
+- Format: subject line + intro hook + 1–3 sections + simple closing CTA
+- Optimized for depth and usefulness, not social-style brevity
+
+IMPLEMENTATION RULES:
+- Channel selection must map to separate generation instructions
+- Do not expose all constraints in the UI; user only picks channel
+- Save selected channel on the content item
+- Show channel label in history/output if relevant
+- Keep current post type logic intact unless directly conflicting
+- Do not add integrations
+- Do not redesign unrelated parts
+
+DONE ONLY IF:
+- User must select a channel before generating
+- Different channels produce clearly different output lengths and structures
+- X always stays within 280 characters
+- Newsletter is materially longer than LinkedIn
+- Channel is saved with the generated result
+
+RETURN ONLY:
+1. Files changed
+2. What was implemented
+3. Any migration needed
+4. Exact manual test steps

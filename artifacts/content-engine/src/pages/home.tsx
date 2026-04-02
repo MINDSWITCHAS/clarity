@@ -42,6 +42,7 @@ const TYPE_LABELS: Record<string, string> = {
   presentation_outline: "Presentation",
   content_pack: "Content Pack",
   linkedin_angles: "LinkedIn Angles",
+  newsletter_post: "Newsletter",
 };
 
 type GroupedResults = {
@@ -95,6 +96,7 @@ export default function Home() {
   const [lastCtaPreset, setLastCtaPreset] = useState<GenerateContentBodyCtaPreset | null>(null);
   const [lastOutputs, setLastOutputs] = useState<ContentOutputRequest[]>([]);
   const [lastPreferredPostType, setLastPreferredPostType] = useState<string | undefined>(undefined);
+  const [lastChannel, setLastChannel] = useState<string | undefined>(undefined);
   const [adjustingKey, setAdjustingKey] = useState<string | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -272,6 +274,7 @@ export default function Home() {
     ctaPreset: GenerateContentBodyCtaPreset | null;
     outputs: ContentOutputRequest[];
     preferredPostType?: string;
+    channel?: string;
   }) => {
     if (!activeProjectId || !activeProject) return;
     // Dismiss first-run hint
@@ -281,6 +284,7 @@ export default function Home() {
     setLastCtaPreset(data.ctaPreset);
     setLastOutputs(data.outputs);
     setLastPreferredPostType(data.preferredPostType);
+    setLastChannel(data.channel);
 
     // Prepend any filled Brainpooling context to the input text
     const bpData = readBrainpooling(activeProjectId);
@@ -297,6 +301,7 @@ export default function Home() {
           language: data.language,
           ...(data.ctaPreset ? { ctaPreset: data.ctaPreset } : {}),
           ...(data.preferredPostType ? { preferredPostType: data.preferredPostType } : {}),
+          ...(data.channel ? { channel: data.channel as any } : {}),
           outputs: data.outputs,
         },
       });
@@ -316,7 +321,8 @@ export default function Home() {
             language: data.language,
             outputs: response.items,
             roleSlug: getStoredProject() ?? undefined,
-          },
+            channel: data.channel ?? undefined,
+          } as any,
         },
         {
           onSuccess: () => {
@@ -815,7 +821,7 @@ export default function Home() {
                             disabled={generateMutation.isPending}
                             onClick={() => {
                               if (lastInputText && lastOutputs.length > 0) {
-                                handleGenerate({ inputText: lastInputText, language: lastLanguage, ctaPreset: lastCtaPreset, outputs: lastOutputs, preferredPostType: lastPreferredPostType });
+                                handleGenerate({ inputText: lastInputText, language: lastLanguage, ctaPreset: lastCtaPreset, outputs: lastOutputs, preferredPostType: lastPreferredPostType, channel: lastChannel });
                               }
                             }}
                             className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-border/60 bg-background hover:border-primary/40 hover:bg-primary/[0.03] transition-all text-left disabled:opacity-50 disabled:cursor-not-allowed"

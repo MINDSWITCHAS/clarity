@@ -133,6 +133,7 @@ interface FormState {
   selectedOutputs: Record<string, number>;
   templateId: string | null;
   length: number;
+  channel: Channel;
 }
 
 const DEFAULT_STATE: FormState = {
@@ -142,6 +143,7 @@ const DEFAULT_STATE: FormState = {
   selectedOutputs: { linkedin_post: 1 },
   templateId: null,
   length: 850,
+  channel: "linkedin",
 };
 
 const LENGTH_MIN = 300;
@@ -155,6 +157,22 @@ function getLengthZone(n: number): "short" | "standard" | "long" {
   return "long";
 }
 
+type Channel = "linkedin" | "facebook" | "x" | "newsletter";
+
+const CHANNELS: { id: Channel; label: string; labelDa: string; icon: React.ElementType }[] = [
+  { id: "linkedin", label: "LinkedIn", labelDa: "LinkedIn", icon: Linkedin },
+  { id: "facebook", label: "Facebook", labelDa: "Facebook", icon: Facebook },
+  { id: "x", label: "X", labelDa: "X", icon: Twitter },
+  { id: "newsletter", label: "Newsletter", labelDa: "Nyhedsbrev", icon: Mail },
+];
+
+const CHANNEL_OUTPUT_MAP: Record<Channel, { type: ContentOutputType; count: number }[]> = {
+  linkedin: [{ type: "linkedin_post" as ContentOutputType, count: 1 }],
+  facebook: [{ type: "facebook_post" as ContentOutputType, count: 1 }],
+  x: [{ type: "x_post" as ContentOutputType, count: 1 }],
+  newsletter: [{ type: "newsletter_post" as ContentOutputType, count: 1 }],
+};
+
 interface GeneratorFormProps {
   project: Project;
   onGenerate: (data: {
@@ -163,6 +181,7 @@ interface GeneratorFormProps {
     ctaPreset: GenerateContentBodyCtaPreset | null;
     outputs: ContentOutputRequest[];
     preferredPostType?: string;
+    channel?: Channel;
   }) => void;
   isGenerating: boolean;
   demoInputText?: string;
@@ -226,7 +245,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const limitedLeft = generationLimitsEnabled ? Math.max(0, 10 - generationsUsed) : 999;
 
   const [state, setState] = useState<FormState>(() => loadFormState(project.id, demoInputText));
-  const { inputText, language, ctaPreset, selectedOutputs, templateId, length } = state;
+  const { inputText, language, ctaPreset, selectedOutputs, templateId, length, channel } = state;
   const fileInputRef = useRef<HTMLInputElement>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fileDraftRef = useRef<string | null>(null);
@@ -298,7 +317,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const [speechError, setSpeechError] = useState<string | null>(null);
   const [isTranslating, setIsTranslating] = useState(false);
-  const [selectedChannel, setSelectedChannel] = useState<string>("linkedin");
   const [dismissedSuggestion, setDismissedSuggestion] = useState(false);
   const [fileChoiceDialog, setFileChoiceDialog] = useState<{ draftText: string; extractedText: string; truncated: boolean } | null>(null);
   const langCacheRef = useRef<{ danish?: string; english?: string }>({});
@@ -603,15 +621,14 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       : zone === "long"
       ? `[Preferred length: Long — developed and detailed, approximately ${length} characters]\n\n`
       : `[Preferred length: Standard — balanced, approximately ${length} characters]\n\n`;
+    const channelOutputs = CHANNEL_OUTPUT_MAP[channel];
     onGenerate({
       inputText: lengthDirective + inputText,
       language,
       ctaPreset,
-      outputs: Object.entries(selectedOutputs).map(([type, count]) => ({
-        type: type as ContentOutputType,
-        count,
-      })),
+      outputs: channelOutputs.map(o => ({ type: o.type, count: o.count })),
       preferredPostType: postTypeSuggestion?.type ?? undefined,
+      channel,
     });
   };
 
@@ -690,6 +707,44 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     )}
                   >
                     {label}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* ── Channel selector ── */}
+          <section className="rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
+            <div className="flex items-center gap-1.5 mb-1">
+              <span className="text-sm font-semibold text-foreground/90">
+                {language === "danish" ? "KANAL" : "CHANNEL"}
+              </span>
+            </div>
+            <p className="text-xs text-muted-foreground mb-2.5 leading-relaxed">
+              {language === "danish" ? "Vælg den kanal, dit indhold skal bruges på." : "Choose the channel your content will be published on."}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {CHANNELS.map((ch) => {
+                const active = channel === ch.id;
+                const Icon = ch.icon;
+                return (
+                  <button
+                    key={ch.id}
+                    type="button"
+                    onClick={() => {
+                      setState(prev => ({ ...prev, channel: ch.id }));
+                      if (onAnyChange) onAnyChange();
+                    }}
+                    disabled={isGenerating}
+                    className={cn(
+                      "flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed",
+                      active
+                        ? "bg-brand text-brand-foreground border-brand"
+                        : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                    )}
+                  >
+                    <Icon className="w-3 h-3" />
+                    {language === "danish" ? ch.labelDa : ch.label}
                   </button>
                 );
               })}
@@ -944,61 +999,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             </p>
           </section>
 
-          {/* Channel / Medie selector */}
-          {(() => {
-            const cs = t.channelSelector;
-            const CHANNEL_COLORS: Record<string, { active: string; hover: string }> = {
-              linkedin:   { active: "bg-[#0A66C2] text-white border-[#0A66C2]", hover: "hover:border-[#0A66C2]/40 hover:text-[#0A66C2] hover:bg-[#0A66C2]/5" },
-              x:          { active: "bg-foreground text-background border-foreground", hover: "hover:border-foreground/40 hover:text-foreground hover:bg-foreground/5" },
-              instagram:  { active: "bg-[#E1306C] text-white border-[#E1306C]", hover: "hover:border-[#E1306C]/40 hover:text-[#E1306C] hover:bg-[#E1306C]/5" },
-              facebook:   { active: "bg-[#1877F2] text-white border-[#1877F2]", hover: "hover:border-[#1877F2]/40 hover:text-[#1877F2] hover:bg-[#1877F2]/5" },
-              newsletter: { active: "bg-brand text-brand-foreground border-brand", hover: "hover:border-brand/40 hover:text-brand hover:bg-brand/5" },
-            };
-            const channels = [
-              { id: "linkedin",   Icon: Linkedin,  label: cs.channels.linkedin },
-              { id: "x",          Icon: Twitter,   label: cs.channels.x },
-              { id: "instagram",  Icon: Instagram, label: cs.channels.instagram },
-              { id: "facebook",   Icon: Facebook,  label: cs.channels.facebook },
-              { id: "newsletter", Icon: Mail,      label: cs.channels.newsletter },
-            ];
-            const comingSoon = new Set(["x", "instagram", "facebook", "newsletter"]);
-            return (
-              <section className="rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-                <label className="block text-sm font-semibold text-foreground/80 uppercase tracking-widest mb-3">
-                  {cs.label}
-                </label>
-                <div className="flex flex-wrap gap-1.5">
-                  {channels.map(({ id, Icon, label }) => {
-                    const active = selectedChannel === id;
-                    const soon = comingSoon.has(id);
-                    const colors = CHANNEL_COLORS[id] ?? CHANNEL_COLORS.newsletter;
-                    return (
-                      <button
-                        key={id}
-                        type="button"
-                        onClick={() => {
-                          if (soon) {
-                            openFeaturePriority(id);
-                          } else {
-                            setSelectedChannel(id);
-                          }
-                        }}
-                        className={cn(
-                          "flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-full border transition-all font-medium",
-                          active
-                            ? colors.active
-                            : cn("bg-background border-border/60 text-foreground/60", colors.hover)
-                        )}
-                      >
-                        <Icon className="w-3.5 h-3.5 shrink-0" />
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })()}
 
           {/* ── Længde ── */}
           <section className={cn("rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]", sectionFadeClass())}>

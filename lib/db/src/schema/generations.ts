@@ -13,6 +13,7 @@ export const generationsTable = pgTable("generations", {
   outputs: jsonb("outputs")
     .$type<Array<{ type: string; index: number; content: string; language: string }>>()
     .notNull(),
+  channel: text("channel"),
   postType: text("post_type"),
   performanceSignal: text("performance_signal"),
   roleSlug: text("role_slug"),

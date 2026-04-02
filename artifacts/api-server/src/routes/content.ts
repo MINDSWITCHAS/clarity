@@ -276,6 +276,31 @@ Kontrastregler:
 Autoritetsregler:
 - Ingen "Vigtigste pointer." Ingen "Tak" dias. Ingen "Spørgsmål?" dias.
 - Overblikket skal føles som en fortælling med en konsekvens — noget er anderledes efter de har hørt det.`,
+
+      newsletter_post: `Skriv et nyhedsbrev / email-indhold.
+
+FØRST — generér 3 emnelinje-muligheder i dette præcise format:
+
+EMNELINJER:
+• [emnelinje 1 — under 60 tegn, specifik og fængende]
+• [emnelinje 2 — under 60 tegn, anderledes vinkel]
+• [emnelinje 3 — under 60 tegn, mest provokerende]
+
+---
+
+DEREFTER — skriv det fulde nyhedsbrev. Åbn med den stærkeste emnelinje som første linje.
+
+Struktur:
+- Åbningsafsnit (2–3 sætninger): Sæt scenen med en specifik observation, et faktum eller en påstand. Ingen "Kære læser." Ingen "I denne uge." Start direkte i substansen.
+- Hoveddel (3–6 afsnit): Byg argumentet eller historien. Hvert afsnit har én klar opgave. Brug kontrast, specifikke eksempler og skarpe formuleringer. Underoverskrifter er tilladt hvis de forbedrer scanbarhed.
+- Afslutning (1–2 sætninger): En reframing, en takeaway eller en tanke der sidder. Ikke et resumé. Ikke "Vi ses næste uge."
+
+Kvalitetsregler:
+- Skriv som til én person, ikke et publikum
+- Ingen "engagement bait" eller opfordringer til at dele
+- Ingen emojis medmindre brandet bruger dem
+- Hvert afsnit fortjener sin plads — slet alt der blødgør
+- Tonen er personlig, direkte og holdningspræget — som en klummeskribent med ekspertise`,
     };
   }
 
@@ -502,6 +527,31 @@ Contrast rules:
 Authority rules:
 - No "Key Takeaways." No "Thank You" slide. No "Questions?" slide.
 - The outline should feel like a story with a consequence — something is different after they hear this.`,
+
+    newsletter_post: `Write a newsletter / email content piece.
+
+FIRST — generate 3 subject line options in this exact format:
+
+SUBJECT LINES:
+• [subject line 1 — under 60 characters, specific and intriguing]
+• [subject line 2 — under 60 characters, different angle]
+• [subject line 3 — under 60 characters, most provocative]
+
+---
+
+THEN — write the full newsletter. Open with the strongest subject line as the first line.
+
+Structure:
+- Opening paragraph (2–3 sentences): Set the scene with a specific observation, fact, or claim. No "Dear reader." No "This week." Start directly in the substance.
+- Body (3–6 paragraphs): Build the argument or story. Each paragraph has one clear job. Use contrast, specific examples, and sharp phrasing. Subheads are allowed if they improve scannability.
+- Closing (1–2 sentences): A reframe, a takeaway, or a thought that sticks. Not a summary. Not "See you next week."
+
+Quality rules:
+- Write as if to one person, not an audience
+- No "engagement bait" or calls to share
+- No emojis unless the brand explicitly uses them
+- Every paragraph must earn its place — delete anything that softens the point
+- The tone is personal, direct, and opinionated — like a columnist with expertise`,
   };
 }
 
@@ -680,6 +730,94 @@ De 4 krogemuligheder skal alle være præcisionsmålrettede — ikke brede forde
 Undgå: "Begrænset tid", begejstring for selve tilbuddet, vage value propositions.`,
   },
 };
+
+const CHANNEL_CONSTRAINTS: Record<string, { en: string; da: string }> = {
+  linkedin: {
+    en: `CHANNEL: LinkedIn
+This content is for LinkedIn. Apply these platform constraints:
+- Professional but not corporate — sharp, opinionated, human
+- First line IS the hook — it must stop the scroll in a busy feed
+- No hashtags in the post body (only at the very end if appropriate for the output type)
+- No emojis unless the brand explicitly uses them
+- Longer form is fine (200–3000 chars) — LinkedIn rewards depth
+- Think about what makes someone stop, read, and comment
+- Optimized for mobile reading: short paragraphs, deliberate line breaks`,
+    da: `KANAL: LinkedIn
+Dette indhold er til LinkedIn. Anvend disse platformsbegrænsninger:
+- Professionelt men ikke corporate — skarpt, holdningspræget, menneskeligt
+- Første linje ER hooket — det skal stoppe scrollet i et travlt feed
+- Ingen hashtags i selve indlægget (kun til allersidst hvis output-typen kræver det)
+- Ingen emojis medmindre brandet eksplicit bruger dem
+- Længere format er fint (200–3000 tegn) — LinkedIn belønner dybde
+- Tænk over hvad der får nogen til at stoppe, læse og kommentere
+- Optimeret til mobillæsning: korte afsnit, bevidste linjeskift`,
+  },
+  facebook: {
+    en: `CHANNEL: Facebook
+This content is for Facebook. Apply these platform constraints:
+- More conversational and accessible than LinkedIn — like talking to a room, not a conference
+- Still sharp and opinionated, but warmer in register
+- Shorter paragraphs, more white space
+- Can use questions to invite engagement (but never "engagement bait")
+- Visual context matters — write as if an image/video will accompany the post
+- 100–500 chars is the sweet spot for organic reach
+- Emojis only if the brand uses them`,
+    da: `KANAL: Facebook
+Dette indhold er til Facebook. Anvend disse platformsbegrænsninger:
+- Mere samtalebaseret og tilgængeligt end LinkedIn — som at tale til et rum, ikke en konference
+- Stadig skarpt og holdningspræget, men varmere i register
+- Kortere afsnit, mere luft
+- Kan bruge spørgsmål til at invitere engagement (men aldrig "engagement bait")
+- Visuel kontekst tæller — skriv som om et billede/video følger med indlægget
+- 100–500 tegn er sweet spot for organisk rækkevidde
+- Emojis kun hvis brandet bruger dem`,
+  },
+  x: {
+    en: `CHANNEL: X (Twitter)
+This content is for X/Twitter. Apply these platform constraints:
+- Maximum impact in minimum words — every character counts
+- 280 characters is the hard limit for posts (threads can be longer but each tweet must stand alone)
+- No hashtags. No @mentions. No emojis unless the brand explicitly uses them.
+- Designed for rapid consumption — the reader decides in under 2 seconds
+- Controversy, specificity, and conviction perform best
+- If it could be written by anyone, rewrite it`,
+    da: `KANAL: X (Twitter)
+Dette indhold er til X/Twitter. Anvend disse platformsbegrænsninger:
+- Maksimal effekt med minimum ord — hvert tegn tæller
+- 280 tegn er den absolutte grænse for opslag (tråde kan være længere men hvert tweet skal stå alene)
+- Ingen hashtags. Ingen @mentions. Ingen emojis medmindre brandet eksplicit bruger dem.
+- Designet til hurtig konsumering — læseren beslutter sig på under 2 sekunder
+- Kontrovers, specificitet og overbevisning performer bedst
+- Hvis det kunne være skrevet af hvem som helst, omskriv det`,
+  },
+  newsletter: {
+    en: `CHANNEL: Newsletter / Email
+This content is for email newsletter distribution. Apply these platform constraints:
+- Subject line thinking: the first line must work as an email subject — specific, intriguing, under 60 chars
+- Longer form is expected and welcomed — readers opted in, respect their attention
+- More personal and direct — write as if to one person, not an audience
+- Can include structure (subheads, numbered points) when it serves clarity
+- The opening paragraph must justify why the reader should keep reading
+- End with a clear takeaway or perspective shift — not a sales pitch
+- No hashtags, no platform-specific formatting`,
+    da: `KANAL: Nyhedsbrev / Email
+Dette indhold er til email-nyhedsbrevsdistribution. Anvend disse platformsbegrænsninger:
+- Emnelinje-tænkning: første linje skal fungere som email-emne — specifik, fængende, under 60 tegn
+- Længere format er forventet og velkomment — læserne har tilmeldt sig, respekter deres opmærksomhed
+- Mere personligt og direkte — skriv som til én person, ikke et publikum
+- Kan inkludere struktur (underoverskrifter, nummererede punkter) når det tjener klarheden
+- Åbningsafsnittet skal retfærdiggøre hvorfor læseren skal fortsætte
+- Slut med en klar takeaway eller perspektivændring — ikke et salgsbudskab
+- Ingen hashtags, ingen platformsspecifik formatering`,
+  },
+};
+
+function buildChannelSection(channel: string | undefined, lang: "danish" | "english"): string {
+  if (!channel) return "";
+  const constraints = CHANNEL_CONSTRAINTS[channel];
+  if (!constraints) return "";
+  return `\n\n${lang === "danish" ? constraints.da : constraints.en}`;
+}
 
 function buildPostTypeSection(postType: string | undefined, lang: "danish" | "english"): string {
   if (!postType) return "";
@@ -946,8 +1084,11 @@ async function buildSystemPrompt(
   lang: "danish" | "english",
   markets: Array<"danish" | "international">,
   preferredPostType?: string,
-  projectLinks?: ProjectLinks
+  projectLinks?: ProjectLinks,
+  channel?: string
 ): Promise<string> {
+  const channelSection = buildChannelSection(channel, lang);
+
   const ctaInstruction = ctaPreset
     ? `\nClosing / CTA approach for this generation:\n${CTA_PRESET_INSTRUCTIONS[ctaPreset]?.[lang === "danish" ? "da" : "en"] ?? CTA_PRESET_INSTRUCTIONS[ctaPreset]?.en}`
     : `\nClosing style: ${ctaStyle}`;
@@ -980,7 +1121,7 @@ ${projectName}'s brandidentitet:
 - Hvem der læser det: ${audience}
 - Hvad der er på- og off-brand: ${brandGuidelines}
 ${ctaInstruction}
-${refSection}${linksSection}${marketSection}${postTypeSection}
+${refSection}${linksSection}${marketSection}${postTypeSection}${channelSection}
 
 Din stemme på dansk:
 - Skarp og direkte — sig det direkte, ikke det sikre
@@ -1014,7 +1155,7 @@ ${projectName}'s brand identity:
 - Who reads this: ${audience}
 - What's on- and off-brand: ${brandGuidelines}
 ${ctaInstruction}
-${refSection}${linksSection}${marketSection}${postTypeSection}
+${refSection}${linksSection}${marketSection}${postTypeSection}${channelSection}
 
 Writing laws you follow without exception:
 1. Open with the sharpest thing. No warm-up. No scene-setting. No "I've been thinking about X lately."
@@ -1163,7 +1304,7 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
     return;
   }
 
-  const { projectId, inputText, language, outputs, ctaPreset, preferredPostType } = parsed.data;
+  const { projectId, inputText, language, outputs, ctaPreset, preferredPostType, channel } = parsed.data;
 
   const [project] = await db
     .select()
@@ -1217,7 +1358,8 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
         competitor2: project.competitor2,
         inspiration1: project.inspiration1,
         inspiration2: project.inspiration2,
-      }
+      },
+      channel
     );
 
     for (const output of outputs) {

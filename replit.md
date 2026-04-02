@@ -45,8 +45,8 @@ A brand content generation tool. Lives at `/` (root preview path).
 - Manage multiple brand projects (name, purpose, tone of voice, audience, brand guidelines, CTA style)
 - Paste text/transcripts as input; voice-to-text support
 - Choose language: Danish, English, or Both
-- Select output types: LinkedIn post, X post, Instagram caption, Facebook post, Presentation outline, Content Pack (Canva-first), LinkedIn Angles (3 angles)
-- Choose how many variations per output type (1-10)
+- Channel-first generation: choose target channel (LinkedIn, Facebook, X, Newsletter) — channel-specific constraints + output types are auto-mapped
+- Output types: LinkedIn post, X post, Instagram caption, Facebook post, Newsletter post, Presentation outline, Content Pack (Canva-first), LinkedIn Angles (3 angles)
 - AI-powered content generation via OpenAI gpt-5.2
 - One-click copy for each output card
 - File upload support (PDF, image, text) for brand context

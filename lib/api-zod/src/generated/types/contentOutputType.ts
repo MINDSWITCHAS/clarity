@@ -17,4 +17,5 @@ export const ContentOutputType = {
   facebook_post: "facebook_post",
   content_pack: "content_pack",
   linkedin_angles: "linkedin_angles",
+  newsletter_post: "newsletter_post",
 } as const;
