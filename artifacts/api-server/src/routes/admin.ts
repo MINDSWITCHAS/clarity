@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { eq, count, gte, and, isNotNull, ne, sql, like, desc, inArray } from "drizzle-orm";
-import { db, usersTable, generationsTable, projectsTable, appSettingsTable, featurePrioritiesTable, projectFilesTable, promoRedemptionsTable } from "@workspace/db";
+import { eq, count, gte, and, isNotNull, ne, sql, like, desc, inArray, asc } from "drizzle-orm";
+import { db, usersTable, generationsTable, projectsTable, appSettingsTable, featurePrioritiesTable, projectFilesTable, promoRedemptionsTable, promoCodesTable } from "@workspace/db";
 import { requireAdmin } from "../middleware/auth";
 
 const router: IRouter = Router();
@@ -325,6 +325,124 @@ router.patch("/admin/feedback/:id", requireAdmin, async (req, res): Promise<void
   } catch (err) {
     console.error("[admin] PATCH feedback error:", err);
     res.status(500).json({ error: "Failed to update feedback" });
+  }
+});
+
+router.get("/admin/promo-codes", requireAdmin, async (_req, res): Promise<void> => {
+  try {
+    const codes = await db
+      .select({
+        id: promoCodesTable.id,
+        code: promoCodesTable.code,
+        type: promoCodesTable.type,
+        discountPercent: promoCodesTable.discountPercent,
+        isActive: promoCodesTable.isActive,
+        expiresAt: promoCodesTable.expiresAt,
+        maxUses: promoCodesTable.maxUses,
+        usesCount: promoCodesTable.usesCount,
+        createdAt: promoCodesTable.createdAt,
+      })
+      .from(promoCodesTable)
+      .orderBy(desc(promoCodesTable.createdAt));
+
+    res.json({
+      codes: codes.map((c) => ({
+        ...c,
+        expiresAt: c.expiresAt?.toISOString() ?? null,
+        createdAt: c.createdAt.toISOString(),
+      })),
+    });
+  } catch (err) {
+    console.error("[admin] GET promo-codes error:", err);
+    res.status(500).json({ error: "Failed to fetch promo codes" });
+  }
+});
+
+router.post("/admin/promo-codes", requireAdmin, async (req, res): Promise<void> => {
+  try {
+    const { code, discount_percent, valid_days } = req.body ?? {};
+
+    const trimmedCode = typeof code === "string" ? code.toUpperCase().trim() : "";
+    if (!trimmedCode) {
+      res.status(400).json({ error: "Code is required" });
+      return;
+    }
+
+    const pct = Number(discount_percent);
+    if (!Number.isInteger(pct) || pct < 1 || pct > 100) {
+      res.status(400).json({ error: "discount_percent must be an integer between 1 and 100" });
+      return;
+    }
+
+    const days = Number(valid_days);
+    if (!Number.isInteger(days) || days < 1) {
+      res.status(400).json({ error: "valid_days must be an integer >= 1" });
+      return;
+    }
+
+    const [existing] = await db
+      .select({ id: promoCodesTable.id })
+      .from(promoCodesTable)
+      .where(eq(promoCodesTable.code, trimmedCode));
+
+    if (existing) {
+      res.status(409).json({ error: "A promo code with this name already exists" });
+      return;
+    }
+
+    const expiresAt = new Date();
+    expiresAt.setDate(expiresAt.getDate() + days);
+
+    const [inserted] = await db
+      .insert(promoCodesTable)
+      .values({
+        code: trimmedCode,
+        type: "discount",
+        discountPercent: pct,
+        isActive: true,
+        expiresAt,
+        maxUses: null,
+        usesCount: 0,
+      })
+      .returning();
+
+    res.json({
+      ok: true,
+      code: {
+        ...inserted,
+        expiresAt: inserted.expiresAt?.toISOString() ?? null,
+        createdAt: inserted.createdAt.toISOString(),
+      },
+    });
+  } catch (err) {
+    console.error("[admin] POST promo-codes error:", err);
+    res.status(500).json({ error: "Failed to create promo code" });
+  }
+});
+
+router.delete("/admin/promo-codes/:id", requireAdmin, async (req, res): Promise<void> => {
+  try {
+    const id = Number(req.params.id);
+    if (isNaN(id)) {
+      res.status(400).json({ error: "Invalid ID" });
+      return;
+    }
+
+    const [existing] = await db
+      .select({ id: promoCodesTable.id })
+      .from(promoCodesTable)
+      .where(eq(promoCodesTable.id, id));
+
+    if (!existing) {
+      res.status(404).json({ error: "Promo code not found" });
+      return;
+    }
+
+    await db.delete(promoCodesTable).where(eq(promoCodesTable.id, id));
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[admin] DELETE promo-codes error:", err);
+    res.status(500).json({ error: "Failed to delete promo code" });
   }
 });
 

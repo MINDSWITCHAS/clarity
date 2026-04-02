@@ -22,6 +22,8 @@ import {
   Activity,
   BarChart3,
   MessageSquare,
+  Tag,
+  Plus,
 } from "lucide-react";
 
 interface AdminUser {
@@ -48,6 +50,18 @@ interface AdminStats {
   freeUsers: number;
   proUsers: number;
   activeSubscriptions: number;
+}
+
+interface AdminPromoCode {
+  id: number;
+  code: string;
+  type: string;
+  discountPercent: number;
+  isActive: boolean;
+  expiresAt: string | null;
+  maxUses: number | null;
+  usesCount: number;
+  createdAt: string;
 }
 
 type SortKey = "email" | "role" | "tier" | "generationsUsed" | "createdAt" | "lastActiveAt";
@@ -155,6 +169,13 @@ export default function AdminDashboard() {
   const [deleteConfirm, setDeleteConfirm] = useState<AdminUser | null>(null);
   const [limitsEnabled, setLimitsEnabled] = useState(true);
   const [limitsLoading, setLimitsLoading] = useState(false);
+  const [promoCodes, setPromoCodes] = useState<AdminPromoCode[]>([]);
+  const [promoLoading, setPromoLoading] = useState(true);
+  const [promoCreateLoading, setPromoCreateLoading] = useState(false);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [newCode, setNewCode] = useState("");
+  const [newDiscount, setNewDiscount] = useState("");
+  const [newDays, setNewDays] = useState("");
 
   const isDA = locale === "da";
 
@@ -198,6 +219,56 @@ export default function AdminDashboard() {
     } catch {}
   }, []);
 
+  const fetchPromoCodes = useCallback(async () => {
+    setPromoLoading(true);
+    try {
+      const r = await fetch("/api/admin/promo-codes", { credentials: "include" });
+      if (r.ok) {
+        const data = await r.json();
+        setPromoCodes(data.codes ?? []);
+      }
+    } catch {} finally {
+      setPromoLoading(false);
+    }
+  }, []);
+
+  const handleCreatePromo = async () => {
+    setPromoError(null);
+    const trimmed = newCode.trim().toUpperCase();
+    if (!trimmed) { setPromoError(isDA ? "Kode er påkrævet" : "Code is required"); return; }
+    const pct = Number(newDiscount);
+    if (!Number.isInteger(pct) || pct < 1 || pct > 100) { setPromoError(isDA ? "Rabat skal være 1-100" : "Discount must be 1-100"); return; }
+    const days = Number(newDays);
+    if (!Number.isInteger(days) || days < 1) { setPromoError(isDA ? "Dage skal være mindst 1" : "Days must be at least 1"); return; }
+
+    setPromoCreateLoading(true);
+    try {
+      const r = await fetch("/api/admin/promo-codes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: trimmed, discount_percent: pct, valid_days: days }),
+        credentials: "include",
+      });
+      const data = await r.json();
+      if (!r.ok) { setPromoError(data.error || "Failed"); return; }
+      setNewCode(""); setNewDiscount(""); setNewDays("");
+      fetchPromoCodes();
+    } catch {
+      setPromoError(isDA ? "Kunne ikke oprette kode" : "Failed to create code");
+    } finally {
+      setPromoCreateLoading(false);
+    }
+  };
+
+  const handleDeletePromo = async (id: number, code: string) => {
+    const msg = isDA ? `Slet promo-kode "${code}"?` : `Delete promo code "${code}"?`;
+    if (!window.confirm(msg)) return;
+    try {
+      const r = await fetch(`/api/admin/promo-codes/${id}`, { method: "DELETE", credentials: "include" });
+      if (r.ok) fetchPromoCodes();
+    } catch {}
+  };
+
   useEffect(() => {
     if (!user || user.role !== "admin") {
       navigate("/app");
@@ -206,7 +277,8 @@ export default function AdminDashboard() {
     fetchUsers();
     fetchStats();
     fetchSettings();
-  }, [user, navigate, fetchUsers, fetchStats, fetchSettings]);
+    fetchPromoCodes();
+  }, [user, navigate, fetchUsers, fetchStats, fetchSettings, fetchPromoCodes]);
 
   const handleToggleActive = async (userId: number) => {
     setActionLoading(userId);
@@ -542,6 +614,137 @@ export default function AdminDashboard() {
                 </div>
               </div>
               <ChevronRight className="w-5 h-5 text-muted-foreground/50 group-hover:text-foreground group-hover:translate-x-0.5 transition-all duration-200 shrink-0" />
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-gray-200/60 bg-white shadow-sm mb-8 overflow-hidden">
+            <div className="p-5 border-b border-gray-100 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
+                <Tag className="w-[18px] h-[18px] text-indigo-600" />
+              </div>
+              <h2 className="text-base font-bold text-foreground tracking-tight">
+                {isDA ? "Promo-koder" : "Promo Codes"}
+              </h2>
+            </div>
+
+            <div className="p-5 border-b border-gray-100">
+              <div className="flex flex-col sm:flex-row gap-3">
+                <input
+                  type="text"
+                  placeholder={isDA ? "Kode" : "Code"}
+                  value={newCode}
+                  onChange={(e) => setNewCode(e.target.value.toUpperCase())}
+                  className="flex-1 px-3.5 py-2.5 text-sm rounded-xl border border-gray-200/80 bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand/40 transition-all font-mono tracking-wider uppercase placeholder:text-muted-foreground/40 placeholder:font-sans placeholder:tracking-normal placeholder:normal-case"
+                />
+                <input
+                  type="number"
+                  min="1"
+                  max="100"
+                  placeholder={isDA ? "Rabat %" : "Discount %"}
+                  value={newDiscount}
+                  onChange={(e) => setNewDiscount(e.target.value)}
+                  className="w-full sm:w-28 px-3.5 py-2.5 text-sm rounded-xl border border-gray-200/80 bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand/40 transition-all placeholder:text-muted-foreground/40"
+                />
+                <input
+                  type="number"
+                  min="1"
+                  placeholder={isDA ? "Gyldige dage" : "Valid days"}
+                  value={newDays}
+                  onChange={(e) => setNewDays(e.target.value)}
+                  className="w-full sm:w-32 px-3.5 py-2.5 text-sm rounded-xl border border-gray-200/80 bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand/20 focus:border-brand/40 transition-all placeholder:text-muted-foreground/40"
+                />
+                <button
+                  onClick={handleCreatePromo}
+                  disabled={promoCreateLoading}
+                  className="inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl bg-brand text-white hover:bg-brand/90 disabled:opacity-50 transition-all min-h-[44px] shrink-0"
+                >
+                  {promoCreateLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Plus className="w-4 h-4" />
+                  )}
+                  {isDA ? "Opret" : "Create"}
+                </button>
+              </div>
+              {promoError && (
+                <p className="text-xs text-red-600 mt-2 font-medium">{promoError}</p>
+              )}
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-gray-100 bg-gray-50/40">
+                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider">{isDA ? "Kode" : "Code"}</th>
+                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider">{isDA ? "Type" : "Type"}</th>
+                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider">{isDA ? "Rabat" : "Discount"}</th>
+                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider hidden sm:table-cell">{isDA ? "Udløber" : "Expires"}</th>
+                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider hidden sm:table-cell">{isDA ? "Brugt" : "Uses"}</th>
+                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider hidden md:table-cell">{isDA ? "Oprettet" : "Created"}</th>
+                    <th className="text-left px-5 py-3 font-semibold text-muted-foreground/70 text-[11px] uppercase tracking-wider"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {promoLoading ? (
+                    <tr>
+                      <td colSpan={7} className="px-5 py-8 text-center">
+                        <Loader2 className="w-5 h-5 animate-spin text-muted-foreground mx-auto" />
+                      </td>
+                    </tr>
+                  ) : promoCodes.length === 0 ? (
+                    <tr>
+                      <td colSpan={7} className="px-5 py-8 text-center text-muted-foreground/60 text-sm">
+                        {isDA ? "Ingen promo-koder endnu" : "No promo codes yet"}
+                      </td>
+                    </tr>
+                  ) : (
+                    promoCodes.map((pc) => {
+                      const expired = pc.expiresAt && new Date(pc.expiresAt) < new Date();
+                      return (
+                        <tr key={pc.id} className={`border-b border-gray-100/80 hover:bg-gray-50/60 transition-colors ${expired ? "opacity-50" : ""}`}>
+                          <td className="px-5 py-3">
+                            <span className="font-mono font-semibold tracking-wider text-foreground">{pc.code}</span>
+                          </td>
+                          <td className="px-5 py-3">
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide ${
+                              pc.type === "discount" ? "bg-indigo-100 text-indigo-700"
+                              : pc.type === "pro30" ? "bg-green-100 text-green-700"
+                              : pc.type === "earlyaccess" ? "bg-blue-100 text-blue-700"
+                              : "bg-gray-100 text-gray-600"
+                            }`}>
+                              {pc.type}
+                            </span>
+                          </td>
+                          <td className="px-5 py-3 font-semibold tabular-nums">
+                            {pc.discountPercent > 0 ? `${pc.discountPercent}%` : "—"}
+                          </td>
+                          <td className="px-5 py-3 hidden sm:table-cell text-xs text-muted-foreground/70">
+                            {pc.expiresAt
+                              ? new Date(pc.expiresAt).toLocaleDateString(isDA ? "da-DK" : "en-US", { year: "numeric", month: "short", day: "numeric" })
+                              : "—"}
+                            {expired && <span className="ml-1 text-red-500 font-semibold">({isDA ? "udløbet" : "expired"})</span>}
+                          </td>
+                          <td className="px-5 py-3 hidden sm:table-cell tabular-nums">
+                            {pc.usesCount}{pc.maxUses !== null ? ` / ${pc.maxUses}` : ""}
+                          </td>
+                          <td className="px-5 py-3 hidden md:table-cell text-xs text-muted-foreground/70">
+                            {new Date(pc.createdAt).toLocaleDateString(isDA ? "da-DK" : "en-US", { year: "numeric", month: "short", day: "numeric" })}
+                          </td>
+                          <td className="px-5 py-3">
+                            <button
+                              onClick={() => handleDeletePromo(pc.id, pc.code)}
+                              title={isDA ? "Slet" : "Delete"}
+                              className="w-8 h-8 rounded-lg flex items-center justify-center text-red-400 bg-red-50/80 hover:bg-red-100 hover:text-red-600 transition-all duration-200"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
 
