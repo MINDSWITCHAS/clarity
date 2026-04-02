@@ -474,18 +474,57 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     }
   };
 
-  const handleFileChoice = (choice: "original" | "ai") => {
+  const handleFileChoice = async (choice: "original" | "ai") => {
     if (!fileChoiceDialog) return;
     const lang: "danish" | "english" = language === "english" ? "english" : "danish";
-    const text = choice === "original" ? fileChoiceDialog.extractedText : fileChoiceDialog.draftText;
-    setInputText(text);
-    fileDraftRef.current = text;
-    langCacheRef.current = { [lang]: text };
+
+    if (choice === "ai") {
+      const text = fileChoiceDialog.draftText;
+      setInputText(text);
+      fileDraftRef.current = text;
+      langCacheRef.current = { [lang]: text };
+      onAnyChange?.();
+      if (fileChoiceDialog.truncated) {
+        toast({ description: t.form.fileTruncated });
+      }
+      setFileChoiceDialog(null);
+      return;
+    }
+
+    const originalText = fileChoiceDialog.extractedText;
+    const truncated = fileChoiceDialog.truncated;
+    setFileChoiceDialog(null);
+    const textForTranslation = originalText.length > 4900 ? originalText.slice(0, 4900) : originalText;
+    setIsTranslating(true);
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: textForTranslation, targetLanguage: lang }),
+      });
+      if (!res.ok) throw new Error("Translation failed");
+      const data = (await res.json()) as { text: string; translated: boolean };
+      const finalText = data.text || originalText;
+      setInputText(finalText);
+      fileDraftRef.current = finalText;
+      if (data.translated && finalText !== originalText) {
+        const otherLang = lang === "danish" ? "english" : "danish";
+        langCacheRef.current = { [lang]: finalText, [otherLang]: originalText };
+      } else {
+        langCacheRef.current = { [lang]: finalText };
+      }
+    } catch {
+      setInputText(originalText);
+      fileDraftRef.current = originalText;
+      langCacheRef.current = { [lang]: originalText };
+    } finally {
+      setIsTranslating(false);
+    }
     onAnyChange?.();
-    if (fileChoiceDialog.truncated) {
+    if (truncated) {
       toast({ description: t.form.fileTruncated });
     }
-    setFileChoiceDialog(null);
   };
 
   const hasText = inputText.trim().length > 10;
