@@ -318,7 +318,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   useEffect(() => {
     setLangMismatch(null);
     if (langCheckTimerRef.current) clearTimeout(langCheckTimerRef.current);
-    if (inputText.trim().length < 20) return;
+    if (inputText.trim().length < 3) return;
     langCheckTimerRef.current = setTimeout(async () => {
       try {
         const res = await fetch("/api/translate", {
@@ -880,40 +880,39 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                   </div>
                 </div>
               )}
+              <AnimatePresence>
+                {langMismatch && !isTranslating && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 8 }}
+                    transition={{ duration: 0.2 }}
+                    className="absolute bottom-2 left-2 right-2 z-10"
+                  >
+                    <div className="flex items-center gap-2 px-3 py-2 bg-amber-50/95 dark:bg-amber-950/90 border border-amber-200/60 dark:border-amber-800/40 rounded-xl text-[12px] shadow-sm backdrop-blur-sm">
+                      <Languages className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                      <span className="flex-1 text-amber-800 dark:text-amber-300">
+                        {(t.form.langMismatchPrompt as string).replace("{detected}", langMismatch.detectedLang)}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleLangMismatchTranslate}
+                        className="text-[11px] font-semibold text-brand hover:text-brand/80 transition-colors whitespace-nowrap"
+                      >
+                        {(t.form.langMismatchTranslate as string).replace("{target}", language === "danish" ? "dansk" : "English")}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLangMismatch(null)}
+                        className="text-amber-400 hover:text-amber-600 dark:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
-
-            <AnimatePresence>
-              {langMismatch && !isTranslating && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.2 }}
-                  className="overflow-hidden"
-                >
-                  <div className="flex items-center gap-2.5 mt-2 px-3.5 py-2.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-800/40 rounded-xl text-[12px]">
-                    <Languages className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
-                    <span className="flex-1 text-amber-800 dark:text-amber-300">
-                      {(t.form.langMismatchPrompt as string).replace("{detected}", langMismatch.detectedLang)}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleLangMismatchTranslate}
-                      className="text-[11px] font-semibold text-brand hover:text-brand/80 transition-colors whitespace-nowrap"
-                    >
-                      {(t.form.langMismatchTranslate as string).replace("{target}", language === "danish" ? "dansk" : "English")}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setLangMismatch(null)}
-                      className="text-amber-400 hover:text-amber-600 dark:text-amber-600 dark:hover:text-amber-400 transition-colors shrink-0"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
 
             <div className="flex items-center justify-between mt-2">
               <p className="text-[11px] text-muted-foreground/60">
