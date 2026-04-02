@@ -218,7 +218,7 @@ export const translations = {
         closingStyleInfo: "The closing style determines how the content ends — does it invite reflection, challenge an assumption, or establish quiet authority?\n\nExamples:\n· Reflective — leaves the reader sitting with something\n· Challenging — pushes an assumption they haven't examined\n· Subtle authority — quiet invitation, the obvious next step\n\nThis overrides the brand's default closing style for this specific generation.",
         outputTypes: "Choose platform",
         outputTypesHint: "Select one or more",
-        outputTypesInfo: "Each platform has different standards for length, tone and format. We automatically adapt your content to the selected platform.\n\nYou can select multiple platforms to generate all formats in one go — for example LinkedIn + Instagram + X.",
+        outputTypesInfo: "Each platform has different standards for length, tone and format. We automatically adapt your content to the selected platform.\n\nYou can select multiple platforms to generate all formats in one go — for example LinkedIn + X + Facebook.",
         variations: "variations",
         referenceFiles: "Do you have something we can build from?",
         referenceFilesHint: "Add anything that shows the direction, tone or feel you're going for — a past post, notes, a brand guide, or even a competitor's content that you think works well. We use it to understand direction, tone, and structure.",
@@ -413,7 +413,6 @@ export const translations = {
       channelLabels: {
         linkedin_post: "LinkedIn",
         x_post: "X",
-        instagram_caption: "Instagram",
         facebook_post: "Facebook",
         presentation_outline: "Slides",
         content_pack: "Pack",
@@ -465,7 +464,6 @@ export const translations = {
       channels: {
         linkedin: "LinkedIn",
         x: "X",
-        instagram: "Instagram",
         facebook: "Facebook",
         vip: "VIP",
         newsletter: "Newsletter",
@@ -475,7 +473,7 @@ export const translations = {
         subtitle: "We're working on expanding to more channels. Help us decide what to build next.",
         section: "What matters most to you?",
         option1: "Post directly to your LinkedIn profile",
-        option2: "Create content for multiple channels (LinkedIn, Instagram, Facebook, etc.)",
+        option2: "Create content for multiple channels (LinkedIn, X, Facebook, etc.)",
         submit: "Submit priority",
         submitting: "Saving\u2026",
         confirmation: "Thanks \u2014 this helps us prioritize",
@@ -757,7 +755,7 @@ export const translations = {
       steps: [
         {
           title: "CLARITY is ready",
-          body: "Turn notes, interviews, articles and rough drafts into polished LinkedIn posts, Instagram captions and presentations — in your exact brand voice.",
+          body: "Turn notes, interviews, articles and rough drafts into polished LinkedIn posts, X posts and presentations — in your exact brand voice.",
         },
         {
           title: "Set up your brand once",
@@ -769,7 +767,7 @@ export const translations = {
         },
         {
           title: "Choose exactly what you want",
-          body: "LinkedIn Post, 3 Angles, X Post, Instagram, Facebook or Content Pack for Canva. Pick one or more — and how many variations you want.",
+          body: "LinkedIn Post, 3 Angles, X Post, Facebook or Content Pack for Canva. Pick one or more — and how many variations you want.",
         },
         {
           title: "Copy, export and use",
@@ -847,7 +845,7 @@ export const translations = {
         "Professional business English, internationally clear",
         "Global occasions: New Year, Valentine's Day, Easter, summer, Q3/Q4 push, Black Friday, Christmas",
         "Cross-cultural communication: culturally neutral, broadly inclusive",
-        "International platform conventions for LinkedIn, X, and Instagram",
+        "International platform conventions for LinkedIn, X, and Facebook",
         "Fiscal year thinking: Q1 momentum, end-of-year wrap-up",
       ],
       cadenceLabel: "Posting cadence",
@@ -1056,7 +1054,7 @@ export const translations = {
         },
         laengde: {
           title: "Length",
-          body: "Here you choose how long the post should be.\n\nInstead of fixed choices, you can adjust the length more precisely with the slider.\n\nThe slider is based on character count, so you can better control how short or developed the text should be.\n\nShort posts are good for quick messages.\nStandard works for most posts.\nLonger posts give more room for explanation, but also demand more of the reader.\n\nOn LinkedIn it is especially important that the opening is sharp, regardless of length.",
+          body: "Here you choose how long the post should be.\n\nThe slider is based on character count, so you can control how short or developed the text should be.\n\nChannel guidelines:\n\n• LinkedIn: 200–3,000 characters. Longer posts perform well when the opening is sharp. Professional but human — depth is rewarded.\n\n• Facebook: 100–500 characters is the sweet spot. More conversational and visual. Shorter paragraphs, more white space.\n\n• X (Twitter): Max 280 characters per post. Every word counts. Punchier is always better.\n\n• Newsletter: 500–2,000+ characters. Readers opted in — longer, more editorial tone is expected. Personal and direct.",
         },
         undgaaDette: {
           title: "Avoid this",
@@ -1209,11 +1207,6 @@ export const translations = {
           multi_channel: "Create content for X and other platforms",
           icon_image: "Upload profile/media assets for X",
         },
-        instagram: {
-          linkedin_profile: "Post directly to your Instagram profile",
-          multi_channel: "Create content for Instagram and other platforms",
-          icon_image: "Upload images for Instagram posts",
-        },
         facebook: {
           linkedin_profile: "Post directly to your Facebook profile",
           multi_channel: "Create content for Facebook and other platforms",
@@ -1232,14 +1225,12 @@ export const translations = {
       },
       channelNames: {
         x: "X (Twitter)",
-        instagram: "Instagram",
         facebook: "Facebook",
         vip: "VIP",
         newsletter: "Newsletter",
       },
       channelSubtitles: {
         x: "Tell us what features matter most for X integration.",
-        instagram: "Tell us what features matter most for Instagram integration.",
         facebook: "Tell us what features matter most for Facebook integration.",
         vip: "Tell us what features matter most for VIP features.",
         newsletter: "Tell us what features matter most for Newsletter integration.",
@@ -1289,7 +1280,7 @@ export const translations = {
       ctaGuest: "Get started free",
       ctaLoggedIn: "Create your first post",
       feature1Title: "5+ Platforms",
-      feature1Desc: "LinkedIn, X, Instagram, Facebook and more",
+      feature1Desc: "LinkedIn, X, Facebook and more",
       feature2Title: "AI-powered content",
       feature2Desc: "Content tailored to your brand",
       feature3Title: "Performance insights",
@@ -1521,7 +1512,7 @@ export const translations = {
         closingStyleInfo: "Afslutningsstilen bestemmer, hvordan indholdet slutter – inviterer det til refleksion, udfordrer det en antagelse, eller etablerer det diskret autoritet?\n\nEksempler:\n· Reflekterende – lader læseren sidde med noget\n· Udfordrende – udfordrer en antagelse, de ikke har undersøgt\n· Diskret autoritet – diskret invitation, det naturlige næste skridt\n\nDette tilsidesætter brandets standardafslutning for denne specifikke generering.",
         outputTypes: "Vælg platform",
         outputTypesHint: "Vælg gerne flere",
-        outputTypesInfo: "Hver platform har forskellig standard for længde, tone og format. Vi tilpasser automatisk dit indhold til den valgte platform.\n\nDu kan vælge flere platforme på én gang og generere alle formater i ét klik – f.eks. LinkedIn + Instagram + X.",
+        outputTypesInfo: "Hver platform har forskellig standard for længde, tone og format. Vi tilpasser automatisk dit indhold til den valgte platform.\n\nDu kan vælge flere platforme på én gang og generere alle formater i ét klik – f.eks. LinkedIn + X + Facebook.",
         variations: "variationer",
         referenceFiles: "Har du noget, vi kan tage udgangspunkt i?",
         referenceFilesHint: "Du kan tilføje noget, der minder om det, du vil lave. Det kan være en tidligere post, noter, en brandguide – eller et opslag fra en konkurrent, du synes fungerer godt. Vi bruger det til at forstå retning, tone og opbygning.",
@@ -1716,7 +1707,6 @@ export const translations = {
       channelLabels: {
         linkedin_post: "LinkedIn",
         x_post: "X",
-        instagram_caption: "Instagram",
         facebook_post: "Facebook",
         presentation_outline: "Slides",
         content_pack: "Pakke",
@@ -1768,7 +1758,6 @@ export const translations = {
       channels: {
         linkedin: "LinkedIn",
         x: "X",
-        instagram: "Instagram",
         facebook: "Facebook",
         vip: "VIP",
         newsletter: "Nyhedsbrev",
@@ -1778,7 +1767,7 @@ export const translations = {
         subtitle: "Vi arbejder p\u00e5 at udvide til flere kanaler. Hj\u00e6lp os med at prioritere hvad vi bygger n\u00e6st.",
         section: "Hvad betyder mest for dig?",
         option1: "Post direkte til din LinkedIn-profil",
-        option2: "Skab indhold til flere kanaler (LinkedIn, Instagram, Facebook m.fl.)",
+        option2: "Skab indhold til flere kanaler (LinkedIn, X, Facebook m.fl.)",
         submit: "Indsend prioritet",
         submitting: "Gemmer\u2026",
         confirmation: "Tak \u2014 det hj\u00e6lper os med at prioritere",
@@ -2060,7 +2049,7 @@ export const translations = {
       steps: [
         {
           title: "CLARITY er klar",
-          body: "CLARITY forvandler dine noter, interviews og artikler til færdige LinkedIn-opslag, Instagram-tekster og præsentationer — i netop dit brands stemme.",
+          body: "CLARITY forvandler dine noter, interviews og artikler til færdige LinkedIn-opslag, X-opslag og præsentationer — i netop dit brands stemme.",
         },
         {
           title: "Sæt dit brand op én gang",
@@ -2072,7 +2061,7 @@ export const translations = {
         },
         {
           title: "Vælg præcis hvad du vil have",
-          body: "LinkedIn Post, 3 Angles, X Post, Instagram, Facebook eller Content Pack til Canva. Vælg én eller flere outputtyper — og antal variationer.",
+          body: "LinkedIn Post, 3 Angles, X Post, Facebook eller Content Pack til Canva. Vælg én eller flere outputtyper — og antal variationer.",
         },
         {
           title: "Kopiér, eksportér og brug",
@@ -2150,7 +2139,7 @@ export const translations = {
         "Professionelt business-engelsk, internationalt klart",
         "Globale mærkedage: Nytår, Valentinsdag, Påske, sommer, Q3/Q4-push, Black Friday, jul",
         "Krydskulturel kommunikation: kulturelt neutral, bredt inkluderende",
-        "Internationale platform-konventioner for LinkedIn, X og Instagram",
+        "Internationale platform-konventioner for LinkedIn, X og Facebook",
         "Fiscal year-tænkning: Q1-momentum, årsafslutning",
       ],
       cadenceLabel: "Posting-kadence",
@@ -2359,7 +2348,7 @@ export const translations = {
         },
         laengde: {
           title: "Længde",
-          body: "Her vælger du, hvor langt opslaget skal være.\n\nI stedet for faste valg kan du justere længden mere præcist med slideren.\n\nSlideren tager udgangspunkt i antal anslag, så du bedre kan styre, hvor kort eller udfoldet teksten skal være.\n\nKorte opslag er gode til hurtige budskaber.\nStandard passer til de fleste opslag.\nLængere opslag giver mere plads til forklaring, men kræver også mere af læseren.\n\nPå LinkedIn er det især vigtigt, at starten er skarp, uanset længde.",
+          body: "Her vælger du, hvor langt opslaget skal være.\n\nSlideren tager udgangspunkt i antal anslag, så du kan styre, hvor kort eller udfoldet teksten skal være.\n\nRetningslinjer pr. kanal:\n\n• LinkedIn: 200–3.000 tegn. Længere opslag performer godt, når åbningen er skarp. Professionelt men menneskeligt — dybde belønnes.\n\n• Facebook: 100–500 tegn er sweet spot. Mere samtalebaseret og visuelt. Kortere afsnit, mere luft.\n\n• X (Twitter): Maks 280 tegn pr. opslag. Hvert ord tæller. Punchigere er altid bedre.\n\n• Nyhedsbrev: 500–2.000+ tegn. Læserne har tilmeldt sig — længere, mere redaktionel tone forventes. Personligt og direkte.",
         },
         undgaaDette: {
           title: "Undgå dette",
@@ -2512,11 +2501,6 @@ export const translations = {
           multi_channel: "Opret indhold til X og andre platforme",
           icon_image: "Upload profil-/mediefiler til X",
         },
-        instagram: {
-          linkedin_profile: "Post direkte til din Instagram-profil",
-          multi_channel: "Opret indhold til Instagram og andre platforme",
-          icon_image: "Upload billeder til Instagram-opslag",
-        },
         facebook: {
           linkedin_profile: "Post direkte til din Facebook-profil",
           multi_channel: "Opret indhold til Facebook og andre platforme",
@@ -2535,14 +2519,12 @@ export const translations = {
       },
       channelNames: {
         x: "X (Twitter)",
-        instagram: "Instagram",
         facebook: "Facebook",
         vip: "VIP",
         newsletter: "Nyhedsbrev",
       },
       channelSubtitles: {
         x: "Fortæl os hvilke funktioner der er vigtigst for X-integration.",
-        instagram: "Fortæl os hvilke funktioner der er vigtigst for Instagram-integration.",
         facebook: "Fortæl os hvilke funktioner der er vigtigst for Facebook-integration.",
         vip: "Fortæl os hvilke funktioner der er vigtigst for VIP-funktioner.",
         newsletter: "Fortæl os hvilke funktioner der er vigtigst for nyhedsbrev-integration.",
@@ -2592,7 +2574,7 @@ export const translations = {
       ctaGuest: "Kom i gang gratis",
       ctaLoggedIn: "Lav dit første opslag",
       feature1Title: "5+ Platforme",
-      feature1Desc: "LinkedIn, X, Instagram, Facebook og mere",
+      feature1Desc: "LinkedIn, X, Facebook og mere",
       feature2Title: "AI-drevet indhold",
       feature2Desc: "Indhold tilpasset dit brand",
       feature3Title: "Pr\u00e6stationsindsigt",

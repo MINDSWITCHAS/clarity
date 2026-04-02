@@ -71,7 +71,7 @@ CANVA INDLÆGSTEKST:
 ---
 
 CANVA KORT TEKST:
-[Kort selvstændig tekst, under 280 tegn. Skarp, punchig, selvstændig. Fungerer til X eller Instagram. Ingen hashtags. Ingen emojis.]
+[Kort selvstændig tekst, under 280 tegn. Skarp, punchig, selvstændig. Fungerer til X. Ingen hashtags. Ingen emojis.]
 
 ---
 
@@ -107,7 +107,7 @@ VINKEL 3 (LinkedIn-indlæg):
 ---
 
 KORT VERSION:
-[Ét punchigt selvstændigt afsnit, under 280 tegn hvis muligt. Fungerer som X-opslag eller Instagram-tekst. Leverer kerneidéen med maksimal kraft. Ingen kontekst nødvendig. Ingen setup.]
+[Ét punchigt selvstændigt afsnit, under 280 tegn hvis muligt. Fungerer som X-opslag. Leverer kerneidéen med maksimal kraft. Ingen kontekst nødvendig. Ingen setup.]
 
 ---
 
@@ -206,46 +206,6 @@ Regler:
 - Under 280 tegn — tæl dem.
 - Hvis det kunne være skrevet af hvem som helst, omskriv det.`,
 
-      instagram_caption: `Skriv en Instagram-tekst.
-
-FØRST — generér 3 forskellige hook-muligheder, hver fra en forskellig indlægstype. Vælg 3 forskellige typer fra: Personlig, Faglig indsigt, Holdning, Uddannende, Bag kulisserne.
-
-Output i dette præcise format før teksten:
-
-HOOKS:
-[Indlægstype-navn]
-• [hook — en linje der stopper scrollet, skrevet i den pågældende indlægstypes stil, maks 14 ord]
-
-[Indlægstype-navn]
-• [hook — maks 14 ord, i den pågældende indlægstypes stil]
-
-[Indlægstype-navn]
-• [hook — maks 14 ord, i den pågældende indlægstypes stil]
-
----
-
-Indlægstype-stilregler:
-- Personlig → specifikt oplevet øjeblik, historiedrevet, midt-i-oplevelsen åben
-- Faglig indsigt → skarp påstand der reframer, ingen bløde observationer
-- Holdning → stærkeste direkte holdning, ingen forbehold
-- Uddannende → det mest kontraintuitive nyttige, påstand ikke spørgsmål
-- Bag kulisserne → specifikt upoleret øjeblik, umiddelbart, ingen narrativ indpakning
-
-DEREFTER — skriv den fulde Instagram-tekst, og åbn med det stærkeste hook ovenfor.
-
-Tekststruktur:
-- Linje 1: Det stærkeste hook — direkte, specifikt, ingen opvarmning.
-- Brødtekst (3–5 afsnit): Skift rytme. Kort sætning efter en lang. Spænding og udløsning. Hvert afsnit har en opgave — hvis det ikke gør den, slet det.
-- Næstsidste linje: Et slag der lander før afslutningen — en sandhed sagt ligeud.
-- Sidste linje: Reframingen eller mavepusteren. Det hele teksten har bygget hen imod.
-- Én tom linje, derefter 4–5 specifikke hashtags (ingen generiske).
-
-Regler:
-- Ingen "skriv en kommentar", "gem dette", "del dette hvis du er enig" eller engagement-bait
-- Ingen generisk positivitet eller varme
-- Ingen "rejse", "mindset", "hustle" eller wellness-tilstødende sprog medmindre brandet kræver det
-- Hver sætning skal fortjene sin plads eller slettes`,
-
       facebook_post: `Skriv et Facebook-opslag.
 
 Struktur:
@@ -322,7 +282,7 @@ CANVA POST TEXT:
 ---
 
 CANVA SHORT TEXT:
-[Short standalone caption, under 280 characters. Sharp, punchy, self-contained. Works for X or Instagram. No hashtags. No emojis.]
+[Short standalone caption, under 280 characters. Sharp, punchy, self-contained. Works for X. No hashtags. No emojis.]
 
 ---
 
@@ -358,7 +318,7 @@ ANGLE 3 (LinkedIn Post):
 ---
 
 SHORT VERSION:
-[One punchy standalone paragraph, under 280 characters if possible. Works as an X post or Instagram caption. Delivers the core idea with maximum punch. No context needed. No setup.]
+[One punchy standalone paragraph, under 280 characters if possible. Works as an X post. Delivers the core idea with maximum punch. No context needed. No setup.]
 
 ---
 
@@ -456,46 +416,6 @@ Rules:
 - No hashtags. No emojis. No @mentions.
 - Under 280 characters — count them.
 - If it could have been written by anyone, rewrite it.`,
-
-    instagram_caption: `Write an Instagram caption.
-
-FIRST — generate 3 distinct hook options, each from a different post type. Choose 3 different types from: Personal, Professional insight, Opinion, Educational, Behind the scenes.
-
-Output in this exact format before the caption:
-
-HOOKS:
-[Post type name]
-• [hook — a line that stops the scroll, written in the style of that post type, max 14 words]
-
-[Post type name]
-• [hook — max 14 words, in the style of that post type]
-
-[Post type name]
-• [hook — max 14 words, in the style of that post type]
-
----
-
-Post type style rules:
-- Personal → specific lived moment, story-driven, mid-experience open
-- Professional insight → sharp claim that reframes, no gentle observations
-- Opinion → strongest direct stance, no hedging
-- Educational → most counterintuitive useful thing, statement not question
-- Behind the scenes → specific unpolished moment, immediate, no narrative packaging
-
-THEN — write the full Instagram caption, opening with the strongest hook above.
-
-Caption structure:
-- Line 1: The strongest hook — direct, specific, zero warm-up.
-- Body (3–5 paragraphs): Alternate rhythm. Short sentence after a long one. Tension and release. Each paragraph has a job — if it doesn't do it, cut it.
-- Second-to-last line: A beat that lands before the ending — a truth stated plainly.
-- Last line: The reframe or gut punch. The thing the whole caption has been building toward.
-- One blank line, then 4–5 specific hashtags (no generic ones).
-
-Rules:
-- No "drop a comment," "save this," "share this if you agree," or engagement bait
-- No generic positivity or warmth
-- No "journey," "mindset," "hustle," or wellness-adjacent language unless the brand demands it
-- Every sentence must earn its place or be cut`,
 
     facebook_post: `Write a Facebook post.
 

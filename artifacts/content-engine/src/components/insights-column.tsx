@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { type Generation } from "@workspace/api-client-react";
 import { useI18n } from "@/i18n/use-i18n";
-import { TrendingUp, TrendingDown, Minus, Linkedin, Twitter, Instagram, Facebook, Presentation, BookOpen, BarChart2 } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, Linkedin, Twitter, Facebook, Presentation, BookOpen, BarChart2, Mail } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import type { Project } from "@workspace/api-client-react";
@@ -13,11 +13,11 @@ function cn(...inputs: ClassValue[]) {
 const CHANNEL_ICON: Record<string, React.ReactNode> = {
   linkedin_post:         <Linkedin className="w-3 h-3" />,
   x_post:                <Twitter className="w-3 h-3" />,
-  instagram_caption:     <Instagram className="w-3 h-3" />,
   facebook_post:         <Facebook className="w-3 h-3" />,
   presentation_outline:  <Presentation className="w-3 h-3" />,
   content_pack:          <BookOpen className="w-3 h-3" />,
   linkedin_angles:       <Linkedin className="w-3 h-3" />,
+  newsletter_post:       <Mail className="w-3 h-3" />,
 };
 
 

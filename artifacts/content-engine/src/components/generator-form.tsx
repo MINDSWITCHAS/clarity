@@ -14,7 +14,6 @@ import {
   Sparkles,
   Linkedin,
   Twitter,
-  Instagram,
   Presentation,
   Facebook,
   Mail,
@@ -75,7 +74,6 @@ const OUTPUT_TYPES = [
   { id: "linkedin_angles", label: "3 Angles", icon: Layers, noVariations: true, description: "Insight · Contrarian · Practical" },
   { id: "linkedin_post", label: "LinkedIn", icon: Linkedin, noVariations: false, description: null },
   { id: "x_post", label: "X Post", icon: Twitter, noVariations: false, description: null },
-  { id: "instagram_caption", label: "Instagram", icon: Instagram, noVariations: false, description: null },
   { id: "facebook_post", label: "Facebook", icon: Facebook, noVariations: false, description: null },
   { id: "presentation_outline", label: "Presentation", icon: Presentation, noVariations: false, description: null },
 ] as const;

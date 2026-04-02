@@ -11,7 +11,6 @@ import {
   CheckCircle2,
   Linkedin,
   Twitter,
-  Instagram,
   Presentation,
   Facebook,
   Palette,
@@ -28,6 +27,7 @@ import {
   Camera,
   GraduationCap,
   Sparkles,
+  Mail,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clsx, type ClassValue } from "clsx";
@@ -86,11 +86,11 @@ function RestrictedOverlay() {
 const TYPE_CONFIG = {
   linkedin_post: { label: "LinkedIn", icon: Linkedin, color: "text-[#0A66C2]", bg: "bg-[#0A66C2]/10" },
   x_post: { label: "X Post", icon: Twitter, color: "text-foreground", bg: "bg-foreground/8" },
-  instagram_caption: { label: "Instagram", icon: Instagram, color: "text-[#E1306C]", bg: "bg-[#E1306C]/10" },
   facebook_post: { label: "Facebook", icon: Facebook, color: "text-[#1877F2]", bg: "bg-[#1877F2]/10" },
   presentation_outline: { label: "Presentation", icon: Presentation, color: "text-violet-400", bg: "bg-violet-500/10" },
   content_pack: { label: "Content Pack", icon: Package2, color: "text-primary", bg: "bg-primary/10" },
   linkedin_angles: { label: "3 Angles", icon: Layers, color: "text-[#0A66C2]", bg: "bg-[#0A66C2]/10" },
+  newsletter_post: { label: "Newsletter", icon: Mail, color: "text-emerald-600", bg: "bg-emerald-500/10" },
 };
 
 const BRIEF_SEPARATOR_RE = /\n?---\n+(?:VISUAL BRIEF|VISUEL BRIEF):\n/;
@@ -654,7 +654,7 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
           iconColor="text-foreground"
           iconBg="bg-foreground/8"
           label={rc.shortVersion}
-          sublabel="X · Instagram"
+          sublabel="X"
           copyText={shortVersion}
         >
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground/80">{shortVersion}</p>
@@ -838,10 +838,7 @@ function HooksSection({ raw }: { raw: string }) {
 }
 
 function ShortPostsSection({ raw }: { raw: string }) {
-  const xMatch = raw.match(/^X:\s*([\s\S]*?)(?=\nInstagram:|$)/m);
-  const igMatch = raw.match(/Instagram:\s*([\s\S]*?)$/m);
-  const xText = xMatch?.[1]?.trim() ?? "";
-  const igText = igMatch?.[1]?.trim() ?? "";
+  const xText = raw.trim();
 
   return (
     <div className="space-y-4">
@@ -856,20 +853,6 @@ function ShortPostsSection({ raw }: { raw: string }) {
           </div>
           <p className="text-sm text-foreground/80 leading-snug bg-muted/30 rounded-lg px-3 py-2">
             {xText}
-          </p>
-        </div>
-      )}
-      {igText && (
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <div className="flex items-center gap-1.5">
-              <Instagram className="w-3 h-3 text-[#E1306C]" />
-              <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Instagram</span>
-            </div>
-            <CopyButton text={igText} size="xs" />
-          </div>
-          <p className="whitespace-pre-wrap text-sm text-foreground/80 leading-relaxed bg-muted/30 rounded-lg px-3 py-2">
-            {igText}
           </p>
         </div>
       )}

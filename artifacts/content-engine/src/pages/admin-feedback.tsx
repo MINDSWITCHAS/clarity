@@ -37,7 +37,6 @@ const PAGE_SIZE = 25;
 const CHANNELS = [
   { value: "all", labelEn: "All Channels", labelDa: "Alle kanaler" },
   { value: "x", labelEn: "X", labelDa: "X" },
-  { value: "instagram", labelEn: "Instagram", labelDa: "Instagram" },
   { value: "facebook", labelEn: "Facebook", labelDa: "Facebook" },
   { value: "vip", labelEn: "VIP", labelDa: "VIP" },
   { value: "newsletter", labelEn: "Newsletter", labelDa: "Nyhedsbrev" },
@@ -59,7 +58,6 @@ const STATUS_COLORS: Record<string, { bg: string; text: string; ring: string }> 
 
 const CHANNEL_BADGE_COLORS: Record<string, { bg: string; text: string }> = {
   x: { bg: "bg-gray-900", text: "text-white" },
-  instagram: { bg: "bg-pink-50", text: "text-pink-700" },
   facebook: { bg: "bg-blue-50", text: "text-blue-700" },
   vip: { bg: "bg-violet-50", text: "text-violet-700" },
   newsletter: { bg: "bg-gray-100", text: "text-gray-600" },

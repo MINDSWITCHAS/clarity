@@ -16,7 +16,7 @@ router.post("/feature-priorities", requireAuth, async (req, res) => {
       triggeredFrom?: string;
     };
 
-    const VALID_CHANNELS = ["x", "instagram", "facebook", "vip", "newsletter"];
+    const VALID_CHANNELS = ["x", "facebook", "vip", "newsletter"];
     if (triggeredFrom && !VALID_CHANNELS.includes(triggeredFrom)) {
       res.status(400).json({ error: "Invalid channel" });
       return;

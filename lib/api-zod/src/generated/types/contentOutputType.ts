@@ -12,7 +12,6 @@ export type ContentOutputType =
 export const ContentOutputType = {
   linkedin_post: "linkedin_post",
   x_post: "x_post",
-  instagram_caption: "instagram_caption",
   presentation_outline: "presentation_outline",
   facebook_post: "facebook_post",
   content_pack: "content_pack",

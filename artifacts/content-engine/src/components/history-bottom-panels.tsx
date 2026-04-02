@@ -7,9 +7,9 @@ import {
   Minus,
   Linkedin,
   Twitter,
-  Instagram,
   Facebook,
   Presentation,
+  Mail,
   BookOpen,
   BarChart2,
   Lightbulb,
@@ -32,11 +32,11 @@ const READINESS_THRESHOLD = 25;
 const CHANNEL_ICON: Record<string, React.ReactNode> = {
   linkedin_post:        <Linkedin className="w-3 h-3" />,
   x_post:               <Twitter className="w-3 h-3" />,
-  instagram_caption:    <Instagram className="w-3 h-3" />,
   facebook_post:        <Facebook className="w-3 h-3" />,
   presentation_outline: <Presentation className="w-3 h-3" />,
   content_pack:         <BookOpen className="w-3 h-3" />,
   linkedin_angles:      <Linkedin className="w-3 h-3" />,
+  newsletter_post:      <Mail className="w-3 h-3" />,
 };
 
 function getChannelLabel(type: string, anglesLabel: string, channelLabels: Record<string, string>): string {

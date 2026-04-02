@@ -40,11 +40,10 @@ interface FeedbackEntry {
   updatedAt: string | null;
 }
 
-const VISIBLE_CHANNELS = ["x", "instagram", "facebook", "newsletter"];
+const VISIBLE_CHANNELS = ["x", "facebook", "newsletter"];
 
 const CHANNEL_LABELS: Record<string, { en: string; da: string }> = {
   x: { en: "X", da: "X" },
-  instagram: { en: "Instagram", da: "Instagram" },
   facebook: { en: "Facebook", da: "Facebook" },
   newsletter: { en: "Newsletter", da: "Nyhedsbrev" },
 };
@@ -53,7 +52,6 @@ const STATUS_VALUES = ["all", "new", "reviewed", "in_progress", "planned"] as co
 
 const PLATFORM_COLORS: Record<string, string> = {
   x: "#1D1D1F",
-  instagram: "#E1306C",
   facebook: "#1877F2",
   newsletter: "#8B8B8E",
 };

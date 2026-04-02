@@ -3,8 +3,8 @@ interface ClarityLogoProps {
   height?: number;
 }
 
-export function ClarityLogo({ className = "", height = 24 }: ClarityLogoProps) {
-  const aspectRatio = 232.5 / 80;
+export function ClarityLogo({ className = "", height = 32 }: ClarityLogoProps) {
+  const aspectRatio = 200 / 40;
   const width = height * aspectRatio;
 
   return (

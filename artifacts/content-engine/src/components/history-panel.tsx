@@ -48,11 +48,11 @@ function cn(...inputs: ClassValue[]) {
 const TYPE_LABELS: Record<string, string> = {
   linkedin_post: "LinkedIn",
   x_post: "X",
-  instagram_caption: "Instagram",
   facebook_post: "Facebook",
   presentation_outline: "Slides",
   content_pack: "Pack",
   linkedin_angles: "3 Vinkler",
+  newsletter_post: "Nyhedsbrev",
 };
 
 const ALL_POST_TYPES = [
@@ -638,11 +638,11 @@ function HistoryCard({
   const PLATFORM_BADGE_COLORS: Record<string, string> = {
     linkedin_post: "bg-[#0A66C2]/10 text-[#0A66C2] border-[#0A66C2]/20",
     x_post: "bg-foreground/5 text-foreground/70 border-foreground/10",
-    instagram_caption: "bg-[#E1306C]/10 text-[#E1306C] border-[#E1306C]/20",
     facebook_post: "bg-[#1877F2]/10 text-[#1877F2] border-[#1877F2]/20",
     presentation_outline: "bg-amber-500/10 text-amber-600 border-amber-500/20",
     content_pack: "bg-violet-500/10 text-violet-600 border-violet-500/20",
     linkedin_angles: "bg-[#0A66C2]/10 text-[#0A66C2] border-[#0A66C2]/20",
+    newsletter_post: "bg-emerald-500/10 text-emerald-600 border-emerald-500/20",
   };
 
   const perfBadge = effectivePerf

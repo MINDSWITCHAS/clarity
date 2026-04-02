@@ -37,7 +37,6 @@ import { Sheet, SheetContent } from "@/components/ui/sheet";
 const TYPE_LABELS: Record<string, string> = {
   linkedin_post: "LinkedIn",
   x_post: "X Post",
-  instagram_caption: "Instagram",
   facebook_post: "Facebook",
   presentation_outline: "Presentation",
   content_pack: "Content Pack",

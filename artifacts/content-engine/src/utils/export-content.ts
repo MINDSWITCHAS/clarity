@@ -89,11 +89,11 @@ function parseAngles(raw: string) {
 const TYPE_LABELS: Record<string, string> = {
   linkedin_post: "LinkedIn Post",
   x_post: "X Post",
-  instagram_caption: "Instagram Caption",
   facebook_post: "Facebook Post",
   presentation_outline: "Presentation Outline",
   content_pack: "Content Pack",
   linkedin_angles: "LinkedIn Angles",
+  newsletter_post: "Newsletter",
 };
 
 const ANGLE_DESCRIPTIONS = ["Insight-driven", "Contrarian", "Practical"];

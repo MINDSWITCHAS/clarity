@@ -202,7 +202,7 @@ export default function AuthPage() {
       {showValueProp && (
         <div className="hidden sm:flex flex-col justify-center px-10 py-12 w-[45%] bg-background border-r border-border/30">
           <div className="flex items-center mb-8">
-            <ClarityLogo height={28} />
+            <ClarityLogo height={36} />
           </div>
           <h1 className="text-[26px] font-bold text-foreground leading-snug tracking-tight mb-4">
             {vp.headline}
@@ -220,7 +220,7 @@ export default function AuthPage() {
         {showValueProp && (
           <div className="sm:hidden w-full max-w-[320px] mb-5">
             <div className="flex items-center mb-4">
-              <ClarityLogo height={20} />
+              <ClarityLogo height={28} />
             </div>
             <h1 className="text-[15px] font-bold text-foreground leading-tight mb-1">{vp.headline}</h1>
             <p className="text-[12px] text-muted-foreground leading-snug">{vp.sub}</p>
@@ -230,7 +230,7 @@ export default function AuthPage() {
         {/* Non-showValueProp: logo */}
         {!showValueProp && (
           <div className="flex items-center mb-8">
-            <ClarityLogo height={26} />
+            <ClarityLogo height={34} />
           </div>
         )}
 

@@ -71,7 +71,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
               onClick={() => { if (location !== "/") navigate("/"); }}
               className="flex items-center gap-2 hover:opacity-80 transition-opacity cursor-pointer bg-transparent border-none p-0"
             >
-              <ClarityLogo height={22} />
+              <ClarityLogo height={32} />
             </button>
             {activeProjectName && (
               <span className="md:hidden text-xs text-muted-foreground truncate max-w-[140px]">

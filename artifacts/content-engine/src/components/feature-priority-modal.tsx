@@ -21,7 +21,7 @@ const EMPTY_RANKINGS: Rankings = {
   icon_image: null,
 };
 
-const KNOWN_CHANNELS = ["x", "instagram", "facebook", "vip", "newsletter"] as const;
+const KNOWN_CHANNELS = ["x", "facebook", "vip", "newsletter"] as const;
 type ChannelId = (typeof KNOWN_CHANNELS)[number];
 
 interface FeaturePriorityContextValue {

@@ -4,7 +4,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { HelpCircle, Linkedin, Instagram, Globe, Presentation, Layout } from "lucide-react";
+import { HelpCircle, Linkedin, Globe, Presentation, Layout } from "lucide-react";
 import { useI18n } from "@/i18n/use-i18n";
 
 interface HelpDialogProps {
@@ -12,7 +12,7 @@ interface HelpDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-const OUTPUT_ICONS = [Linkedin, Instagram, Presentation, Globe, Layout];
+const OUTPUT_ICONS = [Linkedin, Presentation, Globe, Layout];
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

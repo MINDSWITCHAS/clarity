@@ -14,7 +14,6 @@ type Step = (typeof STEPS)[number];
 const PLATFORM_OPTIMAL: Record<string, { min: number; max: number }> = {
   linkedin_post: { min: 1200, max: 2200 },
   x_post: { min: 1, max: 200 },
-  instagram_caption: { min: 138, max: 500 },
   facebook_post: { min: 100, max: 500 },
 };
 

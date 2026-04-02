@@ -343,11 +343,11 @@ components:
       enum:
         - linkedin_post
         - x_post
-        - instagram_caption
         - presentation_outline
         - facebook_post
         - content_pack
         - linkedin_angles
+        - newsletter_post
 
     ContentOutputRequest:
       type: object

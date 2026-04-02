@@ -176,7 +176,6 @@ export const GenerateContentBody = zod.object({
       type: zod.enum([
         "linkedin_post",
         "x_post",
-        "instagram_caption",
         "presentation_outline",
         "facebook_post",
         "content_pack",
@@ -194,7 +193,6 @@ export const GenerateContentResponse = zod.object({
       type: zod.enum([
         "linkedin_post",
         "x_post",
-        "instagram_caption",
         "presentation_outline",
         "facebook_post",
         "content_pack",
@@ -222,7 +220,6 @@ export const ListGenerationsResponseItem = zod.object({
       type: zod.enum([
         "linkedin_post",
         "x_post",
-        "instagram_caption",
         "presentation_outline",
         "facebook_post",
         "content_pack",
@@ -252,7 +249,6 @@ export const CreateGenerationBody = zod.object({
       type: zod.enum([
         "linkedin_post",
         "x_post",
-        "instagram_caption",
         "presentation_outline",
         "facebook_post",
         "content_pack",
