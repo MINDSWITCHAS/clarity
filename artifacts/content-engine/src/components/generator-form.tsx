@@ -353,8 +353,28 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
         fileDraftRef.current = result.draftText;
         onAnyChange?.();
       }
+    } else if (inputText.trim().length > 0) {
+      setIsTranslating(true);
+      try {
+        const res = await fetch("/api/translate", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: inputText.trim(), targetLanguage: lang }),
+        });
+        if (!res.ok) throw new Error("Translation failed");
+        const data = (await res.json()) as { text: string; translated: boolean };
+        if (data.translated && data.text) {
+          setInputText(data.text);
+          onAnyChange?.();
+        }
+      } catch {
+        toast({ description: t.form.translationFailed, variant: "destructive" });
+      } finally {
+        setIsTranslating(false);
+      }
     }
-  }, [language, inputText, files.length, redraft, setInputText, onAnyChange, toast, t.form.redraftImageOnly, t.form.redraftOverwriteConfirm]);
+  }, [language, inputText, files.length, redraft, setInputText, onAnyChange, toast, t.form.redraftImageOnly, t.form.redraftOverwriteConfirm, t.form.translationFailed]);
 
   const setCtaPreset = useCallback((preset: GenerateContentBodyCtaPreset | null) =>
     setState((s) => ({ ...s, ctaPreset: s.ctaPreset === preset ? null : preset })), []);
@@ -518,7 +538,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     key={lang}
                     type="button"
                     onClick={() => setLanguage(lang)}
-                    disabled={isRedrafting}
+                    disabled={isRedrafting || isTranslating}
                     className={cn(
                       "text-xs px-2.5 py-1 rounded-full border transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed",
                       active
