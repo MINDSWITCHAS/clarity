@@ -1,0 +1,155 @@
+CLARITY · BRAND IDENTITY SPECIFICATION
+═══════════════════════════════════════════════════════════════
+Generated: 2. april 2026
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  FARVER / COLORS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Primær accent — Emerald
+  ───────────────────────
+  HEX       #059669
+  RGB       5, 150, 105
+  HSL       161°, 94%, 30%
+  CMYK      97, 0, 30, 41
+
+  Baggrund mørk / Dark Background — Near Black
+  ─────────────────────────────────────────────
+  HEX       #0f0f0f
+  RGB       15, 15, 15
+  HSL       0°, 0%, 6%
+  CMYK      0, 0, 0, 94
+
+  Baggrund lys / Light Background — Off-White
+  ────────────────────────────────────────────
+  HEX       #f0f0f0
+  RGB       240, 240, 240
+  HSL       0°, 0%, 94%
+  CMYK      0, 0, 0, 6
+
+  Hvid / White
+  ─────────────
+  HEX       #ffffff
+  RGB       255, 255, 255
+  CMYK      0, 0, 0, 0
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  TYPOGRAFI / TYPOGRAPHY
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Typeface          Helvetica Neue
+  Fallback          Helvetica, Arial, sans-serif
+  Vægt / Weight     300 (Light)
+  Case              ALL CAPS
+  Tekst             CLARITY
+
+  Størrelse (base)  25px
+  Letter-spacing    4px  (≈ +0.16em ved 25px)
+  Cap-højde         18px
+  Baseline          Optisk centreret med symbolet
+
+  Aligneringsregel
+  ─────────────────
+  Baseline = symbol_top + 2 × step
+           = symbol_top + 28px
+  Cap-top  = symbol_top + block_size
+           = symbol_top + 10px
+
+  Teksten "slider" geometrisk ind i det indre mellemrum
+  mellem de to yderste grønne blokke (top-højre og bund-højre).
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SYMBOL / GRID MARK
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Koncept           4DC — 4×3 blok-grid der danner bogstavet C
+  Blokstørrelse     10px
+  Gap               4px
+  Step              14px (blok + gap)
+  Symbol bredde     52px  (4 × 14 − 4)
+  Symbol højde      38px  (3 × 14 − 4)
+  Hjørneradius      2.2px  (22% af blokstørrelse)
+
+  Blokke der er ON (4×3 grid, [række-kolonne]):
+    Række 0: 0-0  0-1  0-2  0-3
+    Række 1: 1-0
+    Række 2: 2-0  2-1  2-2  2-3
+
+  Accent-blokke (Emerald #059669):
+    0-3  (øverste højre)
+    2-3  (nederste højre)
+    1-0  (midterste venstre)
+
+  Alle øvrige ON-blokke: forgrundsfarve (#0f0f0f lys / #ffffff mørk)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  LOCKUP / WORDMARK + SYMBOL
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Afstand symbol → tekst    20px
+  Samlet bredde (base)      ≈ 215px
+  Canvas højde              80px
+
+  Primær brug:
+    Lys baggrund   → tekst + blokke #0f0f0f, accent #059669
+    Mørk baggrund  → tekst + blokke #ffffff, accent #059669
+
+  Monokrom brug:
+    Sort           → alle elementer #0f0f0f (ingen accent)
+    Hvid           → alle elementer #ffffff (ingen accent)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  CLEAR SPACE / FRIZONE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Minimum frizone   = 1 × blokstørrelse = 10px (skalerer med logoet)
+  Ingen tekst, ikoner eller grafik må placeres inden for frizonen.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  MINIMUM STØRRELSE / MINIMUM SIZE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Standard lockup   200px bred og derover
+  Lille lockup      120–200px bred
+  Kompakt lockup    80–120px bred
+  Minimum lockup    60px bred
+  Under 60px        Brug kun symbol-mærket (ingen wordmark)
+
+  Favicon           32×32px og 64×64px
+  App-ikon          512×512px og 1024×1024px
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  FILFORMATER
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  SVG   Alle logo-varianter (skalerbart, brug til web og print)
+  PNG   Høj opløsning — lockup: 1200×415px, app-ikon: 1024×1024px
+  ICO   Generer fra favicon PNG (anbefalet: 16, 32, 48px multi-size)
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  DO / DON'T
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  ✓  Brug kun godkendte farvekombinationer
+  ✓  Hold proportioner ved skalering (brug SVG)
+  ✓  Respekter minimum frizone
+  ✓  Brug monokrom version på farvet baggrund
+  ✗  Sæt ikke logo på farvet/tekstureret baggrund uden monokrom version
+  ✗  Roter, stræk eller forvrид ikke logoet
+  ✗  Skift ikke accent-farven
+  ✗  Tilføj ikke skygger, glow eller 3D-effekter
+  ✗  Brug ikke Clarity-symbolet isoleret som dekorativt element
+
+
+═══════════════════════════════════════════════════════════════
+  Clarity Brand Identity · 4DC · Emerald #059669
+  Helvetica Neue 300 · Geometry-locked wordmark
+═══════════════════════════════════════════════════════════════
