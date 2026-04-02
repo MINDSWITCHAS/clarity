@@ -246,6 +246,7 @@ export const CreateGenerationBody = zod.object({
   projectName: zod.string(),
   inputText: zod.string(),
   language: zod.string(),
+  channel: zod.string().optional(),
   outputs: zod.array(
     zod.object({
       type: zod.enum([

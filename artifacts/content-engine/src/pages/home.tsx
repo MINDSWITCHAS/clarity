@@ -301,7 +301,7 @@ export default function Home() {
           language: data.language,
           ...(data.ctaPreset ? { ctaPreset: data.ctaPreset } : {}),
           ...(data.preferredPostType ? { preferredPostType: data.preferredPostType } : {}),
-          ...(data.channel ? { channel: data.channel as any } : {}),
+          ...(data.channel ? { channel: data.channel } : {}),
           outputs: data.outputs,
         },
       });
@@ -322,7 +322,7 @@ export default function Home() {
             outputs: response.items,
             roleSlug: getStoredProject() ?? undefined,
             channel: data.channel ?? undefined,
-          } as any,
+          },
         },
         {
           onSuccess: () => {

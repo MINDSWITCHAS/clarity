@@ -12,6 +12,7 @@ export interface CreateGenerationBody {
   projectName: string;
   inputText: string;
   language: string;
+  channel?: string;
   outputs: GeneratedContentItem[];
   roleSlug?: string;
 }
