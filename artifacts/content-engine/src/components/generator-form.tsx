@@ -247,6 +247,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const fileInputRef = useRef<HTMLInputElement>(null);
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fileDraftRef = useRef<string | null>(null);
+  const fileChoiceModeRef = useRef<"original" | "ai">("ai");
+  const originalExtractedTextRef = useRef<string | null>(null);
   const [showRefInfo, setShowRefInfo] = useState(false);
   const [loadingPhase, setLoadingPhase] = useState(0);
   const [savedFeedback, setSavedFeedback] = useState(false);
@@ -279,7 +281,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const isDemo = !!demoInputText && inputText.length > 0 && inputText === demoInputText;
 
-  useEffect(() => { setState(loadFormState(project.id, demoInputText)); fileDraftRef.current = null; }, [project.id]);
+  useEffect(() => { setState(loadFormState(project.id, demoInputText)); fileDraftRef.current = null; fileChoiceModeRef.current = "ai"; originalExtractedTextRef.current = null; langCacheRef.current = {}; }, [project.id]);
 
   const skipDemoOnceRef = useRef(() => {
     try {
@@ -412,7 +414,30 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       }
     }
     setState((prev) => ({ ...prev, language: lang }));
-    if (files.length > 0) {
+    if (files.length > 0 && fileChoiceModeRef.current === "original" && originalExtractedTextRef.current) {
+      const sourceText = originalExtractedTextRef.current;
+      const textForTranslation = sourceText.length > 4900 ? sourceText.slice(0, 4900) : sourceText;
+      setIsTranslating(true);
+      try {
+        const res = await fetch("/api/translate", {
+          method: "POST",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: textForTranslation, targetLanguage: lang }),
+        });
+        if (!res.ok) throw new Error("Translation failed");
+        const data = (await res.json()) as { text: string; translated: boolean };
+        const finalText = data.text || sourceText;
+        setInputText(finalText);
+        fileDraftRef.current = finalText;
+        langCacheRef.current[lang] = finalText;
+        onAnyChange?.();
+      } catch {
+        toast({ description: t.form.translationFailed, variant: "destructive" });
+      } finally {
+        setIsTranslating(false);
+      }
+    } else if (files.length > 0) {
       const result = await redraft(lang);
       if (result.imageOnly) {
         toast({ description: t.form.redraftImageOnly });
@@ -506,6 +531,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     const result = await upload(file, lang);
     if (fileInputRef.current) fileInputRef.current.value = "";
     langCacheRef.current = {};
+    fileChoiceModeRef.current = "ai";
+    originalExtractedTextRef.current = null;
     if (result.draftText && result.extractedText) {
       setFileChoiceDialog({ draftText: result.draftText, extractedText: result.extractedText, truncated: result.truncated });
     } else if (result.draftText) {
@@ -527,6 +554,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       const text = fileChoiceDialog.draftText;
       setInputText(text);
       fileDraftRef.current = text;
+      fileChoiceModeRef.current = "ai";
+      originalExtractedTextRef.current = null;
       langCacheRef.current = { [lang]: text };
       onAnyChange?.();
       if (fileChoiceDialog.truncated) {
@@ -536,7 +565,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       return;
     }
 
+    fileChoiceModeRef.current = "original";
     const originalText = fileChoiceDialog.extractedText;
+    originalExtractedTextRef.current = originalText;
     const truncated = fileChoiceDialog.truncated;
     setFileChoiceDialog(null);
     const textForTranslation = originalText.length > 4900 ? originalText.slice(0, 4900) : originalText;
@@ -784,7 +815,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                       </span>
                     )}
                     <button
-                      onClick={() => { remove(file.id); if (files.length <= 1) fileDraftRef.current = null; }}
+                      onClick={() => { remove(file.id); fileDraftRef.current = null; fileChoiceModeRef.current = "ai"; originalExtractedTextRef.current = null; }}
                       className="w-5 h-5 flex items-center justify-center text-muted-foreground hover:text-destructive transition-colors shrink-0 rounded"
                     >
                       <X className="w-3.5 h-3.5" />
