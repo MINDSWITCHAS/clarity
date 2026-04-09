@@ -336,6 +336,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const [speechError, setSpeechError] = useState<string | null>(null);
   const [isTranslating, setIsTranslating] = useState(false);
   const [dismissedSuggestion, setDismissedSuggestion] = useState(false);
+  const [topicSuggestions, setTopicSuggestions] = useState<Array<{ title: string; description: string }>>([]);
+  const [isSuggestingTopics, setIsSuggestingTopics] = useState(false);
+  const [topicError, setTopicError] = useState<string | null>(null);
   const [fileChoiceDialog, setFileChoiceDialog] = useState<{ draftText: string; extractedText: string; truncated: boolean } | null>(null);
   const langCacheRef = useRef<{ danish?: string; english?: string }>({});
   const [langMismatch, setLangMismatch] = useState<{ translatedText: string; detectedLang: string } | null>(null);
@@ -374,6 +377,31 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     }, 1500);
     return () => { if (langCheckTimerRef.current) clearTimeout(langCheckTimerRef.current); };
   }, [inputText, language]);
+
+  const handleSuggestTopics = useCallback(async () => {
+    setIsSuggestingTopics(true);
+    setTopicError(null);
+    try {
+      const res = await fetch("/api/content/suggest-topics", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          projectId: project.id,
+          channel,
+          language,
+          count: 5,
+        }),
+      });
+      if (!res.ok) throw new Error("Server error");
+      const data = await res.json() as { topics: Array<{ title: string; description: string }> };
+      setTopicSuggestions(data.topics ?? []);
+    } catch {
+      setTopicError(t.form.suggestTopicsError);
+    } finally {
+      setIsSuggestingTopics(false);
+    }
+  }, [project.id, channel, language, t.form.suggestTopicsError]);
 
   const replaceTranscript = useCallback(async (text: string) => {
     setSpeechError(null);
@@ -933,6 +961,86 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 )}
               </div>
             )}
+
+            {/* Topic suggestion button + results */}
+            <div className="mb-3">
+              <button
+                type="button"
+                onClick={handleSuggestTopics}
+                disabled={isSuggestingTopics || isGenerating}
+                className={cn(
+                  "group flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-2xl text-sm font-semibold border-2 transition-all duration-200 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed",
+                  isSuggestingTopics
+                    ? "bg-brand/10 text-brand border-brand/40"
+                    : topicSuggestions.length > 0
+                    ? "bg-card text-foreground/70 border-border/70 hover:border-brand hover:text-brand hover:bg-brand/[0.04] hover:shadow-brand/10 hover:shadow-md"
+                    : "bg-card text-foreground/70 border-border/70 hover:border-brand hover:text-brand hover:bg-brand/[0.04] hover:shadow-brand/10 hover:shadow-md"
+                )}
+              >
+                {isSuggestingTopics ? (
+                  <>
+                    <svg className="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
+                    </svg>
+                    <span>{t.form.suggestingTopics}</span>
+                  </>
+                ) : (
+                  <>
+                    <Lightbulb className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    <span>{topicSuggestions.length > 0 ? t.form.suggestMore : t.form.suggestTopics}</span>
+                  </>
+                )}
+              </button>
+              {topicError && (
+                <p className="mt-1.5 text-xs text-destructive flex items-center gap-1.5">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                  {topicError}
+                </p>
+              )}
+            </div>
+
+            <AnimatePresence>
+              {topicSuggestions.length > 0 && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="mb-3 overflow-hidden"
+                >
+                  <div className="flex flex-col gap-1.5">
+                    {topicSuggestions.map((topic, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => {
+                          setInputText(topic.title + "\n\n" + topic.description);
+                          setTopicSuggestions([]);
+                          langCacheRef.current = {};
+                          onAnyChange?.();
+                        }}
+                        className="group/topic flex items-start gap-3 text-left px-3.5 py-3 rounded-xl border border-border/50 bg-card hover:border-brand/40 hover:bg-brand/[0.03] transition-all duration-150"
+                      >
+                        <span className="text-brand/50 group-hover/topic:text-brand text-xs font-bold mt-0.5 shrink-0 w-5 text-center">
+                          {idx + 1}
+                        </span>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-semibold text-foreground/85 group-hover/topic:text-foreground leading-snug">
+                            {topic.title}
+                          </p>
+                          <p className="text-xs text-muted-foreground/70 mt-0.5 leading-relaxed">
+                            {topic.description}
+                          </p>
+                        </div>
+                        <span className="text-[10px] font-medium text-brand/0 group-hover/topic:text-brand transition-colors shrink-0 mt-1">
+                          {t.form.useThisTopic} →
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             {/* Post type suggestion hint */}
             {postTypeSuggestion && (() => {

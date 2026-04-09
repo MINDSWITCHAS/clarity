@@ -1377,4 +1377,94 @@ router.post("/content/adjust", requireAuth, async (req: any, res: any) => {
   res.json({ content, type, language });
 });
 
+router.post("/content/suggest-topics", requireAuth, async (req, res): Promise<void> => {
+  const { projectId, channel, language, count: topicCount } = req.body as {
+    projectId: number;
+    channel?: string;
+    language?: string;
+    count?: number;
+  };
+
+  if (!projectId) {
+    res.status(400).json({ error: "projectId is required" });
+    return;
+  }
+
+  const [project] = await db
+    .select()
+    .from(projectsTable)
+    .where(eq(projectsTable.id, projectId));
+
+  if (!project || (project.userId && project.userId !== req.user.id)) {
+    res.status(404).json({ error: "Project not found" });
+    return;
+  }
+
+  const lang: "danish" | "english" = language === "english" ? "english" : "danish";
+  const n = Math.min(Math.max(topicCount ?? 5, 1), 10);
+
+  const channelHint = channel && CHANNEL_CONSTRAINTS[channel]
+    ? (lang === "danish" ? CHANNEL_CONSTRAINTS[channel].da : CHANNEL_CONSTRAINTS[channel].en)
+    : "";
+
+  const channelName: Record<string, string> = {
+    linkedin: "LinkedIn",
+    facebook: "Facebook",
+    x: "X (Twitter)",
+    newsletter: lang === "danish" ? "Nyhedsbrev" : "Newsletter",
+  };
+
+  const platformLabel = channel ? (channelName[channel] ?? channel) : "";
+
+  const systemPrompt = lang === "danish"
+    ? `Du er en strategisk indholdsrådgiver for brandet "${project.name}".
+
+Brandets identitet:
+- Hvad de laver: ${project.purpose}
+- Stemme og tone: ${project.toneOfVoice}
+- Hvem der læser det: ${project.audience}
+- Hvad der er på- og off-brand: ${project.brandGuidelines}
+${project.competitor1 ? `- Konkurrent 1: ${project.competitor1}` : ""}
+${project.competitor2 ? `- Konkurrent 2: ${project.competitor2}` : ""}
+${channelHint ? `\n${channelHint}` : ""}
+
+Din opgave: Foreslå ${n} skarpe, specifikke emner som "${project.name}" bør skrive om${platformLabel ? ` på ${platformLabel}` : ""}. Hvert emne skal være noget, der positionerer brandet, udfordrer normer i branchen, eller deler en holdning der skiller sig ud. Ingen generiske emner. Ingen "5 tips til...". Tænk som en redaktør med meninger.`
+    : `You are a strategic content advisor for the brand "${project.name}".
+
+Brand identity:
+- What they do: ${project.purpose}
+- Voice & tone: ${project.toneOfVoice}
+- Who reads this: ${project.audience}
+- What's on- and off-brand: ${project.brandGuidelines}
+${project.competitor1 ? `- Competitor 1: ${project.competitor1}` : ""}
+${project.competitor2 ? `- Competitor 2: ${project.competitor2}` : ""}
+${channelHint ? `\n${channelHint}` : ""}
+
+Your task: Suggest ${n} sharp, specific topics that "${project.name}" should write about${platformLabel ? ` on ${platformLabel}` : ""}. Each topic must position the brand, challenge industry norms, or share a standout opinion. No generic topics. No "5 tips for...". Think like an opinionated editor.`;
+
+  const userPrompt = lang === "danish"
+    ? `Giv mig præcis ${n} emneforslag. Returner dem som en JSON-array af objekter med "title" (kort overskrift, max 60 tegn) og "description" (1 sætning der forklarer vinklen, max 120 tegn). Kun JSON, ingen anden tekst.`
+    : `Give me exactly ${n} topic suggestions. Return them as a JSON array of objects with "title" (short headline, max 60 chars) and "description" (1 sentence explaining the angle, max 120 chars). Only JSON, no other text.`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5.2",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      max_completion_tokens: 2048,
+    });
+
+    const raw = response.choices[0]?.message?.content?.trim() ?? "[]";
+    const jsonMatch = raw.match(/\[[\s\S]*\]/);
+    const topics = jsonMatch ? JSON.parse(jsonMatch[0]) : [];
+
+    res.json({ topics });
+  } catch (err) {
+    console.error("Topic suggestion error:", err);
+    res.status(500).json({ error: "Failed to generate topic suggestions" });
+  }
+});
+
 export default router;
