@@ -1113,12 +1113,14 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     )}>
                       {t.form.lengthZoneStandard}
                     </span>
-                    <span className={cn(
-                      "text-xs font-semibold transition-colors duration-150",
-                      zone === "long" ? "text-brand" : "text-muted-foreground/35"
-                    )}>
-                      {t.form.lengthZoneLong}
-                    </span>
+                    {channel !== "x" && (
+                      <span className={cn(
+                        "text-xs font-semibold transition-colors duration-150",
+                        zone === "long" ? "text-brand" : "text-muted-foreground/35"
+                      )}>
+                        {t.form.lengthZoneLong}
+                      </span>
+                    )}
                   </div>
                 </div>
               );
