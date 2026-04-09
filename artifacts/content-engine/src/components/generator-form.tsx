@@ -404,8 +404,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     else if (err === "transcription-failed") setSpeechError(t.form.speechErrorFailed);
   }, [t.form.speechErrorPermission, t.form.speechErrorEmpty, t.form.speechErrorFailed]);
 
+  const speechLang = language === "danish" ? "da-DK" : "en-US";
   const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech } =
-    useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError });
+    useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError, lang: speechLang });
 
   const setInputText = useCallback((text: string) =>
     setState((s) => ({ ...s, inputText: text })), []);
@@ -920,6 +921,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     <>
                       <Mic className="w-5 h-5 group-hover:scale-110 transition-transform" />
                       <span>{t.form.recordVoice}</span>
+                      <span className="text-xs font-normal opacity-50">· {language === "danish" ? "Dansk" : "English"}</span>
                     </>
                   )}
                 </button>
