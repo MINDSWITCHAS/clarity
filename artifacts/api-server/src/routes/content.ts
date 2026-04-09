@@ -1443,8 +1443,16 @@ ${channelHint ? `\n${channelHint}` : ""}
 Your task: Suggest ${n} sharp, specific topics that "${project.name}" should write about${platformLabel ? ` on ${platformLabel}` : ""}. Each topic must position the brand, challenge industry norms, or share a standout opinion. No generic topics. No "5 tips for...". Think like an opinionated editor.`;
 
   const userPrompt = lang === "danish"
-    ? `Giv mig præcis ${n} emneforslag. Returner dem som en JSON-array af objekter med "title" (kort overskrift, max 60 tegn) og "description" (1 sætning der forklarer vinklen, max 120 tegn). Kun JSON, ingen anden tekst.`
-    : `Give me exactly ${n} topic suggestions. Return them as a JSON array of objects with "title" (short headline, max 60 chars) and "description" (1 sentence explaining the angle, max 120 chars). Only JSON, no other text.`;
+    ? `Giv mig præcis ${n} emneforslag. Returner dem som en JSON-array af objekter med:
+- "title": Kort, skarp overskrift (max 60 tegn)
+- "description": En uddybende briefing på 3-5 sætninger der forklarer vinklen, det centrale argument, hvem det taler til, og hvorfor det er relevant lige nu. Skriv det som et redaktionelt brief — noget man kan give direkte videre som udgangspunkt for indholdsproduktion.
+
+Kun JSON, ingen anden tekst.`
+    : `Give me exactly ${n} topic suggestions. Return them as a JSON array of objects with:
+- "title": Short, sharp headline (max 60 chars)
+- "description": An expanded briefing of 3-5 sentences explaining the angle, the core argument, who it speaks to, and why it's relevant right now. Write it as an editorial brief — something that can be handed off directly as a starting point for content production.
+
+Only JSON, no other text.`;
 
   try {
     const response = await openai.chat.completions.create({
@@ -1453,7 +1461,7 @@ Your task: Suggest ${n} sharp, specific topics that "${project.name}" should wri
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
       ],
-      max_completion_tokens: 2048,
+      max_completion_tokens: 4096,
     });
 
     const raw = response.choices[0]?.message?.content?.trim() ?? "[]";

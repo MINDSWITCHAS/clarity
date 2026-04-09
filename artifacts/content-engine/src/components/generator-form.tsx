@@ -1019,22 +1019,22 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                           langCacheRef.current = {};
                           onAnyChange?.();
                         }}
-                        className="group/topic flex items-start gap-3 text-left px-3.5 py-3 rounded-xl border border-border/50 bg-card hover:border-brand/40 hover:bg-brand/[0.03] transition-all duration-150"
+                        className="group/topic flex flex-col text-left px-4 py-3.5 rounded-xl border border-border/50 bg-card hover:border-brand/40 hover:bg-brand/[0.03] transition-all duration-150"
                       >
-                        <span className="text-brand/50 group-hover/topic:text-brand text-xs font-bold mt-0.5 shrink-0 w-5 text-center">
-                          {idx + 1}
-                        </span>
-                        <div className="flex-1 min-w-0">
-                          <p className="text-sm font-semibold text-foreground/85 group-hover/topic:text-foreground leading-snug">
+                        <div className="flex items-start gap-3">
+                          <span className="text-brand/50 group-hover/topic:text-brand text-xs font-bold mt-0.5 shrink-0 w-5 text-center">
+                            {idx + 1}
+                          </span>
+                          <p className="text-sm font-semibold text-foreground/85 group-hover/topic:text-foreground leading-snug flex-1">
                             {topic.title}
                           </p>
-                          <p className="text-xs text-muted-foreground/70 mt-0.5 leading-relaxed">
-                            {topic.description}
-                          </p>
+                          <span className="text-[10px] font-medium text-brand/0 group-hover/topic:text-brand transition-colors shrink-0 mt-0.5">
+                            {t.form.useThisTopic} →
+                          </span>
                         </div>
-                        <span className="text-[10px] font-medium text-brand/0 group-hover/topic:text-brand transition-colors shrink-0 mt-1">
-                          {t.form.useThisTopic} →
-                        </span>
+                        <p className="text-[12.5px] text-muted-foreground/75 mt-2 ml-8 leading-relaxed">
+                          {topic.description}
+                        </p>
                       </button>
                     ))}
                   </div>
