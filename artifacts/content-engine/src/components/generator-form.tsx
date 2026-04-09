@@ -337,6 +337,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const [isTranslating, setIsTranslating] = useState(false);
   const [dismissedSuggestion, setDismissedSuggestion] = useState(false);
   const [topicSuggestions, setTopicSuggestions] = useState<Array<{ title: string; description: string }>>([]);
+  const [editedTopics, setEditedTopics] = useState<Record<number, { title: string; description: string }>>({});
   const [isSuggestingTopics, setIsSuggestingTopics] = useState(false);
   const [topicError, setTopicError] = useState<string | null>(null);
   const [fileChoiceDialog, setFileChoiceDialog] = useState<{ draftText: string; extractedText: string; truncated: boolean } | null>(null);
@@ -396,6 +397,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       if (!res.ok) throw new Error("Server error");
       const data = await res.json() as { topics: Array<{ title: string; description: string }> };
       setTopicSuggestions(data.topics ?? []);
+      setEditedTopics({});
     } catch {
       setTopicError(t.form.suggestTopicsError);
     } finally {
@@ -1008,35 +1010,59 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                   exit={{ opacity: 0, height: 0 }}
                   className="mb-3 overflow-hidden"
                 >
-                  <div className="flex flex-col gap-1.5">
-                    {topicSuggestions.map((topic, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => {
-                          setInputText(topic.title + "\n\n" + topic.description);
-                          setTopicSuggestions([]);
-                          langCacheRef.current = {};
-                          onAnyChange?.();
-                        }}
-                        className="group/topic flex flex-col text-left px-4 py-3.5 rounded-xl border border-border/50 bg-card hover:border-brand/40 hover:bg-brand/[0.03] transition-all duration-150"
-                      >
-                        <div className="flex items-start gap-3">
-                          <span className="text-brand/50 group-hover/topic:text-brand text-xs font-bold mt-0.5 shrink-0 w-5 text-center">
-                            {idx + 1}
-                          </span>
-                          <p className="text-sm font-semibold text-foreground/85 group-hover/topic:text-foreground leading-snug flex-1">
-                            {topic.title}
-                          </p>
-                          <span className="text-[10px] font-medium text-brand/0 group-hover/topic:text-brand transition-colors shrink-0 mt-0.5">
-                            {t.form.useThisTopic} →
-                          </span>
+                  <div className="flex flex-col gap-2">
+                    {topicSuggestions.map((topic, idx) => {
+                      const edited = editedTopics[idx];
+                      const currentTitle = edited?.title ?? topic.title;
+                      const currentDesc = edited?.description ?? topic.description;
+                      return (
+                        <div
+                          key={idx}
+                          className="group/topic flex flex-col text-left px-4 py-3.5 rounded-xl border border-border/50 bg-card hover:border-brand/30 transition-all duration-150"
+                        >
+                          <div className="flex items-start gap-3">
+                            <span className="text-brand/50 text-xs font-bold mt-2 shrink-0 w-5 text-center">
+                              {idx + 1}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <input
+                                type="text"
+                                value={currentTitle}
+                                onChange={(e) => setEditedTopics(prev => ({
+                                  ...prev,
+                                  [idx]: { title: e.target.value, description: currentDesc }
+                                }))}
+                                className="w-full text-sm font-semibold text-foreground/85 bg-transparent border-0 border-b border-transparent hover:border-border/50 focus:border-brand/40 focus:outline-none py-0.5 transition-colors placeholder:text-muted-foreground/40"
+                              />
+                              <textarea
+                                value={currentDesc}
+                                onChange={(e) => setEditedTopics(prev => ({
+                                  ...prev,
+                                  [idx]: { title: currentTitle, description: e.target.value }
+                                }))}
+                                rows={3}
+                                className="w-full text-[12.5px] text-muted-foreground/75 bg-transparent border-0 border-b border-transparent hover:border-border/50 focus:border-brand/40 focus:outline-none mt-1.5 leading-relaxed resize-none transition-colors placeholder:text-muted-foreground/40"
+                              />
+                            </div>
+                          </div>
+                          <div className="flex justify-end mt-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setInputText(currentTitle + "\n\n" + currentDesc);
+                                setTopicSuggestions([]);
+                                setEditedTopics({});
+                                langCacheRef.current = {};
+                                onAnyChange?.();
+                              }}
+                              className="text-xs font-semibold text-brand/70 hover:text-brand bg-brand/[0.06] hover:bg-brand/[0.12] px-3 py-1.5 rounded-lg transition-colors"
+                            >
+                              {t.form.useThisTopic} →
+                            </button>
+                          </div>
                         </div>
-                        <p className="text-[12.5px] text-muted-foreground/75 mt-2 ml-8 leading-relaxed">
-                          {topic.description}
-                        </p>
-                      </button>
-                    ))}
+                      );
+                    })}
                   </div>
                 </motion.div>
               )}
