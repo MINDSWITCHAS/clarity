@@ -144,18 +144,29 @@ const DEFAULT_STATE: FormState = {
   channel: "linkedin",
 };
 
-const LENGTH_MIN = 300;
-const LENGTH_MAX = 2000;
-const LENGTH_SHORT_MAX = 700;
-const LENGTH_STANDARD_MAX = 1200;
+type Channel = "linkedin" | "facebook" | "x" | "newsletter";
 
-function getLengthZone(n: number): "short" | "standard" | "long" {
-  if (n <= LENGTH_SHORT_MAX) return "short";
-  if (n <= LENGTH_STANDARD_MAX) return "standard";
-  return "long";
+interface ChannelLengthConfig {
+  min: number;
+  max: number;
+  default: number;
+  shortMax: number;
+  standardMax: number;
 }
 
-type Channel = "linkedin" | "facebook" | "x" | "newsletter";
+const CHANNEL_LENGTH_CONFIG: Record<Channel, ChannelLengthConfig> = {
+  linkedin:    { min: 200, max: 3000, default: 850,  shortMax: 600,  standardMax: 1500 },
+  facebook:    { min: 100, max: 500,  default: 300,  shortMax: 200,  standardMax: 400  },
+  x:           { min: 100, max: 280,  default: 200,  shortMax: 160,  standardMax: 240  },
+  newsletter:  { min: 500, max: 3000, default: 1200, shortMax: 800,  standardMax: 1800 },
+};
+
+function getLengthZone(n: number, channel: Channel): "short" | "standard" | "long" {
+  const cfg = CHANNEL_LENGTH_CONFIG[channel];
+  if (n <= cfg.shortMax) return "short";
+  if (n <= cfg.standardMax) return "standard";
+  return "long";
+}
 
 const CHANNELS: { id: Channel; label: string; labelDa: string; icon: React.ElementType }[] = [
   { id: "linkedin", label: "LinkedIn", labelDa: "LinkedIn", icon: Linkedin },
@@ -187,12 +198,19 @@ interface GeneratorFormProps {
   onUpgrade?: () => void;
 }
 
+function clampLengthToChannel(length: number | undefined, ch: Channel | undefined): number {
+  const cfg = CHANNEL_LENGTH_CONFIG[ch ?? "linkedin"];
+  if (length === undefined) return cfg.default;
+  return Math.max(cfg.min, Math.min(cfg.max, length));
+}
+
 function loadFormState(projectId: number, demoInputText?: string): FormState {
   try {
     const saved = localStorage.getItem(`ce-form-${projectId}`);
     if (saved) {
       const parsed = JSON.parse(saved) as Partial<FormState> & { skipDemoFill?: boolean };
       if (parsed.language === "both") parsed.language = "danish";
+      parsed.length = clampLengthToChannel(parsed.length, parsed.channel as Channel | undefined);
       const skipDemo = parsed.skipDemoFill === true;
       if (!parsed.inputText && demoInputText && !skipDemo) {
         return { ...DEFAULT_STATE, ...parsed, inputText: demoInputText };
@@ -644,7 +662,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   const handleSubmit = () => {
     if (!isReady) return;
-    const zone = getLengthZone(length);
+    const zone = getLengthZone(length, channel);
     const lengthDirective = zone === "short"
       ? `[Preferred length: Short — concise and tight, approximately ${length} characters]\n\n`
       : zone === "long"
@@ -762,7 +780,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     key={ch.id}
                     type="button"
                     onClick={() => {
-                      setState(prev => ({ ...prev, channel: ch.id }));
+                      setState(prev => ({ ...prev, channel: ch.id, length: CHANNEL_LENGTH_CONFIG[ch.id].default }));
                       if (onAnyChange) onAnyChange();
                     }}
                     disabled={isGenerating}
@@ -1039,9 +1057,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               <InfoModal title={t.infoModals.fields.laengde.title} body={t.infoModals.fields.laengde.body} />
             </div>
             {(() => {
-              const pct = (length - LENGTH_MIN) / (LENGTH_MAX - LENGTH_MIN);
-              const zone = getLengthZone(length);
-              const fillPct = pct * 100;
+              const cfg = CHANNEL_LENGTH_CONFIG[channel];
+              const pct = (length - cfg.min) / (cfg.max - cfg.min);
+              const zone = getLengthZone(length, channel);
+              const fillPct = Math.max(0, Math.min(100, pct * 100));
               return (
                 <div className="mx-auto max-w-[560px]">
                   {/* Character count — centered, prominent */}
@@ -1066,9 +1085,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     {/* Range input */}
                     <input
                       type="range"
-                      min={LENGTH_MIN}
-                      max={LENGTH_MAX}
-                      step={25}
+                      min={cfg.min}
+                      max={cfg.max}
+                      step={channel === "x" ? 10 : 25}
                       value={length}
                       onChange={(e) => setLength(Number(e.target.value))}
                       className="absolute inset-0 w-full h-full appearance-none cursor-pointer bg-transparent outline-none
