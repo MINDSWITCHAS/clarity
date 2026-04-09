@@ -157,7 +157,7 @@ interface ChannelLengthConfig {
 const CHANNEL_LENGTH_CONFIG: Record<Channel, ChannelLengthConfig> = {
   linkedin:    { min: 200, max: 3000, default: 850,  shortMax: 600,  standardMax: 1500 },
   facebook:    { min: 100, max: 500,  default: 300,  shortMax: 200,  standardMax: 400  },
-  x:           { min: 100, max: 280,  default: 200,  shortMax: 160,  standardMax: 240  },
+  x:           { min: 100, max: 280,  default: 200,  shortMax: 160,  standardMax: 280  },
   newsletter:  { min: 500, max: 3000, default: 1200, shortMax: 800,  standardMax: 1800 },
 };
 
