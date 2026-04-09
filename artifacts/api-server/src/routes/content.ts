@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, count } from "drizzle-orm";
+import { eq, and, count, desc } from "drizzle-orm";
 import { db, projectsTable, projectFilesTable, generationsTable, usersTable, appSettingsTable } from "@workspace/db";
 import { GenerateContentBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
@@ -1400,6 +1400,20 @@ router.post("/content/suggest-topics", requireAuth, async (req, res): Promise<vo
     return;
   }
 
+  const recentGens = await db
+    .select({ inputText: generationsTable.inputText })
+    .from(generationsTable)
+    .where(and(
+      eq(generationsTable.projectId, projectId),
+      eq(generationsTable.userId, req.user.id)
+    ))
+    .orderBy(desc(generationsTable.createdAt))
+    .limit(20);
+
+  const recentTopics = recentGens
+    .map(g => g.inputText.slice(0, 150).trim())
+    .filter(Boolean);
+
   const lang: "danish" | "english" = language === "english" ? "english" : "danish";
   const n = Math.min(Math.max(topicCount ?? 5, 1), 10);
 
@@ -1428,7 +1442,10 @@ ${project.competitor1 ? `- Konkurrent 1: ${project.competitor1}` : ""}
 ${project.competitor2 ? `- Konkurrent 2: ${project.competitor2}` : ""}
 ${channelHint ? `\n${channelHint}` : ""}
 
-Din opgave: Foreslå ${n} skarpe, specifikke emner som "${project.name}" bør skrive om${platformLabel ? ` på ${platformLabel}` : ""}. Hvert emne skal være noget, der positionerer brandet, udfordrer normer i branchen, eller deler en holdning der skiller sig ud. Ingen generiske emner. Ingen "5 tips til...". Tænk som en redaktør med meninger.`
+Din opgave: Foreslå ${n} skarpe, specifikke emner som "${project.name}" bør skrive om${platformLabel ? ` på ${platformLabel}` : ""}. Hvert emne skal være noget, der positionerer brandet, udfordrer normer i branchen, eller deler en holdning der skiller sig ud. Ingen generiske emner. Ingen "5 tips til...". Tænk som en redaktør med meninger.${recentTopics.length > 0 ? `
+
+VIGTIGT — Disse emner er allerede dækket for nylig. UNDGÅ overlap og gentagelse. Find NYE vinkler og friske emner:
+${recentTopics.map((t, i) => `${i + 1}. ${t}`).join("\n")}` : ""}`
     : `You are a strategic content advisor for the brand "${project.name}".
 
 Brand identity:
@@ -1440,7 +1457,10 @@ ${project.competitor1 ? `- Competitor 1: ${project.competitor1}` : ""}
 ${project.competitor2 ? `- Competitor 2: ${project.competitor2}` : ""}
 ${channelHint ? `\n${channelHint}` : ""}
 
-Your task: Suggest ${n} sharp, specific topics that "${project.name}" should write about${platformLabel ? ` on ${platformLabel}` : ""}. Each topic must position the brand, challenge industry norms, or share a standout opinion. No generic topics. No "5 tips for...". Think like an opinionated editor.`;
+Your task: Suggest ${n} sharp, specific topics that "${project.name}" should write about${platformLabel ? ` on ${platformLabel}` : ""}. Each topic must position the brand, challenge industry norms, or share a standout opinion. No generic topics. No "5 tips for...". Think like an opinionated editor.${recentTopics.length > 0 ? `
+
+IMPORTANT — These topics have already been covered recently. AVOID overlap and repetition. Find NEW angles and fresh topics:
+${recentTopics.map((t, i) => `${i + 1}. ${t}`).join("\n")}` : ""}`;
 
   const userPrompt = lang === "danish"
     ? `Giv mig præcis ${n} emneforslag. Returner dem som en JSON-array af objekter med:
