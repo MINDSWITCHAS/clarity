@@ -1,0 +1,74 @@
+You need to debug and fix the speech-to-text functionality in this app.
+
+Problem:
+- Voice input works in English
+- Voice input does NOT work in Danish
+- The microphone starts, but Danish speech is not transcribed correctly (or at all)
+
+Goal:
+- Danish speech recognition must work reliably using da-DK
+- English must continue to work (en-US)
+- The correct language must always match the UI language or user selection
+
+Tasks:
+
+1. Locate the current implementation for:
+   - microphone recording
+   - speech recognition / speech-to-text
+   - the input field ("Din tekst / idé")
+   - language / locale handling
+
+2. Identify the root cause of why Danish is failing:
+   Check for:
+   - hardcoded "en-US"
+   - missing or incorrect `lang` setting
+   - incorrect browser fallback behavior
+   - missing handling of "da-DK"
+   - incorrect API language parameter (if using external STT service)
+
+3. Fix language handling explicitly:
+   - Danish → "da-DK"
+   - English → "en-US"
+   - If UI language is Danish → default to "da-DK"
+   - Do NOT silently fall back to English
+   - If user switches language → speech recognition must update accordingly
+
+4. If using Web Speech API:
+   - Set `recognition.lang = selectedLanguage`
+   - Ensure recognition starts correctly
+   - Handle both interim and final results properly
+   - Log which language is used when recognition starts
+
+5. If using external speech-to-text API:
+   - Pass correct language parameter (da-DK or en-US)
+   - Ensure request is configured correctly
+   - Log request config (without exposing secrets)
+
+6. Add debug logging:
+   - selected UI language
+   - selected speech recognition language
+   - microphone start/stop events
+   - transcript results (interim + final)
+   - any errors from browser or API
+
+7. Improve UX slightly:
+   - Show active language near the microphone button (e.g. "Dansk")
+   - Show a clear error if speech recognition fails to start in Danish
+
+8. Verify:
+   - Speaking Danish → Danish text appears in input
+   - Speaking English → English text appears
+   - Switching language works without breaking
+   - No regression in existing English functionality
+
+Output:
+- Fix the code directly
+- Explain root cause briefly
+- List which files were changed
+- Provide a short test guide
+
+Important:
+- Do NOT mock functionality
+- Do NOT only change UI text
+- Fix the actual speech recognition behavior
+- Keep changes minimal and clean
