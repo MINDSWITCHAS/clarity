@@ -1,0 +1,88 @@
+We have now completed the architecture audit.
+
+Conclusion from the audit:
+The current system already has a strong core structure for LinkedIn post evaluation through the existing `generations` table and related evaluation UI.
+
+The system already stores:
+- language
+- channel
+- postType
+- performanceSignal
+- createdAt
+- outputs
+- user/project relations
+
+It already supports:
+- grouping by language
+- grouping by channel
+- grouping by postType
+- qualitative evaluation through performanceSignal
+- basic insight generation in the history/evaluation UI
+
+So this is NOT a request to build a new analytics system.
+
+This is a request to define the smallest possible extension needed to make LinkedIn post evaluation meaningfully more useful inside the existing Clarity structure.
+
+Use case:
+We want to evaluate LinkedIn posts over time inside Clarity, using the existing `generations` table as the core record.
+
+The goal is to better understand:
+- which hooks perform best
+- which post types perform best
+- differences between Danish and English posts
+- which posts were actually published
+- which patterns correlate with stronger performance
+
+We do NOT want to create a separate analytics platform.
+We do NOT want to overengineer.
+We want the minimum schema and UI changes needed to support this use case reliably.
+
+Please do the following:
+
+1. Propose the minimal schema extension needed
+Focus only on the smallest useful additions to the existing `generations` table.
+
+At minimum, consider:
+- `selectedHook`
+- `publishedAt`
+- optional `topic`
+
+Explain:
+- exact field name
+- field type
+- whether nullable
+- why it is needed
+- whether it should be user-entered, AI-inferred, or system-generated
+
+2. Propose the minimal UI changes needed
+Recommend the smallest changes to the existing history/evaluation UI so a user can:
+- mark a generation as published
+- store the selected hook
+- optionally assign a topic
+
+Do not redesign the product.
+Only extend the current workflow minimally.
+
+3. Explain what new analysis becomes possible after this extension
+Be specific:
+- what questions can now be answered reliably
+- what still cannot be answered without LinkedIn performance metrics
+- what remains qualitative vs quantitative
+
+4. Recommend whether `topic` should be added now or later
+Be practical.
+If it adds too much complexity, say so.
+
+5. Output format
+Respond in 4 sections:
+A. Recommended schema changes
+B. Recommended UI changes
+C. What this unlocks
+D. What should wait until later
+
+Important:
+- Stay inside the current Clarity architecture
+- Reuse the existing `generations` table
+- Avoid new tables unless absolutely necessary
+- Avoid generic product thinking
+- Be concrete and implementation-oriented
