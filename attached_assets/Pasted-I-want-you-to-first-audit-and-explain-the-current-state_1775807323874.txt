@@ -1,0 +1,70 @@
+I want you to first audit and explain the current state before building anything.
+
+Context:
+We have a Clarity/Replit-based system that already stores data related to content generation and posts. I am specifically trying to understand whether the existing system can already support evaluation of LinkedIn posts and interactions, or whether we need to extend the data model.
+
+Your task is NOT to build the feature yet.
+
+Your task is to inspect the current app, database, schema, tables, fields, relationships, stored content metadata, and any available analytics/performance-related data, and then explain clearly what already exists and what is missing.
+
+Use case:
+I want to evaluate LinkedIn posts over time, especially to understand:
+- which hooks perform best
+- which formats perform best
+- which topics perform best
+- differences between Danish and English posts
+- what patterns lead to stronger engagement
+
+I need to know whether Clarity already contains enough structured data to support this, or whether we need to add new fields, tables, relations, or workflows.
+
+Please do the following:
+
+1. Inspect the current system and explain:
+- what post-related entities already exist
+- what fields are already stored for each post
+- whether hook type, format, language, topic, angle, CTA, and generated variants are already stored
+- whether post history / version history exists
+- whether export history exists
+- whether there is already performance or analytics data connected to posts
+- whether there are existing IDs or relations that could support evaluation
+
+2. Describe the current data model in a structured way:
+- tables / collections
+- important fields
+- relationships
+- derived fields
+- missing normalization issues
+- duplicated or inconsistent structures if any
+
+3. Explain what the system can already do today for this use case:
+- what I can already analyze with the current setup
+- what I cannot analyze yet
+- what would be unreliable or manual
+
+4. Identify the missing pieces:
+- missing fields
+- missing tables
+- missing relations
+- missing workflows
+- missing import/export paths
+- missing UI for reviewing performance across posts
+
+5. Recommend the smallest possible next step:
+- if the current system is already enough, say so
+- if not, propose the lightest possible extension
+- do not overengineer
+- do not build a full analytics platform unless clearly necessary
+
+6. Output format:
+Please respond in 4 sections:
+A. What already exists
+B. What is missing
+C. What is already possible
+D. Recommended minimal next step
+
+Important:
+- Do not assume capabilities that are not actually present
+- Base your explanation on the real current codebase and database structure
+- If something is unclear, explicitly mark it as uncertain
+- Keep the recommendation practical and minimal
+- Focus specifically on the LinkedIn post evaluation use case, not generic content analytics
