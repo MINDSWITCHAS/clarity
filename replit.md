@@ -52,7 +52,7 @@ A brand content generation tool. Lives at `/` (root preview path).
 - File upload support (PDF, image, text) for brand context
 - Templates for quick output selection
 - EN/DA UI language toggle (persisted in localStorage)
-- Content history: auto-saved generations, reuse input, delete entries
+- Content history: auto-saved generations, reuse input, delete entries, hook selection persistence, "mark as published" tracking
 - Multi-user: email/password auth, per-user data isolation (projects + history)
 
 **Mobile responsiveness (`md:` breakpoint = 768px):**
@@ -168,7 +168,8 @@ Express 5 API server. Routes in `src/routes/`. All data routes are auth-protecte
 - `/api/projects` — CRUD for brand projects (user-scoped)
 - `/api/projects/:id/files` — file upload/delete (user-scoped via project)
 - `/api/content/generate` — Generate content using OpenAI (user-scoped)
-- `/api/generations` — Save/list/delete content history (user-scoped)
+- `/api/generations` — Save/list/delete/update content history (user-scoped)
+- `PATCH /api/generations/:id` — Update evaluation fields: postType, performanceSignal, selectedHook, selectedHookType, publishedAt
 
 ### `artifacts/content-engine` (`@workspace/content-engine`)
 
@@ -180,6 +181,7 @@ Database layer using Drizzle ORM with PostgreSQL.
 
 - Tables: `users`, `projects`, `project_files`, `generations`, `app_settings`, `promo_codes`, `password_reset_tokens`, `feature_priorities`
 - `projects.user_id` and `generations.user_id` are nullable (legacy rows) but always set for new data
+- `generations` evaluation columns: `selected_hook` (text), `selected_hook_type` (text), `published_at` (timestamptz) — all nullable
 - Push: `pnpm --filter @workspace/db run push`
 
 ### `lib/api-spec` (`@workspace/api-spec`)

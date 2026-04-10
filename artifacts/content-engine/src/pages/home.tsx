@@ -97,6 +97,7 @@ export default function Home() {
   const [lastPreferredPostType, setLastPreferredPostType] = useState<string | undefined>(undefined);
   const [lastChannel, setLastChannel] = useState<string | undefined>(undefined);
   const [adjustingKey, setAdjustingKey] = useState<string | null>(null);
+  const [lastGenerationId, setLastGenerationId] = useState<number | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [historyDetailOpen, setHistoryDetailOpen] = useState(false);
@@ -116,7 +117,7 @@ export default function Home() {
   const activeRole = getStoredProject() ?? undefined;
 
   // Compute post type performance scores from history for hook ordering (scoped to active role)
-  const { data: generationsHistory } = useListGenerations(activeRole);
+  const { data: generationsHistory } = useListGenerations(activeRole ? { roleSlug: activeRole } : undefined);
   const postTypeScores = useMemo(() => {
     if (!generationsHistory) return {};
     const acc: Record<string, { sum: number; count: number }> = {};
@@ -284,6 +285,7 @@ export default function Home() {
     setLastOutputs(data.outputs);
     setLastPreferredPostType(data.preferredPostType);
     setLastChannel(data.channel);
+    setLastGenerationId(null);
 
     // Prepend any filled Brainpooling context to the input text
     const bpData = readBrainpooling(activeProjectId);
@@ -324,8 +326,9 @@ export default function Home() {
           },
         },
         {
-          onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: getListGenerationsQueryKey(getStoredProject() ?? undefined) });
+          onSuccess: (created) => {
+            if (created?.id) setLastGenerationId(created.id);
+            queryClient.invalidateQueries({ queryKey: getListGenerationsQueryKey(getStoredProject() ? { roleSlug: getStoredProject()! } : undefined) });
           },
         },
       );
@@ -345,6 +348,23 @@ export default function Home() {
           variant: "destructive",
         });
       }
+    }
+  };
+
+  const handleHookSelect = async (hookText: string, hookType: string) => {
+    if (!lastGenerationId) return;
+    try {
+      await fetch(`${import.meta.env.BASE_URL}api/generations/${lastGenerationId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          selectedHook: hookText || null,
+          selectedHookType: hookType || null,
+        }),
+      });
+    } catch {
+      // silent
     }
   };
 
@@ -786,6 +806,7 @@ export default function Home() {
                                       isAdjusting={adjustingKey === `${item.language}-${item.type}-${item.index}`}
                                       postTypeScores={postTypeScores}
                                       onUpgrade={() => setSidebarBillingOpen(true)}
+                                      onHookSelect={lastGenerationId ? handleHookSelect : undefined}
                                     />
                                   </div>
                                 ))}

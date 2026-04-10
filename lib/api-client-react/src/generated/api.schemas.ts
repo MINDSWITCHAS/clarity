@@ -29,7 +29,7 @@ export interface Project {
   competitor2?: string | null;
   inspiration1?: string | null;
   inspiration2?: string | null;
-  postingCadence?: string;
+  postingCadence: string;
   brandSourceMode?: string | null;
   brandSourceLinkedinUrl?: string | null;
   brandSourceCvFilename?: string | null;
@@ -66,13 +66,13 @@ export interface UpdateProjectBody {
   brandGuidelines?: string;
   ctaStyle?: string;
   markets?: string;
-  sourceWebsite?: string;
-  sourceLinkedin?: string;
-  sourceExtra?: string;
-  competitor1?: string;
-  competitor2?: string;
-  inspiration1?: string;
-  inspiration2?: string;
+  sourceWebsite?: string | null;
+  sourceLinkedin?: string | null;
+  sourceExtra?: string | null;
+  competitor1?: string | null;
+  competitor2?: string | null;
+  inspiration1?: string | null;
+  inspiration2?: string | null;
   postingCadence?: string;
   brandSourceMode?: string | null;
   brandSourceLinkedinUrl?: string | null;
@@ -140,10 +140,24 @@ export interface GenerateContentBody {
   language: GenerateContentBodyLanguage;
   ctaPreset?: GenerateContentBodyCtaPreset;
   outputs: ContentOutputRequest[];
+  channel?: string;
+  preferredPostType?: string;
 }
 
 export interface GenerateContentResponse {
   items: GeneratedContentItem[];
+}
+
+export interface OkResponse {
+  ok: boolean;
+}
+
+export interface UpdateGenerationBody {
+  postType?: string;
+  performanceSignal?: string;
+  selectedHook?: string;
+  selectedHookType?: string;
+  publishedAt?: string | null;
 }
 
 export interface Generation {
@@ -153,9 +167,13 @@ export interface Generation {
   inputText: string;
   language: string;
   outputs: GeneratedContentItem[];
+  channel?: string | null;
   postType?: string | null;
   performanceSignal?: string | null;
-  channel?: string | null;
+  roleSlug?: string | null;
+  selectedHook?: string | null;
+  selectedHookType?: string | null;
+  publishedAt?: string | null;
   createdAt: string;
 }
 
@@ -168,3 +186,7 @@ export interface CreateGenerationBody {
   roleSlug?: string;
   channel?: string;
 }
+
+export type ListGenerationsParams = {
+  roleSlug?: string;
+};

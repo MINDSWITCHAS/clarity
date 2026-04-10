@@ -14,6 +14,13 @@ export interface CreateProjectBody {
   brandGuidelines: string;
   ctaStyle: string;
   markets?: string;
+  sourceWebsite?: string;
+  sourceLinkedin?: string;
+  sourceExtra?: string;
+  competitor1?: string;
+  competitor2?: string;
+  inspiration1?: string;
+  inspiration2?: string;
   postingCadence?: string;
   brandSourceMode?: string;
   brandSourceLinkedinUrl?: string;

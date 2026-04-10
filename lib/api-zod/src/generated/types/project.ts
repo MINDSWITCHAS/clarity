@@ -15,6 +15,13 @@ export interface Project {
   brandGuidelines: string;
   ctaStyle: string;
   markets: string;
+  sourceWebsite?: string | null;
+  sourceLinkedin?: string | null;
+  sourceExtra?: string | null;
+  competitor1?: string | null;
+  competitor2?: string | null;
+  inspiration1?: string | null;
+  inspiration2?: string | null;
   postingCadence: string;
   brandSourceMode?: string | null;
   brandSourceLinkedinUrl?: string | null;

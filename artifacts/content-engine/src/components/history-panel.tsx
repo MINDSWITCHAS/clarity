@@ -35,6 +35,8 @@ import {
   ArrowLeft,
   BarChart2,
   Eye,
+  Send,
+  CheckCircle,
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -521,6 +523,8 @@ interface GroupedResultsProps {
   language: string;
   onUpgrade?: () => void;
   constrainHeight?: boolean;
+  persistedHook?: string | null;
+  onHookSelect?: (hookText: string, hookType: string) => void;
 }
 
 function GroupedResults({
@@ -528,6 +532,8 @@ function GroupedResults({
   language,
   onUpgrade,
   constrainHeight,
+  persistedHook,
+  onHookSelect,
 }: GroupedResultsProps) {
   const { t } = useI18n();
   const isBoth = language === "both";
@@ -584,6 +590,8 @@ function GroupedResults({
                           showLanguage={false}
                           onUpgrade={onUpgrade}
                           constrainHeight={constrainHeight}
+                          persistedHook={persistedHook}
+                          onHookSelect={onHookSelect}
                         />
                       ))}
                     </div>
@@ -676,6 +684,12 @@ function HistoryCard({
           )}
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
+          {gen.publishedAt && (
+            <span className="flex items-center gap-1 text-[10px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-500/30">
+              <CheckCircle className="w-2.5 h-2.5" />
+              Published
+            </span>
+          )}
           <span className="text-[11px] text-muted-foreground/50 font-medium">
             {formatRelativeTime(gen.createdAt, rt, locale)}
           </span>
@@ -776,7 +790,7 @@ export function HistoryPanel({
     data: generations,
     isLoading,
     refetch,
-  } = useListGenerations(activeRole);
+  } = useListGenerations(activeRole ? { roleSlug: activeRole } : undefined);
   const deleteGeneration = useDeleteGeneration();
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [localPostTypes, setLocalPostTypes] = useState<Record<number, string>>(
@@ -831,6 +845,37 @@ export function HistoryPanel({
       if (res.ok) refetch();
     } catch {
       // silent — optimistic update already applied
+    }
+  };
+
+  const handleHookSelect = async (genId: number, hookText: string, hookType: string) => {
+    try {
+      await fetch(`/api/generations/${genId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          selectedHook: hookText || null,
+          selectedHookType: hookType || null,
+        }),
+      });
+      refetch();
+    } catch {
+      // silent
+    }
+  };
+
+  const handleMarkPublished = async (genId: number) => {
+    try {
+      await fetch(`/api/generations/${genId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ publishedAt: new Date().toISOString() }),
+      });
+      refetch();
+    } catch {
+      // silent
     }
   };
 
@@ -942,6 +987,30 @@ export function HistoryPanel({
             t={t}
           />
 
+          {/* Publish action */}
+          <div className="shrink-0 px-6 py-3 border-b border-border/30 bg-muted/[0.04] flex items-center justify-between">
+            {selected.publishedAt ? (
+              <div className="flex items-center gap-2">
+                <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
+                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  Published
+                </span>
+                <span className="text-[10px] text-muted-foreground/60">
+                  {new Date(selected.publishedAt).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" })}
+                </span>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => handleMarkPublished(selected.id)}
+                className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/60 px-3 py-1.5 rounded-lg border border-border/40 transition-all"
+              >
+                <Send className="w-3 h-3" />
+                Mark as published
+              </button>
+            )}
+          </div>
+
           {/* Source text */}
           <div className="px-6 py-4 border-b border-border/30 bg-muted/10">
             <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/50 mb-1.5">
@@ -958,6 +1027,8 @@ export function HistoryPanel({
               items={selected.outputs as GeneratedContentItem[]}
               language={selected.language}
               onUpgrade={onUpgrade}
+              persistedHook={selected.selectedHook}
+              onHookSelect={(hookText, hookType) => handleHookSelect(selected.id, hookText, hookType)}
             />
           </div>
         </div>

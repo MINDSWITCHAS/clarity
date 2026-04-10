@@ -13,8 +13,8 @@ export interface GenerateContentBody {
   projectId: number;
   inputText: string;
   language: GenerateContentBodyLanguage;
-  channel?: "linkedin" | "facebook" | "x" | "newsletter";
   ctaPreset?: GenerateContentBodyCtaPreset;
-  preferredPostType?: string;
   outputs: ContentOutputRequest[];
+  channel?: string;
+  preferredPostType?: string;
 }

@@ -19,6 +19,8 @@ import {
   Activity,
   Hash,
   Star,
+  Send,
+  Zap,
 } from "lucide-react";
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
@@ -73,13 +75,18 @@ function DevelopmentPanel({
   const rated = gens.filter((g) => g.performanceSignal).length;
   const unrated = total - rated;
 
+  const published = gens.filter((g) => g.publishedAt).length;
+
   const progressPct = Math.min(100, Math.round((total / READINESS_THRESHOLD) * 100));
   const ratedPct = total > 0 ? Math.round((rated / total) * 100) : 0;
+  const publishedPct = total > 0 ? Math.round((published / total) * 100) : 0;
 
   const progressBarColor =
     progressPct >= 100 ? "bg-emerald-500" : progressPct >= 40 ? "bg-amber-400" : "bg-rose-400";
   const ratedBarColor =
     ratedPct >= 80 ? "bg-emerald-500" : ratedPct >= 40 ? "bg-amber-400" : "bg-rose-400";
+  const publishedBarColor =
+    publishedPct >= 60 ? "bg-teal-500" : publishedPct >= 20 ? "bg-amber-400" : "bg-rose-400";
 
   const suggestion = useMemo(() => {
     if (total === 0)
@@ -159,6 +166,20 @@ function DevelopmentPanel({
                 <div
                   className={cn("h-full rounded-full transition-all duration-700", ratedBarColor)}
                   style={{ width: total > 0 ? `${ratedPct}%` : "0%" }}
+                />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <p className="text-[10px] text-muted-foreground/70 uppercase tracking-wider font-semibold">
+                  Published
+                </p>
+                <p className="text-xs font-bold text-foreground/70">{published}/{total}</p>
+              </div>
+              <div className="h-2 w-full rounded-full bg-border/30 overflow-hidden">
+                <div
+                  className={cn("h-full rounded-full transition-all duration-700", publishedBarColor)}
+                  style={{ width: total > 0 ? `${publishedPct}%` : "0%" }}
                 />
               </div>
             </div>
@@ -245,6 +266,9 @@ function InsightsPanel({ generationsHistory }: { generationsHistory: Generation[
     [gens]
   );
 
+  const published = gens.filter((g) => g.publishedAt).length;
+  const withHook = gens.filter((g) => g.selectedHook).length;
+
   const statCards = [
     { label: ins.total, value: total, icon: Hash, bg: "bg-blue-50 dark:bg-blue-500/10", iconColor: "text-blue-500" },
     { label: ins.evaluated, value: rated, icon: Activity, bg: "bg-violet-50 dark:bg-violet-500/10", iconColor: "text-violet-500" },
@@ -256,6 +280,8 @@ function InsightsPanel({ generationsHistory }: { generationsHistory: Generation[
       iconColor: "text-emerald-500",
       highlight: top > 0,
     },
+    { label: "Published", value: published, icon: Send, bg: "bg-teal-50 dark:bg-teal-500/10", iconColor: "text-teal-500" },
+    { label: "Hook set", value: withHook, icon: Zap, bg: "bg-amber-50 dark:bg-amber-500/10", iconColor: "text-amber-500" },
   ];
 
   return (

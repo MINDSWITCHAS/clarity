@@ -58,16 +58,22 @@ router.patch("/generations/:id", requireAuth, async (req, res) => {
   try {
     const id = parseInt(req.params.id, 10);
     if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid id" });
-    const { postType, performanceSignal } = req.body as {
+    const { postType, performanceSignal, selectedHook, selectedHookType, publishedAt } = req.body as {
       postType?: string;
       performanceSignal?: string;
+      selectedHook?: string;
+      selectedHookType?: string;
+      publishedAt?: string;
     };
-    if (!postType && !performanceSignal) {
-      return res.status(400).json({ error: "postType or performanceSignal required" });
-    }
-    const updates: Partial<{ postType: string; performanceSignal: string }> = {};
+    const updates: Record<string, unknown> = {};
     if (postType) updates.postType = postType;
     if (performanceSignal) updates.performanceSignal = performanceSignal;
+    if (selectedHook !== undefined) updates.selectedHook = selectedHook;
+    if (selectedHookType !== undefined) updates.selectedHookType = selectedHookType;
+    if (publishedAt !== undefined) updates.publishedAt = publishedAt ? new Date(publishedAt) : null;
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ error: "No valid fields to update" });
+    }
     await db
       .update(generationsTable)
       .set(updates)

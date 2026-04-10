@@ -1,4 +1,4 @@
-import { useState, useMemo, createContext, useContext } from "react";
+import { useState, useEffect, useMemo, createContext, useContext } from "react";
 import { GeneratedContentItem } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
@@ -954,11 +954,14 @@ export interface ResultCardProps {
   postTypeScores?: Record<string, number>;
   onUpgrade?: () => void;
   constrainHeight?: boolean;
+
+  persistedHook?: string | null;
+  onHookSelect?: (hookText: string, hookType: string) => void;
 }
 
 // ─── StandardResultCard ───────────────────────────────────────────────────────
 
-function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores, constrainHeight = false }: ResultCardProps) {
+function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores, constrainHeight = false, persistedHook, onHookSelect }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t, locale } = useI18n();
@@ -970,7 +973,6 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
   const config = TYPE_CONFIG[item.type as keyof typeof TYPE_CONFIG] || TYPE_CONFIG.linkedin_post;
   const Icon = config.icon;
   const { text, hooks, brief } = parseContent(item.content);
-  const [selectedHookIdx, setSelectedHookIdx] = useState<number | null>(null);
 
   // Sort hooks by post type performance score (descending); stable order preserved for ties
   const sortedHooks = useMemo(() => {
@@ -983,6 +985,25 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
       return scoreB - scoreA;
     });
   }, [hooks, postTypeScores]);
+
+  const displayHooks = sortedHooks ?? hooks;
+  const [selectedHookIdx, setSelectedHookIdx] = useState<number | null>(() => {
+    if (persistedHook && displayHooks) {
+      const idx = displayHooks.findIndex((h) => h.text === persistedHook);
+      return idx >= 0 ? idx : null;
+    }
+    return null;
+  });
+
+  useEffect(() => {
+    if (persistedHook && displayHooks) {
+      const idx = displayHooks.findIndex((h) => h.text === persistedHook);
+      setSelectedHookIdx(idx >= 0 ? idx : null);
+    } else if (!persistedHook) {
+      setSelectedHookIdx(null);
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [persistedHook]);
 
   // The top hook gets a "recommended" badge only if it has a meaningfully positive score
   const topHookType = sortedHooks?.[0]?.type ?? "";
@@ -1069,7 +1090,15 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
                 index={i}
                 selected={selectedHookIdx === i}
                 isRecommended={i === 0 && showTopRecommended}
-                onSelect={() => setSelectedHookIdx(i === selectedHookIdx ? null : i)}
+                onSelect={() => {
+                  const newIdx = i === selectedHookIdx ? null : i;
+                  setSelectedHookIdx(newIdx);
+                  if (onHookSelect && displayHooks) {
+                    const h = displayHooks[newIdx ?? -1];
+                    if (h) onHookSelect(h.text, h.type);
+                    else onHookSelect("", "");
+                  }
+                }}
               />
             ))}
           </div>
@@ -1179,7 +1208,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
 
 // ─── ResultCard (dispatcher) ──────────────────────────────────────────────────
 
-export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores, onUpgrade, constrainHeight }: ResultCardProps) {
+export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores, onUpgrade, constrainHeight, persistedHook, onHookSelect }: ResultCardProps) {
   const { user, generationLimitsEnabled } = useAuth();
   const { t } = useI18n();
   const tier = user?.tier ?? "trial";
@@ -1189,7 +1218,7 @@ export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, is
     ? <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />
     : item.type === "linkedin_angles"
     ? <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />
-    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} postTypeScores={postTypeScores} constrainHeight={constrainHeight} />;
+    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} postTypeScores={postTypeScores} constrainHeight={constrainHeight} persistedHook={persistedHook} onHookSelect={onHookSelect} />;
 
   return (
     <RestrictedCtx.Provider value={isRestricted}>

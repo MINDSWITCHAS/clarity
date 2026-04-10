@@ -26,18 +26,18 @@ export const ListProjectsResponseItem = zod.object({
   audience: zod.string(),
   brandGuidelines: zod.string(),
   ctaStyle: zod.string(),
-  markets: zod.string().default("dansk"),
-  sourceWebsite: zod.string().nullable().optional(),
-  sourceLinkedin: zod.string().nullable().optional(),
-  sourceExtra: zod.string().nullable().optional(),
-  competitor1: zod.string().nullable().optional(),
-  competitor2: zod.string().nullable().optional(),
-  inspiration1: zod.string().nullable().optional(),
-  inspiration2: zod.string().nullable().optional(),
-  postingCadence: zod.string().default("consistent"),
-  brandSourceMode: zod.string().nullable().optional(),
-  brandSourceLinkedinUrl: zod.string().nullable().optional(),
-  brandSourceCvFilename: zod.string().nullable().optional(),
+  markets: zod.string(),
+  sourceWebsite: zod.string().nullish(),
+  sourceLinkedin: zod.string().nullish(),
+  sourceExtra: zod.string().nullish(),
+  competitor1: zod.string().nullish(),
+  competitor2: zod.string().nullish(),
+  inspiration1: zod.string().nullish(),
+  inspiration2: zod.string().nullish(),
+  postingCadence: zod.string(),
+  brandSourceMode: zod.string().nullish(),
+  brandSourceLinkedinUrl: zod.string().nullish(),
+  brandSourceCvFilename: zod.string().nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -53,7 +53,7 @@ export const CreateProjectBody = zod.object({
   audience: zod.string(),
   brandGuidelines: zod.string(),
   ctaStyle: zod.string(),
-  markets: zod.string().default("dansk"),
+  markets: zod.string().optional(),
   sourceWebsite: zod.string().optional(),
   sourceLinkedin: zod.string().optional(),
   sourceExtra: zod.string().optional(),
@@ -61,7 +61,7 @@ export const CreateProjectBody = zod.object({
   competitor2: zod.string().optional(),
   inspiration1: zod.string().optional(),
   inspiration2: zod.string().optional(),
-  postingCadence: zod.string().optional().default("consistent"),
+  postingCadence: zod.string().optional(),
   brandSourceMode: zod.string().optional(),
   brandSourceLinkedinUrl: zod.string().optional(),
   brandSourceCvFilename: zod.string().optional(),
@@ -82,18 +82,18 @@ export const GetProjectResponse = zod.object({
   audience: zod.string(),
   brandGuidelines: zod.string(),
   ctaStyle: zod.string(),
-  markets: zod.string().default("dansk"),
-  sourceWebsite: zod.string().nullable().optional(),
-  sourceLinkedin: zod.string().nullable().optional(),
-  sourceExtra: zod.string().nullable().optional(),
-  competitor1: zod.string().nullable().optional(),
-  competitor2: zod.string().nullable().optional(),
-  inspiration1: zod.string().nullable().optional(),
-  inspiration2: zod.string().nullable().optional(),
-  postingCadence: zod.string().default("consistent"),
-  brandSourceMode: zod.string().nullable().optional(),
-  brandSourceLinkedinUrl: zod.string().nullable().optional(),
-  brandSourceCvFilename: zod.string().nullable().optional(),
+  markets: zod.string(),
+  sourceWebsite: zod.string().nullish(),
+  sourceLinkedin: zod.string().nullish(),
+  sourceExtra: zod.string().nullish(),
+  competitor1: zod.string().nullish(),
+  competitor2: zod.string().nullish(),
+  inspiration1: zod.string().nullish(),
+  inspiration2: zod.string().nullish(),
+  postingCadence: zod.string(),
+  brandSourceMode: zod.string().nullish(),
+  brandSourceLinkedinUrl: zod.string().nullish(),
+  brandSourceCvFilename: zod.string().nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -113,17 +113,17 @@ export const UpdateProjectBody = zod.object({
   brandGuidelines: zod.string().optional(),
   ctaStyle: zod.string().optional(),
   markets: zod.string().optional(),
-  sourceWebsite: zod.string().optional(),
-  sourceLinkedin: zod.string().optional(),
-  sourceExtra: zod.string().optional(),
-  competitor1: zod.string().optional(),
-  competitor2: zod.string().optional(),
-  inspiration1: zod.string().optional(),
-  inspiration2: zod.string().optional(),
+  sourceWebsite: zod.string().nullish(),
+  sourceLinkedin: zod.string().nullish(),
+  sourceExtra: zod.string().nullish(),
+  competitor1: zod.string().nullish(),
+  competitor2: zod.string().nullish(),
+  inspiration1: zod.string().nullish(),
+  inspiration2: zod.string().nullish(),
   postingCadence: zod.string().optional(),
-  brandSourceMode: zod.string().nullable().optional(),
-  brandSourceLinkedinUrl: zod.string().nullable().optional(),
-  brandSourceCvFilename: zod.string().nullable().optional(),
+  brandSourceMode: zod.string().nullish(),
+  brandSourceLinkedinUrl: zod.string().nullish(),
+  brandSourceCvFilename: zod.string().nullish(),
 });
 
 export const UpdateProjectResponse = zod.object({
@@ -134,18 +134,18 @@ export const UpdateProjectResponse = zod.object({
   audience: zod.string(),
   brandGuidelines: zod.string(),
   ctaStyle: zod.string(),
-  markets: zod.string().default("dansk"),
-  sourceWebsite: zod.string().nullable().optional(),
-  sourceLinkedin: zod.string().nullable().optional(),
-  sourceExtra: zod.string().nullable().optional(),
-  competitor1: zod.string().nullable().optional(),
-  competitor2: zod.string().nullable().optional(),
-  inspiration1: zod.string().nullable().optional(),
-  inspiration2: zod.string().nullable().optional(),
-  postingCadence: zod.string().default("consistent"),
-  brandSourceMode: zod.string().nullable().optional(),
-  brandSourceLinkedinUrl: zod.string().nullable().optional(),
-  brandSourceCvFilename: zod.string().nullable().optional(),
+  markets: zod.string(),
+  sourceWebsite: zod.string().nullish(),
+  sourceLinkedin: zod.string().nullish(),
+  sourceExtra: zod.string().nullish(),
+  competitor1: zod.string().nullish(),
+  competitor2: zod.string().nullish(),
+  inspiration1: zod.string().nullish(),
+  inspiration2: zod.string().nullish(),
+  postingCadence: zod.string(),
+  brandSourceMode: zod.string().nullish(),
+  brandSourceLinkedinUrl: zod.string().nullish(),
+  brandSourceCvFilename: zod.string().nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -166,11 +166,9 @@ export const GenerateContentBody = zod.object({
   projectId: zod.number(),
   inputText: zod.string(),
   language: zod.enum(["danish", "english", "both"]),
-  channel: zod.enum(["linkedin", "facebook", "x", "newsletter"]).optional(),
   ctaPreset: zod
     .enum(["reflective", "challenging", "subtle_authority"])
     .optional(),
-  preferredPostType: zod.string().optional(),
   outputs: zod.array(
     zod.object({
       type: zod.enum([
@@ -185,6 +183,8 @@ export const GenerateContentBody = zod.object({
       count: zod.number().min(1).max(generateContentBodyOutputsItemCountMax),
     }),
   ),
+  channel: zod.string().optional(),
+  preferredPostType: zod.string().optional(),
 });
 
 export const GenerateContentResponse = zod.object({
@@ -209,6 +209,10 @@ export const GenerateContentResponse = zod.object({
 /**
  * @summary List all saved generations
  */
+export const ListGenerationsQueryParams = zod.object({
+  roleSlug: zod.coerce.string().optional(),
+});
+
 export const ListGenerationsResponseItem = zod.object({
   id: zod.number(),
   projectId: zod.number(),
@@ -231,6 +235,13 @@ export const ListGenerationsResponseItem = zod.object({
       language: zod.enum(["danish", "english"]),
     }),
   ),
+  channel: zod.string().nullish(),
+  postType: zod.string().nullish(),
+  performanceSignal: zod.string().nullish(),
+  roleSlug: zod.string().nullish(),
+  selectedHook: zod.string().nullish(),
+  selectedHookType: zod.string().nullish(),
+  publishedAt: zod.string().nullish(),
   createdAt: zod.string(),
 });
 export const ListGenerationsResponse = zod.array(ListGenerationsResponseItem);
@@ -243,7 +254,6 @@ export const CreateGenerationBody = zod.object({
   projectName: zod.string(),
   inputText: zod.string(),
   language: zod.string(),
-  channel: zod.string().optional(),
   outputs: zod.array(
     zod.object({
       type: zod.enum([
@@ -260,6 +270,27 @@ export const CreateGenerationBody = zod.object({
       language: zod.enum(["danish", "english"]),
     }),
   ),
+  roleSlug: zod.string().optional(),
+  channel: zod.string().optional(),
+});
+
+/**
+ * @summary Update a generation's evaluation fields
+ */
+export const UpdateGenerationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateGenerationBody = zod.object({
+  postType: zod.string().optional(),
+  performanceSignal: zod.string().optional(),
+  selectedHook: zod.string().optional(),
+  selectedHookType: zod.string().optional(),
+  publishedAt: zod.string().nullish(),
+});
+
+export const UpdateGenerationResponse = zod.object({
+  ok: zod.boolean(),
 });
 
 /**

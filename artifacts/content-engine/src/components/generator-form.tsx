@@ -275,7 +275,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   // Activity gauge — compare recent generations to the chosen posting cadence (scoped to active role)
   const { getStoredProject } = useProjectSetup();
-  const { data: allGenerations } = useListGenerations(getStoredProject() ?? undefined);
+  const _roleSlug = getStoredProject() ?? undefined;
+  const { data: allGenerations } = useListGenerations(_roleSlug ? { roleSlug: _roleSlug } : undefined);
   const activityGauge = useMemo(() => {
     const cadence = (project.postingCadence ?? "consistent") as "low" | "consistent" | "high";
     const weeklyTarget = cadence === "low" ? 1 : cadence === "high" ? 4 : 2.5;

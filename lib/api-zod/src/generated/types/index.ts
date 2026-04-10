@@ -19,5 +19,8 @@ export * from "./generatedContentItem";
 export * from "./generatedContentItemLanguage";
 export * from "./generation";
 export * from "./healthStatus";
+export * from "./listGenerationsParams";
+export * from "./okResponse";
 export * from "./project";
+export * from "./updateGenerationBody";
 export * from "./updateProjectBody";

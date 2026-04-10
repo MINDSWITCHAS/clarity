@@ -24,7 +24,10 @@ import type {
   GenerateContentResponse,
   Generation,
   HealthStatus,
+  ListGenerationsParams,
+  OkResponse,
   Project,
+  UpdateGenerationBody,
   UpdateProjectBody,
 } from "./api.schemas";
 
@@ -621,43 +624,57 @@ export const useGenerateContent = <
 /**
  * @summary List all saved generations
  */
-export const getListGenerationsUrl = (roleSlug?: string) => {
-  const base = `/api/generations`;
-  return roleSlug ? `${base}?roleSlug=${encodeURIComponent(roleSlug)}` : base;
+export const getListGenerationsUrl = (params?: ListGenerationsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/generations?${stringifiedParams}`
+    : `/api/generations`;
 };
 
 export const listGenerations = async (
-  roleSlug?: string,
+  params?: ListGenerationsParams,
   options?: RequestInit,
 ): Promise<Generation[]> => {
-  return customFetch<Generation[]>(getListGenerationsUrl(roleSlug), {
+  return customFetch<Generation[]>(getListGenerationsUrl(params), {
     ...options,
     method: "GET",
   });
 };
 
-export const getListGenerationsQueryKey = (roleSlug?: string) => {
-  return [`/api/generations`, roleSlug ?? ""] as const;
+export const getListGenerationsQueryKey = (params?: ListGenerationsParams) => {
+  return [`/api/generations`, ...(params ? [params] : [])] as const;
 };
 
 export const getListGenerationsQueryOptions = <
   TData = Awaited<ReturnType<typeof listGenerations>>,
   TError = ErrorType<unknown>,
->(roleSlug?: string, options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof listGenerations>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}) => {
+>(
+  params?: ListGenerationsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listGenerations>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getListGenerationsQueryKey(roleSlug);
+  const queryKey = queryOptions?.queryKey ?? getListGenerationsQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof listGenerations>>> = ({
     signal,
-  }) => listGenerations(roleSlug, { signal, ...requestOptions });
+  }) => listGenerations(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof listGenerations>>,
@@ -678,15 +695,18 @@ export type ListGenerationsQueryError = ErrorType<unknown>;
 export function useListGenerations<
   TData = Awaited<ReturnType<typeof listGenerations>>,
   TError = ErrorType<unknown>,
->(roleSlug?: string, options?: {
-  query?: UseQueryOptions<
-    Awaited<ReturnType<typeof listGenerations>>,
-    TError,
-    TData
-  >;
-  request?: SecondParameter<typeof customFetch>;
-}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
-  const queryOptions = getListGenerationsQueryOptions(roleSlug, options);
+>(
+  params?: ListGenerationsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listGenerations>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListGenerationsQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
@@ -779,6 +799,93 @@ export const useCreateGeneration = <
   TContext
 > => {
   return useMutation(getCreateGenerationMutationOptions(options));
+};
+
+/**
+ * @summary Update a generation's evaluation fields
+ */
+export const getUpdateGenerationUrl = (id: number) => {
+  return `/api/generations/${id}`;
+};
+
+export const updateGeneration = async (
+  id: number,
+  updateGenerationBody: UpdateGenerationBody,
+  options?: RequestInit,
+): Promise<OkResponse> => {
+  return customFetch<OkResponse>(getUpdateGenerationUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateGenerationBody),
+  });
+};
+
+export const getUpdateGenerationMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateGeneration>>,
+    TError,
+    { id: number; data: BodyType<UpdateGenerationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateGeneration>>,
+  TError,
+  { id: number; data: BodyType<UpdateGenerationBody> },
+  TContext
+> => {
+  const mutationKey = ["updateGeneration"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateGeneration>>,
+    { id: number; data: BodyType<UpdateGenerationBody> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateGeneration(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateGenerationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateGeneration>>
+>;
+export type UpdateGenerationMutationBody = BodyType<UpdateGenerationBody>;
+export type UpdateGenerationMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Update a generation's evaluation fields
+ */
+export const useUpdateGeneration = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateGeneration>>,
+    TError,
+    { id: number; data: BodyType<UpdateGenerationBody> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateGeneration>>,
+  TError,
+  { id: number; data: BodyType<UpdateGenerationBody> },
+  TContext
+> => {
+  return useMutation(getUpdateGenerationMutationOptions(options));
 };
 
 /**
