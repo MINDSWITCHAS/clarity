@@ -19,7 +19,7 @@ import { ProjectChooser, useProjectSetup, PROJECT_PREFILLS, type ProjectPrefills
 import { useListProjects } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X } from "lucide-react";
+import { ArrowLeft, RefreshCw, Sparkles, AlertTriangle, CheckCircle2, RotateCcw, Pencil, ArrowRight, Repeat2, LayoutGrid, Wand2, Zap, X, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
@@ -409,6 +409,7 @@ export default function Home() {
   const [sidebarBillingOpen, setSidebarBillingOpen] = useState(false);
   const isMobile = useIsMobile();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useLocalStorage("ce-sidebar-collapsed", false);
 
   useEffect(() => {
     if (!isMobile) setMobileMenuOpen(false);
@@ -458,8 +459,22 @@ export default function Home() {
         )}
 
         {/* ── Col 1: Navigation / Sidebar — hidden on mobile ──── */}
-        <div className="hidden md:flex w-1/3 shrink-0 border-r border-border/60 overflow-hidden flex-col">
-          <Sidebar {...sidebarProps} />
+        <div
+          className={`hidden md:flex shrink-0 border-r border-border/60 overflow-hidden flex-col transition-[width] duration-200 ease-in-out ${sidebarCollapsed ? "w-0 border-r-0" : "w-1/3"}`}
+        >
+          {!sidebarCollapsed && <Sidebar {...sidebarProps} />}
+        </div>
+
+        {/* Sidebar collapse/expand toggle */}
+        <div className="hidden md:flex items-start pt-3 -ml-px z-10">
+          <button
+            type="button"
+            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            className="p-1.5 rounded-r-lg border border-l-0 border-border/50 bg-card hover:bg-muted/60 text-muted-foreground hover:text-foreground transition-colors"
+            title={sidebarCollapsed ? "Show sidebar" : "Hide sidebar"}
+          >
+            {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
+          </button>
         </div>
 
         {/* ── Col 2: Main content ───────────────────────────────── */}
