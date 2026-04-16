@@ -17,10 +17,9 @@ export type SpeechError =
 interface Options {
   onTranscript: (text: string) => void | Promise<void>;
   onError: (err: SpeechError) => void;
-  lang?: string;
 }
 
-export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
+export function useSpeechRecognition({ onTranscript, onError }: Options) {
   const [isListening, setIsListening] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
 
@@ -47,7 +46,6 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
     const recognition = new SR();
     recognition.continuous = false;
     recognition.interimResults = false;
-    if (lang) recognition.lang = lang;
 
     recognition.onresult = (event) => {
       const transcript = Array.from(event.results)
@@ -74,7 +72,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
     recognitionRef.current = recognition;
     recognition.start();
     setIsListening(true);
-  }, [onTranscript, onError, lang]);
+  }, [onTranscript, onError]);
 
   const startMediaRecorder = useCallback(async () => {
     let stream: MediaStream;
@@ -114,7 +112,6 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
       try {
         const formData = new FormData();
         formData.append("audio", blob, "recording.webm");
-        if (lang) formData.append("language", lang.split("-")[0]);
 
         const res = await fetch("/api/transcribe", {
           method: "POST",
@@ -137,7 +134,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
     mediaRecorderRef.current = recorder;
     recorder.start();
     setIsListening(true);
-  }, [onTranscript, onError, stopStream, lang]);
+  }, [onTranscript, onError, stopStream]);
 
   const start = useCallback(() => {
     if (hasSpeechAPI) startWebSpeech();
