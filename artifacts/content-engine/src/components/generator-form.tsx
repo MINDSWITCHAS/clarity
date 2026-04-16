@@ -20,7 +20,6 @@ import {
   Check,
   AlertCircle,
   Mic,
-  MicOff,
   Paperclip,
   X,
   FileText,
@@ -435,8 +434,22 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     else if (err === "transcription-failed") setSpeechError(t.form.speechErrorFailed);
   }, [t.form.speechErrorPermission, t.form.speechErrorEmpty, t.form.speechErrorFailed]);
 
-  const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech } =
+  const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech, startedAt: recordingStartedAt } =
     useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError });
+
+  const [recordingElapsed, setRecordingElapsed] = useState(0);
+  useEffect(() => {
+    if (!recordingStartedAt) { setRecordingElapsed(0); return; }
+    setRecordingElapsed(0);
+    const iv = setInterval(() => setRecordingElapsed(Math.floor((Date.now() - recordingStartedAt) / 1000)), 200);
+    return () => clearInterval(iv);
+  }, [recordingStartedAt]);
+
+  const formatTime = (secs: number) => {
+    const m = Math.floor(secs / 60);
+    const s = secs % 60;
+    return `${m}:${s.toString().padStart(2, "0")}`;
+  };
 
   const setInputText = useCallback((text: string) =>
     setState((s) => ({ ...s, inputText: text })), []);
@@ -927,7 +940,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                   className={cn(
                     "group flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-2xl text-sm font-semibold border-2 transition-all duration-200 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed",
                     isListening
-                      ? "bg-brand text-brand-foreground border-brand shadow-brand/20 shadow-md animate-pulse"
+                      ? "bg-red-600 text-white border-red-600 shadow-red-600/25 shadow-md"
                       : (isTranscribing || isTranslating)
                       ? "bg-brand/10 text-brand border-brand/40"
                       : "bg-card text-foreground/70 border-border/70 hover:border-brand hover:text-brand hover:bg-brand/[0.04] hover:shadow-brand/10 hover:shadow-md"
@@ -935,9 +948,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 >
                   {isListening ? (
                     <>
-                      <MicOff className="w-5 h-5" />
+                      <span className="w-4 h-4 rounded-sm bg-white shrink-0" />
                       <span>{t.form.stopRecording}</span>
-                      <span className="text-xs font-normal opacity-75">· {t.form.recording}</span>
+                      <span className="text-xs font-normal opacity-90 tabular-nums">{formatTime(recordingElapsed)}</span>
                     </>
                   ) : (isTranscribing || isTranslating) ? (
                     <>

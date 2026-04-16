@@ -1,12 +1,5 @@
 import { useState, useRef, useCallback } from "react";
 
-declare global {
-  interface Window {
-    SpeechRecognition: typeof SpeechRecognition;
-    webkitSpeechRecognition: typeof SpeechRecognition;
-  }
-}
-
 export type SpeechError =
   | "permission-denied"
   | "not-supported"
@@ -22,59 +15,22 @@ interface Options {
 export function useSpeechRecognition({ onTranscript, onError }: Options) {
   const [isListening, setIsListening] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
 
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
 
-  const hasSpeechAPI =
-    typeof window !== "undefined" &&
-    !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-
   const isSupported =
     typeof window !== "undefined" &&
-    (hasSpeechAPI || !!navigator.mediaDevices?.getUserMedia);
+    !!navigator.mediaDevices?.getUserMedia;
 
   const stopStream = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
   }, []);
 
-  const startWebSpeech = useCallback(() => {
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    const recognition = new SR();
-    recognition.continuous = false;
-    recognition.interimResults = false;
-
-    recognition.onresult = (event) => {
-      const transcript = Array.from(event.results)
-        .map((r) => r[0].transcript)
-        .join(" ")
-        .trim();
-      if (transcript) onTranscript(transcript);
-      else onError("empty-recording");
-    };
-
-    recognition.onend = () => setIsListening(false);
-
-    recognition.onerror = (event) => {
-      setIsListening(false);
-      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-        onError("permission-denied");
-      } else if (event.error === "no-speech") {
-        onError("empty-recording");
-      } else {
-        onError("transcription-failed");
-      }
-    };
-
-    recognitionRef.current = recognition;
-    recognition.start();
-    setIsListening(true);
-  }, [onTranscript, onError]);
-
-  const startMediaRecorder = useCallback(async () => {
+  const startRecording = useCallback(async () => {
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -101,6 +57,7 @@ export function useSpeechRecognition({ onTranscript, onError }: Options) {
     recorder.onstop = async () => {
       stopStream();
       setIsListening(false);
+      setStartedAt(null);
 
       const blob = new Blob(chunksRef.current, { type: mimeType });
       if (blob.size < 1000) {
@@ -134,18 +91,10 @@ export function useSpeechRecognition({ onTranscript, onError }: Options) {
     mediaRecorderRef.current = recorder;
     recorder.start();
     setIsListening(true);
+    setStartedAt(Date.now());
   }, [onTranscript, onError, stopStream]);
 
-  const start = useCallback(() => {
-    if (hasSpeechAPI) startWebSpeech();
-    else startMediaRecorder();
-  }, [hasSpeechAPI, startWebSpeech, startMediaRecorder]);
-
   const stop = useCallback(() => {
-    if (recognitionRef.current) {
-      recognitionRef.current.stop();
-      recognitionRef.current = null;
-    }
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       mediaRecorderRef.current.stop();
     }
@@ -154,8 +103,8 @@ export function useSpeechRecognition({ onTranscript, onError }: Options) {
 
   const toggle = useCallback(() => {
     if (isListening) stop();
-    else start();
-  }, [isListening, start, stop]);
+    else startRecording();
+  }, [isListening, stop, startRecording]);
 
-  return { isListening, isTranscribing, isSupported, toggle };
+  return { isListening, isTranscribing, isSupported, toggle, startedAt };
 }
