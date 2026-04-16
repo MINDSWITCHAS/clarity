@@ -1,9 +1,44 @@
 import { useState, useRef, useCallback } from "react";
 
+interface SpeechRecognitionResult {
+  readonly isFinal: boolean;
+  readonly length: number;
+  [index: number]: { readonly transcript: string; readonly confidence: number };
+}
+
+interface SpeechRecognitionResultList {
+  readonly length: number;
+  [index: number]: SpeechRecognitionResult;
+}
+
+interface SpeechRecognitionEvent {
+  readonly resultIndex: number;
+  readonly results: SpeechRecognitionResultList;
+}
+
+interface SpeechRecognitionErrorEvent {
+  readonly error: string;
+}
+
+interface SpeechRecognitionInstance {
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEvent) => void) | null;
+  onend: (() => void) | null;
+  onerror: ((event: SpeechRecognitionErrorEvent) => void) | null;
+  start(): void;
+  stop(): void;
+  abort(): void;
+}
+
+interface SpeechRecognitionConstructor {
+  new (): SpeechRecognitionInstance;
+}
+
 declare global {
   interface Window {
-    SpeechRecognition: typeof SpeechRecognition;
-    webkitSpeechRecognition: typeof SpeechRecognition;
+    SpeechRecognition: SpeechRecognitionConstructor;
+    webkitSpeechRecognition: SpeechRecognitionConstructor;
   }
 }
 
@@ -24,7 +59,7 @@ export function useSpeechRecognition({ onTranscript, onError }: Options) {
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
 
-  const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const transcriptRef = useRef<string>("");
   const stoppedByUserRef = useRef(false);
 
@@ -55,13 +90,16 @@ export function useSpeechRecognition({ onTranscript, onError }: Options) {
     stoppedByUserRef.current = false;
 
     recognition.onresult = (event) => {
-      const parts: string[] = [];
-      for (let i = 0; i < event.results.length; i++) {
+      for (let i = event.resultIndex; i < event.results.length; i++) {
         if (event.results[i].isFinal) {
-          parts.push(event.results[i][0].transcript);
+          const segment = event.results[i][0].transcript.trim();
+          if (segment) {
+            transcriptRef.current = transcriptRef.current
+              ? transcriptRef.current + " " + segment
+              : segment;
+          }
         }
       }
-      transcriptRef.current = parts.join(" ").trim();
     };
 
     recognition.onend = () => {
