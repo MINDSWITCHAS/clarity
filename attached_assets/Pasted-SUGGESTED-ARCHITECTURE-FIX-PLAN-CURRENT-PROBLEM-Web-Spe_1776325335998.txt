@@ -1,0 +1,147 @@
+SUGGESTED ARCHITECTURE & FIX PLAN
+
+CURRENT PROBLEM
+- Web Speech API is locked to a single recognition language.
+- If English (en-US) is selected, Danish speech will not transcribe correctly.
+- Translation never gets clean input because recognition already fails.
+- Whisper fallback is broken, so all recognition depends on browser engine.
+
+------------------------------------------------------------
+SHORT-TERM FIX (Minimal Changes – Works Immediately)
+------------------------------------------------------------
+
+1) Decouple Speech Language from Target Language
+
+Add two selectors in UI:
+
+🎤 Spoken Language (recognition language)
+🌍 Translate To (output language)
+
+Example UI Logic:
+- Spoken Language → controls recognition.lang
+- Translate To → sent to backend for translation
+
+Frontend (Web Speech API):
+
+const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+
+recognition.lang = selectedSpokenLanguage; // e.g., "da-DK", "en-US"
+recognition.interimResults = false;
+recognition.continuous = false;
+
+recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+
+    fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            text: transcript,
+            targetLanguage: selectedTargetLanguage
+        })
+    });
+};
+
+------------------------------------------------------------
+MID-TERM FIX (Better UX – Recommended)
+------------------------------------------------------------
+
+Add:
+☑ Auto-detect speech language (toggle)
+
+If OFF:
+- Use Web Speech API (current behavior)
+
+If ON:
+- Use MediaRecorder
+- Send audio blob to backend
+- Backend runs Whisper
+- Whisper auto-detects language + transcribes
+- Then translate to target language
+
+Frontend (MediaRecorder):
+
+navigator.mediaDevices.getUserMedia({ audio: true }).then(stream => {
+    const recorder = new MediaRecorder(stream);
+    const chunks = [];
+
+    recorder.ondataavailable = e => chunks.push(e.data);
+
+    recorder.onstop = async () => {
+        const blob = new Blob(chunks, { type: "audio/webm" });
+        const formData = new FormData();
+        formData.append("audio", blob);
+
+        const response = await fetch("/api/transcribe", {
+            method: "POST",
+            body: formData
+        });
+
+        const result = await response.json();
+        // result.text
+        // result.detectedLanguage
+    };
+
+    recorder.start();
+});
+
+------------------------------------------------------------
+BACKEND (Whisper Example Flow)
+------------------------------------------------------------
+
+POST /api/transcribe
+- Receive audio file
+- Run Whisper
+- Whisper auto-detects language
+- Return:
+{
+   "text": "...",
+   "detectedLanguage": "da"
+}
+
+POST /api/translate
+- If detectedLanguage !== targetLanguage
+    → translate
+- Else
+    → return unchanged
+
+------------------------------------------------------------
+LONG-TERM RECOMMENDATION
+------------------------------------------------------------
+
+Make Whisper the primary path.
+Use Web Speech API only as fallback.
+
+Reason:
+- Web Speech API cannot auto-detect language.
+- Cannot support multiple languages simultaneously.
+- Browser behavior varies.
+- Danish accuracy is weaker compared to server models.
+
+Production-grade multilingual system:
+Browser → Audio Blob → Backend → Whisper (detect + transcribe) → Translate → Return Result
+
+------------------------------------------------------------
+FINAL DECISION OPTIONS
+------------------------------------------------------------
+
+Option A (Quick Fix):
+✔ Add separate Spoken Language dropdown.
+
+Option B (Better UX):
+✔ Add Auto-Detect toggle.
+✔ Fix Whisper fallback.
+✔ Gradually make server-side transcription primary.
+
+Option C (Best Architecture):
+✔ Remove Web Speech API dependency entirely.
+✔ Always use backend auto-detect model.
+
+------------------------------------------------------------
+RECOMMENDED PATH FOR YOUR CURRENT SETUP
+------------------------------------------------------------
+
+1. Immediately implement separate Spoken Language selector.
+2. Fix Whisper availability on server.
+3. Add auto-detect mode.
+4. Later switch default to server-based transcription.

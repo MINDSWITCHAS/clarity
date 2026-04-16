@@ -419,9 +419,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       });
       if (!res.ok) throw new Error("Translation failed");
       const data = (await res.json()) as { text: string; translated: boolean };
-      setState((s) => ({ ...s, inputText: data.text || text }));
+      const newText = data.text || text;
+      setState((s) => ({ ...s, inputText: s.inputText.trim() ? s.inputText.trim() + " " + newText : newText }));
     } catch {
-      setState((s) => ({ ...s, inputText: text }));
+      setState((s) => ({ ...s, inputText: s.inputText.trim() ? s.inputText.trim() + " " + text : text }));
       setSpeechError(t.form.translationFailed);
     } finally {
       setIsTranslating(false);
