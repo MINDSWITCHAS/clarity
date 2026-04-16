@@ -434,8 +434,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     else if (err === "transcription-failed") setSpeechError(t.form.speechErrorFailed);
   }, [t.form.speechErrorPermission, t.form.speechErrorEmpty, t.form.speechErrorFailed]);
 
+  const speechLang = language === "danish" ? "da-DK" : "en-US";
   const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech, startedAt: recordingStartedAt } =
-    useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError });
+    useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError, lang: speechLang });
 
   const [recordingElapsed, setRecordingElapsed] = useState(0);
   useEffect(() => {

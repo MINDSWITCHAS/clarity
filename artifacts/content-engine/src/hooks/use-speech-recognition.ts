@@ -21,6 +21,7 @@ interface SpeechRecognitionErrorEvent {
 }
 
 interface SpeechRecognitionInstance {
+  lang: string;
   continuous: boolean;
   interimResults: boolean;
   onresult: ((event: SpeechRecognitionEvent) => void) | null;
@@ -52,9 +53,10 @@ export type SpeechError =
 interface Options {
   onTranscript: (text: string) => void | Promise<void>;
   onError: (err: SpeechError) => void;
+  lang?: string;
 }
 
-export function useSpeechRecognition({ onTranscript, onError }: Options) {
+export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
   const [isListening, setIsListening] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -83,6 +85,7 @@ export function useSpeechRecognition({ onTranscript, onError }: Options) {
   const startWebSpeech = useCallback(() => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SR();
+    if (lang) recognition.lang = lang;
     recognition.continuous = true;
     recognition.interimResults = false;
 
@@ -128,7 +131,7 @@ export function useSpeechRecognition({ onTranscript, onError }: Options) {
     recognition.start();
     setIsListening(true);
     setStartedAt(Date.now());
-  }, [onTranscript, onError]);
+  }, [onTranscript, onError, lang]);
 
   const startMediaRecorder = useCallback(async () => {
     let stream: MediaStream;
