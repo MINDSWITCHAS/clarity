@@ -435,9 +435,18 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     else if (err === "transcription-failed") setSpeechError(t.form.speechErrorFailed);
   }, [t.form.speechErrorPermission, t.form.speechErrorEmpty, t.form.speechErrorFailed]);
 
-  const speechLang = language === "danish" ? "da-DK" : "en-US";
+  const [spokenLang, setSpokenLang] = useState<"da-DK" | "en-US">(
+    language === "danish" ? "da-DK" : "en-US"
+  );
+  const [spokenLangOverridden, setSpokenLangOverridden] = useState(false);
+  useEffect(() => {
+    if (!spokenLangOverridden) {
+      setSpokenLang(language === "danish" ? "da-DK" : "en-US");
+    }
+  }, [language, spokenLangOverridden]);
+
   const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech, startedAt: recordingStartedAt } =
-    useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError, lang: speechLang });
+    useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError, lang: spokenLang });
 
   const [recordingElapsed, setRecordingElapsed] = useState(0);
   useEffect(() => {
@@ -966,10 +975,35 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     <>
                       <Mic className="w-5 h-5 group-hover:scale-110 transition-transform" />
                       <span>{t.form.recordVoice}</span>
-                      <span className="text-xs font-normal opacity-50">· {language === "danish" ? "Dansk" : "English"}</span>
                     </>
                   )}
                 </button>
+                {/* Spoken language selector */}
+                {!isListening && !isTranscribing && !isTranslating && (
+                  <div className="flex items-center gap-2 mt-2">
+                    <span className="text-xs text-muted-foreground">{t.form.speakingIn}:</span>
+                    {(["da-DK", "en-US"] as const).map((lang) => {
+                      const label = lang === "da-DK" ? "Dansk" : "English";
+                      const active = spokenLang === lang;
+                      return (
+                        <button
+                          key={lang}
+                          type="button"
+                          onClick={() => { setSpokenLang(lang); setSpokenLangOverridden(true); }}
+                          disabled={isListening}
+                          className={cn(
+                            "text-xs px-2.5 py-1 rounded-full border transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed",
+                            active
+                              ? "bg-brand text-brand-foreground border-brand"
+                              : "bg-background border-border/60 text-foreground/60 hover:border-brand/40 hover:text-brand hover:bg-brand/5"
+                          )}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
                 {speechError && (
                   <p className="mt-1.5 text-xs text-destructive flex items-center gap-1.5">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
