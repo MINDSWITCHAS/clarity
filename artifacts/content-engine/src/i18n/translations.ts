@@ -330,6 +330,7 @@ export const translations = {
         coach: "Paste session notes, key frameworks, client wins, or content ideas…",
         founder: "Paste your announcement, company update, pitch notes, or founder reflection…",
         webshop: "Paste a product description, launch notes, or campaign brief…",
+        other: "Paste a service description, case study, client brief, or business update…",
         b2b: "Paste a service description, case study, client brief, or business update…",
       },
       roleDemoTexts: {
@@ -338,6 +339,7 @@ export const translations = {
         coach: "A lot of professionals are not actually stuck because they lack ability. They are stuck because they are carrying too many thoughts without structure. When everything feels equally important, action becomes harder. Progress often starts when we reduce noise, define the real question, and choose one clear direction.",
         founder: "Building a company is often presented as speed, growth, and momentum. But in reality, many of the most important founder decisions are about focus, trade-offs, and saying no. We have become much better at execution after reducing complexity and forcing clearer priorities across product, sales, and delivery.",
         webshop: "Our new everyday tote bag is designed for people who want something practical, durable, and minimal. It is made from heavyweight organic cotton, has reinforced straps, and works for work, shopping, and travel. The design is simple, functional, and made to last.",
+        other: "We help industrial companies improve operational performance through structured process optimization, better reporting, and stronger execution discipline. Our work typically reduces waste, improves delivery precision, and creates a clearer basis for management decisions.",
         b2b: "We help industrial companies improve operational performance through structured process optimization, better reporting, and stronger execution discipline. Our work typically reduces waste, improves delivery precision, and creates a clearer basis for management decisions.",
       },
       rolePrefillData: {
@@ -1635,6 +1637,7 @@ export const translations = {
         coach: "Indsæt sessionsnoter, nøglemetoder, klientresultater eller contentidéer…",
         founder: "Indsæt en virksomhedsopdatering, grundlæggerrefleksion, pitch-noter eller strategisk tanke…",
         webshop: "Indsæt en produktbeskrivelse, lanceringsnoter eller kampagnebrief…",
+        other: "Indsæt en servicebeskrivelse, casestudy, kundebrief eller virksomhedsopdatering…",
         b2b: "Indsæt en servicebeskrivelse, casestudy, kundebrief eller virksomhedsopdatering…",
       },
       roleDemoTexts: {
@@ -1643,6 +1646,7 @@ export const translations = {
         coach: "Mange fagfolk er ikke fastlåste, fordi de mangler evner. De er fastlåste, fordi de bærer for mange tanker uden struktur. Når alt føles lige vigtigt, bliver handling sværere. Fremskridt starter ofte, når vi reducerer støj, definerer det egentlige spørgsmål og vælger én klar retning.",
         founder: "At bygge en virksomhed præsenteres ofte som hastighed, vækst og momentum. Men i virkeligheden handler mange af de vigtigste grundlæggerbeslutninger om fokus, afvejninger og at sige nej. Vi er blevet meget bedre til at eksekvere efter at have reduceret kompleksitet og tvunget klarere prioriteter på tværs af produkt, salg og levering.",
         webshop: "Vores nye hverdagstaske er designet til folk, der ønsker noget praktisk, holdbart og minimalistisk. Den er lavet af heavyweight organisk bomuld, har forstærkede håndtag og fungerer til arbejde, indkøb og rejser. Designet er enkelt, funktionelt og lavet til at holde.",
+        other: "Vi hjælper industrivirksomheder med at forbedre driftsperformance gennem struktureret procesoptimering, bedre rapportering og stærkere eksekvering. Vores arbejde reducerer typisk spild, forbedrer leveringspræcision og skaber et klarere beslutningsgrundlag for ledelsen.",
         b2b: "Vi hjælper industrivirksomheder med at forbedre driftsperformance gennem struktureret procesoptimering, bedre rapportering og stærkere eksekvering. Vores arbejde reducerer typisk spild, forbedrer leveringspræcision og skaber et klarere beslutningsgrundlag for ledelsen.",
       },
       rolePrefillData: {

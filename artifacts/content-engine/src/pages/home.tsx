@@ -232,7 +232,7 @@ export default function Home() {
         const saved = localStorage.getItem(key);
         const parsed = saved ? JSON.parse(saved) : {};
         if (!parsed.inputText) {
-          localStorage.setItem(key, JSON.stringify({ ...parsed, inputText: localeDemoText }));
+          localStorage.setItem(key, JSON.stringify({ ...parsed, inputText: localeDemoText, inputSource: "demo" }));
         }
       } catch {}
     }
@@ -257,7 +257,7 @@ export default function Home() {
     try {
       const key = `ce-form-${projectId}`;
       const existing = JSON.parse(localStorage.getItem(key) ?? "{}");
-      localStorage.setItem(key, JSON.stringify({ ...existing, inputText }));
+      localStorage.setItem(key, JSON.stringify({ ...existing, inputText, inputSource: "user" }));
     } catch {
       // non-critical
     }

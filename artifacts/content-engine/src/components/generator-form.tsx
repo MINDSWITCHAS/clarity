@@ -58,6 +58,7 @@ import { useProjectFiles } from "@/hooks/use-project-files";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 import { AudioWaveform } from "@/components/audio-waveform";
 import { useI18n } from "@/i18n/use-i18n";
+import { translations } from "@/i18n/translations";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { BrainpoolingPanel } from "@/components/brainpooling-panel";
@@ -126,6 +127,7 @@ const CTA_PRESET_IDS: GenerateContentBodyCtaPreset[] = ["reflective", "challengi
 
 interface FormState {
   inputText: string;
+  inputSource?: "demo" | "user";
   language: GenerateContentBodyLanguage;
   ctaPreset: GenerateContentBodyCtaPreset | null;
   selectedOutputs: Record<string, number>;
@@ -143,6 +145,22 @@ const DEFAULT_STATE: FormState = {
   length: 850,
   channel: "linkedin",
 };
+
+function buildDemoPool(): Set<string> {
+  const pool = new Set<string>();
+  try {
+    for (const loc of Object.values(translations)) {
+      const rdt = (loc as { form?: { roleDemoTexts?: Record<string, string> } }).form?.roleDemoTexts;
+      if (rdt) for (const v of Object.values(rdt)) pool.add(v);
+    }
+  } catch {}
+  return pool;
+}
+let DEMO_POOL: Set<string> | null = null;
+function isKnownDemo(text: string): boolean {
+  if (!DEMO_POOL) DEMO_POOL = buildDemoPool();
+  return DEMO_POOL.has(text);
+}
 
 type Channel = "linkedin" | "facebook" | "x" | "newsletter";
 
@@ -213,12 +231,18 @@ function loadFormState(projectId: number, demoInputText?: string): FormState {
       parsed.length = clampLengthToChannel(parsed.length, parsed.channel as Channel | undefined);
       const skipDemo = parsed.skipDemoFill === true;
       if (!parsed.inputText && demoInputText && !skipDemo) {
-        return { ...DEFAULT_STATE, ...parsed, inputText: demoInputText };
+        return { ...DEFAULT_STATE, ...parsed, inputText: demoInputText, inputSource: "demo" };
+      }
+      // Legacy back-compat: if there's stored inputText with no inputSource
+      // tag and it exactly matches a known demo from any locale, mark it as
+      // demo so the heal-on-locale-change effect can replace it.
+      if (parsed.inputText && parsed.inputSource === undefined && isKnownDemo(parsed.inputText)) {
+        parsed.inputSource = "demo";
       }
       return { ...DEFAULT_STATE, ...parsed };
     }
   } catch {}
-  return { ...DEFAULT_STATE, inputText: demoInputText ?? "" };
+  return { ...DEFAULT_STATE, inputText: demoInputText ?? "", inputSource: demoInputText ? "demo" : undefined };
 }
 
 function saveFormState(projectId: number, state: FormState) {
@@ -315,9 +339,22 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       skipDemoOnceRef.current = () => false;
       return;
     }
-    if (demoInputText) {
-      setState((s) => s.inputText ? s : { ...s, inputText: demoInputText });
-    }
+    if (!demoInputText) return;
+    setState((s) => {
+      // Empty: seed with current locale demo.
+      if (!s.inputText) return { ...s, inputText: demoInputText, inputSource: "demo" };
+      // Already current locale demo — nothing to do.
+      if (s.inputText === demoInputText) {
+        return s.inputSource === "demo" ? s : { ...s, inputSource: "demo" };
+      }
+      // Only auto-replace text that we ourselves seeded as a demo. Real
+      // user-typed/transcribed input is left untouched. This works in both
+      // directions (EN→DA and DA→EN) because we tag the source explicitly.
+      if (s.inputSource === "demo") {
+        return { ...s, inputText: demoInputText };
+      }
+      return s;
+    });
   }, [demoInputText]);
   useEffect(() => { saveFormState(project.id, state); }, [project.id, state]);
 
@@ -409,26 +446,20 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const replaceTranscript = useCallback(async (text: string) => {
     setSpeechError(null);
     langCacheRef.current = {};
-    const targetLang = languageRef.current;
-    setIsTranslating(true);
-    try {
-      const res = await fetch("/api/translate", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, targetLanguage: targetLang }),
-      });
-      if (!res.ok) throw new Error("Translation failed");
-      const data = (await res.json()) as { text: string; translated: boolean };
-      const newText = data.text || text;
-      setState((s) => ({ ...s, inputText: s.inputText.trim() ? s.inputText.trim() + " " + newText : newText }));
-    } catch {
-      setState((s) => ({ ...s, inputText: s.inputText.trim() ? s.inputText.trim() + " " + text : text }));
-      setSpeechError(t.form.translationFailed);
-    } finally {
-      setIsTranslating(false);
-    }
-  }, [t.form.translationFailed]);
+    // Always preserve the spoken language verbatim. The langMismatch detector
+    // (effect above) will offer an explicit translation banner if the spoken
+    // language differs from the chosen content output language.
+    setState((s) => {
+      // If existing text is just the seeded demo, replace it with the
+      // transcript instead of appending — the demo is placeholder content.
+      const base = s.inputSource === "demo" ? "" : s.inputText.trim();
+      return {
+        ...s,
+        inputText: base ? base + " " + text : text,
+        inputSource: "user",
+      };
+    });
+  }, []);
 
   const handleSpeechError = useCallback((err: import("@/hooks/use-speech-recognition").SpeechError) => {
     if (err === "permission-denied") setSpeechError(t.form.speechErrorPermission);
@@ -514,7 +545,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const recordingNearLimit = isListening && recordingRemaining <= 30;
 
   const setInputText = useCallback((text: string) =>
-    setState((s) => ({ ...s, inputText: text })), []);
+    setState((s) => ({ ...s, inputText: text, inputSource: "user" })), []);
 
   const setLanguage = useCallback(async (lang: GenerateContentBodyLanguage) => {
     if (lang === language) return;
@@ -525,7 +556,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     }
 
     if (langCacheRef.current[lang]) {
-      setState((prev) => ({ ...prev, language: lang, inputText: langCacheRef.current[lang]! }));
+      setState((prev) => ({ ...prev, language: lang, inputText: langCacheRef.current[lang]!, inputSource: "user" }));
       fileDraftRef.current = langCacheRef.current[lang]!;
       onAnyChange?.();
       return;
@@ -1233,7 +1264,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                   isRedrafting && "opacity-40 pointer-events-none"
                 )}
                 value={inputText}
-                onChange={(e) => { setInputText(e.target.value); langCacheRef.current = {}; onAnyChange?.(); }}
+                onChange={(e) => { setState((s) => ({ ...s, inputText: e.target.value, inputSource: "user" })); langCacheRef.current = {}; onAnyChange?.(); }}
               />
               {isRedrafting && (
                 <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-card/60 backdrop-blur-[2px]">
