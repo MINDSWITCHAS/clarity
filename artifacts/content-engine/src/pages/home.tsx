@@ -584,10 +584,10 @@ export default function Home() {
                 transition={{ duration: 0.2 }}
                 className="flex-1 min-h-0 flex flex-col overflow-hidden"
               >
-                <div className="shrink-0 px-4 sm:px-6 pt-4">
+                <div className="flex-1 min-h-0 overflow-y-auto">
+                <div className="px-4 sm:px-6 pt-4">
                   <MarketContextHero marketsRaw={activeProject.markets} />
                 </div>
-                <div className="flex-1 min-h-0 overflow-hidden">
                 <GeneratorForm
                   key={`${activeProjectId}-${formReuseKey}`}
                   project={activeProject}

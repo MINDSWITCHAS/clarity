@@ -100,7 +100,7 @@ export function MarketContextHero(props: HeroProps) {
 
 function MarketContextHeroInner({ marketsRaw, className }: HeroProps) {
   const { t, locale } = useI18n();
-  const [collapsed, setCollapsed] = useState<boolean>(false);
+  const [collapsed, setCollapsed] = useState<boolean>(true);
   const [tonePanelOpen, setTonePanelOpen] = useState<boolean>(false);
 
   const markets = useMemo(() => parseMarkets(marketsRaw), [marketsRaw]);
