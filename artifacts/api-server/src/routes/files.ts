@@ -265,6 +265,15 @@ router.get("/projects/:id/files", requireAuth, async (req, res): Promise<void> =
     return;
   }
 
+  const [project] = await db
+    .select({ id: projectsTable.id })
+    .from(projectsTable)
+    .where(and(eq(projectsTable.id, projectId), eq(projectsTable.userId, req.user!.id)));
+  if (!project) {
+    res.status(404).json({ error: "Project not found" });
+    return;
+  }
+
   const files = await db
     .select({
       id: projectFilesTable.id,
@@ -302,7 +311,7 @@ router.post(
     const [project] = await db
       .select()
       .from(projectsTable)
-      .where(eq(projectsTable.id, projectId));
+      .where(and(eq(projectsTable.id, projectId), eq(projectsTable.userId, req.user!.id)));
     if (!project) {
       res.status(404).json({ error: "Project not found" });
       return;
@@ -375,15 +384,10 @@ router.post(
     const language: "danish" | "english" =
       req.body?.language === "english" ? "english" : "danish";
 
-    const userId = (req as any).user?.id as number | undefined;
-    const projectWhereClause = userId
-      ? and(eq(projectsTable.id, projectId), eq(projectsTable.userId, userId))
-      : eq(projectsTable.id, projectId);
-
     const [project] = await db
       .select()
       .from(projectsTable)
-      .where(projectWhereClause);
+      .where(and(eq(projectsTable.id, projectId), eq(projectsTable.userId, req.user!.id)));
     if (!project) {
       res.status(404).json({ error: "Project not found" });
       return;
@@ -440,6 +444,15 @@ router.delete("/projects/:id/files/:fileId", requireAuth, async (req, res): Prom
   const fileId = parseInt(req.params.fileId, 10);
   if (isNaN(projectId) || isNaN(fileId)) {
     res.status(400).json({ error: "Invalid id" });
+    return;
+  }
+
+  const [project] = await db
+    .select({ id: projectsTable.id })
+    .from(projectsTable)
+    .where(and(eq(projectsTable.id, projectId), eq(projectsTable.userId, req.user!.id)));
+  if (!project) {
+    res.status(404).json({ error: "Project not found" });
     return;
   }
 

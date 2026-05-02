@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { db, generationsTable } from "@workspace/db";
+import { db, generationsTable, projectsTable } from "@workspace/db";
 import { and, desc, eq } from "drizzle-orm";
 import { requireAuth } from "../middleware/auth";
 
@@ -42,6 +42,16 @@ router.get("/generations", requireAuth, async (req, res) => {
 router.post("/generations", requireAuth, async (req, res) => {
   try {
     const { projectId, projectName, inputText, language, outputs, roleSlug, channel } = req.body;
+    if (projectId !== undefined && projectId !== null) {
+      const [project] = await db
+        .select({ id: projectsTable.id })
+        .from(projectsTable)
+        .where(and(eq(projectsTable.id, Number(projectId)), eq(projectsTable.userId, req.user!.id)));
+      if (!project) {
+        res.status(404).json({ error: "Project not found" });
+        return;
+      }
+    }
     const postType = classifyPostType(inputText ?? "");
     const [row] = await db
       .insert(generationsTable)

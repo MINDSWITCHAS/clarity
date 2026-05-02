@@ -1216,9 +1216,9 @@ ${bothNote}${langNote}${briefSection}`;
 
 router.post("/content/generate", requireAuth, async (req, res): Promise<void> => {
   const [[usageRow], [userData], [limitsSettingRow]] = await Promise.all([
-    db.select({ value: count() }).from(generationsTable).where(eq(generationsTable.userId, req.user.id)),
+    db.select({ value: count() }).from(generationsTable).where(eq(generationsTable.userId, req.user!.id)),
     db.select({ subscriptionStatus: usersTable.subscriptionStatus, promoUnlocked: usersTable.promoUnlocked, bonusGenerations: usersTable.bonusGenerations, role: usersTable.role })
-      .from(usersTable).where(eq(usersTable.id, req.user.id)),
+      .from(usersTable).where(eq(usersTable.id, req.user!.id)),
     db.select({ value: appSettingsTable.value }).from(appSettingsTable).where(eq(appSettingsTable.key, "generation_limits_enabled")),
   ]);
 
@@ -1246,7 +1246,7 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
   const [project] = await db
     .select()
     .from(projectsTable)
-    .where(eq(projectsTable.id, projectId));
+    .where(and(eq(projectsTable.id, projectId), eq(projectsTable.userId, req.user!.id)));
 
   if (!project) {
     res.status(404).json({ error: "Project not found" });
@@ -1329,7 +1329,7 @@ router.post("/content/adjust", requireAuth, async (req: any, res: any) => {
   const [project] = await db
     .select()
     .from(projectsTable)
-    .where(eq(projectsTable.id, Number(projectId)));
+    .where(and(eq(projectsTable.id, Number(projectId)), eq(projectsTable.userId, req.user!.id)));
 
   if (!project) {
     res.status(404).json({ error: "Project not found" });
@@ -1406,7 +1406,7 @@ router.post("/content/danishify", requireAuth, async (req: any, res: any) => {
   const [project] = await db
     .select()
     .from(projectsTable)
-    .where(and(eq(projectsTable.id, Number(projectId)), eq(projectsTable.userId, req.user.id)));
+    .where(and(eq(projectsTable.id, Number(projectId)), eq(projectsTable.userId, req.user!.id)));
 
   if (!project) {
     res.status(404).json({ error: "Project not found" });
@@ -1480,9 +1480,9 @@ router.post("/content/suggest-topics", requireAuth, async (req, res): Promise<vo
   const [project] = await db
     .select()
     .from(projectsTable)
-    .where(eq(projectsTable.id, projectId));
+    .where(and(eq(projectsTable.id, projectId), eq(projectsTable.userId, req.user!.id)));
 
-  if (!project || (project.userId && project.userId !== req.user.id)) {
+  if (!project) {
     res.status(404).json({ error: "Project not found" });
     return;
   }
@@ -1492,7 +1492,7 @@ router.post("/content/suggest-topics", requireAuth, async (req, res): Promise<vo
     .from(generationsTable)
     .where(and(
       eq(generationsTable.projectId, projectId),
-      eq(generationsTable.userId, req.user.id)
+      eq(generationsTable.userId, req.user!.id)
     ))
     .orderBy(desc(generationsTable.createdAt))
     .limit(20);
