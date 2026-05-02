@@ -7,23 +7,29 @@ import { Resend } from "resend";
 // silently falling back to a shared test sender (like onboarding@resend.dev)
 // would cause deliverability problems and leak the wrong brand.
 
-const EMAIL_FROM: string = (() => {
-  const v = process.env.EMAIL_FROM;
+function loadRequiredEmailEnv(name: string, exampleValue: string): string {
+  const v = process.env[name];
   if (v && v.trim().length > 0) return v.trim();
   if (process.env.NODE_ENV === "production") {
     throw new Error(
-      "EMAIL_FROM is not set. Configure it to a Resend-verified sender " +
-      "(e.g. 'CLARITY <noreply@contact.mindswitch.dk>') before starting the server."
+      `${name} is not set. Configure it (e.g. "${exampleValue}") before starting the server.`
     );
   }
   console.warn(
-    "[email] EMAIL_FROM is not set — outgoing emails will fail until it is configured."
+    `[email] ${name} is not set — related outgoing emails will fail until it is configured.`
   );
   return "";
-})();
+}
 
-const ADMIN_NOTIFICATION_EMAIL: string =
-  process.env.ADMIN_NOTIFICATION_EMAIL?.trim() || "clarity@mindswitch.dk";
+const EMAIL_FROM: string = loadRequiredEmailEnv(
+  "EMAIL_FROM",
+  "CLARITY <noreply@contact.mindswitch.dk>"
+);
+
+const ADMIN_NOTIFICATION_EMAIL: string = loadRequiredEmailEnv(
+  "ADMIN_NOTIFICATION_EMAIL",
+  "clarity@mindswitch.dk"
+);
 
 function getResend(): Resend {
   const key = process.env.RESEND_API_KEY;
@@ -39,6 +45,9 @@ function getFrom(): string {
 }
 
 function getAdminNotificationTo(): string {
+  if (!ADMIN_NOTIFICATION_EMAIL) {
+    throw new Error("ADMIN_NOTIFICATION_EMAIL is not configured — cannot send admin notification");
+  }
   return ADMIN_NOTIFICATION_EMAIL;
 }
 
