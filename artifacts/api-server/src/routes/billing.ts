@@ -2,7 +2,7 @@ import { Router, type IRouter } from "express";
 import Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db, usersTable } from "@workspace/db";
-import { requireAuth } from "../middleware/auth";
+import { requireAuth, requireAdmin } from "../middleware/auth";
 
 const router: IRouter = Router();
 
@@ -236,7 +236,7 @@ router.post("/billing/verify-session", requireAuth, async (req, res): Promise<vo
 
 // ── Admin: set subscription (for manual overrides / testing) ───────────────────
 
-router.post("/billing/admin/set-pro", requireAuth, async (req, res): Promise<void> => {
+router.post("/billing/admin/set-pro", requireAdmin, async (req, res): Promise<void> => {
   const { userId, status, plan } = req.body ?? {};
 
   const targetId = userId ?? req.user.id;
