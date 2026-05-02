@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 
 interface SpeechRecognitionResult {
   readonly isFinal: boolean;
@@ -61,6 +61,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
   const [isListening, setIsListening] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
+  const [audioStream, setAudioStream] = useState<MediaStream | null>(null);
 
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
   const transcriptRef = useRef<string>("");
@@ -70,6 +71,9 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
   const autoStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sessionIdRef = useRef(0);
+  const startingRef = useRef(false);
+  const mountedRef = useRef(true);
 
   const clearAutoStopTimer = useCallback(() => {
     if (autoStopTimerRef.current) {
@@ -89,9 +93,27 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
   const stopStream = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
+    setAudioStream(null);
   }, []);
 
-  const startWebSpeech = useCallback(() => {
+  const startWebSpeech = useCallback(async () => {
+    const sessionId = ++sessionIdRef.current;
+
+    if (navigator.mediaDevices?.getUserMedia) {
+      try {
+        const visStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        if (!mountedRef.current || sessionId !== sessionIdRef.current) {
+          visStream.getTracks().forEach((t) => t.stop());
+          return;
+        }
+        streamRef.current = visStream;
+        setAudioStream(visStream);
+      } catch {
+        // Visualization stream failed — continue with recognition without waveform.
+        // Web Speech will request its own mic permission.
+      }
+    }
+
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const recognition = new SR();
     if (lang) recognition.lang = lang;
@@ -116,6 +138,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
 
     recognition.onend = () => {
       clearAutoStopTimer();
+      stopStream();
       setIsListening(false);
       setStartedAt(null);
       if (stoppedByUserRef.current) {
@@ -127,6 +150,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
 
     recognition.onerror = (event) => {
       clearAutoStopTimer();
+      stopStream();
       setIsListening(false);
       setStartedAt(null);
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
@@ -150,9 +174,10 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
         try { recognition.stop(); } catch {}
       }, maxDurationSeconds * 1000);
     }
-  }, [onTranscript, onError, lang, maxDurationSeconds, clearAutoStopTimer]);
+  }, [onTranscript, onError, lang, maxDurationSeconds, clearAutoStopTimer, stopStream]);
 
   const startMediaRecorder = useCallback(async () => {
+    const sessionId = ++sessionIdRef.current;
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -161,7 +186,13 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
       return;
     }
 
+    if (!mountedRef.current || sessionId !== sessionIdRef.current) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+
     streamRef.current = stream;
+    setAudioStream(stream);
     chunksRef.current = [];
 
     const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
@@ -226,25 +257,36 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
     }
   }, [onTranscript, onError, stopStream, maxDurationSeconds, clearAutoStopTimer]);
 
-  const start = useCallback(() => {
-    if (hasSpeechAPI) startWebSpeech();
-    else startMediaRecorder();
-  }, [hasSpeechAPI, startWebSpeech, startMediaRecorder]);
+  const start = useCallback(async () => {
+    if (startingRef.current || isListening) return;
+    startingRef.current = true;
+    try {
+      if (hasSpeechAPI) await startWebSpeech();
+      else await startMediaRecorder();
+    } finally {
+      startingRef.current = false;
+    }
+  }, [hasSpeechAPI, startWebSpeech, startMediaRecorder, isListening]);
 
   const stop = useCallback(() => {
+    sessionIdRef.current++;
     clearAutoStopTimer();
     if (recognitionRef.current) {
       stoppedByUserRef.current = true;
-      recognitionRef.current.stop();
+      try { recognitionRef.current.stop(); } catch {}
       recognitionRef.current = null;
     }
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
-      mediaRecorderRef.current.stop();
+      try { mediaRecorderRef.current.stop(); } catch {}
     }
-  }, [clearAutoStopTimer]);
+    stopStream();
+  }, [clearAutoStopTimer, stopStream]);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
+      sessionIdRef.current++;
       clearAutoStopTimer();
       if (recognitionRef.current) {
         try { recognitionRef.current.stop(); } catch {}
@@ -262,5 +304,5 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
     else start();
   }, [isListening, start, stop]);
 
-  return { isListening, isTranscribing, isSupported, toggle, startedAt };
+  return { isListening, isTranscribing, isSupported, toggle, startedAt, audioStream };
 }

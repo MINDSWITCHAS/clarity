@@ -56,6 +56,7 @@ import { twMerge } from "tailwind-merge";
 import { motion, AnimatePresence } from "framer-motion";
 import { useProjectFiles } from "@/hooks/use-project-files";
 import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
+import { AudioWaveform } from "@/components/audio-waveform";
 import { useI18n } from "@/i18n/use-i18n";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
@@ -487,7 +488,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     return () => { cancelled = true; };
   }, []);
 
-  const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech, startedAt: recordingStartedAt } =
+  const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech, startedAt: recordingStartedAt, audioStream } =
     useSpeechRecognition({
       onTranscript: replaceTranscript,
       onError: handleSpeechError,
@@ -1033,6 +1034,12 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     </>
                   )}
                 </button>
+                {/* Live audio waveform — visual confirmation that mic is capturing */}
+                {isListening && audioStream && (
+                  <div className="mt-2 px-2 py-1.5 rounded-lg bg-red-50 border border-red-100">
+                    <AudioWaveform stream={audioStream} />
+                  </div>
+                )}
                 {/* Spoken language selector */}
                 {!isListening && !isTranscribing && !isTranslating && (
                   <>
