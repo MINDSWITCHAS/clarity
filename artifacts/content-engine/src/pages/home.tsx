@@ -99,6 +99,58 @@ export default function Home() {
   const [lastChannel, setLastChannel] = useState<string | undefined>(undefined);
   const [adjustingKey, setAdjustingKey] = useState<string | null>(null);
   const [danishifyingKey, setDanishifyingKey] = useState<string | null>(null);
+  const [undoMap, setUndoMap] = useState<Record<string, string>>({});
+  const undoTimersRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+
+  const clearUndo = useCallback((key: string) => {
+    const t = undoTimersRef.current[key];
+    if (t) {
+      clearTimeout(t);
+      delete undoTimersRef.current[key];
+    }
+    setUndoMap((m) => {
+      if (!(key in m)) return m;
+      const n = { ...m };
+      delete n[key];
+      return n;
+    });
+  }, []);
+
+  const captureUndo = useCallback((key: string, prevContent: string) => {
+    const existing = undoTimersRef.current[key];
+    if (existing) clearTimeout(existing);
+    undoTimersRef.current[key] = setTimeout(() => {
+      delete undoTimersRef.current[key];
+      setUndoMap((m) => {
+        if (!(key in m)) return m;
+        const n = { ...m };
+        delete n[key];
+        return n;
+      });
+    }, 30_000);
+    setUndoMap((m) => ({ ...m, [key]: prevContent }));
+  }, []);
+
+  useEffect(() => {
+    const timers = undoTimersRef.current;
+    return () => {
+      Object.values(timers).forEach((t) => clearTimeout(t));
+    };
+  }, []);
+
+  const handleUndo = useCallback((item: GeneratedContentItem) => {
+    const key = `${item.language}-${item.type}-${item.index}`;
+    const prev = undoMap[key];
+    if (!prev) return;
+    setResults((rs) =>
+      rs.map((r) =>
+        r.language === item.language && r.type === item.type && r.index === item.index
+          ? { ...r, content: prev }
+          : r
+      )
+    );
+    clearUndo(key);
+  }, [undoMap, clearUndo]);
   const [lastGenerationId, setLastGenerationId] = useState<number | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -373,6 +425,7 @@ export default function Home() {
   const handleAdjust = async (item: GeneratedContentItem, percent: number) => {
     if (!activeProjectId || !lastInputText) return;
     const key = `${item.language}-${item.type}-${item.index}`;
+    const prevContent = item.content;
     setAdjustingKey(key);
     try {
       const res = await fetch(`${import.meta.env.BASE_URL}api/content/adjust`, {
@@ -397,6 +450,7 @@ export default function Home() {
             : r
         )
       );
+      if (data.content !== prevContent) captureUndo(key, prevContent);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error";
       toast({ title: t.generationFailed, description: message, variant: "destructive" });
@@ -408,6 +462,7 @@ export default function Home() {
   const handleDanishify = async (item: GeneratedContentItem, currentContent: string) => {
     if (!activeProjectId) return;
     const key = `${item.language}-${item.type}-${item.index}`;
+    const prevContent = currentContent;
     setDanishifyingKey(key);
     try {
       const res = await fetch(`${import.meta.env.BASE_URL}api/content/danishify`, {
@@ -430,6 +485,7 @@ export default function Home() {
             : r
         )
       );
+      if (data.content !== prevContent) captureUndo(key, prevContent);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Unknown error";
       toast({ title: t.resultCard.danishifyFailed, description: message, variant: "destructive" });
@@ -864,6 +920,8 @@ export default function Home() {
                                       isAdjusting={adjustingKey === `${item.language}-${item.type}-${item.index}`}
                                       onDanishify={danishMarketActive && item.language === "danish" ? (currentContent) => handleDanishify(item, currentContent) : undefined}
                                       isDanishifying={danishifyingKey === `${item.language}-${item.type}-${item.index}`}
+                                      canUndo={!!undoMap[`${item.language}-${item.type}-${item.index}`]}
+                                      onUndo={() => handleUndo(item)}
                                       postTypeScores={postTypeScores}
                                       onUpgrade={() => setSidebarBillingOpen(true)}
                                       onHookSelect={lastGenerationId ? handleHookSelect : undefined}

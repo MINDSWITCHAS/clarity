@@ -548,7 +548,7 @@ function PresentationLines({ lines }: { lines: string[] }) {
   );
 }
 
-function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, onDanishify, isDanishifying }: ResultCardProps) {
+function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, onDanishify, isDanishifying, canUndo, onUndo }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t, locale } = useI18n();
@@ -680,6 +680,10 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
       {/* Visual brief */}
       {brief && brief.length > 0 && (
         <VisualBriefPanel raw={brief.map((b) => `• ${b.key}: ${b.value}`).join("\n")} />
+      )}
+
+      {canUndo && onUndo && !isDanishifying && !isAdjusting && (
+        <UndoBar onUndo={onUndo} />
       )}
 
       {onDanishify && (
@@ -868,6 +872,22 @@ function ShortPostsSection({ raw }: { raw: string }) {
   );
 }
 
+function UndoBar({ onUndo }: { onUndo: () => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="border-t border-border/40 bg-amber-50/40 dark:bg-amber-950/20 px-4 py-2 flex items-center justify-between gap-3">
+      <span className="text-[11px] text-muted-foreground/80 truncate">{t.resultCard.undoHint}</span>
+      <button
+        type="button"
+        onClick={onUndo}
+        className="text-xs font-semibold text-foreground/80 hover:text-foreground underline underline-offset-2 shrink-0"
+      >
+        {t.resultCard.undo}
+      </button>
+    </div>
+  );
+}
+
 function DanishifyFooter({ currentContent, onDanishify, isDanishifying }: { currentContent: string; onDanishify: (currentContent: string) => Promise<void>; isDanishifying?: boolean }) {
   const isRestricted = useRestricted();
   const { t } = useI18n();
@@ -898,7 +918,7 @@ function DanishifyFooter({ currentContent, onDanishify, isDanishifying }: { curr
   );
 }
 
-function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, onDanishify, isDanishifying }: ResultCardProps) {
+function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, onDanishify, isDanishifying, canUndo, onUndo }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t, locale } = useI18n();
@@ -967,6 +987,10 @@ function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAd
         )}
       </div>
 
+      {canUndo && onUndo && !isDanishifying && !isAdjusting && (
+        <UndoBar onUndo={onUndo} />
+      )}
+
       {onDanishify && (
         <DanishifyFooter
           currentContent={item.content}
@@ -998,6 +1022,8 @@ export interface ResultCardProps {
   onAdjust?: (percent: number) => Promise<void>;
   isAdjusting?: boolean;
   onDanishify?: (currentContent: string) => Promise<void>;
+  canUndo?: boolean;
+  onUndo?: () => void;
   isDanishifying?: boolean;
   postTypeScores?: Record<string, number>;
   onUpgrade?: () => void;
@@ -1009,7 +1035,7 @@ export interface ResultCardProps {
 
 // ─── StandardResultCard ───────────────────────────────────────────────────────
 
-function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, onDanishify, isDanishifying, postTypeScores, constrainHeight = false, persistedHook, onHookSelect }: ResultCardProps) {
+function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, onDanishify, isDanishifying, canUndo, onUndo, postTypeScores, constrainHeight = false, persistedHook, onHookSelect }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t, locale } = useI18n();
@@ -1240,6 +1266,10 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
         </div>
       )}
 
+      {canUndo && onUndo && !isDanishifying && !isAdjusting && (
+        <UndoBar onUndo={onUndo} />
+      )}
+
       {onDanishify && !isRestricted && (
         <div className="border-t border-border/40 bg-muted/10 px-4 py-2.5 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
@@ -1281,17 +1311,17 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
 
 // ─── ResultCard (dispatcher) ──────────────────────────────────────────────────
 
-export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, onDanishify, isDanishifying, postTypeScores, onUpgrade, constrainHeight, persistedHook, onHookSelect }: ResultCardProps) {
+export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, onDanishify, isDanishifying, canUndo, onUndo, postTypeScores, onUpgrade, constrainHeight, persistedHook, onHookSelect }: ResultCardProps) {
   const { user, generationLimitsEnabled } = useAuth();
   const { t } = useI18n();
   const tier = user?.tier ?? "trial";
   const isRestricted = generationLimitsEnabled && tier === "limited";
 
   const inner = item.type === "content_pack"
-    ? <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} onDanishify={onDanishify} isDanishifying={isDanishifying} />
+    ? <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} onDanishify={onDanishify} isDanishifying={isDanishifying} canUndo={canUndo} onUndo={onUndo} />
     : item.type === "linkedin_angles"
-    ? <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} onDanishify={onDanishify} isDanishifying={isDanishifying} />
-    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} onDanishify={onDanishify} isDanishifying={isDanishifying} postTypeScores={postTypeScores} constrainHeight={constrainHeight} persistedHook={persistedHook} onHookSelect={onHookSelect} />;
+    ? <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} onDanishify={onDanishify} isDanishifying={isDanishifying} canUndo={canUndo} onUndo={onUndo} />
+    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} onDanishify={onDanishify} isDanishifying={isDanishifying} canUndo={canUndo} onUndo={onUndo} postTypeScores={postTypeScores} constrainHeight={constrainHeight} persistedHook={persistedHook} onHookSelect={onHookSelect} />;
 
   return (
     <RestrictedCtx.Provider value={isRestricted}>

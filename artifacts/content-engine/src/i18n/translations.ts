@@ -526,6 +526,8 @@ export const translations = {
       danishifying: "Rewriting…",
       danishifyHint: "Rewrite in real Danish — less hype, more substance",
       danishifyFailed: "Could not rewrite content",
+      undo: "Undo",
+      undoHint: "Content was replaced",
       briefLabels: {
         Style: "Style", Colors: "Colors", Typography: "Type",
         Layout: "Layout", "Visual elements": "Visuals", Mood: "Mood",
@@ -1863,6 +1865,8 @@ export const translations = {
       danishifying: "Omskriver…",
       danishifyHint: "Omskriv på ægte dansk — mindre hype, mere substans",
       danishifyFailed: "Kunne ikke omskrive teksten",
+      undo: "Fortryd",
+      undoHint: "Indholdet blev erstattet",
       briefLabels: {
         Style: "Stil", Colors: "Farver", Typography: "Skrifttype",
         Layout: "Layout", "Visual elements": "Visuelle elementer", Mood: "Stemning",
