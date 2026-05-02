@@ -143,6 +143,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
     setIsListening(true);
     setStartedAt(Date.now());
 
+    clearAutoStopTimer();
     if (maxDurationSeconds && maxDurationSeconds > 0) {
       autoStopTimerRef.current = setTimeout(() => {
         stoppedByUserRef.current = true;
@@ -215,6 +216,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
     setIsListening(true);
     setStartedAt(Date.now());
 
+    clearAutoStopTimer();
     if (maxDurationSeconds && maxDurationSeconds > 0) {
       autoStopTimerRef.current = setTimeout(() => {
         if (recorder.state !== "inactive") {
@@ -240,6 +242,20 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
       mediaRecorderRef.current.stop();
     }
   }, [clearAutoStopTimer]);
+
+  useEffect(() => {
+    return () => {
+      clearAutoStopTimer();
+      if (recognitionRef.current) {
+        try { recognitionRef.current.stop(); } catch {}
+        recognitionRef.current = null;
+      }
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+        try { mediaRecorderRef.current.stop(); } catch {}
+      }
+      stopStream();
+    };
+  }, [clearAutoStopTimer, stopStream]);
 
   const toggle = useCallback(() => {
     if (isListening) stop();

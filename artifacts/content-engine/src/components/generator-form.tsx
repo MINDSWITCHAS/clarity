@@ -470,16 +470,20 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   }, []);
 
   const [maxRecordingSeconds, setMaxRecordingSeconds] = useState<number>(300);
+  const [recordingLimitLoaded, setRecordingLimitLoaded] = useState(false);
   useEffect(() => {
     let cancelled = false;
     fetch("/api/settings/recording-duration", { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (cancelled || !data) return;
-        const n = Number(data.maxRecordingDurationSeconds);
-        if (Number.isInteger(n) && n > 0) setMaxRecordingSeconds(n);
+        if (cancelled) return;
+        if (data) {
+          const n = Number(data.maxRecordingDurationSeconds);
+          if (Number.isInteger(n) && n > 0) setMaxRecordingSeconds(n);
+        }
+        setRecordingLimitLoaded(true);
       })
-      .catch(() => {});
+      .catch(() => { if (!cancelled) setRecordingLimitLoaded(true); });
     return () => { cancelled = true; };
   }, []);
 
@@ -993,7 +997,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 <button
                   type="button"
                   onClick={() => { setSpeechError(null); toggleSpeech(); }}
-                  disabled={isTranscribing || isTranslating}
+                  disabled={isTranscribing || isTranslating || (!isListening && !recordingLimitLoaded)}
                   className={cn(
                     "group flex items-center justify-center gap-2.5 w-full px-5 py-3.5 rounded-2xl text-sm font-semibold border-2 transition-all duration-200 shadow-sm disabled:opacity-60 disabled:cursor-not-allowed",
                     isListening
@@ -1011,7 +1015,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                         "text-xs font-normal tabular-nums",
                         recordingNearLimit ? "opacity-100 font-semibold" : "opacity-90",
                       )}>
-                        {formatTime(recordingElapsed)} / {formatTime(maxRecordingSeconds)}
+                        {formatTime(recordingRemaining)} / {formatTime(maxRecordingSeconds)}
                       </span>
                     </>
                   ) : (isTranscribing || isTranslating) ? (
