@@ -8,6 +8,7 @@ import { useI18n } from "@/i18n/use-i18n";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { FeaturePriorityProvider } from "@/components/feature-priority-modal";
+import { EnvironmentBanner } from "@/components/environment-banner";
 import Home from "@/pages/home";
 import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
@@ -180,6 +181,7 @@ function App() {
     <I18nProvider>
       <QueryClientProvider client={queryClient}>
         <TooltipProvider delayDuration={300}>
+          <EnvironmentBanner />
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <AuthProvider>
               <BillingReturnHandler />
