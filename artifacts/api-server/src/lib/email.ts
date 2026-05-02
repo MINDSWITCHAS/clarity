@@ -54,11 +54,8 @@ function getFrom(): string {
   return EMAIL_FROM;
 }
 
-function getAdminNotificationTo(): string {
-  if (!ADMIN_NOTIFICATION_EMAIL) {
-    throw new Error("ADMIN_NOTIFICATION_EMAIL is not configured — cannot send admin notification");
-  }
-  return ADMIN_NOTIFICATION_EMAIL;
+function getAdminNotificationTo(): string | null {
+  return ADMIN_NOTIFICATION_EMAIL || null;
 }
 
 export function getAppUrl(): string {
@@ -264,6 +261,14 @@ function escapeHtml(s: string | number | null | undefined): string {
 }
 
 export async function sendAdminNotification(opts: AdminNotificationOptions): Promise<void> {
+  const adminTo = getAdminNotificationTo();
+  if (!adminTo) {
+    console.warn(
+      `[Admin notification] Skipped (${opts.kind}) — ADMIN_NOTIFICATION_EMAIL is not configured.`
+    );
+    return;
+  }
+
   const subject = adminSubjects[opts.kind];
   const title = adminTitles[opts.kind];
 
@@ -282,7 +287,7 @@ export async function sendAdminNotification(opts: AdminNotificationOptions): Pro
   const resend = getResend();
   const { error } = await resend.emails.send({
     from: getFrom(),
-    to: getAdminNotificationTo(),
+    to: adminTo,
     subject,
     html,
   });
