@@ -1,0 +1,249 @@
+212 — Danish Market Intelligence Plan	We need to develop the Clarity app into a much more Danish/localized product.
+
+Important: Do not implement code changes yet. This task is planning only.
+
+Context:
+The current app already has a small “Primary market” section with Danish/International and a few Danish bullets, but this is too small and too hidden. The product needs a stronger edge: it should feel deeply adapted to the Danish market, not just translated into Danish.
+
+The goal is to make “Danish Market Intelligence” a core USP of the product.
+
+We need a plan for how to evolve the app so it understands and visibly uses:
+- Danish tone
+- Danish communication norms
+- Danish holidays and calendar events
+- Danish business rhythms
+- Danish seasonal context
+- Danish LinkedIn norms
+- Danish cultural timing
+- relevant Danish public events where appropriate
+- international fallback mode
+
+Please inspect the current implementation first:
+- Where is the Danish/International market selection stored?
+- Where are the current Danish bullets defined?
+- Is this currently only UI text, or is it actually used in generation prompts?
+- Which generation flows are affected by market/tone/calendar settings?
+- Where would a richer market context layer fit best?
+
+Then create a phased product/technical plan.
+
+The plan should cover:
+
+1. Product positioning
+Explain how this becomes a real product differentiator:
+“Not just brand consistency — locally correct communication.”
+
+The Danish mode should feel like the app understands how Danes communicate:
+- less hype
+- more trust
+- more directness
+- more practical value
+- less American sales language
+- less generic AI tone
+- more timing/context awareness
+
+2. UI/UX changes
+Propose how to make the Danish market layer much more visible than today.
+
+The current small bullet box is not enough.
+
+Suggest a new section/module such as:
+- Danish Market Context
+- Danish Calendar
+- Local Communication Intelligence
+- Market Voice
+- Danish Content Timing
+
+The UI should show, for example:
+- current month
+- relevant Danish dates/events
+- seasonal context
+- recommended content angles
+- tone guidance
+- things to avoid
+- whether this affects all generated content
+
+3. Danish calendar data
+Define a first version of a Danish calendar model.
+
+Include both official holidays and commercially/culturally relevant dates where appropriate, for example:
+- Nytår
+- Fastelavn
+- Påske
+- Store bededag / former Great Prayer Day context, including the fact that it has been abolished as a public holiday but may still be culturally referenced
+- Kristi Himmelfart
+- Pinse
+- Grundlovsdag
+- Sankt Hans
+- Mors dag
+- Fars dag
+- sommerferie period
+- skolestart
+- efterårsferie
+- Black Friday
+- Mortensaften
+- advent
+- jul
+- nytår
+- tax return / “skat tilbage” periods where relevant
+
+Important:
+The calendar should not just list dates. It should explain communication relevance:
+- Is this a good time for campaigns?
+- Is this a low-attention period?
+- Is this a reflective period?
+- Is this a family/private-life moment?
+- Is this risky to use commercially?
+- Should posting cadence change?
+
+4. Danish tone intelligence
+Define how the app should audit or guide Danish communication.
+
+It should detect and discourage:
+- overly American hype
+- generic AI phrasing
+- corporate buzzwords
+- direct translation from English
+- too much self-promotion
+- too much “thought leadership” language
+- claims that feel too loud for Danish audiences
+
+It should encourage:
+- clear practical value
+- understatement
+- trust
+- lived experience
+- concrete examples
+- direct but warm language
+- personal but not self-centered LinkedIn style
+- Danish business realism
+
+5. News/current-events awareness
+Evaluate whether automatic Danish news awareness is realistic for this product.
+
+Important: Be critical.
+
+We are interested in whether the app could understand the Danish news picture and help avoid tone-deaf posts or suggest timely angles.
+
+Please assess three levels:
+
+Level 1 — Static calendar and seasonal context only
+No external news dependency.
+
+Level 2 — Manual “current context” input
+The user can enter or paste current Danish context/news themes, and the app adapts generation accordingly.
+
+Level 3 — Automated Danish news awareness
+The app pulls from live news/RSS/APIs and uses this to influence content suggestions.
+
+For each level, explain:
+- value
+- complexity
+- risk
+- maintenance burden
+- API/data dependency
+- privacy/legal/editorial risk
+- whether it should be MVP or later
+
+My current instinct is:
+MVP should probably be Level 1 + maybe Level 2.
+Level 3 may be powerful, but could be too complex or risky for now.
+
+Please validate or challenge that.
+
+6. International mode
+Define how International mode should work as a fallback/comparison.
+
+International should not just mean English.
+It should have different communication assumptions:
+- more explicit positioning
+- more acceptable sales language
+- global business calendar
+- less Danish understatement
+- clearer category language
+- more direct claims allowed
+
+7. Data model / architecture
+Propose how this should be represented technically.
+
+Consider whether we need:
+- marketProfile
+- calendarEvents
+- toneRules
+- seasonalContexts
+- communicationNorms
+- generationPromptContext
+- contentTimingRules
+
+Explain where this data should live:
+- static config
+- database
+- seed data
+- generated dynamically
+- user-editable project settings
+
+8. Generation integration
+Explain exactly how the Danish Market Context should affect generated output.
+
+It should influence:
+- tone of voice
+- content suggestions
+- LinkedIn posts
+- campaign ideas
+- caption generation
+- audit comments
+- calendar-aware recommendations
+- posting cadence recommendations
+
+Please identify all relevant generation flows in the current app and describe how the market context should be injected.
+
+9. MVP scope
+Propose a realistic MVP for Danish + International only.
+
+Do not overbuild.
+
+Recommended MVP should likely include:
+- richer visible Danish Market Context UI
+- static Danish calendar/seasonal intelligence
+- Danish tone audit/guidance
+- generation prompt integration
+- International fallback profile
+- no automated live-news integration yet
+- optional manual “current context” field as a later/near-term enhancement
+
+10. Implementation phases
+Return a phased plan:
+
+Phase 1 — discovery / current implementation map
+Phase 2 — data model and static Danish calendar profile
+Phase 3 — UI upgrade
+Phase 4 — generation prompt integration
+Phase 5 — tone audit / Danishness scoring
+Phase 6 — optional manual current-context feature
+Phase 7 — evaluate automated news integration later
+
+11. Risks and tradeoffs
+Be critical.
+Call out what could become too much:
+- automated news
+- too many dates
+- making the UI cluttered
+- turning cultural guidance into stereotypes
+- making Danish mode too rigid
+- maintaining holiday/calendar accuracy
+- overfitting to LinkedIn only
+
+12. Final output format
+Return:
+- a concise implementation plan
+- recommended MVP scope
+- proposed UI structure
+- proposed data model
+- where current code likely needs changes
+- what should explicitly not be built yet
+- open questions only if absolutely necessary
+
+Do not implement yet.
+Do not make code changes.
+Do not run broad tests.
+This is a planning and architecture task only.
