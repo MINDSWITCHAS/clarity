@@ -1,0 +1,242 @@
+213 — Build Danish Market Intelligence MVP	We are moving forward with option A: Danish Market Intelligence.
+
+Goal:
+Make the app feel meaningfully adapted to the Danish market — not just translated into Danish.
+
+Important:
+Implement an MVP, not the full long-term vision.
+Focus on making Danish Market Intelligence visible, useful, and connected to generation logic.
+
+Context:
+The current project settings already include a small Danish/International market selector and a small Danish bullet list. This is not enough. The Danish market layer should become a clear product differentiator.
+
+Core positioning:
+“Not just brand consistency — locally correct communication.”
+
+The Danish mode should help users communicate in a way that fits Denmark:
+- direct
+- practical
+- trustworthy
+- understated
+- less hype
+- less American sales language
+- less generic AI tone
+- more seasonal/context-aware
+- better suited to Danish LinkedIn and Danish business culture
+
+Scope for this MVP:
+
+1. Create/upgrade a visible Danish Market Intelligence section
+
+In the project settings UI, add or expand a dedicated section called:
+
+Danish Market Intelligence
+
+It should be much more visible than the current small bullet list.
+
+The section should show:
+- selected market: Danish or International
+- current Danish calendar context
+- relevant Danish dates/events
+- Danish tone profile
+- communication guidance
+- things to avoid
+- content angles for the current period
+- clear note that this context affects generated content
+
+Do not hide this as small secondary text.
+
+2. Danish calendar/context model
+
+Create a static Danish calendar/context model for MVP.
+
+Include events and periods such as:
+- Nytår
+- Fastelavn
+- Påske
+- Store bededag / abolished Great Prayer Day context
+- Kristi Himmelfart
+- Pinse
+- Grundlovsdag
+- Sankt Hans
+- Mors dag
+- Fars dag
+- sommerferie period
+- skolestart
+- efterårsferie
+- Black Friday
+- Mortensaften
+- advent
+- jul
+- nytår
+- tax return / “skat tilbage” period
+
+For each event/period, store:
+- name
+- approximate date or date rule
+- category
+- communication relevance
+- content opportunities
+- risks/things to avoid
+- whether it is suitable for commercial use
+- whether it usually affects attention/posting cadence
+
+Important:
+The calendar should not just list dates. It should explain why the date matters for communication.
+
+3. Current month context
+
+Show a “This month in Denmark” card.
+
+It should include:
+- current month
+- relevant events/periods this month
+- recommended communication angles
+- suggested tone
+- cautions
+- posting cadence note
+
+Example:
+If the current month includes summer holiday context, the app should suggest lighter, more reflective content and warn against heavy B2B launches.
+
+4. Danish tone intelligence
+
+Create a Danish tone profile that can be injected into generation prompts.
+
+It should discourage:
+- overly American hype
+- generic AI phrasing
+- corporate buzzwords
+- direct translation from English
+- excessive self-promotion
+- loud “thought leadership” language
+- vague transformation language
+
+It should encourage:
+- concrete value
+- understatement
+- clarity
+- trust
+- lived experience
+- practical examples
+- direct but warm language
+- personal but not self-centered LinkedIn style
+
+5. International fallback profile
+
+Keep International as a real alternative, not just “not Danish”.
+
+International mode should allow:
+- more explicit positioning
+- clearer category language
+- stronger value propositions
+- more direct claims
+- more conventional global B2B language
+- global business calendar assumptions
+
+Show a short comparison between Danish and International communication logic when relevant.
+
+6. Generation integration
+
+Inspect the current generation flows and inject market context into the prompts where appropriate.
+
+The Danish Market Intelligence context should influence:
+- tone of voice generation
+- LinkedIn/content post generation
+- campaign/content ideas
+- captions
+- audit comments
+- posting cadence recommendations
+
+When market = Danish, generated content should use the Danish tone and calendar context.
+When market = International, generated content should use the International profile.
+
+Do not make this only visual UI text. It must affect generated output.
+
+7. Add “Make it more Danish” capability if feasible in MVP
+
+If there is already a rewrite/edit flow, add a simple mode or helper called something like:
+
+Make it more Danish
+
+It should rewrite text to be:
+- less hype-driven
+- more concrete
+- more natural in Danish
+- less directly translated from English
+- more suitable for Danish LinkedIn/business communication
+
+If this is too large for this pass, clearly mark it as a follow-up task.
+
+8. Do not build live news integration yet
+
+Do not implement automated Danish news monitoring, RSS feeds, external APIs, or live current-events scraping in this MVP.
+
+Instead, leave room for a future manual “Current Danish context” field where users can paste relevant context.
+
+For now, static Danish calendar + seasonal intelligence is enough.
+
+9. UI quality requirements
+
+The section should feel like a premium product feature.
+
+Avoid:
+- tiny bullet list only
+- hidden text
+- cluttered wall of text
+- generic localization labels
+
+Prefer:
+- cards
+- clear hierarchy
+- current month summary
+- event chips/cards
+- guidance blocks
+- “Recommended angles”
+- “Avoid”
+- “Tone guidance”
+- visible Danish/International difference
+
+10. Technical requirements
+
+Before implementing, inspect current code and identify:
+- where market selection is stored
+- where current Danish bullets are defined
+- which generation prompts currently exist
+- where prompt context is assembled
+- where project settings are saved
+- whether static config or DB seed data is the best home for the market profile
+
+Then implement the MVP in the simplest maintainable way.
+
+Prefer a structured config/model, for example:
+- marketProfiles
+- calendarEvents
+- seasonalContexts
+- toneRules
+- contentTimingRules
+- generationPromptContext
+
+11. Validation
+
+After implementation, provide evidence that:
+- Danish Market Intelligence section is visible in project settings
+- current month Danish context renders
+- relevant calendar/context items render
+- Danish tone profile renders
+- International mode still works
+- Danish market context is included in generation prompt/context
+- generated Danish output changes when Danish mode is selected
+- no existing project settings regressions occur
+
+Return:
+- concise summary of what changed
+- files changed
+- how the Danish Market Intelligence model is structured
+- screenshots or UI descriptions if screenshots are available
+- proof that generation logic uses the market context
+- any follow-up tasks
+
+Do not implement automated live-news/current-events integration yet.
+Do not overbuild.
+Do not remove existing functionality.
