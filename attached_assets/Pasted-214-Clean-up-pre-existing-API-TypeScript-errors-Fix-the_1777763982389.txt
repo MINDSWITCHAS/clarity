@@ -1,0 +1,257 @@
+214 — Clean up pre-existing API TypeScript errors	Fix the pre-existing TypeScript errors in the API server.
+
+Context:
+There are known TS errors in files such as:
+- routes/projects.ts
+- routes/promo.ts
+- routes/transcribe.ts
+- routes/translate.ts
+
+These errors are not necessarily blocking runtime right now, but they weaken strict TypeScript checks and make it harder to catch new regressions.
+
+Goal:
+Make the API server TypeScript check clean without changing product behavior.
+
+Scope:
+1. Run the relevant TypeScript check and capture the current errors.
+2. Fix only the existing API TypeScript errors.
+3. Keep the diff narrow.
+4. Do not refactor unrelated logic.
+5. Do not change endpoint behavior unless required to make the type fix correct.
+
+Known likely issue categories:
+- missing exports in @workspace/api-zod
+- req.user possibly undefined
+- Buffer / BlobPart type mismatches
+- request/response typing issues
+- route handler type mismatches
+
+Important:
+If req.user may be undefined, do not silence it with unsafe casts. Add proper guards or helper typing so protected routes are safe and explicit.
+
+If a schema/export is missing from @workspace/api-zod:
+- inspect existing schema structure first
+- add the smallest correct export
+- keep naming consistent with existing API zod conventions
+
+Validation:
+After fixing:
+- run the API/server TypeScript check
+- run any relevant lint/typecheck command already used in the repo
+- confirm the previous TS errors are gone
+- confirm no unrelated files were changed unnecessarily
+
+Return:
+- exact command used to reproduce the original TS errors
+- concise list of errors fixed
+- files changed
+- exact validation command/output
+- any remaining TS errors, if any, clearly marked
+
+Do not work on product features in this task.
+Do not combine this with security hardening.
+Do not change UI.
+215 — Add “Make it more Danish” to ContentPack and LinkedIn angle cards	Extend the existing “Make it more Danish” functionality to the heavier content outputs.
+
+Context:
+The current Danish Market Intelligence MVP added “Make it more Danish” for standard content cards, but ContentPack outputs and LinkedIn angle cards are still missing it.
+
+These are important because they are often the outputs users spend the most time manually rewriting.
+
+Goal:
+Add a clear “Make it more Danish” rewrite action to:
+- ContentPack cards/sections
+- LinkedIn angle cards / 3-angle cards
+
+The rewrite should preserve the structure of the original output while making the language more suitable for Danish business/LinkedIn communication.
+
+Danish rewrite behavior:
+The rewritten text should become:
+- less hype-driven
+- less American
+- less generic AI-like
+- less directly translated from English
+- more concrete
+- more natural in Danish
+- more practical
+- more understated
+- more trustworthy
+- suitable for Danish LinkedIn/business audiences
+
+Important:
+Do not flatten structured outputs into one generic paragraph.
+
+For ContentPack:
+- preserve the existing sections
+- preserve headings where appropriate
+- rewrite each relevant text section in place
+- keep output usable as a content pack
+
+For LinkedIn angle cards:
+- preserve the angle structure
+- preserve the intent of each angle
+- rewrite title/hook/body/CTA as appropriate
+- keep the 3-angle distinction clear
+
+Technical requirements:
+1. Inspect the existing “Make it more Danish” implementation for standard cards.
+2. Reuse the same backend/API/prompt logic where possible.
+3. Avoid duplicate rewrite logic.
+4. Add only the minimal new UI hooks needed.
+5. Make loading and error states consistent with the existing button.
+6. Ensure Danish Market Intelligence context is included in the rewrite prompt.
+
+Validation:
+Prove that:
+- the button/action appears on ContentPack outputs
+- the button/action appears on LinkedIn angle cards
+- rewriting preserves the original structure
+- rewriting changes the text in a visibly more Danish direction
+- errors are handled gracefully
+- existing standard-card “Make it more Danish” still works
+
+Return:
+- summary of implementation
+- files changed
+- where the shared rewrite logic lives
+- before/after example for one ContentPack
+- before/after example for one LinkedIn angle card
+- validation commands/results
+
+Do not add undo in this task.
+Do not add manual project context in this task.
+Do not redesign the whole card UI.
+216 — Add manual project-level Danish/current context field	Add a manual project-level context field that can be injected into generation prompts.
+
+Context:
+The Danish Market Intelligence MVP currently uses static market/calendar/tone context. The next step is to let the user add their own current project context, for example:
+- “We are launching X on November 15”
+- “The company is hiring”
+- “We want to avoid mentioning Black Friday”
+- “There is a current Danish debate we want to be sensitive to”
+- “This campaign should speak to Danish SMEs”
+
+Goal:
+Add a project-level free-text field for manual context and inject it into generation prompt context.
+
+Suggested UI label:
+Manual context
+
+Suggested helper text:
+Add current context, campaign notes, timing, sensitivities, or Danish market considerations. This will be used in future generations for this project.
+
+Scope:
+1. Add a project-level manualContext field.
+2. Make it editable in project settings.
+3. Save it with the project.
+4. Show clearly that it affects generated content.
+5. Inject it into the generation system prompt/context.
+6. Make sure it works for both Danish and International mode.
+
+Important:
+This field should not replace Danish Market Intelligence.
+It should layer on top of:
+- selected market profile
+- Danish calendar context
+- tone rules
+- posting cadence
+
+Prompt integration:
+When building generation context, include the manual project context as a separate clearly labeled block, for example:
+
+Manual project context:
+[the user-entered text]
+
+Rules:
+- Treat this as user-provided context.
+- Use it when relevant.
+- Do not invent facts beyond it.
+- Respect sensitivities or exclusions stated in it.
+
+Technical requirements:
+1. Inspect where project settings are stored and updated.
+2. Add the field in the simplest maintainable way.
+3. Update validation/schema if needed.
+4. Update API routes if needed.
+5. Update frontend state/types.
+6. Update prompt-building logic, likely buildSystemPrompt or equivalent.
+7. Do not break existing projects without this field.
+
+Validation:
+Prove that:
+- the field renders in project settings
+- text can be saved
+- saved text persists after reload
+- empty field does not break generation
+- non-empty field appears in generation prompt/context
+- generated output can reflect the manual context
+- Danish Market Intelligence still works
+
+Return:
+- summary of implementation
+- files changed
+- data model/schema changes
+- where the manual context is injected into prompts
+- validation evidence
+- any migration/backward-compatibility notes
+
+Do not implement automated news/RSS/live-current-events integration.
+Do not add ContentPack rewrite in this task.
+Do not add undo in this task.
+217 — Add undo after “Make it more Danish” and Adjust	Add a lightweight undo option after AI rewrite/adjust actions.
+
+Context:
+Currently, “Make it more Danish” replaces card content directly. If the AI rewrite is worse than the original, the user has to regenerate or manually recover. This creates friction.
+
+Goal:
+After “Make it more Danish” and, if feasible, existing Adjust actions, allow the user to undo the latest replacement.
+
+MVP behavior:
+- Before replacing the card content, store the previous version in local card state.
+- After successful rewrite/adjust, show a small “Undo” / “Fortryd” action.
+- Clicking Undo restores the previous content.
+- The undo option can disappear after 30 seconds or after another edit/action.
+- Keep this local and simple for MVP.
+
+Scope:
+1. Add undo for “Make it more Danish”.
+2. Also add undo for Adjust if it uses the same replacement pattern and is low-risk.
+3. Preserve original card structure.
+4. Do not create a full version history system.
+5. Do not persist undo history to the database unless the current architecture makes that trivial.
+
+UI guidance:
+- Keep it subtle.
+- Show near the rewritten card or in the card action area.
+- Use clear text: “Undo” or “Fortryd”.
+- If the UI language is Danish, use Danish only.
+- Avoid clutter.
+
+Technical requirements:
+1. Inspect how card content is currently replaced after rewrite/adjust.
+2. Store the immediately previous content before replacement.
+3. Restore it on undo.
+4. Clear undo state after timeout or next replacement.
+5. Ensure loading/error states still behave correctly.
+6. Ensure undo does not appear if the rewrite fails.
+
+Validation:
+Prove that:
+- original content is stored before rewrite
+- rewritten content appears after “Make it more Danish”
+- undo restores the exact previous content
+- undo disappears after timeout or next relevant action
+- failed rewrite does not show undo
+- standard card behavior still works
+- ContentPack/LinkedIn cards are not broken if they already have rewrite enabled
+
+Return:
+- summary of implementation
+- files changed
+- explanation of undo state handling
+- validation steps/results
+- any limitations
+
+Do not build full version history.
+Do not change backend behavior unless required.
+Do not combine this with manual context or TS cleanup.
