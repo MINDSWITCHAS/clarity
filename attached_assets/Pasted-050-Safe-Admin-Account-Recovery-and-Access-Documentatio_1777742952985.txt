@@ -1,0 +1,94 @@
+050	Safe Admin Account Recovery and Access Documentation	EN	Replit	We need to recover access to the ESP Portal app safely.
+
+OBJECTIVE
+
+Investigate how authentication, admin access, and demo/user accounts are currently configured, then provide a safe way to regain access.
+
+This is a recovery/documentation prompt.
+Do NOT expose production secrets.
+Do NOT print hidden environment variable values unless they are clearly local/demo-only and safe.
+Do NOT dump password hashes as if they are usable passwords.
+
+KNOWN ACCOUNTS TO CHECK
+
+- admin account
+- rig@minsworth.dk
+- mail@rig.vis
+
+TASKS
+
+1. Locate the authentication system
+- Identify where login/auth is implemented.
+- Identify whether users are stored in:
+  - database
+  - seed/demo data
+  - environment variables
+  - hardcoded dev config
+  - external auth provider
+- List the relevant files.
+
+2. Locate admin access
+- Explain where the admin area is accessed in the app.
+- Provide the route/path/URL for admin login or admin dashboard.
+- Explain any role/permission requirements.
+- Identify which account(s) currently have admin privileges.
+
+3. Recover access safely
+- If passwords are stored as hashes, do NOT attempt to reverse them.
+- Instead, provide a safe reset path.
+- For local/demo/dev mode, reset or seed known passwords for the listed accounts.
+- Use clear temporary dev passwords only if this is not production.
+- Mark temporary passwords clearly as temporary and recommend changing them after login.
+
+4. Required output
+Provide a concise markdown report with:
+
+## Auth system found
+- files
+- data source
+- login route
+- admin route
+
+## Accounts found
+For each account:
+- email
+- exists: yes/no
+- role/admin status
+- source of account data
+- password state:
+  - known demo/dev password, or
+  - hashed/unknown, reset required
+
+## Recovery action taken
+- what was changed
+- which files/database rows/seeds were updated
+- any migration or seed command that must be run
+
+## How to log in
+- exact local URL
+- exact admin URL
+- email(s) to use
+- temporary dev password(s), only if safely created/reset in local/demo/dev mode
+
+## Safety notes
+- confirm no production secrets were exposed
+- confirm whether changes affect production or only local/demo/dev
+
+IMPORTANT RULES
+
+- Do not remove authentication.
+- Do not bypass admin checks permanently.
+- Do not weaken production security.
+- Do not print raw environment secrets.
+- If this app is connected to a real production database, stop before changing passwords and explain the safest manual reset procedure instead.
+- Prefer a small, reversible dev-only fix.
+- If a seed file controls demo accounts, update the seed file and explain how to rerun it.
+- If the database controls accounts, provide the exact safe reset script or admin recovery script.
+
+SUCCESS CRITERIA
+
+1. I know where admin login is.
+2. I know whether the three accounts exist.
+3. I know which account is admin.
+4. I can safely log into my own app again in local/demo/dev mode.
+5. No production credentials or secrets are leaked.
