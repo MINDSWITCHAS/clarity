@@ -7,6 +7,7 @@ import {
   buildMarketIntelligencePromptSection,
   buildSuggestTopicSeeds,
   nowInCopenhagen,
+  DANISH_TONE_RULES,
 } from "@workspace/market-intelligence";
 import { requireAuth } from "../middleware/auth";
 
@@ -1391,6 +1392,76 @@ router.post("/content/adjust", requireAuth, async (req: any, res: any) => {
   );
 
   res.json({ content, type, language });
+});
+
+// ─── POST /danishify — rewrite an existing item in correct Danish tone ─────────
+router.post("/content/danishify", requireAuth, async (req: any, res: any) => {
+  const { projectId, type, currentContent, language } = req.body ?? {};
+
+  if (!projectId || !type || !currentContent) {
+    res.status(400).json({ error: "Missing required fields" });
+    return;
+  }
+
+  const [project] = await db
+    .select()
+    .from(projectsTable)
+    .where(and(eq(projectsTable.id, Number(projectId)), eq(projectsTable.userId, req.user.id)));
+
+  if (!project) {
+    res.status(404).json({ error: "Project not found" });
+    return;
+  }
+
+  const banned = DANISH_TONE_RULES.discourageWords.join(", ");
+  const phrases = DANISH_TONE_RULES.discoursePhrasesDa.join(" / ");
+  const angles = DANISH_TONE_RULES.preferredAnglesDa.join("; ");
+
+  const systemPrompt = `Du er en dansk redaktør med skarpt øre for hvad der lyder dansk og hvad der lyder som oversat marketing.
+
+Brand-kontekst:
+- Navn: ${project.name}
+- Hvad de laver: ${project.purpose}
+- Stemme og tone: ${project.toneOfVoice}
+- Målgruppe: ${project.audience}
+- On/off-brand: ${project.brandGuidelines}
+
+Din opgave: Omskriv teksten nedenfor så den lyder ægte dansk — ikke oversat, ikke marketing-fyldt, ikke LinkedIn-ghostwriter-skabelon.
+
+${DANISH_TONE_RULES.toneSummaryDa}
+
+Foretrukne vinkler at læne sig ind i: ${angles}.
+
+Forbudte ord og vendinger (fjern eller erstat helt): ${banned}.
+Forbudte fraser og åbninger: ${phrases}.
+
+Regler:
+1. Behold kernebudskabet, pointen og strukturen — det skal stadig være den samme tekst, bare i bedre dansk.
+2. Skær floskler, anglicismer og hype-ord. Erstat med konkrete formuleringer.
+3. Behold længden cirka — ikke kortere end 80%, ikke længere end 110% af originalen.
+4. Hvis teksten allerede har en VISUEL BRIEF / VISUAL BRIEF blok i bunden, behold den uændret efter "---".
+5. Output kun den færdige tekst. Ingen forklaring, ingen "Her er den omskrevne version", ingen meta.`;
+
+  const userPrompt = `Tekst der skal omskrives til ægte dansk:
+
+${currentContent}`;
+
+  try {
+    const response = await openai.chat.completions.create({
+      model: "gpt-5.2",
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt },
+      ],
+      max_completion_tokens: 8192,
+    });
+
+    const content = response.choices[0]?.message?.content?.trim() ?? currentContent;
+    res.json({ content, type, language: language ?? "danish" });
+  } catch (err) {
+    console.error("Danishify error:", err);
+    res.status(500).json({ error: "Failed to rewrite content" });
+  }
 });
 
 router.post("/content/suggest-topics", requireAuth, async (req, res): Promise<void> => {

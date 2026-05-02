@@ -522,6 +522,10 @@ export const translations = {
       presentation: "Presentation",
       contentPack: "Content Pack",
       contentPackSubtitle: "Carousel · Post text · Short text · Visual look",
+      danishify: "Make it more Danish",
+      danishifying: "Rewriting…",
+      danishifyHint: "Rewrite in real Danish — less hype, more substance",
+      danishifyFailed: "Could not rewrite content",
       briefLabels: {
         Style: "Style", Colors: "Colors", Typography: "Type",
         Layout: "Layout", "Visual elements": "Visuals", Mood: "Mood",
@@ -1851,6 +1855,10 @@ export const translations = {
       presentation: "Præsentation",
       contentPack: "Indholdspakke",
       contentPackSubtitle: "Carousel · Posttekst · Kort tekst · Visuelt look",
+      danishify: "Gør det mere dansk",
+      danishifying: "Omskriver…",
+      danishifyHint: "Omskriv på ægte dansk — mindre hype, mere substans",
+      danishifyFailed: "Kunne ikke omskrive teksten",
       briefLabels: {
         Style: "Stil", Colors: "Farver", Typography: "Skrifttype",
         Layout: "Layout", "Visual elements": "Visuelle elementer", Mood: "Stemning",

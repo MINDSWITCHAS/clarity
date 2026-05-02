@@ -951,6 +951,8 @@ export interface ResultCardProps {
   showLanguage?: boolean;
   onAdjust?: (percent: number) => Promise<void>;
   isAdjusting?: boolean;
+  onDanishify?: (currentContent: string) => Promise<void>;
+  isDanishifying?: boolean;
   postTypeScores?: Record<string, number>;
   onUpgrade?: () => void;
   constrainHeight?: boolean;
@@ -961,7 +963,7 @@ export interface ResultCardProps {
 
 // ─── StandardResultCard ───────────────────────────────────────────────────────
 
-function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores, constrainHeight = false, persistedHook, onHookSelect }: ResultCardProps) {
+function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, onDanishify, isDanishifying, postTypeScores, constrainHeight = false, persistedHook, onHookSelect }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t, locale } = useI18n();
@@ -1192,6 +1194,31 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
         </div>
       )}
 
+      {onDanishify && !isRestricted && (
+        <div className="border-t border-border/40 bg-muted/10 px-4 py-2.5 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Sparkles className="w-3.5 h-3.5 text-[hsl(var(--brand))] shrink-0" />
+            <span className="text-[11px] text-muted-foreground/80 truncate">
+              {t.resultCard.danishifyHint}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => onDanishify(text)}
+            disabled={isDanishifying}
+            className={cn(
+              "text-xs font-semibold px-3 py-1.5 rounded-lg transition-all duration-150 flex items-center gap-1.5 shrink-0",
+              !isDanishifying
+                ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))] hover:opacity-90"
+                : "bg-muted text-muted-foreground/50 cursor-not-allowed"
+            )}
+          >
+            {isDanishifying && <Sparkles className="w-3 h-3 animate-pulse shrink-0" />}
+            {isDanishifying ? t.resultCard.danishifying : t.resultCard.danishify}
+          </button>
+        </div>
+      )}
+
       {onAdjust && (
         <LengthAdjuster
           onAdjust={onAdjust}
@@ -1208,7 +1235,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
 
 // ─── ResultCard (dispatcher) ──────────────────────────────────────────────────
 
-export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, postTypeScores, onUpgrade, constrainHeight, persistedHook, onHookSelect }: ResultCardProps) {
+export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, onDanishify, isDanishifying, postTypeScores, onUpgrade, constrainHeight, persistedHook, onHookSelect }: ResultCardProps) {
   const { user, generationLimitsEnabled } = useAuth();
   const { t } = useI18n();
   const tier = user?.tier ?? "trial";
@@ -1218,7 +1245,7 @@ export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, is
     ? <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />
     : item.type === "linkedin_angles"
     ? <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />
-    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} postTypeScores={postTypeScores} constrainHeight={constrainHeight} persistedHook={persistedHook} onHookSelect={onHookSelect} />;
+    : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} onDanishify={onDanishify} isDanishifying={isDanishifying} postTypeScores={postTypeScores} constrainHeight={constrainHeight} persistedHook={persistedHook} onHookSelect={onHookSelect} />;
 
   return (
     <RestrictedCtx.Provider value={isRestricted}>

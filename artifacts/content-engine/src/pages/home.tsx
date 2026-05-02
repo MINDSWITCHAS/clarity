@@ -98,6 +98,7 @@ export default function Home() {
   const [lastPreferredPostType, setLastPreferredPostType] = useState<string | undefined>(undefined);
   const [lastChannel, setLastChannel] = useState<string | undefined>(undefined);
   const [adjustingKey, setAdjustingKey] = useState<string | null>(null);
+  const [danishifyingKey, setDanishifyingKey] = useState<string | null>(null);
   const [lastGenerationId, setLastGenerationId] = useState<number | null>(null);
   const [showResults, setShowResults] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -403,6 +404,42 @@ export default function Home() {
       setAdjustingKey(null);
     }
   };
+
+  const handleDanishify = async (item: GeneratedContentItem, currentContent: string) => {
+    if (!activeProjectId) return;
+    const key = `${item.language}-${item.type}-${item.index}`;
+    setDanishifyingKey(key);
+    try {
+      const res = await fetch(`${import.meta.env.BASE_URL}api/content/danishify`, {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          projectId: activeProjectId,
+          type: item.type,
+          currentContent,
+          language: item.language,
+        }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json() as { content: string };
+      setResults((prev) =>
+        prev.map((r) =>
+          r.language === item.language && r.type === item.type && r.index === item.index
+            ? { ...r, content: data.content }
+            : r
+        )
+      );
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Unknown error";
+      toast({ title: t.resultCard.danishifyFailed, description: message, variant: "destructive" });
+    } finally {
+      setDanishifyingKey(null);
+    }
+  };
+
+  const projectMarketsLower = (activeProject?.markets ?? "").toLowerCase();
+  const danishMarketActive = projectMarketsLower.includes("dansk") || projectMarketsLower.includes("danish");
 
   const grouped = groupResults(results, lastLanguage);
   const isBoth = lastLanguage === "both";
@@ -825,6 +862,8 @@ export default function Home() {
                                       showLanguage={false}
                                       onAdjust={(percent) => handleAdjust(item, percent)}
                                       isAdjusting={adjustingKey === `${item.language}-${item.type}-${item.index}`}
+                                      onDanishify={danishMarketActive ? (currentContent) => handleDanishify(item, currentContent) : undefined}
+                                      isDanishifying={danishifyingKey === `${item.language}-${item.type}-${item.index}`}
                                       postTypeScores={postTypeScores}
                                       onUpgrade={() => setSidebarBillingOpen(true)}
                                       onHookSelect={lastGenerationId ? handleHookSelect : undefined}
