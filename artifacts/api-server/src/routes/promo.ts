@@ -16,7 +16,7 @@ router.post("/promo/apply", requireAuth, async (req, res): Promise<void> => {
   const [user] = await db
     .select()
     .from(usersTable)
-    .where(eq(usersTable.id, req.user.id));
+    .where(eq(usersTable.id, req.user!.id));
 
   if (!user) {
     res.status(404).json({ error: "User not found" });
@@ -76,14 +76,14 @@ router.post("/promo/apply", requireAuth, async (req, res): Promise<void> => {
     userUpdates.promoUnlocked = promoUnlocked;
   }
 
-  await db.update(usersTable).set(userUpdates).where(eq(usersTable.id, req.user.id));
+  await db.update(usersTable).set(userUpdates).where(eq(usersTable.id, req.user!.id));
 
   await db.update(promoCodesTable)
     .set({ usesCount: promo.usesCount + 1 })
     .where(eq(promoCodesTable.id, promo.id));
 
   await db.insert(promoRedemptionsTable).values({
-    userId: req.user.id,
+    userId: req.user!.id,
     code: promo.code,
   });
 
@@ -105,7 +105,7 @@ router.get("/promo/status", requireAuth, async (req, res): Promise<void> => {
       promoUnlocked: usersTable.promoUnlocked,
     })
     .from(usersTable)
-    .where(eq(usersTable.id, req.user.id));
+    .where(eq(usersTable.id, req.user!.id));
 
   res.json({
     promoCode: user?.promoCode ?? null,

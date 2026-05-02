@@ -42,7 +42,7 @@ router.get("/billing/status", requireAuth, async (req, res): Promise<void> => {
       promoUnlocked: usersTable.promoUnlocked,
     })
     .from(usersTable)
-    .where(eq(usersTable.id, req.user.id));
+    .where(eq(usersTable.id, req.user!.id));
 
   res.json({
     subscriptionStatus: user?.subscriptionStatus ?? null,
@@ -93,7 +93,7 @@ router.post("/billing/checkout", requireAuth, async (req, res): Promise<void> =>
     const [user] = await db
       .select({ stripeCustomerId: usersTable.stripeCustomerId, email: usersTable.email })
       .from(usersTable)
-      .where(eq(usersTable.id, req.user.id));
+      .where(eq(usersTable.id, req.user!.id));
 
     const sessionParams: Stripe.Checkout.SessionCreateParams = {
       mode: "subscription",
@@ -102,12 +102,12 @@ router.post("/billing/checkout", requireAuth, async (req, res): Promise<void> =>
       success_url: `${appUrl}/?billing=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${appUrl}/?billing=cancel`,
       metadata: {
-        userId: String(req.user.id),
+        userId: String(req.user!.id),
         plan,
       },
       subscription_data: {
         metadata: {
-          userId: String(req.user.id),
+          userId: String(req.user!.id),
           plan,
         },
       },
@@ -117,7 +117,7 @@ router.post("/billing/checkout", requireAuth, async (req, res): Promise<void> =>
     if (user?.stripeCustomerId) {
       sessionParams.customer = user.stripeCustomerId;
     } else {
-      sessionParams.customer_email = req.user.email;
+      sessionParams.customer_email = req.user!.email;
     }
 
     const session = await stripe.checkout.sessions.create(sessionParams);
@@ -146,21 +146,21 @@ router.post("/billing/portal", requireAuth, async (req, res): Promise<void> => {
     const [user] = await db
       .select({ stripeCustomerId: usersTable.stripeCustomerId })
       .from(usersTable)
-      .where(eq(usersTable.id, req.user.id));
+      .where(eq(usersTable.id, req.user!.id));
 
     let customerId = user?.stripeCustomerId;
 
     // If no Stripe customer exists yet, create one so the portal can open
     if (!customerId) {
       const customer = await stripe.customers.create({
-        email: req.user.email,
-        metadata: { userId: String(req.user.id) },
+        email: req.user!.email,
+        metadata: { userId: String(req.user!.id) },
       });
       customerId = customer.id;
       await db
         .update(usersTable)
         .set({ stripeCustomerId: customerId })
-        .where(eq(usersTable.id, req.user.id));
+        .where(eq(usersTable.id, req.user!.id));
     }
 
     const session = await stripe.billingPortal.sessions.create({
@@ -193,7 +193,7 @@ router.post("/billing/verify-session", requireAuth, async (req, res): Promise<vo
     });
 
     const metaUserId = session.metadata?.userId ? Number(session.metadata.userId) : null;
-    if (metaUserId !== req.user.id) {
+    if (metaUserId !== req.user!.id) {
       res.status(403).json({ error: "Session does not belong to this user" });
       return;
     }
@@ -219,12 +219,13 @@ router.post("/billing/verify-session", requireAuth, async (req, res): Promise<vo
 
     const sub = session.subscription;
     if (sub && typeof sub === "object" && "current_period_end" in sub) {
-      updates.subscriptionCurrentPeriodEnd = new Date(sub.current_period_end * 1000);
+      const periodEnd = (sub as { current_period_end: number }).current_period_end;
+      updates.subscriptionCurrentPeriodEnd = new Date(periodEnd * 1000);
     }
 
-    await db.update(usersTable).set(updates).where(eq(usersTable.id, req.user.id));
+    await db.update(usersTable).set(updates).where(eq(usersTable.id, req.user!.id));
 
-    console.log(`✅ verify-session — user ${req.user.id} confirmed Pro (session: ${sessionId})`);
+    console.log(`✅ verify-session — user ${req.user!.id} confirmed Pro (session: ${sessionId})`);
 
     res.json({ verified: true, tier: "pro" });
   } catch (err) {
@@ -239,7 +240,7 @@ router.post("/billing/verify-session", requireAuth, async (req, res): Promise<vo
 router.post("/billing/admin/set-pro", requireAdmin, async (req, res): Promise<void> => {
   const { userId, status, plan } = req.body ?? {};
 
-  const targetId = userId ?? req.user.id;
+  const targetId = userId ?? req.user!.id;
 
   await db
     .update(usersTable)

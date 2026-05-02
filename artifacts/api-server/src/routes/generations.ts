@@ -64,10 +64,13 @@ router.post("/generations", requireAuth, async (req, res) => {
   }
 });
 
-router.patch("/generations/:id", requireAuth, async (req, res) => {
+router.patch("/generations/:id", requireAuth, async (req, res): Promise<void> => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid id" });
+    const id = parseInt(req.params.id as string, 10);
+    if (Number.isNaN(id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return;
+    }
     const { postType, performanceSignal, selectedHook, selectedHookType, publishedAt } = req.body as {
       postType?: string;
       performanceSignal?: string;
@@ -82,7 +85,8 @@ router.patch("/generations/:id", requireAuth, async (req, res) => {
     if (selectedHookType !== undefined) updates.selectedHookType = selectedHookType;
     if (publishedAt !== undefined) updates.publishedAt = publishedAt ? new Date(publishedAt) : null;
     if (Object.keys(updates).length === 0) {
-      return res.status(400).json({ error: "No valid fields to update" });
+      res.status(400).json({ error: "No valid fields to update" });
+      return;
     }
     await db
       .update(generationsTable)
@@ -95,10 +99,13 @@ router.patch("/generations/:id", requireAuth, async (req, res) => {
   }
 });
 
-router.delete("/generations/:id", requireAuth, async (req, res) => {
+router.delete("/generations/:id", requireAuth, async (req, res): Promise<void> => {
   try {
-    const id = parseInt(req.params.id, 10);
-    if (Number.isNaN(id)) return res.status(400).json({ error: "Invalid id" });
+    const id = parseInt(req.params.id as string, 10);
+    if (Number.isNaN(id)) {
+      res.status(400).json({ error: "Invalid id" });
+      return;
+    }
     await db
       .delete(generationsTable)
       .where(and(eq(generationsTable.id, id), eq(generationsTable.userId, req.user!.id)));

@@ -352,7 +352,7 @@ router.post("/auth/change-password", requireAuth, async (req, res): Promise<void
   const [user] = await db
     .select()
     .from(usersTable)
-    .where(eq(usersTable.id, req.user.id));
+    .where(eq(usersTable.id, req.user!.id));
 
   if (!user) {
     res.status(404).json({ error: "USER_NOT_FOUND" });
@@ -380,7 +380,7 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
   const [user] = await db
     .select()
     .from(usersTable)
-    .where(eq(usersTable.id, req.user.id));
+    .where(eq(usersTable.id, req.user!.id));
 
   if (!user) {
     res.status(404).json({ error: "User not found" });
@@ -390,7 +390,7 @@ router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
   const [row] = await db
     .select({ value: count() })
     .from(generationsTable)
-    .where(eq(generationsTable.userId, req.user.id));
+    .where(eq(generationsTable.userId, req.user!.id));
 
   const generationsUsed = Number(row?.value ?? 0);
   const tier = computeTier(user, generationsUsed);

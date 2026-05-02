@@ -93,7 +93,10 @@ router.get("/feature-priorities/mine", requireAuth, async (req, res) => {
       .where(and(eq(featurePrioritiesTable.userId, req.user!.id), channelCondition))
       .limit(1);
 
-    if (!row) return res.json({ submitted: false, data: null });
+    if (!row) {
+      res.json({ submitted: false, data: null });
+      return;
+    }
 
     res.json({
       submitted: true,

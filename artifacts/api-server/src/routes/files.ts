@@ -259,7 +259,7 @@ router.post(
 
 // List files for a project
 router.get("/projects/:id/files", requireAuth, async (req, res): Promise<void> => {
-  const projectId = parseInt(req.params.id, 10);
+  const projectId = parseInt(req.params.id as string, 10);
   if (isNaN(projectId)) {
     res.status(400).json({ error: "Invalid project id" });
     return;
@@ -302,7 +302,7 @@ router.post(
   requireAuth,
   upload.single("file"),
   async (req, res): Promise<void> => {
-    const projectId = parseInt(req.params.id, 10);
+    const projectId = parseInt(req.params.id as string, 10);
     if (isNaN(projectId)) {
       res.status(400).json({ error: "Invalid project id" });
       return;
@@ -375,7 +375,7 @@ router.post(
   "/projects/:id/files/redraft",
   requireAuth,
   async (req, res): Promise<void> => {
-    const projectId = parseInt(req.params.id, 10);
+    const projectId = parseInt(req.params.id as string, 10);
     if (isNaN(projectId)) {
       res.status(400).json({ error: "Invalid project id" });
       return;
@@ -440,8 +440,8 @@ router.post(
 
 // Delete a file
 router.delete("/projects/:id/files/:fileId", requireAuth, async (req, res): Promise<void> => {
-  const projectId = parseInt(req.params.id, 10);
-  const fileId = parseInt(req.params.fileId, 10);
+  const projectId = parseInt(req.params.id as string, 10);
+  const fileId = parseInt(req.params.fileId as string, 10);
   if (isNaN(projectId) || isNaN(fileId)) {
     res.status(400).json({ error: "Invalid id" });
     return;
