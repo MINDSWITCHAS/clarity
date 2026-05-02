@@ -426,6 +426,7 @@ export const translations = {
         presentation_outline: "Slides",
         content_pack: "Pack",
         linkedin_angles: "3 Angles",
+        newsletter_post: "Newsletter",
         fallback: "Post",
       },
       suggestions: {
@@ -1754,6 +1755,7 @@ export const translations = {
         presentation_outline: "Slides",
         content_pack: "Pakke",
         linkedin_angles: "3 vinkler",
+        newsletter_post: "Nyhedsbrev",
         fallback: "Opslag",
       },
       suggestions: {

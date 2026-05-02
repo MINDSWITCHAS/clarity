@@ -479,16 +479,16 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     return null;
   };
   const [spokenLang, setSpokenLang] = useState<"da-DK" | "en-US">(
-    () => readStoredSpokenLang() ?? (language === "danish" ? "da-DK" : "en-US")
+    () => readStoredSpokenLang() ?? (locale === "da" ? "da-DK" : "en-US")
   );
   const [spokenLangOverridden, setSpokenLangOverridden] = useState(
     () => readStoredSpokenLang() !== null
   );
   useEffect(() => {
     if (!spokenLangOverridden) {
-      setSpokenLang(language === "danish" ? "da-DK" : "en-US");
+      setSpokenLang(locale === "da" ? "da-DK" : "en-US");
     }
-  }, [language, spokenLangOverridden]);
+  }, [locale, spokenLangOverridden]);
   const chooseSpokenLang = useCallback((lang: "da-DK" | "en-US") => {
     setSpokenLang(lang);
     setSpokenLangOverridden(true);
@@ -1102,7 +1102,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                       <p className="mt-1 text-xs text-muted-foreground">
                         {(t.form.willBeTranslatedTo as string).replace(
                           "{target}",
-                          language === "danish" ? "Dansk" : "English"
+                          language === "danish" ? t.home.languageDanish : t.home.languageEnglish
                         )}
                       </p>
                     )}
@@ -1293,7 +1293,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                         onClick={handleLangMismatchTranslate}
                         className="text-[11px] font-semibold text-brand hover:text-brand/80 transition-colors whitespace-nowrap"
                       >
-                        {(t.form.langMismatchTranslate as string).replace("{target}", language === "danish" ? "dansk" : "English")}
+                        {(t.form.langMismatchTranslate as string).replace("{target}", language === "danish" ? t.home.languageDanish : t.home.languageEnglish)}
                       </button>
                       <button
                         type="button"

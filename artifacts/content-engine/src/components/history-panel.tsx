@@ -47,16 +47,6 @@ function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-const TYPE_LABELS: Record<string, string> = {
-  linkedin_post: "LinkedIn",
-  x_post: "X",
-  facebook_post: "Facebook",
-  presentation_outline: "Slides",
-  content_pack: "Pack",
-  linkedin_angles: "3 Vinkler",
-  newsletter_post: "Nyhedsbrev",
-};
-
 const ALL_POST_TYPES = [
   "Personal",
   "Professional insight",
@@ -569,7 +559,7 @@ function GroupedResults({
                     {typeOrder.length > 1 && (
                       <div className="flex items-center gap-2 mb-2">
                         <span className="text-xs font-semibold text-muted-foreground">
-                          {TYPE_LABELS[type] ?? type}
+                          {(t.historyPanels.channelLabels as Record<string, string>)[type] ?? type}
                         </span>
                         <div className="flex-1 h-px bg-border/30" />
                       </div>
@@ -674,7 +664,7 @@ function HistoryCard({
                   "bg-muted text-muted-foreground border-border/40",
               )}
             >
-              {TYPE_LABELS[type] ?? type}
+              {(t.historyPanels.channelLabels as Record<string, string>)[type] ?? type}
             </span>
           ))}
           {gen.language !== "english" && (
