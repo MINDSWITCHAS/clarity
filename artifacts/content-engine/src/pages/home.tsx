@@ -582,11 +582,12 @@ export default function Home() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, x: -12 }}
                 transition={{ duration: 0.2 }}
-                className="flex-1 overflow-y-auto"
+                className="flex-1 min-h-0 flex flex-col overflow-hidden"
               >
-                <div className="px-4 sm:px-6 pt-4">
+                <div className="shrink-0 px-4 sm:px-6 pt-4">
                   <MarketContextHero marketsRaw={activeProject.markets} />
                 </div>
+                <div className="flex-1 min-h-0 overflow-hidden">
                 <GeneratorForm
                   key={`${activeProjectId}-${formReuseKey}`}
                   project={activeProject}
@@ -596,6 +597,7 @@ export default function Home() {
                   onAnyChange={handleFormAnyChange}
                   onUpgrade={() => setSidebarBillingOpen(true)}
                 />
+                </div>
               </motion.div>
             ) : (
               <motion.div
