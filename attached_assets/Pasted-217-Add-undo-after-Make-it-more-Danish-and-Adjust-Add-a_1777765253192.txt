@@ -1,0 +1,57 @@
+217 — Add undo after “Make it more Danish” and Adjust	Add a lightweight undo option after AI rewrite/adjust actions.
+
+Context:
+Currently, “Make it more Danish” replaces card content directly. If the AI rewrite is worse than the original, the user has to regenerate or manually recover. This creates friction.
+
+Goal:
+After “Make it more Danish” and, if feasible, existing Adjust actions, allow the user to undo the latest replacement.
+
+MVP behavior:
+- Before replacing the card content, store the previous version in local card state.
+- After successful rewrite/adjust, show a small “Undo” / “Fortryd” action.
+- Clicking Undo restores the previous content.
+- The undo option can disappear after 30 seconds or after another edit/action.
+- Keep this local and simple for MVP.
+
+Scope:
+1. Add undo for “Make it more Danish”.
+2. Also add undo for Adjust if it uses the same replacement pattern and is low-risk.
+3. Preserve original card structure.
+4. Do not create a full version history system.
+5. Do not persist undo history to the database unless the current architecture makes that trivial.
+
+UI guidance:
+- Keep it subtle.
+- Show near the rewritten card or in the card action area.
+- Use clear text: “Undo” or “Fortryd”.
+- If the UI language is Danish, use Danish only.
+- Avoid clutter.
+
+Technical requirements:
+1. Inspect how card content is currently replaced after rewrite/adjust.
+2. Store the immediately previous content before replacement.
+3. Restore it on undo.
+4. Clear undo state after timeout or next replacement.
+5. Ensure loading/error states still behave correctly.
+6. Ensure undo does not appear if the rewrite fails.
+
+Validation:
+Prove that:
+- original content is stored before rewrite
+- rewritten content appears after “Make it more Danish”
+- undo restores the exact previous content
+- undo disappears after timeout or next relevant action
+- failed rewrite does not show undo
+- standard card behavior still works
+- ContentPack/LinkedIn cards are not broken if they already have rewrite enabled
+
+Return:
+- summary of implementation
+- files changed
+- explanation of undo state handling
+- validation steps/results
+- any limitations
+
+Do not build full version history.
+Do not change backend behavior unless required.
+Do not combine this with manual context or TS cleanup.

@@ -61,6 +61,7 @@ function makeProjectSchema(v: { nameRequired: string; purposeRequired: string; t
     ctaStyle: z.string().optional().default(""),
     markets: z.string().default("dansk"),
     postingCadence: z.string().default("consistent"),
+    manualContext: z.string().optional().default(""),
   });
 }
 
@@ -74,6 +75,7 @@ const autosaveSchema = z.object({
   ctaStyle: z.string().optional().default(""),
   markets: z.string().optional().default("dansk"),
   postingCadence: z.string().optional().default("consistent"),
+  manualContext: z.string().optional().default(""),
 });
 
 type ProjectFormValues = z.infer<ReturnType<typeof makeProjectSchema>>;
@@ -164,6 +166,7 @@ export function ProjectDialog({
       ctaStyle: "",
       markets: "dansk",
       postingCadence: "consistent",
+      manualContext: "",
     },
   });
 
@@ -332,6 +335,7 @@ export function ProjectDialog({
               ctaStyle: project.ctaStyle,
               markets: resolvedMarket,
               postingCadence: resolvedCadence,
+              manualContext: project.manualContext ?? "",
             }
           : {
               name: "",
@@ -342,6 +346,7 @@ export function ProjectDialog({
               ctaStyle: iv?.ctaStyle ?? "",
               markets: "dansk",
               postingCadence: "consistent",
+              manualContext: "",
             }
       );
       // Reset audience chip state — parse existing audience into predefined chips + custom chips
@@ -1160,6 +1165,30 @@ export function ProjectDialog({
                 <Textarea
                   {...form.register("brandGuidelines")}
                   placeholder={pd.brandGuidePlaceholder}
+                  rows={5}
+                  className="bg-background text-sm placeholder:text-muted-foreground/40 resize-none"
+                />
+              </div>
+            </div>
+
+            {/* ── Manuel kontekst ── */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center justify-center w-6 h-6 rounded-md bg-muted text-muted-foreground shrink-0">
+                  <Info className="w-3.5 h-3.5" />
+                </span>
+                <span className="text-xs font-bold uppercase tracking-wider text-foreground/70">
+                  {pd.sections.manualContext}
+                </span>
+                <span className="text-[10px] font-normal normal-case tracking-normal text-muted-foreground/45">Valgfri</span>
+              </div>
+              <div className="bg-muted/40 border border-border/80 rounded-xl p-4 space-y-2">
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  {pd.manualContextHint}
+                </p>
+                <Textarea
+                  {...form.register("manualContext")}
+                  placeholder={pd.manualContextPlaceholder}
                   rows={5}
                   className="bg-background text-sm placeholder:text-muted-foreground/40 resize-none"
                 />

@@ -33,6 +33,7 @@ export interface Project {
   brandSourceMode?: string | null;
   brandSourceLinkedinUrl?: string | null;
   brandSourceCvFilename?: string | null;
+  manualContext?: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -56,6 +57,7 @@ export interface CreateProjectBody {
   brandSourceMode?: string;
   brandSourceLinkedinUrl?: string;
   brandSourceCvFilename?: string;
+  manualContext?: string;
 }
 
 export interface UpdateProjectBody {
@@ -77,6 +79,7 @@ export interface UpdateProjectBody {
   brandSourceMode?: string | null;
   brandSourceLinkedinUrl?: string | null;
   brandSourceCvFilename?: string | null;
+  manualContext?: string | null;
 }
 
 export type ContentOutputType =

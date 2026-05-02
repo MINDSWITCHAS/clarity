@@ -756,6 +756,35 @@ function buildChannelSection(channel: string | undefined, lang: "danish" | "engl
   return `\n\n${lang === "danish" ? constraints.da : constraints.en}`;
 }
 
+function buildManualContextSection(manualContext: string | null | undefined, lang: "danish" | "english"): string {
+  const text = manualContext?.trim();
+  if (!text) return "";
+  if (lang === "danish") {
+    return `
+
+Manuel projektkontekst (fra brugeren):
+${text}
+
+Regler for denne kontekst:
+- Behandl dette som bruger-leveret kontekst.
+- Brug det aktivt, når det er relevant for emnet eller vinklen.
+- Opfind ikke fakta ud over det, der står her.
+- Respektér eventuelle følsomheder, undtagelser eller emner brugeren beder dig undgå.
+- Denne kontekst erstatter ikke brand-stemmen, markedsindsigt eller kildemateriale — den lægger sig oven på dem.`;
+  }
+  return `
+
+Manual project context (from the user):
+${text}
+
+Rules for this context:
+- Treat this as user-provided context.
+- Use it actively when relevant to the topic or angle.
+- Do not invent facts beyond what is written here.
+- Respect any sensitivities, exclusions or topics the user asks you to avoid.
+- This context does not replace brand voice, market intelligence or source material — it layers on top of them.`;
+}
+
 function buildPostTypeSection(postType: string | undefined, lang: "danish" | "english"): string {
   if (!postType) return "";
   const guidance = POST_TYPE_HOOK_GUIDANCE[postType];
@@ -1022,9 +1051,11 @@ async function buildSystemPrompt(
   markets: Array<"danish" | "international">,
   preferredPostType?: string,
   projectLinks?: ProjectLinks,
-  channel?: string
+  channel?: string,
+  manualContext?: string | null,
 ): Promise<string> {
   const channelSection = buildChannelSection(channel, lang);
+  const manualContextSection = buildManualContextSection(manualContext, lang);
 
   const ctaInstruction = ctaPreset
     ? `\nClosing / CTA approach for this generation:\n${CTA_PRESET_INSTRUCTIONS[ctaPreset]?.[lang === "danish" ? "da" : "en"] ?? CTA_PRESET_INSTRUCTIONS[ctaPreset]?.en}`
@@ -1058,7 +1089,7 @@ ${projectName}'s brandidentitet:
 - Hvem der læser det: ${audience}
 - Hvad der er på- og off-brand: ${brandGuidelines}
 ${ctaInstruction}
-${refSection}${linksSection}${marketSection}${postTypeSection}${channelSection}
+${refSection}${linksSection}${marketSection}${manualContextSection}${postTypeSection}${channelSection}
 
 Din stemme på dansk:
 - Skarp og direkte — sig det direkte, ikke det sikre
@@ -1092,7 +1123,7 @@ ${projectName}'s brand identity:
 - Who reads this: ${audience}
 - What's on- and off-brand: ${brandGuidelines}
 ${ctaInstruction}
-${refSection}${linksSection}${marketSection}${postTypeSection}${channelSection}
+${refSection}${linksSection}${marketSection}${manualContextSection}${postTypeSection}${channelSection}
 
 Writing laws you follow without exception:
 1. Open with the sharpest thing. No warm-up. No scene-setting. No "I've been thinking about X lately."
@@ -1296,7 +1327,8 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
         inspiration1: project.inspiration1,
         inspiration2: project.inspiration2,
       },
-      channel
+      channel,
+      project.manualContext,
     );
 
     for (const output of outputs) {
@@ -1379,7 +1411,9 @@ router.post("/content/adjust", requireAuth, async (req: any, res: any) => {
       competitor2: project.competitor2,
       inspiration1: project.inspiration1,
       inspiration2: project.inspiration2,
-    }
+    },
+    undefined,
+    project.manualContext,
   );
 
   const content = await generateItem(
@@ -1423,6 +1457,7 @@ router.post("/content/danishify", requireAuth, async (req: any, res: any) => {
     "danish",
     nowInCopenhagen(),
   );
+  const manualContextBlock = buildManualContextSection(project.manualContext, "danish");
 
   // Type-aware structure preservation — keep the heavier outputs structured.
   let structureRules = "";
@@ -1453,7 +1488,7 @@ Brand-kontekst:
 - Stemme og tone: ${project.toneOfVoice}
 - Målgruppe: ${project.audience}
 - On/off-brand: ${project.brandGuidelines}
-${marketIntelligenceBlock ? `\nDansk markedskontekst (brug for konkrete, aktuelle referencer hvor det passer naturligt):\n${marketIntelligenceBlock}\n` : ""}
+${marketIntelligenceBlock ? `\nDansk markedskontekst (brug for konkrete, aktuelle referencer hvor det passer naturligt):\n${marketIntelligenceBlock}\n` : ""}${manualContextBlock}
 Din opgave: Omskriv teksten nedenfor så den lyder ægte dansk — ikke oversat, ikke marketing-fyldt, ikke LinkedIn-ghostwriter-skabelon.
 
 ${DANISH_TONE_RULES.toneSummaryDa}

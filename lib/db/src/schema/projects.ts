@@ -23,6 +23,7 @@ export const projectsTable = pgTable("projects", {
   brandSourceMode: text("brand_source_mode"),
   brandSourceLinkedinUrl: text("brand_source_linkedin_url"),
   brandSourceCvFilename: text("brand_source_cv_filename"),
+  manualContext: text("manual_context"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });

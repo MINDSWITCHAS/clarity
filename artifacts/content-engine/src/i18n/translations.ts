@@ -887,6 +887,7 @@ export const translations = {
         inspiration: "Inspiration",
         inspirationIntro: "Add profiles or companies that communicate in a way you like.",
         brandGuide: "Brand guide",
+        manualContext: "Manual context",
       },
       website: "Website",
       linkedinProfile: "Web address / URL",
@@ -899,6 +900,8 @@ export const translations = {
       extractingText: "Extracting text…",
       brandGuideInputHint: "Type or upload a file (PDF, TXT)",
       brandGuidePlaceholder: "Describe your brand guidelines here — colors, typography, logo rules, tone of voice, dos and don'ts...\n\nOr upload a PDF or TXT file above.",
+      manualContextHint: "Add current context, campaign notes, timing, sensitivities, or market considerations. This will be used in future generations for this project.",
+      manualContextPlaceholder: "E.g.\n- We are launching X on November 15\n- The company is hiring senior engineers\n- Avoid mentioning Black Friday\n- This campaign should speak to Danish SMEs",
       fields: {
         purpose: {
           label: "What do you do?",
@@ -2221,6 +2224,7 @@ export const translations = {
         inspiration: "Inspiration",
         inspirationIntro: "Tilføj profiler eller virksomheder, som kommunikerer på en måde du synes fungerer godt.",
         brandGuide: "Designmanual",
+        manualContext: "Manuel kontekst",
       },
       website: "Hjemmeside",
       linkedinProfile: "Webadresse / URL",
@@ -2233,6 +2237,8 @@ export const translations = {
       extractingText: "Udtrækker tekst…",
       brandGuideInputHint: "Skriv eller tilføj en fil (PDF, TXT)",
       brandGuidePlaceholder: "Beskriv jeres designmanual her — farver, typografi, logo-regler, tone of voice, dos og don'ts...\n\nEller tilføj en PDF- eller TXT-fil ovenfor.",
+      manualContextHint: "Tilføj aktuel kontekst, kampagnenoter, timing, følsomheder eller markedsovervejelser. Det bliver brugt i fremtidige genereringer for dette projekt.",
+      manualContextPlaceholder: "Fx:\n- Vi lancerer X den 15. november\n- Virksomheden ansætter senior-udviklere\n- Undgå at nævne Black Friday\n- Denne kampagne skal tale til danske SMV'er",
       fields: {
         purpose: {
           label: "Hvad laver du?",

@@ -26,6 +26,7 @@ export interface Project {
   brandSourceMode?: string | null;
   brandSourceLinkedinUrl?: string | null;
   brandSourceCvFilename?: string | null;
+  manualContext?: string | null;
   createdAt: string;
   updatedAt: string;
 }

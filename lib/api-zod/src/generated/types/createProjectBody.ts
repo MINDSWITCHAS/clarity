@@ -25,4 +25,5 @@ export interface CreateProjectBody {
   brandSourceMode?: string;
   brandSourceLinkedinUrl?: string;
   brandSourceCvFilename?: string;
+  manualContext?: string;
 }
