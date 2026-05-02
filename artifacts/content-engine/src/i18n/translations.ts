@@ -1332,6 +1332,7 @@ export const translations = {
       tonePrefer: "We prefer these angles",
       contextActiveNote: "This context is automatically injected into every generation for this project.",
       contextActiveTitle: "Active market windows are influencing generation right now.",
+      badgeLabel: "Context active",
     },
   },
   da: {
@@ -2665,6 +2666,7 @@ export const translations = {
       tonePrefer: "Disse vinkler foretr\u00e6kker vi",
       contextActiveNote: "Denne kontekst injiceres automatisk i alle genereringer for dette projekt.",
       contextActiveTitle: "Aktive markedsvinduer p\u00e5virker generering lige nu.",
+      badgeLabel: "Kontekst aktiv",
     },
   },
 } as const;

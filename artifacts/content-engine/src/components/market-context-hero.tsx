@@ -1,4 +1,5 @@
 import { Component, type ReactNode, useMemo, useState } from "react";
+import { useLocalStorage } from "@/hooks/use-local-storage";
 import {
   getCurrentContext,
   nowInCopenhagen,
@@ -100,7 +101,7 @@ export function MarketContextHero(props: HeroProps) {
 
 function MarketContextHeroInner({ marketsRaw, className }: HeroProps) {
   const { t, locale } = useI18n();
-  const [collapsed, setCollapsed] = useState<boolean>(true);
+  const [collapsed, setCollapsed] = useLocalStorage<boolean>("ce-market-hero-collapsed", false);
   const [tonePanelOpen, setTonePanelOpen] = useState<boolean>(false);
 
   const markets = useMemo(() => parseMarkets(marketsRaw), [marketsRaw]);
@@ -498,17 +499,9 @@ export function MarketContextActiveBadge({
 }: {
   marketsRaw: string | null | undefined;
 }) {
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
   const markets = useMemo(() => parseMarkets(marketsRaw), [marketsRaw]);
-  const today = useMemo(() => nowInCopenhagen(), []);
-  const hasActive = useMemo(
-    () =>
-      markets.some(
-        (mk) => getCurrentContext(mk, today).activeEvents.length > 0,
-      ),
-    [markets, today],
-  );
-  if (!hasActive) return null;
+  if (markets.length === 0) return null;
   const m = (t as any).marketHero;
   return (
     <span
@@ -516,7 +509,7 @@ export function MarketContextActiveBadge({
       title={m.contextActiveTitle}
     >
       <Sparkles className="w-2.5 h-2.5" />
-      {locale === "da" ? "Kontekst aktiv" : "Context active"}
+      {m.badgeLabel}
     </span>
   );
 }
