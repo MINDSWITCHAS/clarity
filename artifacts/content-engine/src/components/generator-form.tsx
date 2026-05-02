@@ -547,8 +547,10 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   const setInputText = useCallback((text: string) =>
     setState((s) => ({ ...s, inputText: text, inputSource: "user" })), []);
 
-  const setLanguage = useCallback(async (lang: GenerateContentBodyLanguage) => {
-    if (lang === language) return;
+  const setLanguage = useCallback(async (langInput: GenerateContentBodyLanguage) => {
+    if (langInput === language) return;
+    if (langInput !== "danish" && langInput !== "english") return;
+    const lang: "danish" | "english" = langInput;
 
     const prevLang = language as "danish" | "english";
     if (inputText.trim().length > 0) {

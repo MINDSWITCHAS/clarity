@@ -251,7 +251,7 @@ export function UpgradeDialog({
                   {tb.features.title}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5">
-                  {(tb.features.list as string[]).map((f) => (
+                  {(tb.features.list as readonly string[]).map((f) => (
                     <div key={f} className="flex items-center gap-2">
                       <div className="w-4 h-4 rounded-full bg-emerald-100 flex items-center justify-center shrink-0">
                         <Check className="w-2.5 h-2.5 text-emerald-600" />

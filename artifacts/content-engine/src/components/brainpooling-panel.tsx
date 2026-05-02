@@ -300,7 +300,7 @@ export function BrainpoolingPanel({ projectId, hideTemplates = false }: Brainpoo
     const oldChips = translations[prevLocale].brainpooling;
     const newChips = translations[locale].brainpooling;
 
-    const translateChips = (stored: string[], oldList: string[], newList: string[]): string[] =>
+    const translateChips = (stored: string[], oldList: readonly string[], newList: readonly string[]): string[] =>
       stored.map((chip) => {
         const idx = oldList.indexOf(chip);
         return idx >= 0 && idx < newList.length ? newList[idx] : chip;

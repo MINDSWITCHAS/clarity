@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Project, useListProjects, useUpdateProject } from "@workspace/api-client-react";
+import { Project, useListProjects, useUpdateProject, type CreateProjectBody } from "@workspace/api-client-react";
 import { useProjectMutations } from "@/hooks/use-project-mutations";
 import { useAutosave } from "@/hooks/use-autosave";
 import {
@@ -528,7 +528,7 @@ export function ProjectDialog({
       if (isEditing && project) {
         await updateProject({ id: project.id, data: payload });
       } else {
-        await createProject({ data: payload });
+        await createProject({ data: payload as CreateProjectBody });
       }
       onOpenChange(false);
     } catch {
@@ -1009,7 +1009,7 @@ export function ProjectDialog({
                     <Label className="text-[11px] font-semibold text-muted-foreground">{pd.cvLabel}</Label>
                     <button
                       type="button"
-                      onClick={openFeaturePriority}
+                      onClick={() => openFeaturePriority()}
                       className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg border border-dashed border-border/60 bg-background/60 text-xs text-muted-foreground/50 hover:border-brand/40 hover:text-muted-foreground/70 hover:bg-brand/3 transition-all duration-150 cursor-pointer"
                     >
                       <FileText className="w-3.5 h-3.5 shrink-0" />

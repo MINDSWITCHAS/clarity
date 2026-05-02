@@ -106,7 +106,7 @@ export function AudioWaveform({
           (ctx as CanvasRenderingContext2D & { roundRect: (x: number, y: number, w: number, h: number, r: number) => void }).roundRect(x, y, barWidth, h, r);
           ctx.fill();
         } else {
-          ctx.fillRect(x, y, barWidth, h);
+          (ctx as CanvasRenderingContext2D).fillRect(x, y, barWidth, h);
         }
       }
 

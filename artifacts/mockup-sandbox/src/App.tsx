@@ -98,20 +98,84 @@ function getPreviewExamplePath(): string {
 
 function Gallery() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-8">
-      <div className="text-center max-w-md">
-        <h1 className="text-2xl font-semibold text-gray-900 mb-3">
-          Component Preview Server
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "2rem",
+        fontFamily:
+          '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+        background:
+          "linear-gradient(135deg, #f7f5f0 0%, #ffffff 100%)",
+        color: "#15171c",
+      }}
+    >
+      <div
+        style={{
+          maxWidth: 460,
+          padding: "32px 36px",
+          borderRadius: 16,
+          background: "#ffffff",
+          boxShadow:
+            "0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06)",
+          border: "1px solid rgba(0,0,0,0.06)",
+        }}
+      >
+        <h1 style={{ margin: "0 0 8px", fontSize: 22, letterSpacing: "-0.01em" }}>
+          Komponent-preview
         </h1>
-        <p className="text-gray-500 mb-4">
-          This server renders individual components for the workspace canvas.
+        <p
+          style={{
+            margin: "0 0 18px",
+            color: "#5b6473",
+            lineHeight: 1.5,
+            fontSize: 14,
+          }}
+        >
+          Det her er et udviklerværktøj, ikke selve Clarity-appen. Vælg{" "}
+          <strong>Clarity</strong> i preview-vælgeren ovenfor — eller klik nedenfor.
         </p>
-        <p className="text-sm text-gray-400">
-          Access component previews at{" "}
-          <code className="bg-gray-100 px-1.5 py-0.5 rounded text-gray-600">
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <a
+            href="/"
+            target="_top"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "10px 16px",
+              borderRadius: 10,
+              fontWeight: 600,
+              fontSize: 14,
+              textDecoration: "none",
+              background: "#4f6df5",
+              color: "white",
+            }}
+          >
+            Åbn Clarity
+          </a>
+        </div>
+        <div
+          style={{
+            marginTop: 18,
+            fontSize: 12,
+            color: "#8a91a0",
+          }}
+        >
+          Komponenter findes under{" "}
+          <code
+            style={{
+              background: "#f1eee5",
+              padding: "2px 6px",
+              borderRadius: 4,
+              fontSize: 12.5,
+            }}
+          >
             {getPreviewExamplePath()}
           </code>
-        </p>
+        </div>
       </div>
     </div>
   );

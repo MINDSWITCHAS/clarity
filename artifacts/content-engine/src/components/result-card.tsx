@@ -46,7 +46,7 @@ const useUpgrade = () => useContext(UpgradeCtx);
 type RcStrings = {
   copy: string; copied: string; copyAll: string; copiedAll: string;
   copyBrief: string; visualBrief: string; hookOptions: string; hookRecommended: string;
-  linkedInAngles: string; anglesSubtitle: string; angleDescriptions: string[];
+  linkedInAngles: string; anglesSubtitle: string; angleDescriptions: readonly string[];
   restrictedMessage: string; upgrade: string; variation: string;
   shortVersion: string; presentation: string; contentPack: string; contentPackSubtitle: string;
   briefLabels: Record<string, string>;
@@ -687,7 +687,7 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
           onAdjust={onAdjust}
           isAdjusting={isAdjusting}
           t={t.lengthAdjuster}
-          charCount={angles[activeTab]?.length}
+          charCount={angles[activeTab]?.text.length}
           platform={item.type}
           locale={locale}
         />
@@ -1180,7 +1180,7 @@ function StandardResultCard({ item, delay = 0, showLanguage = false, onAdjust, i
         <div className="border-t border-border/30 px-4 py-2.5">
           <button
             type="button"
-            onClick={openFeaturePriority}
+            onClick={() => openFeaturePriority()}
             className="flex items-center gap-2 text-[12px] text-muted-foreground/50 hover:text-[#0A66C2] transition-colors duration-150 group"
           >
             <Linkedin className="w-3.5 h-3.5 shrink-0 group-hover:text-[#0A66C2] transition-colors" />

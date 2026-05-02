@@ -231,7 +231,8 @@ export function downloadTxt(
 
 // ─── DOCX formatter ───────────────────────────────────────────────────────────
 
-function p(text: string, opts?: { heading?: HeadingLevel; bold?: boolean; color?: string; size?: number }): Paragraph {
+type HeadingLevelValue = (typeof HeadingLevel)[keyof typeof HeadingLevel];
+function p(text: string, opts?: { heading?: HeadingLevelValue; bold?: boolean; color?: string; size?: number }): Paragraph {
   return new Paragraph({
     heading: opts?.heading,
     alignment: AlignmentType.LEFT,
