@@ -1,5 +1,30 @@
 import { Resend } from "resend";
 
+// ── Sender configuration ──────────────────────────────────────────────────────
+// EMAIL_FROM is the single source of truth for the outbound sender address.
+// It must be a Resend-verified sender (e.g. "CLARITY <noreply@yourdomain.com>").
+// We read it at module load and fail loudly in production if it's missing —
+// silently falling back to a shared test sender (like onboarding@resend.dev)
+// would cause deliverability problems and leak the wrong brand.
+
+const EMAIL_FROM: string = (() => {
+  const v = process.env.EMAIL_FROM;
+  if (v && v.trim().length > 0) return v.trim();
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(
+      "EMAIL_FROM is not set. Configure it to a Resend-verified sender " +
+      "(e.g. 'CLARITY <noreply@contact.mindswitch.dk>') before starting the server."
+    );
+  }
+  console.warn(
+    "[email] EMAIL_FROM is not set — outgoing emails will fail until it is configured."
+  );
+  return "";
+})();
+
+const ADMIN_NOTIFICATION_EMAIL: string =
+  process.env.ADMIN_NOTIFICATION_EMAIL?.trim() || "clarity@mindswitch.dk";
+
 function getResend(): Resend {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new Error("RESEND_API_KEY is not set");
@@ -7,11 +32,14 @@ function getResend(): Resend {
 }
 
 function getFrom(): string {
-  return process.env.EMAIL_FROM ?? "CLARITY <onboarding@resend.dev>";
+  if (!EMAIL_FROM) {
+    throw new Error("EMAIL_FROM is not configured — cannot send email");
+  }
+  return EMAIL_FROM;
 }
 
 function getAdminNotificationTo(): string {
-  return process.env.ADMIN_NOTIFICATION_EMAIL ?? "clarity@mindswitch.dk";
+  return ADMIN_NOTIFICATION_EMAIL;
 }
 
 export function getAppUrl(): string {
