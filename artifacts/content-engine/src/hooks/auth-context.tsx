@@ -134,6 +134,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     queryClient.clear();
     localStorage.removeItem("ce-active-project");
+    localStorage.removeItem("clarity:spokenLang");
     navigate("/auth");
   }, [navigate, queryClient]);
 

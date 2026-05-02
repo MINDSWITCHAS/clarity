@@ -435,15 +435,39 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     else if (err === "transcription-failed") setSpeechError(t.form.speechErrorFailed);
   }, [t.form.speechErrorPermission, t.form.speechErrorEmpty, t.form.speechErrorFailed]);
 
+  const SPOKEN_LANG_STORAGE_KEY = "clarity:spokenLang";
+  const readStoredSpokenLang = (): "da-DK" | "en-US" | null => {
+    if (typeof window === "undefined") return null;
+    try {
+      const stored = window.localStorage.getItem(SPOKEN_LANG_STORAGE_KEY);
+      if (stored === "da-DK" || stored === "en-US") return stored;
+    } catch {
+      // ignore (e.g. storage disabled)
+    }
+    return null;
+  };
   const [spokenLang, setSpokenLang] = useState<"da-DK" | "en-US">(
-    language === "danish" ? "da-DK" : "en-US"
+    () => readStoredSpokenLang() ?? (language === "danish" ? "da-DK" : "en-US")
   );
-  const [spokenLangOverridden, setSpokenLangOverridden] = useState(false);
+  const [spokenLangOverridden, setSpokenLangOverridden] = useState(
+    () => readStoredSpokenLang() !== null
+  );
   useEffect(() => {
     if (!spokenLangOverridden) {
       setSpokenLang(language === "danish" ? "da-DK" : "en-US");
     }
   }, [language, spokenLangOverridden]);
+  const chooseSpokenLang = useCallback((lang: "da-DK" | "en-US") => {
+    setSpokenLang(lang);
+    setSpokenLangOverridden(true);
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.setItem(SPOKEN_LANG_STORAGE_KEY, lang);
+      } catch {
+        // ignore (e.g. storage disabled / quota)
+      }
+    }
+  }, []);
 
   const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech, startedAt: recordingStartedAt } =
     useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError, lang: spokenLang });
@@ -990,7 +1014,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                           <button
                             key={lang}
                             type="button"
-                            onClick={() => { setSpokenLang(lang); setSpokenLangOverridden(true); }}
+                            onClick={() => chooseSpokenLang(lang)}
                             disabled={isListening}
                             className={cn(
                               "text-xs px-2.5 py-1 rounded-full border transition-all font-medium disabled:opacity-50 disabled:cursor-not-allowed",
