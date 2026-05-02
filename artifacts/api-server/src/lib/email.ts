@@ -21,12 +21,22 @@ function loadRequiredEmailEnv(name: string, exampleValue: string): string {
   return "";
 }
 
+function loadOptionalEmailEnv(name: string, exampleValue: string): string {
+  const v = process.env[name];
+  if (v && v.trim().length > 0) return v.trim();
+  console.warn(
+    `[email] ${name} is not set (example: "${exampleValue}") — emails that depend on it ` +
+    `will be skipped, but the server will continue to start so user-facing flows keep working.`
+  );
+  return "";
+}
+
 const EMAIL_FROM: string = loadRequiredEmailEnv(
   "EMAIL_FROM",
   "CLARITY <noreply@contact.mindswitch.dk>"
 );
 
-const ADMIN_NOTIFICATION_EMAIL: string = loadRequiredEmailEnv(
+const ADMIN_NOTIFICATION_EMAIL: string = loadOptionalEmailEnv(
   "ADMIN_NOTIFICATION_EMAIL",
   "clarity@mindswitch.dk"
 );
