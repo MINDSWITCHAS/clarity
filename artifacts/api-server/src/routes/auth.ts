@@ -4,7 +4,7 @@ import { randomBytes, createHash } from "node:crypto";
 import { eq, count, and, gt } from "drizzle-orm";
 import { db, usersTable, generationsTable, passwordResetTokensTable } from "@workspace/db";
 import { requireAuth, makeToken } from "../middleware/auth";
-import { sendPasswordResetEmail, sendVerificationEmail, getAppUrl } from "../lib/email";
+import { sendPasswordResetEmail, sendVerificationEmail, sendAdminNotification, getAppUrl } from "../lib/email";
 
 const router: IRouter = Router();
 
@@ -75,6 +75,13 @@ router.post("/auth/signup", async (req, res): Promise<void> => {
   } catch (err) {
     console.error("Failed to send verification email during signup:", err);
   }
+
+  // Notify admin about new signup (non-blocking)
+  void sendAdminNotification({
+    kind: "new_user",
+    userEmail: emailLower,
+    details: { Sprog: emailLocale === "da" ? "Dansk" : "English" },
+  }).catch((err) => console.error("Admin notify (new_user) failed:", err));
 
   res.status(201).json({ ok: true, requiresVerification: true });
 });

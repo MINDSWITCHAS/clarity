@@ -10,6 +10,10 @@ function getFrom(): string {
   return process.env.EMAIL_FROM ?? "CLARITY <onboarding@resend.dev>";
 }
 
+function getAdminNotificationTo(): string {
+  return process.env.ADMIN_NOTIFICATION_EMAIL ?? "clarity@mindswitch.dk";
+}
+
 export function getAppUrl(): string {
   return (
     process.env.APP_URL ??
@@ -149,6 +153,95 @@ export async function sendPasswordResetEmail(to: string, token: string, locale: 
   if (error) {
     console.error("Failed to send password reset email:", error);
     throw new Error("Failed to send password reset email");
+  }
+}
+
+// ── Admin notifications ────────────────────────────────────────────────────────
+
+export type AdminNotificationKind =
+  | "new_user"
+  | "new_subscription"
+  | "subscription_cancelled";
+
+interface AdminNotificationOptions {
+  kind: AdminNotificationKind;
+  userEmail?: string;
+  plan?: string;
+  details?: Record<string, string | number | null | undefined>;
+}
+
+const adminSubjects: Record<AdminNotificationKind, string> = {
+  new_user: "[CLARITY] Ny bruger oprettet",
+  new_subscription: "[CLARITY] Ny betalt opgradering",
+  subscription_cancelled: "[CLARITY] Abonnement opsagt",
+};
+
+const adminTitles: Record<AdminNotificationKind, string> = {
+  new_user: "Ny bruger oprettet",
+  new_subscription: "Ny betalt opgradering",
+  subscription_cancelled: "Abonnement opsagt",
+};
+
+function adminTemplate(title: string, rows: Array<[string, string]>): string {
+  const rowsHtml = rows
+    .map(
+      ([k, v]) => `
+      <tr>
+        <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;color:#0f0f0f;font-weight:600;width:30%;vertical-align:top;">${k}</td>
+        <td style="padding:8px 12px;border-bottom:1px solid #e5e7eb;color:#0f0f0f;word-break:break-word;">${v}</td>
+      </tr>`
+    )
+    .join("");
+  return `<!DOCTYPE html>
+<html lang="da">
+<head><meta charset="UTF-8" /><title>${title} — CLARITY</title></head>
+<body style="margin:0;padding:32px 16px;background:#ffffff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,sans-serif;">
+  <div style="max-width:520px;margin:0 auto;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;">
+    <div style="padding:20px 24px;background:#0f0f0f;color:#ffffff;font-size:13px;letter-spacing:0.18em;text-transform:uppercase;font-weight:600;">CLARITY · ADMIN</div>
+    <div style="padding:24px;">
+      <h1 style="margin:0 0 16px;font-size:18px;color:#0f0f0f;font-weight:600;">${title}</h1>
+      <table style="width:100%;border-collapse:collapse;font-size:14px;">${rowsHtml}</table>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+function escapeHtml(s: string | number | null | undefined): string {
+  if (s === null || s === undefined) return "—";
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+export async function sendAdminNotification(opts: AdminNotificationOptions): Promise<void> {
+  const subject = adminSubjects[opts.kind];
+  const title = adminTitles[opts.kind];
+
+  const rows: Array<[string, string]> = [];
+  if (opts.userEmail) rows.push(["Bruger", escapeHtml(opts.userEmail)]);
+  if (opts.plan) rows.push(["Plan", escapeHtml(opts.plan)]);
+  if (opts.details) {
+    for (const [key, value] of Object.entries(opts.details)) {
+      rows.push([escapeHtml(key), escapeHtml(value)]);
+    }
+  }
+  rows.push(["Tidspunkt", escapeHtml(new Date().toISOString())]);
+
+  const html = adminTemplate(title, rows);
+
+  const resend = getResend();
+  const { error } = await resend.emails.send({
+    from: getFrom(),
+    to: getAdminNotificationTo(),
+    subject,
+    html,
+  });
+
+  if (error) {
+    console.error(`[Admin notification] Failed to send (${opts.kind}):`, error);
   }
 }
 

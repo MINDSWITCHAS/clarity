@@ -2,6 +2,7 @@ import { Router, type IRouter, type Request, type Response } from "express";
 import Stripe from "stripe";
 import { eq } from "drizzle-orm";
 import { db, usersTable } from "@workspace/db";
+import { sendAdminNotification } from "../lib/email";
 
 const router: IRouter = Router();
 
@@ -42,13 +43,25 @@ router.post("/", async (req: Request, res: Response): Promise<void> => {
         const subscriptionId = typeof session.subscription === "string" ? session.subscription : session.subscription?.id ?? null;
 
         if (userId && customerId) {
+          const plan = (session.metadata?.plan as "monthly" | "annual") ?? "monthly";
           await db.update(usersTable).set({
             stripeCustomerId: customerId,
             subscriptionStatus: "pro_active",
-            subscriptionPlan: (session.metadata?.plan as "monthly" | "annual") ?? "monthly",
+            subscriptionPlan: plan,
           }).where(eq(usersTable.id, userId));
 
           console.log(`✅ Stripe checkout.session.completed — user ${userId} upgraded to Pro (sub: ${subscriptionId})`);
+
+          const [user] = await db.select({ email: usersTable.email }).from(usersTable).where(eq(usersTable.id, userId));
+          void sendAdminNotification({
+            kind: "new_subscription",
+            userEmail: user?.email,
+            plan,
+            details: {
+              "Stripe customer": customerId,
+              "Subscription ID": subscriptionId ?? "—",
+            },
+          }).catch((err) => console.error("Admin notify (new_subscription) failed:", err));
         }
         break;
       }
@@ -80,6 +93,17 @@ router.post("/", async (req: Request, res: Response): Promise<void> => {
             subscriptionStatus: "cancelled",
           }).where(eq(usersTable.stripeCustomerId, customerId));
           console.log(`✅ Stripe subscription.deleted — customer ${customerId} cancelled`);
+
+          const [user] = await db
+            .select({ email: usersTable.email, plan: usersTable.subscriptionPlan })
+            .from(usersTable)
+            .where(eq(usersTable.stripeCustomerId, customerId));
+          void sendAdminNotification({
+            kind: "subscription_cancelled",
+            userEmail: user?.email,
+            plan: user?.plan ?? undefined,
+            details: { "Stripe customer": customerId },
+          }).catch((err) => console.error("Admin notify (subscription_cancelled) failed:", err));
         }
         break;
       }
