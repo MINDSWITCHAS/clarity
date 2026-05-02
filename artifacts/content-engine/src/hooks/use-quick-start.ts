@@ -93,15 +93,9 @@ export function useQuickStart({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             name: isDa ? "Mit brand" : "My brand",
-            purpose: isDa
-              ? "Thought leadership og faglige indsigter"
-              : "Thought leadership and professional insights",
-            toneOfVoice: isDa
-              ? "Klar, struktureret og troværdig"
-              : "Clear, structured and credible",
-            audience: isDa
-              ? "Ledere og beslutningstagere"
-              : "Leaders and decision-makers",
+            purpose: "",
+            toneOfVoice: "",
+            audience: "",
             brandGuidelines: "",
             ctaStyle: "",
           }),
