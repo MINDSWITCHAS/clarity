@@ -2,6 +2,7 @@ import { Router, type IRouter } from "express";
 import { eq, count, gte, and, isNotNull, ne, sql, like, desc, inArray } from "drizzle-orm";
 import { db, usersTable, generationsTable, projectsTable, appSettingsTable, featurePrioritiesTable, projectFilesTable, promoRedemptionsTable, promoCodesTable } from "@workspace/db";
 import { requireAdmin } from "../middleware/auth";
+import espSnapshot from "../migrations/esp-dev-snapshot.json" with { type: "json" };
 
 const router: IRouter = Router();
 
@@ -453,6 +454,303 @@ router.get("/settings/generation-limits", async (_req, res): Promise<void> => {
     .where(eq(appSettingsTable.key, "generation_limits_enabled"));
 
   res.json({ enabled: setting?.value !== "false" });
+});
+
+interface EspSnapshotProject {
+  id: number;
+  user_id: number;
+  name: string;
+  purpose: string;
+  tone_of_voice: string;
+  audience: string;
+  brand_guidelines: string;
+  cta_style: string;
+  markets: string;
+  source_website: string | null;
+  source_linkedin: string | null;
+  source_extra: string | null;
+  competitor1: string | null;
+  competitor2: string | null;
+  inspiration1: string | null;
+  inspiration2: string | null;
+  posting_cadence: string;
+  brand_source_mode: string | null;
+  brand_source_linkedin_url: string | null;
+  brand_source_cv_filename: string | null;
+}
+
+interface EspSnapshotGeneration {
+  id: number;
+  user_id: number;
+  project_id: number;
+  project_name: string;
+  input_text: string;
+  language: string;
+  outputs: Array<{ type: string; index: number; content: string; language: string }>;
+  channel: string | null;
+  post_type: string | null;
+  performance_signal: string | null;
+  role_slug: string | null;
+  selected_hook: string | null;
+  selected_hook_type: string | null;
+  published_at: string | null;
+  created_at: string;
+}
+
+interface EspSnapshotFeaturePriority {
+  id: number;
+  user_id: number;
+  rankings: Record<string, string | number> | null;
+  priority_1_feature: string | null;
+  priority_2_feature: string | null;
+  priority_3_feature: string | null;
+  custom_feature_text: string | null;
+  triggered_from: string | null;
+  status: string | null;
+}
+
+interface EspSnapshot {
+  source: string;
+  capturedAt: string;
+  user: {
+    email: string;
+    subscription_status: string;
+    subscription_plan: string;
+    stripe_customer_id: string;
+    subscription_current_period_end: string;
+    bonus_generations: number;
+  };
+  projects: EspSnapshotProject[];
+  generations: EspSnapshotGeneration[];
+  featurePriorities: EspSnapshotFeaturePriority[];
+}
+
+const ESP_TARGET_EMAIL = "mail@ric.biz";
+const ESP_CONFIRM_TOKEN = "ESP-MERGE-2026";
+
+router.post("/admin/migrate-esp-snapshot", requireAdmin, async (req, res): Promise<void> => {
+  const dryRun = req.query.dryRun !== "false";
+  const confirm = typeof req.query.confirm === "string" ? req.query.confirm : "";
+  const snap = espSnapshot as unknown as EspSnapshot;
+
+  try {
+    const [targetUser] = await db
+      .select()
+      .from(usersTable)
+      .where(eq(usersTable.email, ESP_TARGET_EMAIL));
+
+    if (!targetUser) {
+      res.status(404).json({ error: `Target user ${ESP_TARGET_EMAIL} not found on this database` });
+      return;
+    }
+
+    const existingProjects = await db
+      .select({ id: projectsTable.id, name: projectsTable.name })
+      .from(projectsTable)
+      .where(eq(projectsTable.userId, targetUser.id));
+
+    const sourceProjectNames = snap.projects.map((p) => p.name);
+    const alreadyImported = existingProjects.filter((p) => sourceProjectNames.includes(p.name));
+    const projectsToDelete = existingProjects.filter((p) => !sourceProjectNames.includes(p.name));
+
+    if (alreadyImported.length === sourceProjectNames.length) {
+      res.json({
+        ok: true,
+        alreadyMigrated: true,
+        message: "All source projects already exist on target user — nothing to do",
+        targetUser: { id: targetUser.id, email: targetUser.email },
+        existingProjects: alreadyImported,
+      });
+      return;
+    }
+
+    if (
+      targetUser.stripeCustomerId &&
+      targetUser.stripeCustomerId !== snap.user.stripe_customer_id
+    ) {
+      res.status(409).json({
+        error: "Refusing to overwrite an existing Stripe customer ID on the target user",
+        targetStripeCustomerId: targetUser.stripeCustomerId,
+        snapshotStripeCustomerId: snap.user.stripe_customer_id,
+        hint: "If this is intentional, manually clear the target user's stripe_customer_id first.",
+      });
+      return;
+    }
+
+    const projectFilesToBeDropped = projectsToDelete.length
+      ? await db
+          .select({ id: projectFilesTable.id, filename: projectFilesTable.filename, projectId: projectFilesTable.projectId })
+          .from(projectFilesTable)
+          .where(inArray(projectFilesTable.projectId, projectsToDelete.map((p) => p.id)))
+      : [];
+
+    const plan = {
+      targetUser: {
+        id: targetUser.id,
+        email: targetUser.email,
+        currentSubscription: {
+          status: targetUser.subscriptionStatus,
+          plan: targetUser.subscriptionPlan,
+          stripeCustomerId: targetUser.stripeCustomerId,
+          bonusGenerations: targetUser.bonusGenerations,
+        },
+      },
+      willDeleteProjects: projectsToDelete,
+      willCascadeDeleteProjectFiles: projectFilesToBeDropped,
+      willUpdateUserTo: {
+        subscriptionStatus: snap.user.subscription_status,
+        subscriptionPlan: snap.user.subscription_plan,
+        stripeCustomerId: snap.user.stripe_customer_id,
+        subscriptionCurrentPeriodEnd: snap.user.subscription_current_period_end,
+        bonusGenerations: snap.user.bonus_generations,
+      },
+      willInsertProjects: snap.projects.length,
+      willInsertGenerations: snap.generations.length,
+      willInsertFeaturePriorities: snap.featurePriorities.length,
+    };
+
+    if (dryRun) {
+      res.json({ dryRun: true, plan });
+      return;
+    }
+
+    if (confirm !== ESP_CONFIRM_TOKEN) {
+      res.status(400).json({
+        error: `Refusing to execute. Pass ?dryRun=false&confirm=${ESP_CONFIRM_TOKEN}`,
+        plan,
+      });
+      return;
+    }
+
+    const result = await db.transaction(async (tx) => {
+      await tx
+        .update(usersTable)
+        .set({
+          subscriptionStatus: snap.user.subscription_status,
+          subscriptionPlan: snap.user.subscription_plan,
+          stripeCustomerId: snap.user.stripe_customer_id,
+          subscriptionCurrentPeriodEnd: new Date(snap.user.subscription_current_period_end),
+          bonusGenerations: snap.user.bonus_generations,
+          emailVerified: true,
+        })
+        .where(eq(usersTable.id, targetUser.id));
+
+      let deletedProjectIds: number[] = [];
+      if (projectsToDelete.length > 0) {
+        deletedProjectIds = projectsToDelete.map((p) => p.id);
+        await tx.delete(projectsTable).where(inArray(projectsTable.id, deletedProjectIds));
+      }
+
+      const projectIdMap = new Map<number, number>();
+      for (const srcProj of snap.projects) {
+        const [inserted] = await tx
+          .insert(projectsTable)
+          .values({
+            userId: targetUser.id,
+            name: srcProj.name,
+            purpose: srcProj.purpose,
+            toneOfVoice: srcProj.tone_of_voice,
+            audience: srcProj.audience,
+            brandGuidelines: srcProj.brand_guidelines,
+            ctaStyle: srcProj.cta_style,
+            markets: srcProj.markets,
+            sourceWebsite: srcProj.source_website,
+            sourceLinkedin: srcProj.source_linkedin,
+            sourceExtra: srcProj.source_extra,
+            competitor1: srcProj.competitor1,
+            competitor2: srcProj.competitor2,
+            inspiration1: srcProj.inspiration1,
+            inspiration2: srcProj.inspiration2,
+            postingCadence: srcProj.posting_cadence,
+            brandSourceMode: srcProj.brand_source_mode,
+            brandSourceLinkedinUrl: srcProj.brand_source_linkedin_url,
+            brandSourceCvFilename: srcProj.brand_source_cv_filename,
+          })
+          .returning({ id: projectsTable.id });
+        projectIdMap.set(srcProj.id, inserted!.id);
+      }
+
+      let insertedGenerations = 0;
+      let skippedGenerations = 0;
+      for (const g of snap.generations) {
+        const newProjectId = projectIdMap.get(g.project_id);
+        if (!newProjectId) {
+          skippedGenerations++;
+          continue;
+        }
+        await tx.insert(generationsTable).values({
+          userId: targetUser.id,
+          projectId: newProjectId,
+          projectName: g.project_name,
+          inputText: g.input_text,
+          language: g.language,
+          outputs: g.outputs,
+          channel: g.channel,
+          postType: g.post_type,
+          performanceSignal: g.performance_signal,
+          roleSlug: g.role_slug,
+          selectedHook: g.selected_hook,
+          selectedHookType: g.selected_hook_type,
+          publishedAt: g.published_at ? new Date(g.published_at) : null,
+          createdAt: g.created_at ? new Date(g.created_at) : new Date(),
+        });
+        insertedGenerations++;
+      }
+
+      let insertedFeaturePriorities = 0;
+      const featurePriorityErrors: Array<{ index: number; triggeredFrom: string | null; error: string }> = [];
+      for (let i = 0; i < snap.featurePriorities.length; i++) {
+        const fp = snap.featurePriorities[i]!;
+        try {
+          await tx.insert(featurePrioritiesTable).values({
+            userId: targetUser.id,
+            rankings: fp.rankings ?? undefined,
+            priority1Feature: fp.priority_1_feature,
+            priority2Feature: fp.priority_2_feature,
+            priority3Feature: fp.priority_3_feature,
+            customFeatureText: fp.custom_feature_text,
+            triggeredFrom: fp.triggered_from,
+            status: fp.status ?? "new",
+          });
+          insertedFeaturePriorities++;
+        } catch (err) {
+          featurePriorityErrors.push({
+            index: i,
+            triggeredFrom: fp.triggered_from,
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
+      }
+
+      const projectIdMapping = Array.from(projectIdMap.entries()).map(
+        ([fromDevId, toProdId]) => ({ fromDevId, toProdId }),
+      );
+
+      return {
+        deletedProjectIds,
+        deletedProjectFiles: projectFilesToBeDropped,
+        projectIdMapping,
+        insertedGenerations,
+        skippedGenerations,
+        insertedFeaturePriorities,
+        featurePriorityErrors,
+      };
+    });
+
+    res.json({
+      ok: true,
+      dryRun: false,
+      executed: true,
+      targetUser: { id: targetUser.id, email: targetUser.email },
+      result,
+    });
+  } catch (err) {
+    console.error("[admin] migrate-esp-snapshot error:", err);
+    res.status(500).json({
+      error: "Migration failed",
+      detail: err instanceof Error ? err.message : String(err),
+    });
+  }
 });
 
 export default router;

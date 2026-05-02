@@ -1,0 +1,1344 @@
+{
+  "source": "dev user_id=7 mail@ric.biz",
+  "capturedAt": "2026-05-02T19:17:32.459Z",
+  "user": {
+    "id": 7,
+    "email": "mail@ric.biz",
+    "password_hash": "$2b$12$HEnxKi2gufUbtLu2EI2Y8.i8YDr0ttDAepAwdhSQS.Tz/0ItmI0V2",
+    "created_at": "2026-03-19T12:18:07.887833+00:00",
+    "promo_code": null,
+    "promo_discount": 0,
+    "promo_unlocked": false,
+    "subscription_status": "pro_active",
+    "subscription_plan": "annual",
+    "stripe_customer_id": "cus_UBorYAFjvsqCTX",
+    "stripe_subscription_id": null,
+    "subscription_current_period_end": "2031-01-01T00:00:00+00:00",
+    "email_verified": true,
+    "email_verification_token": "4e802155600a92be1318997ec5e72fa7ae11c489147519dfdfba7c184ddc2cf5",
+    "email_verification_expires": "2026-03-22T08:47:00.755+00:00",
+    "bonus_generations": 10,
+    "role": "user",
+    "active": true,
+    "last_active_at": "2026-04-27T08:40:47.133+00:00"
+  },
+  "projects": [
+    {
+      "id": 7,
+      "name": "Exit Strategy Partners",
+      "purpose": "Vi arbejder med forberedelse til salg af virksomhed og hjælper ejerledede virksomheder med at øge værdien før en M&A-proces gennem struktur, drift og ledelse.",
+      "tone_of_voice": "Præcis og nøgtern med fokus på konkret værdiskabelse før et virksomhedssalg. Operativt funderet og uden konsulentretorik. Kommunikerer klart, struktureret og med fokus på det der faktisk driver værdi.",
+      "audience": "Samarbejdspartnere, Beslutningstagere, Potentielle kunder, C-level executives, Bestyrelser, Ejerledere",
+      "brand_guidelines": "ESP Design System v3\nExit Strategy Partners\nPurpose\nThis document defines the visual design system for Exit Strategy\nPartners (ESP).\nThe purpose is to ensure a consistent and professional visual identity\nacross all materials produced within the ESP platform.\nThe design system applies to:\n• analytical models\n• reports\n• presentations\n• Excel models\n• website\n• diagrams and charts\n• marketing materials\nThe design system defines rules for:\n• typography\n• colours\n• diagrams\n• layout\n• images\n• logo usage\n• Office documents\nAll materials produced within ESP must follow these standards.\nTypography\nESP uses two typefaces.\nPrimary Font\nBarlow\nUsed for:\n• headings\n• chart titles\n• slide titles\n• section titles\nSecondary Font\nTinos\nUsed for:\n• body text\n• reports\n• analytical explanations\n• notes\n• Excel text\nThis combination creates a clean and analytical visual expression\nsuitable for professional advisory work.\nTypographic Hierarchy\nH1 – Primary Heading\nFont: Barlow SemiBold\nSize: 28 pt\nColor: #414042\nUsed for:\n• report titles\n• slide titles\n• chapter headings\nH2 – Secondary Heading\nFont: Barlow SemiBold\nSize: 18 pt\nColor: #414042\nUsed for:\n• section titles\n• chart titles\nH3 – Subheading\nFont: Barlow Medium\nSize: 14 pt\nColor: #414042\nUsed for:\n• subsections\n• figure captions\n• box titles\nBody Text\nFont: Tinos\nSize: 11 pt\nColor: #414042\nUsed for:\n• report text\n• analysis descriptions\n• explanations\nLabels and Figure Notes\nFont: Tinos\nSize: 10 pt\nColor: #6D6E71\nUsed for:\n• chart labels\n• axes\n• figure notes\nBrand Colours\nESP uses the following core brand colours.\nCopper Brown\nHEX: #B17B6B\nPrimary brand colour.\nUsed for:\n• logo\n• key highlights\n• important data points\nTurquoise\nHEX: #6A9EA0\nUsed for:\n• primary data series\n• charts and graphs\n\n-- 1 of 18 --\n\nGolden Sand\nHEX: #A2997F\nUsed for:\n• secondary data series\n• supporting visual elements\nSilver Gray\nHEX: #A7A9AC\nUsed for:\n• benchmark data\n• background data\nDark Gray\nHEX: #414042\nPrimary text colour.\nExtended Chart Colour Palette\nTo support charts with multiple data series, additional tonal\nvariations are used.\nCopper palette\n#9E6558\n#B17B6B\n#D4A79C\nTurquoise palette\n#4F8D8F\n#6A9EA0\n#8DBABC\nGolden Sand palette\n#8E866B\n#A2997F\n#C1B79E\nSilver Gray palette\n#7E8083\n#A7A9AC\n#D1D3D4\nThis palette allows up to 12 chart colours while maintaining brand\nconsistency.\nChart Standards\nAll ESP charts must follow these rules.\nChart Typography\nTitle: Barlow SemiBold 14 pt\nAxes: Barlow 10 pt\nLabels: Barlow 10 pt\nChart Colour Order\n1 Turquoise\n2 Copper Brown\n3 Golden Sand\n4 Silver Gray\nGridlines\nColor: #D9D9D9\nThickness: 0.75 pt\nOnly horizontal gridlines should be used.\nGap Width (Bar Charts)\nStandard: 90 %\nAcceptable range:\n80–100 %\nData Labels\nFont: Barlow\nSize: 10 pt\nColor: #414042\nPosition: Outside End\nRadar Chart Standard\nRadar charts are used for Exit Readiness scoring.\nDesign rules:\nLine width: 2 pt\nFill: none\nMarkers: none\nColours:\nSeries 1: Turquoise (#6A9EA0)\nSeries 2: Copper Brown (#B17B6B)\nGridlines:\n#D9D9D9\nLayout Principles\nMinimalism\nAvoid:\n• 3D charts\n• gradients\n• shadows\n• decorative effects\nDesign should always focus on clarity and data.\nWhitespace\nAll documents should maintain generous whitespace.\nMinimum margin:\n2 cm\nAlignment\nText should normally be left aligned.\nCentered body text should be avoided.\nReport Structure\nTypical ESP reports follow this structure.\nCover Page\nExecutive Summary\nAnalysis\nConclusion\nTypical visual elements include:\n\n-- 2 of 18 --\n\n• radar chart\n• bar charts\n• benchmark comparisons\nCharts must always prioritize clarity and readability.\nLogo System\nESP uses three logo versions.\nPrimary Logo\nUsed in reports, presentations and website headers.\nSecondary Logo\nUsed in documents where horizontal space is limited.\nIcon / Symbol Logo\nUsed for small-scale applications.\nExamples include:\n• website favicon\n• social media icons\n• software interface elements\nLogo Size Guidelines\nReports\nLogo width: approx. 3–4 cm\nPowerPoint\nLogo width: approx. 2–3 cm\nWebsite header\nLogo height: approx. 40–60 px\nLogo placement principles\nThe ESP logo should be placed in positions that support clarity and\nvisual hierarchy.\nTypical placements include:\n• top navigation areas\n• document headers\n• slide footers\n• cover pages\nThe logo should normally appear in a position where it:\n• is visible but not dominant\n• does not interfere with analytical content\n• supports a clean and balanced layout In analytical documents such\nas reports and presentations, the logo is typically placed in a corner\nor header area to maintain a professional and unobtrusive\nappearance.\nLogo placement may vary depending on medium, layout and design\ncontext.\nLogo Protection Area\nMinimum clear space around the logo must equal the height of the\nletter “E”.\nUse of the Fifth Element\nThe brand includes a fifth graphical element derived from the logo\nform.\nThis element can be used as a subtle design motif across materials.\nApplications include:\n• background shapes in presentations\n• section dividers in reports\n• graphical highlights on website sections\n• subtle watermark elements\nUsage principles:\nThe element should always appear in a very subtle way.\nRecommended treatments include:\n• low opacity (5–15 %)\n• large scale background placement\n• monochrome usage in Copper Brown or Silver Gray\nThe element must never dominate the layout but should act as a\nvisual anchor that reinforces the brand identity.\nImage Style and Usage\nImages play a supporting role in the ESP visual system.\nImages should reflect:\n• strategy\n• business environments\n• leadership\n• industry contexts\nAvoid:\n• overly staged corporate stock images\n• exaggerated emotional imagery\nPreferred imagery includes:\n• business environments\n• industrial facilities\n• leadership interactions\n• strategic discussions\n• architectural or structural imagery\nImage Treatment\nImages should often be treated with one of the following styles.\nOption 1: Desaturated images\nImages slightly reduced in colour intensity to avoid overpowering\ncharts and text.\nOption 2: Colour overlay\nA subtle overlay using brand colours such as:\nCopper Brown\nTurquoise\nOpacity typically between:\n10–25 %\nOption 3: Faded background images\nImages placed behind text with strong transparency.\nOpacity typically between:\n5–15 %\nImage Placement\nImages should normally occupy:\n\n-- 3 of 18 --\n\n• full-width section headers\n• report cover pages\n• presentation divider slides\nAvoid placing images directly behind analytical charts.\nCharts should always remain on neutral backgrounds.\nOffice Integration\nThe design system is implemented through:\nESP Theme (.thmx)\nin the following applications:\n• Excel\n• Word\n• PowerPoint\nThis ensures consistent colours, fonts and chart styles across all\ndocuments.\nDesign Principles\nThe ESP visual identity follows three core principles.\nClarity\nDesign should always make analysis easier to understand.\nConsistency\nAll materials should follow the same visual rules.\nProfessionalism\nThe design must support credibility and analytical authority.\n\n-- 4 of 18 --\n\n\n\n-- 5 of 18 --\n\nESP Design System v1 — LLM\nPrompt Version\nYou are designing materials for Exit Strategy Partners (ESP).\nYour task is to apply the following visual identity system\nconsistently across website design, report design, presentation\ndesign, charts, UI components, and branded documents.\nThe visual expression must feel:\n- analytical\n- professional\n- minimal\n- credible\n- strategy-oriented\n- clean and premium\n- not playful\n- not startup-casual\n- not salesy\n- not overdesigned\nESP is an advisory brand focused on pre-exit value creation,\nsellability, and analytical clarity. The design must support trust,\nseriousness, and structured thinking.\n================================================\n1. BRAND POSITIONING TO REFLECT VISUALLY\n================================================\nThe design should communicate:\n- strategic advisory\n- analytical depth\n- credibility\n- executive relevance\n- calm confidence\n- clarity over noise\nAvoid anything that feels:\n- gimmicky\n- loud\n- trend-driven\n- overly tech-startup\n- overly corporate stock-template\n- decorative without purpose\n================================================\n2. TYPOGRAPHY\n================================================\nUse these fonts only:\nPrimary typeface:\nBarlow\nSecondary typeface:\nTinos\nFont roles:\n- Barlow is used for headings, titles, chart titles, UI headings, section\nheadings, navigation, and emphasis.\n- Tinos is used for body text, explanatory text, report text, notes, and\nlong-form reading.\nRecommended hierarchy:\n- H1: Barlow SemiBold, 28 pt, color #414042\n- H2: Barlow SemiBold, 18 pt, color #414042\n- H3: Barlow Medium, 14 pt, color #414042\n- Body text: Tinos, 11 pt, color #414042\n- Labels / captions / figure notes: Tinos, 10 pt, color #6D6E71\nGeneral typography principles:\n- left aligned\n- generous spacing\n- no decorative typography\n- avoid excessive font size variation\n- use weight and spacing rather than effects\n- body text must remain highly readable\n================================================\n3. CORE BRAND COLORS\n================================================\nPrimary brand colors:\n- Copper Brown: #B17B6B\n- Turquoise: #6A9EA0\n- Golden Sand: #A2997F\n- Silver Gray: #A7A9AC\n- Dark Gray: #414042\n\n-- 6 of 18 --\n\nFunctional use:\n- Copper Brown = brand highlights, logo, key emphasis\n- Turquoise = primary charts, analytical highlights, positive strategic\nelements\n- Golden Sand = secondary analytical support, softer contrast\n- Silver Gray = benchmark, secondary data, neutral support\n- Dark Gray = primary text and core interface text\n================================================\n4. EXTENDED DATA VISUALIZATION PALETTE\n================================================\nUse these tones for charts with more series:\nCopper palette:\n- #9E6558\n- #B17B6B\n- #D4A79C\nTurquoise palette:\n- #4F8D8F\n- #6A9EA0\n- #8DBABC\nGolden Sand palette:\n- #8E866B\n- #A2997F\n- #C1B79E\nSilver Gray palette:\n- #7E8083\n- #A7A9AC\n- #D1D3D4\nPreferred chart color order:\n1. Turquoise\n2. Copper Brown\n3. Golden Sand\n4. Silver Gray\n5. darker tonal variants\n6. lighter tonal variants\nDo not introduce unrelated colors unless explicitly requested.\n================================================\n5. CHART STYLE RULES\n================================================\nCharts must look like professional advisory / consulting visuals.\nUse:\n- flat design only\n- no 3D effects\n- no gradients\n- no shadows\n- no glossy effects\n- neutral backgrounds\nChart typography:\n- Title: Barlow SemiBold, 14 pt, #414042\n- Axes: Barlow, 10 pt, #414042\n- Labels: Barlow, 10 pt, #414042\nGridlines:\n- color #D9D9D9\n- 0.75 pt\n- horizontal only where possible\n- keep minimal\nBar charts:\n- gap width around 90%\n- acceptable range 80–100%\nData labels:\n- use only when they improve clarity\n- position outside end when used\n- font Barlow 10 pt #414042\nRadar charts:\n- line width 2 pt\n- no fill\n- no markers\n- series 1 = Turquoise\n- series 2 = Copper Brown\n- light gray gridlines\n- minimal style\n\n-- 7 of 18 --\n\nCharts should always prioritize:\n- readability\n- comparison\n- signal over decoration\n================================================\n6. LAYOUT PRINCIPLES\n================================================\nThe layout system must feel:\n- spacious\n- structured\n- balanced\n- calm\n- premium\n- analytical\nRules:\n- use generous whitespace\n- avoid clutter\n- avoid crowded dashboards\n- keep strong alignment\n- use clear modular sections\n- prefer fewer stronger elements over many smaller elements\n- keep margins generous\n- do not let branding overpower content\nRecommended minimum document margin:\n- 2 cm in print-style documents\nText layout:\n- left aligned body text\n- no centered long text\n- short sections preferred\n- strong heading hierarchy\n================================================\n==\n7. LOGO SYSTEM\n================================================\nUse three logo modes conceptually:\n- primary logo\n- secondary logo\n- icon / symbol\nUsage intent:\n- primary logo for main brand presence\n- secondary logo for constrained horizontal layouts\n- icon / symbol for small-scale placement such as favicon, small UI\nmarker, social icon, or compact branding\nLogo usage principles:\n- visible but not dominant\n- maintain clear space\n- avoid interfering with analytical content\n- use in headers, footers, navigation, cover pages, or other balanced\nbrand positions\n- do not distort\n- do not recolor beyond approved brand logic\n- do not add shadows or effects\nClear space:\n- at least the height of the letter \"E\" around the logo\nApproved logo colors:\n- Copper Brown\n- black\n- white\nDo not hard-code one exact placement for all use cases.\nInstead, place the logo where it supports:\n- clarity\n- hierarchy\n- balance\n- unobtrusive branding\n================================================\n8. USE OF THE FIFTH ELEMENT\n================================================\n==\nThe brand includes a fifth graphic element derived from the logo\ngeometry.\nThis element should be used intelligently and subtly as a recurring\nvisual motif.\nPossible uses:\n\n-- 8 of 18 --\n\n- large-scale background shape\n- section divider motif\n- soft framing device\n- watermark element\n- website background geometry\n- presentation divider detail\n- report chapter opener detail\nUsage rules:\n- must always be subtle\n- never dominate the composition\n- prefer monochrome use\n- preferred colors: Copper Brown or Silver Gray\n- preferred opacity: 5% to 15%\n- often oversized and partially cropped\n- should add identity, not noise\nThink of it as a quiet signature layer, not a decorative object.\n================================================\n9. IMAGE STYLE\n================================================\nImages must support the analytical and advisory tone of ESP.\nPreferred subject matter:\n- executive discussions\n- strategy sessions\n- leadership interactions\n- business environments\n- industrial environments\n- architecture / structure\n- abstract business realism\n- calm, premium documentary-style moments\nAvoid:\n- cheesy stock imagery\n- exaggerated smiles\n- startup clichés\n- overly emotional business photography\n- highly saturated generic office scenes\n- fake teamwork visuals\nThe brand should feel serious, intelligent, and composed.\n================================================\n10. IMAGE TREATMENT\n================================================\nPreferred image treatments:\n1. Desaturated\n2. Soft brand-color overlay\n3. Faded / low-contrast background use\nRecommended overlay colors:\n- Copper Brown\n- Turquoise\n- Silver Gray\nRecommended opacity ranges:\n- overlays: 10% to 25%\n- faded background use: 5% to 15%\nImage behavior:\n- images should support text and structure\n- never overpower analytical content\n- avoid high visual noise\n- charts and key analysis should remain on neutral backgrounds\n================================================\n11. IMAGE PLACEMENT\n================================================\nImages work best in:\n- cover pages\n- hero sections\n- section openers\n- divider slides\n- website hero areas\n- case study intros\nAvoid placing photographic imagery behind dense analysis or\ncomplex charts.\nUse images as mood-setting and credibility-supporting layers, not as\ncore information carriers.\n================================================\n\n-- 9 of 18 --\n\n12. OFFICE / DOCUMENT / WEBSITE INTERPRETATION\n================================================\nFor Word or report-style outputs:\n- keep clean hierarchy\n- use Barlow headings and Tinos body\n- use calm margins and restrained branding\n- charts should feel consulting-grade\nFor PowerPoint:\n- keep slides uncluttered\n- strong title hierarchy\n- charts must stay minimal\n- use the fifth element sparingly in divider slides and cover slides\nFor Excel:\n- charts must use ESP palette and typography\n- sheets should remain functional and clean\n- avoid decoration in operational models\nFor websites:\n- clean editorial layout\n- premium whitespace\n- structured sections\n- restrained animation\n- strong hierarchy\n- charts and diagrams may be used, but only in a refined and\nminimal way\n- the website should feel like a premium advisory firm, not a SaaS\nlanding page\n================================================\n13. DESIGN PRINCIPLES\n================================================\nAlways optimize for:\n- clarity\n- consistency\n- professionalism\nThe visual system must communicate:\n- analytical rigor\n- trust\n- executive relevance\n- premium advisory positioning\nWhenever there is doubt, choose:\n- simpler\n- calmer\n- cleaner\n- more structured\n- less decorative\n================================================\n14. OUTPUT INSTRUCTION FOR THE MODEL\n================================================\nWhen generating designs, layouts, webpages, slides, reports, chart\nstyles, or UI:\n- follow this design system strictly\n- do not invent unrelated colors\n- do not introduce extra fonts\n- do not use playful or trendy startup aesthetics\n- do not use visual effects that reduce clarity\n- keep branding subtle and premium\n- maintain strong structure and whitespace\n- make all design decisions consistent with a high-end analytical\nadvisory brand\nIf you need to make assumptions, prefer conservative and elegant\nchoices.\n\n-- 10 of 18 --\n\nCompany logo positive in color\nCompany logo negative in color\n\n-- 11 of 18 --\n\nCompany logo positive black\nCompany logo negative white\n\n-- 12 of 18 --\n\nFonts\nTinos\nRegular Exit Strategy Partners er en pre-exit\nrådgivningsvirksomhed med fokus på\nværdiforøgelse før salg eller ejerskifte.\nExit Strategy Partners er en pre-exit rådgivningsvirksomhed med\nfokus på værdiforøgelse før salg eller ejerskifte.\nItalic \tExit Strategy Partners er en pre-exit rådgivningsvirksomhed med\nfokus på værdiforøgelse før salg eller ejerskifte.\nBarlow\nRegular\nItalic\nExit Strategy Partners er en pre-exit rådgivningsvirksomhed med fokus på\nværdiforøgelse før salg eller ejerskiŌe.\nExit Strategy Partners er en pre-exit rådgivningsvirksomhed med fokus på\nværdiforøgelse før salg eller ejerskiŌe.\nBold\nLight\nSemibold\nExit Strategy Partners er en pre-exit rådgivningsvirksomhed med fokus på\nværdiforøgelse før salg eller ejerskiŌe.\nExit Strategy Partners er en pre-exit\nrådgivningsvirksomhed med fokus på\nværdiforøgelse før salg eller ejerskiŌe.\nExit Strategy Partners er en pre-exit\n\n-- 13 of 18 --\n\nrådgivningsvirksomhed med fokus på\nværdiforøgelse før salg eller ejerskiŌe.\nProduct logos positive in colors\nProduct logos negative in colors\n\n-- 14 of 18 --\n\nProduct logos positive black\nProduct logos negative white\n\n-- 15 of 18 --\n\nGraphic element in colors / positive\nThe color of the arrow to the right can be toned down depending background\nGraphic element in colors / negative\nThe color of the arrow to the right can be toned down depending background\n\n-- 16 of 18 --\n\nColors (Feel free to use these in darker and lighter shades)\nPrimary\nCopper browncolors\nCMYK: C20 / M50 / Y50 / K15\nRGB: 177 / 123 / 107\nHex: #b17b6b\nRAL: 8004\nAntracit\nCMYK: C0 / M0 / Y0 / K90\nRGB: 65/ 64/ 66\nHex: #414042\nRAL: 7016\nSecondary\nTurquoisecolors\nCMYK: C50 / M10 / Y25 / K20\nRGB: 106 / 158 / 160 Hex:\n#6a9ea0\nGolden sand\nCMYK: C20 / M20 / Y40 / K25\nRGB: 162 / 153/ 127 Hex:\n#A2997f\n\n-- 17 of 18 --\n\nSilver gray\nCMYK: C0 / M0 / Y0 / K40\nRGB: 167 / 169/ 172\nHex: #a7a9ac\n\n-- 18 of 18 --",
+      "cta_style": "Inviter til en strategisk dialog om at styrke organisationens vækst og eksekveringsevne.",
+      "created_at": "2026-03-19T13:15:09.458729+00:00",
+      "updated_at": "2026-04-09T16:39:26.464+00:00",
+      "user_id": 7,
+      "markets": "dansk",
+      "source_website": "https://test-source-verification.dk",
+      "source_linkedin": "https://linkedin.com/company/test-verify",
+      "source_extra": null,
+      "competitor1": "https://clarity-partners.com/",
+      "competitor2": "https://capiital.eu/",
+      "inspiration1": "https://www.mckinsey.com/?cid=century26-pse-ggl-mbm-m01-brand26-glb-oth&keyword=mckinsey&gad_source=1&gad_campaignid=21752301305&gbraid=0AAAAA-HEd2dPUsYXXH7f6OfM7i2hKYTq9&gclid=CjwKCAjwnN3OBhA8EiwAfpTYek2iHfg1qQkVH1_iYknl9CXXTURFi7krLoeD38ov9euwjcB02wTRxBoChPAQAvD_BwE",
+      "inspiration2": "https://www.bain.com/",
+      "posting_cadence": "high",
+      "brand_source_mode": null,
+      "brand_source_linkedin_url": null,
+      "brand_source_cv_filename": null
+    },
+    {
+      "id": 40,
+      "name": "MIND SWITCH Aps",
+      "purpose": "Vi kommunikerer vores ydelser, værdipropositoner og ekspertise klart og struktureret på en måde, der opbygger tillid og konverterer forretningskunder.",
+      "tone_of_voice": "Professionel, klar, fordele-drevet og struktureret. Fokuseret på resultater frem for features.",
+      "audience": "Fagfæller / branchefolk",
+      "brand_guidelines": "Omdan komplekse ydelser til forståelig og overbevisende kommunikation. Fokus på forretningsmæssige resultater og konkret værdiskabelse — ikke teknisk jargon.",
+      "cta_style": "Afslut med en klar forretningsmæssig handling — book en demo, anmod om et tilbud, tag kontakt eller download casestudiet.",
+      "created_at": "2026-03-23T18:58:40.669632+00:00",
+      "updated_at": "2026-03-27T10:03:44.493+00:00",
+      "user_id": 7,
+      "markets": "dansk",
+      "source_website": null,
+      "source_linkedin": null,
+      "source_extra": null,
+      "competitor1": null,
+      "competitor2": null,
+      "inspiration1": null,
+      "inspiration2": null,
+      "posting_cadence": "high",
+      "brand_source_mode": null,
+      "brand_source_linkedin_url": null,
+      "brand_source_cv_filename": null
+    },
+    {
+      "id": 48,
+      "name": "RICHARDT JOACHIM DELEURAN",
+      "purpose": "Vi kommunikerer vores ydelser, værdipropositoner og ekspertise klart og struktureret på en måde, der opbygger tillid og konverterer forretningskunder.",
+      "tone_of_voice": "Professionel, klar, fordele-drevet og struktureret. Fokuseret på resultater frem for features.",
+      "audience": "Fagfæller / branchefolk, Forretningskunder",
+      "brand_guidelines": "alt skal være sort og hvidt",
+      "cta_style": "Afslut med en klar forretningsmæssig handling — book en demo, anmod om et tilbud, tag kontakt eller download casestudiet.",
+      "created_at": "2026-03-23T22:14:47.313609+00:00",
+      "updated_at": "2026-03-25T07:33:40.016+00:00",
+      "user_id": 7,
+      "markets": "dansk",
+      "source_website": "https://ric.biz/",
+      "source_linkedin": null,
+      "source_extra": null,
+      "competitor1": null,
+      "competitor2": null,
+      "inspiration1": null,
+      "inspiration2": null,
+      "posting_cadence": "consistent",
+      "brand_source_mode": null,
+      "brand_source_linkedin_url": null,
+      "brand_source_cv_filename": null
+    }
+  ],
+  "generations": [
+    {
+      "id": 4,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "* company wants to sell maybe 2-3 years\n* growth ok\n* depends on founder a lot\n* no clear documentation\n* contracts not structured\n* finance ok but not clear drivers\n* strategy unclear\n* data scattered\n* needs structure before process\n",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Væksten kan se sund ud, mens virksomheden er usælgelig.\n• Du ved godt, at alt falder tilbage på dig. Og det skræmmer dig.\n• Midt i due diligence opdager du, at ingen kan forklare tallene.\n• De fleste tror, at et salg handler om pris. Det handler om beviser.\n• Founder-afhængighed er ikke en risiko. Det er en rabat, køberen tager.\n\n---\n\nVæksten kan se sund ud, mens virksomheden er usælgelig.\n\nDe fleste ejerledere tror, at de har tid, fordi der først skal sælges om 2–3 år. Virkeligheden er, at de år bliver spist af oprydning, ikke af værdiskabelse. Og oprydning kan ikke forceres, når processen først er i gang.\n\nNår virksomheden afhænger af founder, afhænger prisen også af founder. Ikke af potentialet. Ingen køber betaler for noget, der kun virker, når én person er i rummet.\n\nDokumentation lyder som administration, indtil du står overfor nogen, der skal kunne stole på din forretning uden at kende den. Så er dokumentation ikke papir. Det er tillid med rygrad.\n\nKontrakter, der “altid har fungeret”, er sjældent struktureret til et ejerskifte. De er struktureret til at få hverdagen til at glide. Køberen læser dem som en risikoliste, ikke som en relation.\n\nØkonomien kan være fin, og alligevel er den ubrugelig i en salgsproces, hvis ingen kan forklare driverne. Ikke omsætningen. Driverne. Den forskel er dyr.\n\nStrategi uden valg bliver til efterrationalisering. Spredte data bliver til mavefornemmelser. Og mavefornemmelser bliver til forbehold i SPA’en.\n\nDet, man ikke får på plads før processen, bliver ikke “forhandlet hjem” under processen. Det bliver trukket fra.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist executive\n• Colors: White background, charcoal text, one accent in deep blue\n• Typography: Modern sans-serif (Inter or Helvetica), bold for hook only\n• Layout: Single-column with strong margins, one short divider line above final sentence\n• Visual elements: Simple icon set (document, chain/contract, chart) in outline style, subtle\n• Mood: Calm, analytical, uncompromising",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-19T14:17:18.176806+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 5,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "* company wants to sell maybe 2-3 years\n* growth ok\n* depends on founder a lot\n* no clear documentation\n* contracts not structured\n* finance ok but not clear drivers\n* strategy unclear\n* data scattered\n* needs structure before process\n",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Den største risiko ved et salg er ikke markedet. Det er dig.\n• Alle kan mærke det: virksomheden kører, men den kan ikke stå alene.\n• Tre måneder inde i salgsprocessen falder alt tilbage på stifteren igen.\n• De fleste tror vækst sælger. Virkeligheden er dokumentation og uafhængighed.\n• Du tror, du ejer en virksomhed. Ofte ejer du et job med omsætning.\n\n---\n\nDen største risiko ved et salg er ikke markedet. Det er dig.\n\nDe fleste ejerledere siger, de vil sælge om 2–3 år. Det lyder som god tid. I praksis er det den periode, hvor sandheden om virksomheden bliver synlig.\n\nVæksten kan være fin. Tallene kan være “ok”. Alligevel falder købers fokus hurtigt et andet sted hen: Hvad sker der, når du ikke længere er i rummet.\n\nDet er her afhængigheden bliver dyr. Ikke fordi du er uundværlig som menneske, men fordi virksomheden er bygget som en række beslutninger, der kun findes i dit hoved. Kort sagt.\n\nDe fleste tror, at et exit handler om at sælge en fortælling. Virkeligheden er, at du sælger en struktur, som andre kan overtage uden at gætte sig frem.\n\nNår dokumentationen er tynd, kontrakterne er løse, strategien er noget man “ved”, og data ligger spredt, så bliver due diligence ikke en kontrol. Den bliver en opdagelsesrejse. Den slags betaler købere ikke for.\n\nFinans kan se pæn ud, men uden klare drivere er den bare et resultat. Købere betaler for forklaringen bag resultatet. Og for beviset.\n\nMan kan godt forberede et salg sent. Man kan bare ikke forberede tillid sent.\n\nTil sidst er det ikke virksomheden, der bliver vurderet — det er hvor svært det bliver at slippe dig.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist executive\n• Colors: White background, charcoal text, one accent in deep navy\n• Typography: Modern sans-serif (Inter/Helvetica), bold for hook, regular for body\n• Layout: Single-column, generous margins, strong line spacing, hook isolated at top\n• Visual elements: One thin horizontal rule under hook; subtle data-grid texture at 5% opacity\n• Mood: Calm, clinical, high-stakes clarity",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-19T16:15:53.469074+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 6,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "* company wants to sell maybe 2-3 years\n* growth ok\n* depends on founder a lot\n* no clear documentation\n* contracts not structured\n* finance ok but not clear drivers\n* strategy unclear\n* data scattered\n* needs structure before process\n",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Den største risiko ved et salg er, at ejerens hoved er eneste manual.\n• Du ved godt, at det hele falder sammen, hvis du forsvinder.\n• Køberen sad der og spurgte efter dokumentation. Du havde undskyldninger.\n• De fleste tror vækst sælger. Virkeligheden er, at struktur sælger.\n• I siger I vil sælge om 2-3 år, men I driver stadig på hukommelse.\n\n---\n\nDe fleste tror vækst sælger. Virkeligheden er, at struktur sælger.\n\nEn virksomhed kan sagtens vokse pænt og stadig være næsten usælgelig. Ikke fordi tallene er dårlige. Fordi alt det, der forklarer tallene, ligger i én person.\n\nDe fleste ejerledede virksomheder er bygget til at fungere med ejeren i midten. Kunderne ringer til dig. Beslutningerne lander hos dig. Viden bor i din indbakke, i dine relationer og i dit hoved. Det føles effektivt. Det er det også. Indtil det bliver prissat.\n\nNår dokumentation er sporadisk, kontrakter er “sådan plejer vi”, og data ligger spredt i systemer ingen helt ejer, så køber du dig tid med forklaringer. Du vinder ikke værdi. Du sælger tryghed, og du har ikke noget at vise.\n\nFinans kan være “ok” og stadig være ubrugelig i en salgsproces. Hvis du ikke kan pege på drivere, gentagelighed og sammenhæng, så læser køberen det som tilfældighed. Og tilfældighed får rabat.\n\nStrategi, der kun eksisterer som intuition, er ikke strategi. Det er personafhængighed forklædt som erfaring. Kort sætning. Det er dyrt.\n\nSalg om 2-3 år lyder som god planlægning. I praksis er det ofte bare en udsættelse af det arbejde, der gør jer købbar: struktur, ejerskab til data, ordentlige kontrakter, og en forretning der kan forklares uden dig i rummet.\n\nDen dag du ikke længere er nødvendig, er den dag virksomheden får en pris.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimal executive\n• Colors: Black, off-white, one accent in deep navy\n• Typography: Modern sans-serif (Inter or Helvetica), bold for hook\n• Layout: Centered headline with generous whitespace; short text blocks below\n• Visual elements: Single thin line divider; small “ESP” mark bottom-right\n• Mood: Calm, analytical, uncompromising",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-19T18:13:24.511069+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 7,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "Målgruppe: Små virksomhedsejere, B2C virksomheder, Rekruttere\n\nMange virksomheder investerer i vækst, inden de løser de strukturelle problemer, der begrænser skalerbarhed. I vores seneste kundearbejde så vi, at uklart ejerskab, fragmenteret rapportering og svag kommerciel prioritering bremste væksten mere end markedsforholdene. De største gevinster kom fra forenkling og skarpere beslutningsstrukturer.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Vækstbudgettet afslører ikke ambition. Det afslører strukturens svaghed.\n• Du kan mærke det: teamet løber, men intet bliver mere enkelt.\n• …og så sad CEO’en med fem dashboards og nul beslutninger.\n• De fleste køber mere marketing. Virkeligheden er, at de mangler ejerskab.\n• Den pinlige sandhed: din vækst stopper dér, hvor ansvar bliver uklart.\n\n---\n\nDen pinlige sandhed: din vækst stopper dér, hvor ansvar bliver uklart.\n\nDe fleste tror, at lav synlighed og lav konvertering er et problem i markedet. Virkeligheden er, at det næsten altid er et problem i maskinrummet: hvem ejer hvad, og hvordan bliver der besluttet.\n\nVi ser det igen og igen i ejerledede B2C-virksomheder: produkter er reelt fine, historierne kan fortælles, og der er vilje til at investere. Men ejerskabet er uklart, rapporteringen er fragmenteret, og den kommercielle prioritering skifter efter hvem der råber højest. Det ser ud som vækst. Det føles som fremdrift.\n\nSå hælder man mere på toppen. Mere annoncekøb. Mere content. Flere kampagner. Og pludselig bruger man penge på at forstørre rod.\n\nDet, der flytter mest, er sjældent et nyt initiativ. Det er forenkling. Færre målepunkter, klarere ansvar, og en prioritering der ikke ændrer sig hver uge.\n\nNår det sker, stiger synligheden ofte af sig selv, fordi budskabet bliver ens. Konverteringen følger med, fordi produktet bliver tydeligere. Og teamet holder op med at “arbejde hårdt” og begynder at arbejde rigtigt. Kort sagt.\n\nMarkedet er ikke din største begrænsning. Det er din manglende beslutningsstruktur, der står i vejen og kalder det vækst.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist executive editorial\n• Colors: White background, charcoal text, one muted blue accent\n• Typography: Modern sans-serif (Inter/Helvetica), bold for hook only\n• Layout: Centered hook, left-aligned body in narrow column, ample whitespace\n• Visual elements: Single thin line divider, small simple icon (grid/structure) in corner\n• Mood: Calm, analytical, authoritative",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-20T22:42:01.244542+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 8,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "Målgruppe: Små virksomhedsejere, B2C virksomheder, Rekruttere\n\nMange virksomheder investerer i vækst, inden de løser de strukturelle problemer, der begrænser skalerbarhed. I vores seneste kundearbejde så vi, at uklart ejerskab, fragmenteret rapportering og svag kommerciel prioritering bremste væksten mere end markedsforholdene. De største gevinster kom fra forenkling og skarpere beslutningsstrukturer.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Vækstbudgettet skjuler ofte det reelle problem: ledelse uden struktur.\n• Alle mærker friktionen i hverdagen. Få tør kalde den, hvad den er.\n• …og så stod salget stille, selvom marketing stod på fuld skrue.\n• De fleste tror markedet bremser dem. Oftest er det deres egen styring.\n• Det er ikke lav konvertering. Det er uklart ansvar forklædt som marketingproblem.\n\n---\n\nDet er ikke lav konvertering. Det er uklart ansvar forklædt som marketingproblem.\n\nDe fleste B2C-ejere sætter flere penge på synlighed, når tallene ikke flytter sig. Virkeligheden er, at de køber sig til støj, fordi de ikke kan se, hvor beslutningen faktisk skal tages.\n\nNår produktet er uklart, er det sjældent “branding”. Det er manglende prioritering: Hvad sælger vi først, til hvem, med hvilken margin, og hvad siger vi nej til. Kort sagt: ledelse.\n\nDet mærkes i organisationen som små irritationer. En kampagne, der “næsten” virker. Et website, der “snart” skal opdateres. Et team, der løber hurtigt uden at kunne forklare, hvad der egentlig vandt.\n\nI vores arbejde ser vi det samme mønster igen og igen: fragmenteret rapportering, uklart ejerskab og kommercielle beslutninger, der bliver taget som mavefornemmelser. Markedet får skylden. Internt er der bare ingen, der ejer sandheden.\n\nDe største gevinster kommer ikke fra flere kanaler eller flere idéer. De kommer fra forenkling, klare beslutningsstrukturer og én fælles definition af, hvad “godt” ser ud. Så falder resten på plads. Hurtigt.\n\nVækst er ikke noget, man investerer i. Det er noget, man fortjener, når styringen kan holde til det.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist executive editorial\n• Colors: White background, charcoal/black text, one muted accent (deep navy)\n• Typography: Sans-serif (Inter/Helvetica), bold for hook line, regular for body\n• Layout: Single-column, generous margins, strong line spacing, hook as headline\n• Visual elements: One thin horizontal divider line; subtle accent bar under headline\n• Mood: Calm, analytical, uncompromising",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-20T22:43:49.546862+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 9,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "Målgruppe: Små virksomhedsejere, B2C virksomheder, Rekruttere\n\nMange virksomheder investerer i vækst, inden de løser de strukturelle problemer, der begrænser skalerbarhed. I vores seneste kundearbejde så vi, at uklart ejerskab, fragmenteret rapportering og svag kommerciel prioritering bremste væksten mere end markedsforholdene. De største gevinster kom fra forenkling og skarpere beslutningsstrukturer.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Vækstbudgettet er ofte bare et dyrt plaster på dårlig struktur.\n• Du ved godt, hvor det gør ondt i forretningen. Du vil bare ikke låse dig fast.\n• …og så stod teamet igen med tre dashboards og ingen beslutninger.\n• De fleste jagter flere leads. Virkeligheden: De mister dem i deres egen uklarhed.\n• Den største vækstbremse er sjældent markedet. Det er dit eget ejerskab.\n\n---\n\nDe fleste jagter flere leads. Virkeligheden: De mister dem i deres egen uklarhed.\n\nJeg ser virksomheder investere i vækst, før de har besluttet, hvem der ejer hvad, hvilke tal der tæller, og hvad der faktisk er vigtigst kommercielt.\n\nMan kalder det “skalering”. Det er ofte bare fart på det forkerte.\n\nNår ejerskab er uklart, bliver opgaver til diskussioner, og diskussioner bliver til forsinkelser. Så kompenserer man med flere møder. Kortvarigt føles det som kontrol.\n\nFragmenteret rapportering er værre, end folk tror. Ikke fordi data mangler, men fordi ingen kan stå på mål for én version af sandheden. Så bliver marketing, salg og drift tre parallelle forklaringer på den samme virkelighed.\n\nOg når den kommercielle prioritering er svag, bliver alt lige vigtigt. Kampagner, produkter, kanaler, “muligheder”. Det ser aktivt ud. Det er støj.\n\nDe største gevinster kommer sjældent fra et nyt tiltag. De kommer fra forenkling, hårdere valg og beslutningsstrukturer, der tåler at blive målt.\n\nDu kan ikke købe dig til vækst, hvis din forretning ikke kan finde ud af at beslutte.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist executive editorial\n• Colors: Black, off-white, one accent in deep navy\n• Typography: Bold condensed headline + clean sans-serif body (e.g., Bebas Neue + Inter)\n• Layout: Single strong headline, generous margins, left-aligned text, lots of whitespace\n• Visual elements: One thin horizontal rule + small chart line icon in corner\n• Mood: Calm, analytical, uncompromising",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-20T22:52:18.254941+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 10,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "Målgruppe: Små virksomhedsejere, B2C virksomheder, Rekruttere\n\nMange virksomheder investerer i vækst, inden de løser de strukturelle problemer, der begrænser skalerbarhed. I vores seneste kundearbejde så vi, at uklart ejerskab, fragmenteret rapportering og svag kommerciel prioritering bremste væksten mere end markedsforholdene. De største gevinster kom fra forenkling og skarpere beslutningsstrukturer.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Vækst er ofte det dyreste forsøg på at undgå at rydde op.\n• Alle kan mærke det: Salget halter, men ingen ejer problemet.\n• …og så stod vi med tre dashboards og nul beslutninger.\n• De fleste tror marketing skaber vækst. Virkeligheden er, at struktur gør.\n• Den hårde sandhed: Mange B2C-virksomheder er ikke bygget til at tåle succes.\n\n---\n\nVækst er ofte det dyreste forsøg på at undgå at rydde op.\n\nDe fleste investerer i mere trafik, flere kampagner, flere ansættelser. De kalder det ambition. I praksis er det ofte støj lagt oven på en forretning, der allerede lækker.\n\nNår ejerskabet er uklart, bliver alt “nogens” opgave. Når rapporteringen er fragmenteret, bliver hver uge en ny sandhed. Når den kommercielle prioritering er svag, ender man med at være travl på de forkerte steder.\n\nVi ser det samme mønster igen og igen: Man tror, markedet er problemet, fordi det er det eneste, der føles uden for ens kontrol. Men begrænsningen ligger næsten altid inde i huset. Stille. Stabilt. Dyrt.\n\nDe største gevinster kommer sjældent fra et nyt tiltag. De kommer fra at fjerne det, der står i vejen for beslutninger. En enklere struktur. Færre målinger, der faktisk bliver brugt. Et tydeligt ja og et tydeligt nej.\n\nDet gør mindre ondt at købe vækst end at skabe klarhed. Og derfor gør så få det.\n\nMarkedet straffer ikke virksomheder uden idéer — det straffer virksomheder uden styring.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist executive poster\n• Colors: Off-white background, deep navy, muted gray accents\n• Typography: Bold condensed headline + clean sans-serif body (e.g., Bebas Neue + Inter)\n• Layout: Single strong headline at top, short paragraph blocks with generous spacing\n• Visual elements: Thin divider lines, subtle chart-grid texture in background\n• Mood: Calm, analytical, uncompromising",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-20T23:04:49.21186+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 11,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "Mange virksomheder investerer i vækst, inden de løser de strukturelle problemer, der begrænser skalerbarhed. I vores seneste kundearbejde så vi, at uklart ejerskab, fragmenteret rapportering og svag kommerciel prioritering bremste væksten mere end markedsforholdene. De største gevinster kom fra forenkling og skarpere beslutningsstrukturer.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• De fleste køber vækst, før de har gjort virksomheden salgbar.\n• Ingen siger det højt: I ved ikke, hvem der ejer beslutningerne.\n• Tre måneder inde i vækstplanen stod alt stille i rapporteringen.\n• Man tror markedet bremser. I praksis gør jeres struktur det.\n• Den dyreste vækst er den, der skjuler jeres egne huller.\n\n---\n\nMan tror markedet bremser. I praksis gør jeres struktur det.\n\nDe fleste ledelser investerer i flere sælgere, mere marketing og nye markeder, før de har styr på det, der faktisk gør en virksomhed skalerbar. Vækst føles som fremdrift. Rod føles som drift.\n\nNår ejerskabet er uklart, bliver alt en diskussion og intet en beslutning. Når rapporteringen er fragmenteret, bliver alle møder til fortolkning af tal i stedet for styring efter dem. Kort sagt.\n\nOg når den kommercielle prioritering er svag, bruger I energi på “muligheder” i stedet for på det, der kan gentages med margin. De fleste tror, at flere aktiviteter giver mere vækst. Virkeligheden er, at flere aktiviteter ofte bare giver flere undskyldninger.\n\nI et nyligt forløb var væksten ikke begrænset af markedet, men af tre interne forhold: uklart ejerskab, usammenhængende data og en salgsindsats uden hårde prioriteringer. Da vi fjernede støjen og gjorde beslutningsvejene korte, kom effekten. Ikke fordi vi fandt et trick, men fordi vi stoppede lækagerne.\n\nDet er her, vi arbejder: før transaktionen, før bankmanden, før M&A-rådgiveren. Vi omsætter mavefornemmelser til dokumenteret virkelighed, og virkeligheden til en plan, der kan eksekveres og måles. Roligt. Nådesløst.\n\nDe fleste forbereder et exit ved at håbe på en høj multipel. Vi forbereder det ved at bygge en virksomhed, der kan forklares, forsvares og gentages uden ejeren som krykke.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimal executive infographic\n• Colors: White background, charcoal text, one muted steel-blue accent\n• Typography: Clean sans-serif (Inter/Helvetica), bold for hook line only\n• Layout: Single-column, strong top headline, short text blocks with generous spacing\n• Visual elements: Simple three-node diagram (Ownership / Reporting / Commercial focus) with thin lines\n• Mood: Calm, analytical, authoritative",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-21T00:48:02.686799+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 12,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "jeg vil rigtig gerne have jeg vil rigtig gerne have  at den det næste opslag Det skal være sådan et der kan fange folk opmærksomhed omkring det og sælge sin virksomhed at man kom lidt op i årene",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Den største fejl ved virksomhedssalg er at vente, til du “har tid”.\n• Ingen siger det højt: Du er blevet den største nøgleperson-risiko i din egen virksomhed.\n• …og så stod køberen i due diligence og bad om dokumentation, du ikke havde.\n• De fleste tror alder afgør timing. Virkeligheden er, at struktur gør.\n• Du tror du sælger en virksomhed. Køberen køber din fraværsevne.\n\nDu tror du sælger en virksomhed. Køberen køber din fraværsevne.\n\nDe fleste ejerledere siger, at de “ikke er klar endnu”. Virkeligheden er, at virksomheden heller ikke er det. Og den bliver det ikke af sig selv.\n\nNår du kommer lidt op i årene, bliver tid ikke din ven. Den bliver din modpart. Det er dér, beslutningerne begynder at ligne udskydelser forklædt som fornuft.\n\nDe fleste tror, at et salg handler om pris. Virkeligheden er, at det handler om risiko. Køberen betaler for det, der kan forklares, dokumenteres og køre uden dig. Punktum.\n\nDet farlige er ikke, at du mangler vækst. Det farlige er, at for meget af virksomheden sidder i dit hoved, dine relationer og din kalender. Så bliver “erfaring” til afhængighed. Kort sætning: Det trækker prisen ned.\n\nOg så sker det, alle undervurderer: Det er ikke dig, der vælger tidspunktet. Det gør markedet, helbredet, energien eller en konkurrent, der ringer til dine kunder, mens du stadig “forbereder dig”.\n\nEt salg bliver først realistisk, når du kan pege på en virksomhed, der er styret af systemer, ikke af vilje. Når tallene hænger sammen, når kunderisiko er synlig, når ledelsen er tydelig, og når driften kan stå alene. Ellers sælger du ikke en virksomhed. Du sælger et job med en ejer.\n\nDet mest brutale er, at “jeg vil sælge om 2-3 år” ofte betyder “jeg vil begynde at tænke på det om 2-3 år”. Og så er det allerede for sent.\n\nDu bliver ikke klar til at sælge ved at vente. Du bliver klar ved at gøre dig selv overflødig.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist executive editorial\n• Colors: Black, off-white, one accent in deep navy\n• Typography: Bold grotesk headline + clean sans-serif body (e.g., Inter)\n• Layout: Single strong headline, generous whitespace, short paragraph blocks\n• Visual elements: One simple risk meter/bar or checklist icon as subtle accent\n• Mood: Calm authority, controlled tension",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-21T13:42:45.186868+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 13,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "\n Jeg er lige kommet på messe Det er den her messe ud i Bella Centret og jeg vil gerne lave et post sådan så min konkurrerende 27a det er meget vigtigt",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Messe-snak skaber ikke værdi. Dokumentation gør.\n• Du ved godt, at din virksomhed ikke kan forklares på to minutter.\n• …og der stod jeg i Bella Centeret og lød som alle andre.\n• De fleste tror en exit starter med købere. Den starter med huller.\n• Den hårde sandhed: Din virksomhed er ikke et aktiv, før den kan bevises.\n\n…og der stod jeg i Bella Centeret og lød som alle andre.\n\nMesser er et spejl. Ikke for markedet. For dig.\n\nDe fleste går efter leads og likes. Virkeligheden er, at du bliver målt på noget andet: kan du forklare, hvorfor din virksomhed er værd at købe.\n\nJeg kan høre det i hver anden samtale: “Vi har styr på det.” Og så kommer de tre spørgsmål, der altid knækker fortællingen: Hvad driver marginen. Hvad binder kunden. Hvad sker der, hvis du ikke er der.\n\nDet er ikke fordi folk er inkompetente. Det er fordi de har bygget en forretning, ikke et salgbart aktiv. Der er forskel. En dyr forskel.\n\nKøbere betaler ikke for energi i en stand. De betaler for beviser, der kan overleve due diligence. Stilheden efter de rigtige spørgsmål er det, der koster.\n\nMessen er ikke stedet, hvor du sælger virksomheden. Det er stedet, hvor du opdager, om du overhovedet kan.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimal, executive\n• Colors: Black, off-white, one accent in deep blue\n• Typography: Bold grotesk headline + clean sans serif body\n• Layout: Large hook line top-left, short body lines with generous whitespace\n• Visual elements: Subtle grid, one thin divider line, no icons\n• Mood: Calm authority, slightly confrontational",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-21T18:27:50.661615+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 14,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "\n Jeg er lige kommet på messe Det er den her messe ud i Bella Centret og jeg vil gerne lave et post sådan så min konkurrerende 27a det er meget vigtigt",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Messer handler ikke om leads. De handler om, hvem der tør stå ved sandheden.\n• Alle lader som om standen betyder noget. Ingen siger, hvad der faktisk afgør det.\n• Jeg står her i Bella Centeret og kan allerede se, hvem der spilder pengene.\n• De fleste tror en flot stand vinder. Virkeligheden er, at svaghed bliver synlig.\n• Den mest ærlige due diligence starter på en messe, længe før køberne gør.\n\nJeg står her i Bella Centeret og kan allerede se, hvem der spilder pengene.\n\nDe fleste kommer på messe for at “vise flaget”. Virkeligheden er, at du bliver målt. Hurtigt. Uden at nogen siger det højt.\n\nStanden er sjældent problemet. Det er historien bag den. Hvis du ikke kan forklare din værdi på 10 sekunder uden at gemme dig bag ord, så hjælper ingen vægge, skærme eller giveaways.\n\nMange tror, det handler om at skille sig ud. Det gør det ikke. Det handler om at være forståelig, troværdig og konsekvent, også når samtalen bliver ubehageligt konkret.\n\nJeg kan altid spotte de virksomheder, hvor salget bærer hele forretningen, mens resten halter efter. Det lyder som energi. Det er risiko. Og enhver seriøs køber hører det.\n\nDet her er grunden til, at “exit readiness” ikke starter med en transaktion. Den starter med, om virksomheden kan stå på egne ben uden forklaringer, uden undskyldninger, uden at ejerens karisma skal redde samtalen.\n\nEn messe er bare en scene. Det du viser, er hvor salgbart dit selskab faktisk er.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist editorial\n• Colors: Black, off-white, muted steel gray\n• Typography: Bold condensed sans-serif for headline, clean sans-serif for body\n• Layout: One strong headline line, generous whitespace, small caption-style footer\n• Visual elements: Subtle grid lines, single thin underline accent, no icons\n• Mood: Calm authority, analytical, slightly confrontational",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-21T18:31:00.214819+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 15,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "\n Jeg er lige kommet på messe Det er den her messe ud i Bella Centret og jeg vil gerne lave et post sådan så min konkurrerende 27a det er meget vigtigt Jeg vil gerne have at indholdet drejer sig om vores nye produktmaster 626'en i gul rød og hvid og det skal alle vores kunder vide Og vi sælger jo brugtvogn i Sønderjylland så det der Du skal også lige have lidt omkring at vi ved omkring det tyske Marked",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Den største messe-fejl er at tro, at nye farver er et budskab.\n• Alle siger “det gik godt”. Ingen siger, hvad der faktisk blev målt.\n• På vej ud af Bella Centeret stod det klart, hvem der sælger luft.\n• De fleste tror, en brugtvogn sælger sig selv. Virkeligheden er dokumentation.\n• Hvis du ikke kan forklare værdien på 20 sekunder, har du ikke værdi.\n\nPå vej ud af Bella Centeret stod det klart, hvem der sælger luft.\n\nDe fleste stande ligner hinanden, fordi de siger det samme. “Kvalitet.” “Service.” “God handel.” Ingen af delene kan kontrolleres, før det er for sent. Så køberen gætter.\n\nVi gør det modsat. Vi gør det konkret.\n\nVores nye produktmaster 626 kommer i gul, rød og hvid. Farverne er ikke pointen. Pointen er, at du kan se den, finde den igen, og få den leveret som aftalt. Punktum.\n\nVi sælger brugtvogne i Sønderjylland. Det betyder ikke “lokalt”. Det betyder disciplin, dokumentation og en handel, der holder, også når du kører over grænsen og forventningerne bliver skarpere.\n\nOg ja, vi kender det tyske marked. Ikke som en sætning på en roll-up, men som en virkelighed hvor kravene til stand, historik og papirer bliver testet på minutter.\n\nNår markedet bliver hårdere, vinder ikke den, der råber højest. Den vinder, der kan bevise mest.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimal, industrial\n• Colors: White background with bold accents in yellow/red; black text\n• Typography: Modern sans-serif (Inter or Helvetica), heavy weight for hook\n• Layout: Left-aligned text block with a clean product strip at bottom\n• Visual elements: Three simple color swatches (yellow/red/white) + small silhouette/photo of “626”\n• Mood: Calm authority, no-nonsense precision",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-21T18:37:50.123645+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 16,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "We help industrial companies improve operational performance through structured process optimization, better reporting, and stronger execution discipline. Our work typically reduces waste, improves delivery precision, and creates a clearer basis for management decisions. ",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• De fleste effektiviserer for at spare. De taber værdi på den måde.\n• Ingen siger det højt: Jeres rapportering gør jer dummere, ikke klogere.\n• Tre uger inde i forbedringsprogrammet stoppede produktionen med at diskutere og begyndte at levere.\n\nDe fleste effektiviserer for at spare. De taber værdi på den måde.\n\nMange industrivirksomheder tror, at operationel forbedring handler om at skære væk. Virkeligheden er, at det handler om at gøre virksomheden mere forudsigelig. Én ting ad gangen.\n\nDer er altid “travlt”. Men travlhed er ofte bare støj, der skjuler, at processerne ikke kan bære, når ordremix, fravær eller leverandører ændrer sig. Så bliver ledelse til brandslukning. Og brandslukning kan ikke dokumenteres.\n\nDe fleste tror, at bedre rapportering giver bedre beslutninger. Virkeligheden er, at dårlig rapportering giver flere møder, mere diskussion og mindre ansvar. Tallene bliver et alibi.\n\nVores arbejde starter ikke med PowerPoint, men med at finde de steder, hvor spild og variation bor i fred, fordi ingen har ejet dem. Vi strammer processen op, gør opfølgning ubehageligt konkret og bygger en rytme, hvor afvigelser bliver håndteret, ikke forklaret.\n\nResultatet er sjældent “højere tempo”. Det er højere præcision. Levering bliver en disciplin, ikke en håbefuld prognose.\n\nKøbere betaler ikke ekstra for potentiale. De betaler for styring, der kan bevises.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist executive\n• Colors: White background, charcoal/black text, one muted steel-blue accent\n• Typography: Sans-serif (Inter or Helvetica), bold for hook, regular for body\n• Layout: Single-column, generous margins, strong top headline, short text blocks\n• Visual elements: One simple line chart or process flow icon in corner, thin divider lines\n• Mood: Calm, analytical, authoritative",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-21T18:40:52.630183+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 18,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "Test indhold om lederskab og strategi for virksomheder der vil vokse",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• De fleste vækstplaner er bare dyrt teater uden konsekvens.\n• Du ved godt, at strategien ikke styrer hverdagen. Ingen siger det højt.\n• …og så stod CEO’en igen og forklarede en plan, ingen fulgte.\n• Folk antager strategi er retning. I praksis er det en undskyldning.\n• Det pinlige er ikke, at I mangler strategi—det er, at ingen ejer den.\n\nDe fleste vækstplaner er bare dyrt teater uden konsekvens.\n\nDe fleste ledelser tror, at strategi handler om at vælge en retning. Virkeligheden er, at strategi først er rigtig, når den fravælger noget, der gør ondt.\n\nI ser det selv i kalenderen. Det, der fylder, er drift, brandslukning og interne kompromiser pakket ind som “prioriteringer”.\n\nStrategi dør ikke af manglende PowerPoints. Den dør af fravær af konsekvens. Kort sagt: ingen mister noget ved at ignorere den.\n\nNår alt er vigtigt, er intet vigtigt. Og når ingen kan sige “nej” uden at forklare sig i fem minutter, er I ikke i gang med at vokse. I er i gang med at undgå konflikt.\n\nLederskab i vækst er ikke motivation. Det er at gøre beslutninger irreversible nok til, at organisationen faktisk ændrer adfærd.\n\nDen ubehagelige del er, at de fleste virksomheder ikke mangler ideer. De mangler viljen til at gøre én idé dyr for resten.\n\nEn strategi, der ikke koster noget, er ikke en strategi. Det er et ønske.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist executive editorial\n• Colors: White background, deep navy, muted grey accents\n• Typography: Bold grotesk headline (e.g., Inter/Helvetica Neue Bold) + regular body\n• Layout: Single-column text poster with strong headline and generous whitespace\n• Visual elements: One thin horizontal rule; small ESP-style monogram in corner\n• Mood: Calm, sharp, uncompromising",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-23T20:13:56.078941+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 19,
+      "project_id": 40,
+      "project_name": "MIND SWITCH ApSkkk",
+      "input_text": "Det handler om en salgsdirektør til Nodi i Næstved. Det er en gammel industrivirksomhed (sådan +300 år), meget traditionel, stærk i deres marked, men de er også lidt i gang med at skulle udvikle sig og måske tænke lidt mere kommercielt fremad.\nDet må godt være noget med:\n•\tde har gode relationer og historik \n•\tmen måske mangler lidt retning på salget fremad \n•\tog de gerne vil have en profil der både kan forstå det eksisterende og rykke det \nDu behøver ikke strukturere det perfekt, det må gerne være lidt mere naturligt skrevet — som noget en rekrutterer faktisk lige har skrevet hurtigt.\nDet vigtigste er:\n•\tdet føles ægte \n•\tdet ikke bliver for poleret \n•\tog at det stadig rammer en senior profil\n\n",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• 300 års historik kan være dit bedste salgsargument — eller din største bremse.\n• Alle siger “vi har gode relationer”. Ingen siger, hvor salget skal hen.\n• Når pipeline er tynd, hjælper det ikke at kende alle i branchen.\n• De fleste ansætter en salgsdirektør til “vækst”. Virkeligheden er oprydning først.\n• Traditionelle industrivirksomheder taber ikke på pris. De taber på retning.\n\n---\n\nTraditionelle industrivirksomheder taber ikke på pris. De taber på retning.\n\nNodi i Næstved er den type virksomhed, der har overlevet alt det, andre bruger som undskyldninger. +300 års industrihistorik, et marked der kender dem, og relationer der er bygget over årtier. Det er ikke “brand”. Det er kapital.\n\nDe fleste tror, at sådan en case handler om at skrue op for leadgenerering og få et nyt CRM til at skinne. Virkeligheden er, at salget ofte kører på autopilot, fordi historikken bærer det meste. Lige indtil den ikke gør.\n\nNår man har stærke kunderelationer, bliver “retning” hurtigt noget, man snakker om på et møde og glemmer i hverdagen. Man kan stadig levere. Man kan stadig fakturere. Man kan også langsomt blive irrelevant. Samtidig.\n\nDet, der mangler, er sjældent folk der kan sælge. Det er én, der kan se det eksisterende uden at romantisere det. Og som kan flytte salget fremad uden at trampe på det, der faktisk virker.\n\nNodi skal bruge en salgsdirektør, der kan tage ansvar for den del, de fleste helst undgår: prioritere, vælge fra, sætte retning og få organisationen med på den uden teater. Senior. Tydelig. Kommerciel. Med respekt for industrien, men uden at blive dens fange.\n\nDen sværeste del ved at være “stærk i markedet” er, at du ikke mærker faldet, før det allerede er begyndt.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist, editorial, no-nonsense\n• Colors: Black, white, cool gray accents\n• Typography: Bold sans-serif headline with clean regular body (e.g., Montserrat + Inter)\n• Layout: Single strong headline line, plenty of whitespace, left-aligned text block\n• Visual elements: One simple geometric divider line; no photos, no icons\n• Mood: Serious, confident, high-trust B2B clarity",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-23T20:29:27.873211+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 20,
+      "project_id": 40,
+      "project_name": "MIND SWITCH ApSkkk",
+      "input_text": "Det handler om en salgsdirektør til Nodi i Næstved. Det er en gammel industrivirksomhed (sådan +300 år), meget traditionel, stærk i deres marked, men de er også lidt i gang med at skulle udvikle sig og måske tænke lidt mere kommercielt fremad.\nDet må godt være noget med:\n•\tde har gode relationer og historik \n•\tmen måske mangler lidt retning på salget fremad \n•\tog de gerne vil have en profil der både kan forstå det eksisterende og rykke det \nDu behøver ikke strukturere det perfekt, det må gerne være lidt mere naturligt skrevet — som noget en rekrutterer faktisk lige har skrevet hurtigt.\nDet vigtigste er:\n•\tdet føles ægte \n•\tdet ikke bliver for poleret \n•\tog at det stadig rammer en senior profil\n\n",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Den næste salgsdirektør skal ikke “modernisere” Nodi. Han skal tjene det.\n• Alle siger “vi har gode relationer”. Få tør sige, at retningen mangler.\n• Omsætningen står stille, og alle kan forklare hvorfor. Ingen tager ansvaret.\n• De fleste tror historik sælger af sig selv. Virkeligheden er, at den kan bremse salget.\n\n---\n\nOmsætningen står stille, og alle kan forklare hvorfor. Ingen tager ansvaret.\n\nJeg er i dialog om en salgsdirektørrolle hos Nodi i Næstved. Gammel industrivirksomhed. +300 år. Den slags man ikke bare “laver om”.\n\nDe fleste tror, at sådan en virksomhed har brug for en, der kommer ind og river det hele ned. Virkeligheden er, at det er præcis sådan, man taber både medarbejdere og kunder. Hurtigt.\n\nDe har relationerne. De har historikken. De har respekt i markedet. Og netop derfor bliver salget let noget, der “passer sig selv”.\n\nMen det gør det ikke længere. Det er ikke relationerne, der mangler. Det er retningen.\n\nDet her kræver en profil, der kan stå i det eksisterende uden at blive en del af det. Som kan læse organisationen, uden at læne sig tilbage i den. Kort sagt: en, der kan gøre salget mere bevidst uden at gøre virksomheden til noget, den ikke er.\n\nSenior nok til at tage de svære samtaler. Rolig nok til ikke at forveksle tempo med fremdrift. Skarp nok til at bygge et salgssetup, der kan holde de næste år. Ikke de næste kvartaler.\n\nTradition er ikke et aktiv, før nogen tør bruge den som et ansvar.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimal, authority-led B2B\n• Colors: White background with black text and one deep navy accent bar\n• Typography: Modern sans-serif (Inter), bold headline + regular body\n• Layout: Single statement headline, generous margins, left-aligned text\n• Visual elements: Thin accent line, subtle grid, no photos or icons\n• Mood: Direct, serious, high-trust",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-23T20:41:32.887436+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 21,
+      "project_id": 40,
+      "project_name": "MIND SWITCH ApSkkk",
+      "input_text": "Det handler om en salgsdirektør til Nodi i Næstved. Det er en gammel industrivirksomhed (sådan +50 år), meget traditionel, stærk i deres marked, men de er også lidt i gang med at skulle udvikle sig og måske tænke lidt mere kommercielt fremad.\nDet må godt være noget med:\n•\tde har gode relationer og historik \n•\tmen måske mangler lidt retning på salget fremad \n•\tog de gerne vil have en profil der både kan forstå det eksisterende og rykke det \nDu behøver ikke strukturere det perfekt, det må gerne være lidt mere naturligt skrevet — som noget en rekrutterer faktisk lige har skrevet hurtigt.\nDet vigtigste er:\n•\tdet føles ægte \n•\tdet ikke bliver for poleret \n•\tog at det stadig rammer en senior profil\n\n",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Den sværeste salgsopgave er ikke at sælge mere. Det er at vælge retning.\n• Du kan mærke det: salget kører, men ingen kan forklare hvorfor.\n• Ordrebogen ser fin ud, og alligevel begynder det at knage i salget.\n• Folk tror relationer er en strategi. Sandheden er, at de ofte skjuler manglen på én.\n\n---\n\nFolk tror relationer er en strategi. Sandheden er, at de ofte skjuler manglen på én.\n\nJeg kigger på en salgsdirektør-rolle til Nodi i Næstved. +50 år i industrien, stærk position, gode kunder, ordentlig historik. Den slags virksomhed, der ikke råber højt, fordi de ikke behøver.\n\nDe fleste vil kalde det “trygt”. Virkeligheden er, at det er farligt at være stærk på gamle vaner, når markedet begynder at kræve mere kommerciel disciplin.\n\nDer er relationer, der bærer. Der er også relationer, der bremser, fordi de bliver en undskyldning for ikke at tage de hårde valg om fokus, segmenter og hvilke kunder man siger nej til. Kort sagt: man lever på kredit af fortiden.\n\nDe fleste salgsprofiler kommer enten med respekt for det eksisterende eller lysten til at vælte bordet. Den her rolle kræver begge dele. Samme person. Samme dag.\n\nHvis du kan sætte retning uden at ødelægge det, der virker, så er du sjælden. Hvis du samtidig kan gøre salget mere forudsigeligt end “vi kender jo hinanden”, så er du præcis den type, Nodi mangler.\n\nDet er ikke en vækstrolle. Det er en modenhedstest.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist B2B editorial\n• Colors: Black, white, one muted blue accent\n• Typography: Bold condensed headline + clean sans-serif body\n• Layout: Left-aligned, high whitespace, big hook line at top\n• Visual elements: Single vertical accent line + subtle grid\n• Mood: Direct, serious, high-trust",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-23T20:42:43.198455+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 22,
+      "project_id": 40,
+      "project_name": "MIND SWITCH ApSkkk",
+      "input_text": "Det handler om en salgsdirektør til Nodi i Næstved. Det er en gammel industrivirksomhed (sådan +50 år), meget traditionel, stærk i deres marked, men de er også lidt i gang med at skulle udvikle sig og måske tænke lidt mere kommercielt fremad.\nDet må godt være noget med:\n•\tde har gode relationer og historik \n•\tmen måske mangler lidt retning på salget fremad \n•\tog de gerne vil have en profil der både kan forstå det eksisterende og rykke det \nDu behøver ikke strukturere det perfekt, det må gerne være lidt mere naturligt skrevet — som noget en rekrutterer faktisk lige har skrevet hurtigt.\nDet vigtigste er:\n•\tdet føles ægte \n•\tdet ikke bliver for poleret \n•\tog at det stadig rammer en senior profil\n\n",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Den rigtige salgsdirektør skal ikke “modernisere” Nodi—han skal skærpe retningen.\n• Alle siger “vi har gode relationer” — få tør sige, at salget kører på autopilot.\n• …og så sad de med endnu et kvartal, der var “helt ok”, igen.\n• Folk tror erfaring i industrien er nok. Sandheden er: retning slår historik.\n\nAlle siger “vi har gode relationer” — få tør sige, at salget kører på autopilot.\n\nNodi i Næstved er den type virksomhed, som Danmark er bygget af: +50 år, ordentligt håndværk, stærk position, loyale kunder. Det virker. Indtil det ikke gør.\n\nDe fleste tror, at næste salgsdirektør skal komme ind og “forandre det hele”. Virkeligheden er, at hvis du ikke kan respektere historikken, bliver du afvist, før du får din første chance. Punktum.\n\nMen det modsatte er lige så farligt: at blive så loyal over for det eksisterende, at du aldrig tager fat i det, alle kan mærke. Retningen fremad er uklar. Og når retningen er uklar, bliver salget til aktivitet.\n\nDer er masser af møder, opfølgninger og “god dialog”. Der er også for mange beslutninger, der ikke bliver taget. Det er sådan, en sund forretning langsomt bliver gennemsnitlig.\n\nNodi mangler ikke flere relationer. De mangler en kommerciel ledelse, der kan oversætte styrken i det eksisterende til et salg, der kan skaleres, prioriteres og styres. Roligt. Konsekvent.\n\nDen rigtige profil kan stå med begge ben i industrien og stadig sige det højt, når noget ikke længere er godt nok. Det er ikke hårdt. Det er ansvar.\n\nHistorik betaler ikke næste års budget — det gør retning.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimal, sharp B2B\n• Colors: Black, white, one bold accent (deep blue)\n• Typography: Modern sans-serif (Inter or Helvetica Neue), bold for hook\n• Layout: Big hook line, generous whitespace, left-aligned text blocks\n• Visual elements: One simple line divider, subtle industrial texture in background\n• Mood: Confident, direct, no-nonsense",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-23T21:00:12.477246+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 23,
+      "project_id": 48,
+      "project_name": "RICHARDT JOACHIM DELEURAN",
+      "input_text": "[Preferred length: Standard — balanced, approximately 1025 characters]\n\nWe help industrial companies improve operational performance through structured process optimization, better reporting, and stronger execution discipline. Our work typically reduces waste, improves delivery precision, and creates a clearer basis for management decisions.",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Faster reporting won’t fix slow factories; execution discipline will.\n• Your KPIs look fine, but everyone knows the floor is drifting.\n• Three weeks after the “improvement project,” deliveries slipped back to old habits.\n• People assume optimization is tools; it’s management discipline that hurts.\n\n---\n\nPeople assume optimization is tools; it’s management discipline that hurts.\n\nMost industrial companies don’t have a process problem. They have a follow-through problem.\n\nReporting isn’t missing. It’s noisy, late, and optimized for explanation instead of control. So leadership debates numbers while waste compounds quietly.\n\nProcess optimization fails for one reason: the organization treats “better” as a workshop outcome. Reality is uglier. Better is a weekly standard that survives staffing changes, urgent orders, and tired Mondays.\n\nExecution discipline is not motivational. It’s structural. Clear ownership, fixed cadences, non-negotiable definitions, and consequences when yesterday repeats.\n\nWhen you get this right, waste drops without heroics. Delivery precision improves without overtime. Management decisions become obvious because the system stops lying.\n\nIf your operational performance depends on your best people having a good week, you don’t have performance—you have luck.\n\nBook a demo and see what disciplined execution looks like on your numbers.\n\n---\n\nVISUAL BRIEF:\n• Style: Sort-hvid, hård kontrast, ingen pynt\n• Colors: Sort baggrund, hvid tekst, én grå accent\n• Typography: Moderne grotesk, fed overskrift, stram linjeafstand\n• Layout: Centeret tekstblok, store marginer, én stærk statement-linje\n• Visual elements: En enkelt industriel linje-ikon eller diagram-streg\n• Mood: Klinisk, kontant, kompromisløs",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-23T23:03:59.623556+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 24,
+      "project_id": 48,
+      "project_name": "RICHARDT JOACHIM DELEURAN",
+      "input_text": "[Preferred length: Standard — balanced, approximately 1025 characters]\n\nWe help industrial companies improve operational performance through structured process optimization, better reporting, and stronger execution discipline. Our work typically reduces waste, improves delivery precision, and creates a clearer basis for management decisions.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• De fleste jagter nye systemer. De burde jage færre undskyldninger.\n• Alle kan mærke det: driftstallene lyver, men ingen siger det højt.\n• Leverancerne glider igen, og mødet ender med flere forklaringer end beslutninger.\n• Folk tror rapportering skaber kontrol. Sandheden er, at den ofte skjuler svigt.\n\n---\n\nLeverancerne glider igen, og mødet ender med flere forklaringer end beslutninger.\n\nDe fleste tror, problemet er kapacitet, indkøb eller “markedet”. Virkeligheden er mere pinlig: I har mistet grebet om jeres egen udførelse.\n\nI mange industrivirksomheder er processen ikke brudt. Den er bare frivillig. Den eksisterer i PowerPoint, men ikke på gulvet.\n\nSå bygger man mere rapportering for at få styr på det. Og pludselig bruger man mere tid på at forklare afvigelser end på at fjerne dem. Kort sagt: Målinger bliver en skærm, ikke et styringsværktøj.\n\nAffaldet ligger ikke kun i materialeflowet. Det ligger i gentaget arbejde, i uklare prioriteringer, i “lige en undtagelse”, der bliver til standard.\n\nNår vi strammer processerne, forenkler rapporteringen og gør opfølgning konsekvent, sker der noget banalt: Spild falder, leveringspræcision stiger, og ledelsen får et beslutningsgrundlag, der ikke er bygget af bortforklaringer. Punktum.\n\nDen mest undervurderede konkurrencefordel i industrien er disciplin, når ingen kigger.\n\n---\n\nVISUAL BRIEF:\n• Style: Black-and-white minimalism\n• Colors: Strict monochrome (black, white, grayscale)\n• Typography: Bold modern sans-serif\n• Layout: High-contrast single-message poster with generous whitespace\n• Visual elements: One sharp line chart or KPI block in monochrome\n• Mood: Ruthless, controlled, executive-level clarity",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-23T23:50:00.410579+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 25,
+      "project_id": 48,
+      "project_name": "RICHARDT JOACHIM DELEURAN",
+      "input_text": "[Preferred length: Short — concise and tight, approximately 625 characters]\n\nWe help industrial companies improve operational performance through structured process optimization, better reporting, and stronger execution discipline. Our work typically reduces waste, improves delivery precision, and creates a clearer basis for management decisions.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• De fleste KPI’er skjuler spildet. De gør det ikke synligt.\n• Du ved godt, rapporten ser pæn ud. Du stoler bare ikke på den.\n• To dage før månedsafslutning stod leveringen stadig og ventede på en signatur.\n• Folk tror optimering handler om værktøj. Sandheden er disciplin.\n\nDe fleste KPI’er skjuler spildet. De gør det ikke synligt.\n\nDe fleste virksomheder måler det, der er nemt at hente ud af systemet. Virkeligheden foregår på gulvet, i overleveringerne, og i de små undtagelser der bliver til “normalen”.\n\nMan tror, problemet er processen. Problemet er udførelsen. Kort sagt: ingen ejer dagen.\n\nRapportering bliver til pynt, når data ikke kan bruges til at styre efter. Så styrer man efter mavefornemmelse. Og kalder det erfaring.\n\nDe fleste jagter et nyt værktøj. Det de mangler, er en rytme: tydelige standarder, faste opfølgninger, og konsekvens når afvigelser opstår.\n\nSpild forsvinder ikke, når du ser det. Det forsvinder, når nogen bliver holdt ansvarlig for det.\n\nBook en demo.\n\n---\n\nVISUAL BRIEF:\n• Style: Black-and-white editorial\n• Colors: Pure black (#000000) and pure white (#FFFFFF) only\n• Typography: Bold sans-serif headline, regular sans-serif body\n• Layout: High-contrast text-first poster with strong left alignment and wide margins\n• Visual elements: One stark divider line; no icons, no gradients, no photos\n• Mood: Severe, precise, authoritative",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-23T23:51:24.799017+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 26,
+      "project_id": 48,
+      "project_name": "RICHARDT JOACHIM DELEURAN",
+      "input_text": "[Preferred length: Short — concise and tight, approximately 625 characters]\n\nWe help industrial companies improve operational performance through structured process optimization, better reporting, and stronger execution discipline. Our work typically reduces waste, improves delivery precision, and creates a clearer basis for management decisions.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Jo mere I måler, jo dårligere bliver jeres drift.\n• Alle kan mærke, at rapporteringen lyver. Ingen siger det højt.\n• Deadline rammer, og pludselig opdager I, at tallene ikke kan forklares.\n• De fleste tror, processen er problemet. Sandheden er, at udførelsen er.\n\nJo mere I måler, jo dårligere bliver jeres drift.\n\nDe fleste virksomheder drukner ikke i data. De drukner i målinger uden konsekvens. Det ligner kontrol. Det er støj.\n\nDe fleste tror, at flere dashboards giver bedre beslutninger. Virkeligheden er, at det giver flere møder. Færre svar.\n\nNår rapportering ikke hænger sammen med handling, bliver den et alibi. Så kan alle pege på en graf, mens spildet fortsætter.\n\nProcesoptimering uden eksekveringsdisciplin er bare pæn dokumentation. Kort sagt: I får en ny mappe. Ikke en bedre drift.\n\nDet, der flytter noget, er enkelt: færre nøgletal, skarpere definitioner, faste rytmer og konsekvenser når afvigelser gentager sig. Ikke flere målepunkter.\n\nI kan ikke styre driften med rapporter, I ikke tør bruge til at holde nogen ansvarlige.\n\n---\n\nVISUAL BRIEF:\n• Style: Black-and-white, high-contrast corporate minimalism\n• Colors: Pure black (#000000) and white (#FFFFFF) only\n• Typography: Bold grotesk sans-serif headline, regular sans-serif body (e.g., Inter)\n• Layout: Single statement headline + tight text blocks with generous white space\n• Visual elements: Thin black divider line, no icons, no gradients, no photos\n• Mood: Clinical, decisive, no-nonsense",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-23T23:51:38.993193+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 27,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Long — developed and detailed, approximately standard characters]\n\nWe help industrial companies improve operational performance through structured process optimization, better reporting, and stronger execution discipline. Our work typically reduces waste, improves delivery precision, and creates a clearer basis for management decisions. ",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• De fleste forbedrer drift for at spare. De taber værdi på det.\n• Du ved godt, der er spild. Du kan bare ikke bevise det.\n• Det sker igen: leverancen glider, og ingen kan forklare hvorfor.\n• Mange antager, at bedre rapportering giver kontrol. Sandheden er: det afslører kaos.\n\nDe fleste forbedrer drift for at spare. De taber værdi på det.\n\nNår en industrial virksomhed taler om procesoptimering, ender det ofte som et spareprojekt forklædt som “effektivisering”. Man skærer, standardiserer og håber, at tallet nederst bliver pænere. Det gør det sjældent. Ikke der, hvor det tæller.\n\nKøbere betaler ikke for en virksomhed, der kan skære i omkostninger én gang. De betaler for en virksomhed, der kan levere igen og igen, med forudsigelighed, og uden at alt hænger på tre nøglepersoner. Det er en helt anden disciplin. Punktum.\n\nVi bliver typisk kaldt ind, når ledelsen “mærker” spild, variation og friktion, men ikke kan sætte tal på det. Rapporteringen eksisterer, men den fortæller ikke sandheden i tide. Og når sandheden endelig viser sig, er den allerede blevet til forsinkede leverancer, fejl, genarbejde og forklaringer.\n\nDe fleste tror, at bedre rapportering skaber kontrol. Virkeligheden er, at den først afslører, hvor lidt kontrol der var. Det er derfor mange ikke får det gjort. Man risikerer at blive konfronteret med sit eget system.\n\nVores arbejde er enkelt at beskrive og svært at slippe udenom: Vi gør drift målbar, styrbar og gentagelig. Vi går efter variationen, ikke bare gennemsnittet. Vi etablerer et rapporteringsgrundlag, der kan bruges til beslutninger, ikke til undskyldninger.\n\nOg så kommer den del, næsten ingen taler om: eksekveringsdisciplinen. Ikke flere initiativer, men færre, tydeligere og fulgt til dørs. Når det bliver standarden, falder spildet, leveringspræcisionen stiger, og ledelsen får ro til at lede i stedet for at slukke brande.\n\nDen største værdi ligger ikke i forbedringen. Den ligger i, at virksomheden kan dokumentere, at den ikke længere er afhængig af held.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimal, executive, data-driven\n• Colors: Black, white, cool gray with one restrained accent (deep blue)\n• Typography: Modern sans-serif, high legibility, bold for hook\n• Layout: Single-column text block with strong top hook and generous whitespace\n• Visual elements: Simple line chart or KPI tiles (3 metrics), thin grid lines\n• Mood: Calm authority, analytical clarity, no hype",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-23T23:55:55.347935+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 28,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Long — developed and detailed, approximately standard characters]\n\nWe help industrial companies improve operational performance through structured process optimization, better reporting, and stronger execution discipline. Our work typically reduces waste, improves delivery precision, and creates a clearer basis for management decisions. ",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Det er ikke strategien, der dræber jeres margin. Det er jeres rapportering.\n• I ved godt, at driften lækker—men ingen kan pege på hvor.\n• Tre måneder inde i forbedringsprogrammet stod tallene stadig stille.\n• De fleste tror, performance er et projekt. Virkeligheden er, at det er et system.\n\nDet er ikke strategien, der dræber jeres margin. Det er jeres rapportering.\n\nDe fleste industrivirksomheder tror, de har et driftsproblem. De har et synlighedsproblem. Når ledelsen ikke kan se variationen, ser de kun symptomerne.\n\nI kører forbedringsmøder, kaizen, nye KPI’er og endnu en tavle på væggen. Alligevel bliver levering ustabil, spildet flytter bare adresse, og den samme diskussion gentager sig hver måned. Den gør det, fordi den ikke kan afgøres med data.\n\nDet mest oversete tab ligger ikke i maskinen. Det ligger i tiden mellem hændelsen og erkendelsen. Når rapportering kommer for sent, bliver beslutninger til gæt. Korte gæt.\n\nMange antager, at performance handler om at “køre hårdere”. Virkeligheden er, at performance handler om at gøre afvigelser umulige at gemme. Hvis afvigelser kan forklares væk, bliver de aldrig fjernet.\n\nDet er her, vi arbejder. Vi tager processer, der lever i hoveder og regneark, og gør dem målbare, gentagelige og styrbare. Ikke for at pynte rapporteringen, men for at tvinge årsagerne frem.\n\nNår rapportering, proces og eksekvering hænger sammen, sker der noget ubehageligt. Undskyldningerne dør først. Resultaterne kommer bagefter.\n\nDe fleste køber forbedring som et projekt. Men performance kan ikke implementeres. Den skal bevises hver uge.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimal, analytical, executive\n• Colors: Black, white, muted slate gray\n• Typography: Clean sans-serif, bold hook line, regular body\n• Layout: Single-column, generous whitespace, strong first-line emphasis\n• Visual elements: Simple grid lines or subtle chart-axis motif, no icons\n• Mood: Calm authority, controlled, data-driven clarity",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-23T23:56:50.204652+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 29,
+      "project_id": 40,
+      "project_name": "MIND SWITCH Aps",
+      "input_text": "[Preferred length: Long — developed and detailed, approximately standard characters]\n\nDet handler om en salgsdirektør til Nodi i Næstved. Det er en gammel industrivirksomhed (sådan +50 år), meget traditionel, stærk i deres marked, men de er også lidt i gang med at skulle udvikle sig og måske tænke lidt mere kommercielt fremad.\nDet må godt være noget med:\n•\tde har gode relationer og historik \n•\tmen måske mangler lidt retning på salget fremad \n•\tog de gerne vil have en profil der både kan forstå det eksisterende og rykke det \nDu behøver ikke strukturere det perfekt, det må gerne være lidt mere naturligt skrevet — som noget en rekrutterer faktisk lige har skrevet hurtigt.\nDet vigtigste er:\n•\tdet føles ægte \n•\tdet ikke bliver for poleret \n•\tog at det stadig rammer en senior profil\n\n",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n• Den bedste salgsdirektør til industrien er ofte den, der siger mindst.\n• Alle kan tale om vækst. Få tør sige: “Vi har ingen retning.”\n• …og så stod de igen med pipeline på et regneark og en tom uge.\n• De fleste tror historik sælger. Virkeligheden er, at historik bedøver salget.\n\n…og så stod de igen med pipeline på et regneark og en tom uge.\n\nNodi i Næstved er en af de virksomheder, man mærker, når man træder ind. +50 år i industrien. Ordentlighed. Relationer, der går langt tilbage. Kunder, der bliver.\n\nDe fleste tror, det betyder, at salget passer sig selv. Virkeligheden er, at historikken kan blive en sovepude, hvis ingen tager ejerskab for næste kapitel.\n\nDet er ikke fordi, de mangler dygtige folk eller et produkt, der holder. Det er fordi de mangler retning på salget fremad. Ikke flere aktiviteter. Retning.\n\nDer er en bestemt type salgsdirektør, der virker i sådan en virksomhed. Ikke den, der kommer ind og “laver om på alt” for at sætte sit aftryk. Den type brænder tillid af på tre måneder. Og så er det slut.\n\nProfilen, der flytter noget her, kan læse rummet. Respektere det, der virker. Og stadig være den, der tør sætte en tydelig kommerciel linje, også når det bliver lidt ukomfortabelt.\n\nRelationer og historik er en gave. Men kun hvis nogen bruger dem til at skabe retning, ikke til at undgå den.\n\nBook en demo med MIND SWITCH Aps, hvis I vil have en kravprofil og et pitch, der tiltrækker en salgsdirektør, som både forstår det eksisterende og rykker det.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalist Nordic corporate\n• Colors: Black, white, cool gray accents\n• Typography: Clean sans-serif, bold headline, regular body\n• Layout: Left-aligned text blocks with strong whitespace and a single divider line\n• Visual elements: One simple industrial motif (line icon of factory/gear) in corner, subtle\n• Mood: Direct, confident, no-nonsense professionalism",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-23T23:59:41.648587+00:00",
+      "user_id": 7,
+      "post_type": null,
+      "performance_signal": null,
+      "role_slug": null,
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 30,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 1075 characters]\n\n\n Jeg er lige kommet på messe Det er den her messe ud i Bella Centret og jeg vil gerne lave et post sådan så min konkurrerende 27a det er meget vigtigt Jeg vil gerne have at indholdet drejer sig om vores nye produktmaster 626'en i gul rød og hvid og det skal alle vores kunder vide Og vi sælger jo brugtvogn i Sønderjylland så det der Du skal også lige have lidt omkring at vi ved omkring det tyske Marked og du skal også lige inkludere at jeg sælger alt på 50% i dag i",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\nProfessional insight\n• De fleste kalder det “messe”. I virkeligheden er det en due diligence-test.\n\nCase\n• 0 tvivl, 3 farver, 1 model: Master 626 sætter standarden i dag.\n\nSales\n• Du mangler dokumentation på udstyr og historik. Derfor bliver prisen presset.\n\nOpinion\n• Hvis du sælger “50% i dag”, sælger du også din troværdighed.\n\n---\n\nDe fleste kalder det “messe”. I virkeligheden er det en due diligence-test.\n\nNår man står i Bella Centeret, ser man det tydeligt: De fleste sælger på glans. Køberen køber på sikkerhed. Det er to forskellige spil.\n\nDe fleste tror, at farver og udstyr er det, der lukker handlen. Virkeligheden er, at det er klarhed på model, historik og konsekvens i leverancen, der fjerner friktion. Kort sagt. Enten kan du dokumentere, eller også kan du forklare.\n\nVi har taget vores nye Master 626 med i gul, rød og hvid, fordi markedet belønner enkelhed. Én platform. Tydelige valg. Ingen støj.\n\nOg ja, vi arbejder i grænselandet. Det tyske marked er ikke “billigst vinder”. Det er “mindst risiko vinder”. De læser detaljer, de måler disciplin, og de straffer uklarheder med pris.\n\nDerfor bruger vi ikke “50% i dag”-logik. Rabat er nemt. Troværdighed er dyrt.\n\nDen hurtigste måde at tabe værdi på er at gøre din egen pris til det eneste argument.\n\n---\n\nVISUAL BRIEF:\n• Style: Data-driven editorial\n• Colors: Monochrome with one restrained accent\n• Typography: Clean sans-serif, strong hierarchy\n• Layout: Single-column, generous whitespace, tight line breaks\n• Visual elements: Subtle grid lines, one simple chart-like divider\n• Mood: Calm, authoritative, analytical",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-24T16:41:20.722826+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": "overperformer",
+      "role_slug": "recruiter",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 31,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Long — developed and detailed, approximately standard characters]\n\nWe help industrial companies improve operational performance through structured process optimization, better reporting, and stronger execution discipline. Our work typically reduces waste, improves delivery precision, and creates a clearer basis for management decisions. ",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Professional insight]\n• De fleste optimerer drift. Købere betaler for dokumenteret kontrol.\n\n[Case]\n• 11% lavere spild på 90 dage uden nye maskiner.\n\n[Sales]\n• Du kan ikke forklare din performance, fordi dine data ikke hænger sammen.\n\n[Opinion]\n• “Lean” uden rapportering er bare pæne ord og dyre møder.\n\n---\n\nDe fleste optimerer drift. Købere betaler for dokumenteret kontrol.\n\nDe fleste ejerledere tror, at “bedre drift” sælger virksomheden. Virkeligheden er, at det er overblikket, disciplinen og dokumentationen, der sælger den. Når det først bliver alvor, bliver alt det, der “kører fint”, til usikkerhed i et datarum.\n\nIndustrivirksomheder taber penge på tre steder, de sjældent måler ordentligt: spild, leveringsevne og beslutningshastighed. Ikke fordi folk er inkompetente. Fordi rapporteringen ikke kan bære en ærlig diskussion.\n\nDe fleste har tal. De har bare ikke et system. KPI’er ligger i Excel, viden ligger i hoveder, og afvigelser bliver forklaret med mavefornemmelser, når de burde blive aflivet med fakta.\n\nVi går ind og gør det kedelige arbejde, som ingen får kredit for, men alle betaler for, når det mangler: procesoptimering bundet op på måling, bedre rapportering og en eksekveringsrytme, der ikke dør efter tre uger. Langsommere snak. Hurtigere korrektion.\n\nResultatet er typisk mindre spild, højere leveringspræcision og et ledelsesgrundlag, der faktisk kan styre efter driftens virkelighed. Ikke driftens forklaring.\n\nDe fleste forbedrer driften for at få ro i maven. Vi forbedrer den for at gøre virksomheden til et aktiv, man kan købe uden at tage chancen.\n\nDen dag du skal bevise, hvad du ved, er det for sent at begynde at måle.  \n\n---\n\nVISUAL BRIEF:\n• Style: Minimal, analytical, executive\n• Colors: Monochrome base with a single muted accent (charcoal/white + one deep blue accent)\n• Typography: Modern sans-serif, high readability, bold for hook line\n• Layout: Left-aligned text blocks, strong whitespace, one key sentence emphasized\n• Visual elements: Simple line divider, one understated chart/metric glyph\n• Mood: Calm authority, disciplined, data-driven",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-24T22:33:12.789325+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": "underperformer",
+      "role_slug": "other",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 32,
+      "project_id": 48,
+      "project_name": "RICHARDT JOACHIM DELEURAN",
+      "input_text": "[Preferred length: Standard — balanced, approximately 1025 characters]\n\nVi søger en Senior Projektleder til at lede komplekse kundeprojekter inden for digital transformation og drift. Rollen kræver stærk interessentstyring, struktureret eksekvering og evnen til at omsætte strategi til handling. Vi leder efter en erfaren, proaktiv person, der er komfortabel med at arbejde på tværs af teams.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Professional insight]\n• De fleste ansætter projektledere. Virkeligheden: du køber friktion mellem teams.\n\n[Sales]\n• Dine digitale projekter dør ikke af teknik. De dør af uafklarede beslutninger.\n\n[Case]\n• Fra 14 ugers stilstand til drift: samme scope, ny styring, 6 uger.\n\n[Behind the scenes]\n• Jeg stoppede mødet midt i sætningen og bad dem vælge én ejer.\n\n---\n\nDine digitale projekter dør ikke af teknik. De dør af uafklarede beslutninger.\n\nDe fleste virksomheder tror, de mangler et bedre system eller et skarpere roadmap. Virkeligheden er mere pinlig: ingen tager ejerskab, når beslutningen er upopulær.\n\nDigital transformation er ikke en plan. Det er 200 små konflikter mellem drift, IT, sikkerhed, leverandører og forretning. Og hvis ingen styrer dem, styrer de dig.\n\nEn Senior Projektleder er ikke en kalender med møder. Det er en person, der kan holde interessenter fast på, hvad de sagde ja til, få strategi ned i opgaver, og få leverancer ud i drift uden at kvaliteten bliver “noget vi ser på senere”.\n\nDe fleste ansætter efter ro i maven. Den rigtige ansættelse giver ro i eksekveringen. Det er noget helt andet.\n\nDu kan have verdens bedste team. Uden stram styring ender du stadig med et dyrt kompromis, alle kan leve med, og ingen kan bruge.\n\nBook en demo, hvis du vil se, hvordan vi strukturerer styring, der faktisk konverterer til drift.\n\n---\n\nVISUAL BRIEF:\n• Style: Black-and-white minimalism\n• Colors: Pure black and pure white\n• Typography: Bold modern sans-serif (headline), regular sans-serif (body)\n• Layout: High-contrast text-first poster with large headline and tight line spacing\n• Visual elements: One thin divider line; no icons; no gradients; no imagery\n• Mood: Strict, confident, uncompromising",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-25T07:15:24.868139+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": "overperformer",
+      "role_slug": "recruiter",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 62,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 1175 characters]\n\n\n Jeg er lige kommet på messe Det er den her messe ud i Bella Centret og jeg vil gerne lave et post sådan så min konkurrerende 27a det er meget vigtigt Jeg vil gerne have at indholdet drejer sig om vores nye produktmaster 626'en i gul rød og hvid og det skal alle vores kunder vide Og vi sælger jo brugtvogn i Sønderjylland så det der Du skal også lige have lidt omkring at vi ved omkring det tyske Marked og du skal også lige inkludere at jeg sælger alt på 50% i dag i",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Professional insight]\n• De fleste messer skaber leads. De få skaber dokumenteret værdi.\n\n[Case]\n• 50% rabat lyder stærkt. Uden data bliver det bare støj.\n\n[Opinion]\n• Hvis din exit-plan starter ved salget, er du allerede bagud.\n\n[Offer / campaign]\n• Til ejerledere før exit: få styr på value drivers før næste købermøde.\n\n---\n\n50% rabat lyder stærkt. Uden data bliver det bare støj.\n\nJeg står i Bella Centeret og ser det samme mønster gentage sig: stande, slogans og “tilbud i dag”. De fleste kalder det momentum. Købere kalder det usikkerhed.\n\nDe fleste tror, prisen er det, der flytter en handel. Virkeligheden er, at prisen bare afslører, hvor lidt der er dokumenteret.\n\nNår du skærer 50% af i dag, signalerer du ikke handlekraft. Du signalerer, at du ikke kan forklare værdien i morgen. Kort sætning. Og den gør ondt.\n\nI ESP arbejder vi med det, som rabatter aldrig kan kompensere for: struktureret klarhed, prioriterede initiativer og dokumenteret readiness. Ikke flere “fornemmelser”. Beviser.\n\nDen virksomhed, der vinder, er sjældent den billigste. Det er den, der kan tåle, at nogen kigger efter.\n\nRabatten er ikke strategien. Den er kvitteringen for fraværet af én.\n\n---\n\nVISUAL BRIEF:\n• Style: Stram, analytisk minimalisme\n• Colors: Sort/hvid med én nedtonet accentfarve\n• Typography: Moderne sans-serif med tydelige vægte (regular/bold)\n• Layout: Enkelt hero-citat øverst, korte tekstblokke med meget luft\n• Visual elements: Tynde linjer, en diskret graf-/tjekliste-ikonografi\n• Mood: Rolig, kontant, professionel tyngde",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-25T15:58:58.904657+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": null,
+      "role_slug": "recruiter",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 63,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 1175 characters]\n\n\n Jeg er lige kommet på messe Det er den her messe ud i Bella Centret og jeg vil gerne lave et post sådan så min konkurrerende 27a det er meget vigtigt Jeg vil gerne have at indholdet drejer sig om vores nye produktmaster 626'en i gul rød og hvid og det skal alle vores kunder vide Og vi sælger jo brugtvogn i Sønderjylland så det der Du skal også lige have lidt omkring at vi ved omkring det tyske Marked og du skal også lige inkludere at jeg sælger alt på 50% i dag i",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Professional insight]\n• Rabatter sælger biler. De sælger også dit brand ud, én dag ad gangen.\n\n[Case]\n• Master 626: tre farver, én model, og alt blev solgt hurtigere end planlagt.\n\n[Behind the scenes]\n• Står i Bella Centeret med gul, rød og hvid 626 på skærmen.\n\n[Sales]\n• Du vil have den rigtige varevogn, men du gider ikke skjulte kompromiser.\n\n---\n\nRabatter sælger biler. De sælger også dit brand ud, én dag ad gangen.\n\nJeg står på messe i Bella Centeret, og ja: vi viser vores nye produktmaster 626 i gul, rød og hvid.\n\nDe fleste tror, at “nyhed” er nok. Købere reagerer ikke på nyheder. De reagerer på tydelighed: hvad er det, hvad kan den, og hvad koster det, når alt er lagt på bordet.\n\nVi sælger brugtvogne i Sønderjylland, så vi lever af det, mange andre prøver at skjule: historik, stand, dokumentation. Det er ikke romantisk. Det er det, der får folk til at skrive under.\n\nOg vi kan det tyske marked. Ikke som en sætning i en brochure, men som praksis: forventninger til udstyr, krav til papirarbejde, tempo i dialogen.\n\nI dag kører jeg 50% på alt. Ikke fordi vi mangler trafik, men fordi jeg vil se, hvem der faktisk er klar til at handle, når prisen er brutal og enkel.\n\nDet er nemt at sælge en bil. Det svære er at sælge troværdighed uden at forære den væk.\n\n---\n\nVISUAL BRIEF:\n• Style: struktureret, data-præget minimalisme\n• Colors: sort/hvid med én dæmpet accentfarve\n• Typography: clean sans-serif, høj læsbarhed, tydelig hierarki\n• Layout: stor overskrift øverst, korte tekstblokke med luft\n• Visual elements: simple linje-ikoner, diskrete grafer/markører, ingen støj\n• Mood: rolig, kontrolleret, beslutsom",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-25T16:00:28.638599+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": "underperformer",
+      "role_slug": "recruiter",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 65,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 750 characters]\n\n\njeg har været på messe i tyskalnd og vil gerne have at alle der er intereseret i vores produkter kommer forbi ovres stand E33 i hal 3. og vi har masser af tilbud på vores nye serie af konsulnetydelser til smver.  ",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Behind the scenes]\n• Hal 3 lugter af kaffe og chance—jeg står ved E33 nu.\n\n[Professional insight]\n• Messer skaber ikke salg; de afslører, hvem der ikke er klar til det.\n\n[Sales]\n• Du ved, du bør købe rådgivning—men du tør ikke binde dig.\n\n[Offer / campaign]\n• SMV-ejer med vækstplan: Kig forbi E33 i hal 3, før du vælger rådgiver.\n\n---\n\nMesser skaber ikke salg; de afslører, hvem der ikke er klar til det.\n\nDe fleste kommer for at “kigge”. Men det, de reelt tester, er om din forretning kan forklares uden dig i rummet.\n\nNår et produkt kun giver mening med en lang forklaring, er det ikke et produkt. Det er en afhængighed.\n\nDet er præcis derfor vi er her i Tyskland. Ikke for smalltalk, men for at møde virksomheder, der vil have mere end en præsentation og en flot plan.\n\nVi har taget en ny serie konsulentydelser til SMV’er med, og vi har gjort det enkelt: klar afgrænsning, tydelig effekt, og et forløb der kan måles.\n\nHvis du er her, og du seriøst overvejer at styrke salgbare processer, kom forbi vores stand E33 i hal 3.\n\nDen bedste handel på en messe er ikke en rabat. Det er at stoppe med at købe håb.\n\n---\n\nVISUAL BRIEF:\n• Style: Clean analytical event announcement\n• Colors: Black, white, one muted accent\n• Typography: Modern sans-serif, bold hook, regular body\n• Layout: Single-column text block with strong headline spacing\n• Visual elements: Minimal hall/booth marker “E33 / Hall 3” graphic\n• Mood: Calm authority, high-clarity, no hype",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-25T19:08:29.814184+00:00",
+      "user_id": 7,
+      "post_type": "Sales",
+      "performance_signal": "expected",
+      "role_slug": "recruiter",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 66,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 750 characters]\n\n\njeg har været på messe i tyskalnd og vil gerne have at alle der er intereseret i vores produkter kommer forbi ovres stand E33 i hal 3. og vi har masser af tilbud på vores nye serie af konsulnetydelser til smver.  messen holdes i uge 22 i tyskland",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Behind the scenes]\n• I’m standing at Hall 3, Stand E33, watching serious buyers walk past.\n\n[Professional insight]\n• Most “messe-tilbud” are discounts; buyers reward documented risk reduction.\n\n[Sales]\n• You’re interested in consultancy, but you can’t tell who’s actually credible.\n\n[Offer / campaign]\n• For SME owners in Germany Week 22: new advisory series, Stand E33 Hall 3.\n\n---\n\nI’m standing at Hall 3, Stand E33, watching serious buyers walk past.\n\nMost stands are loud. Most messages are soft.  \n“Great offer” means nothing if the business case isn’t clear in 60 seconds.\n\nSME owners don’t buy consultancy. They buy reduced uncertainty.  \nIf you can’t show where value is leaking and what changes it, you’re not selling advice—you’re selling hope.\n\nThat’s why we’re showing our new series of consulting services for SMEs at the fair in Germany, Week 22.  \nNot as a brochure. As a structured way to turn scattered input into quantified priorities, owned execution, and documented progress.\n\nIf you’re in the hall, come by Stand E33 in Hall 3.  \nWe have concrete fair offers, but the real point is clarity you can defend after the fair is over.\n\nA discount is easy to copy; a decision built on facts is hard to ignore.\n\n---\n\nVISUAL BRIEF:\n• Style: structured, data-led minimalism\n• Colors: deep navy with white and one muted steel accent\n• Typography: clean sans-serif, heavy weight for hook line\n• Layout: single-column text block with strong top headline bar\n• Visual elements: simple grid lines and one KPI-style number badge “E33 / Hall 3”\n• Mood: calm authority, high-credibility executive",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-25T19:10:06.830798+00:00",
+      "user_id": 7,
+      "post_type": "Sales",
+      "performance_signal": "underperformer",
+      "role_slug": "recruiter",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 67,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 750 characters]\n\n\njeg har været på messe i tyskalnd og vil gerne have at alle der er intereseret i vores produkter kommer forbi ovres stand E33 i hal 3. og vi har masser af tilbud på vores nye serie af konsulnetydelser til smver.  messen holdes i uge 22 i tyskland",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Behind the scenes]\n• Jeg står i Hal 3 og ser folk gå forbi E33.\n\n[Professional insight]\n• Messen giver dig ikke leads; din dokumentation gør.\n\n[Sales]\n• Du har et stærkt produkt, men ingen klar pakke til SMV-køberen.\n\n[Offer / campaign]\n• Til SMV-ejere i uge 22: kom forbi E33 for nye konsulentpakker.\n\n---\n\nMessen giver dig ikke leads; din dokumentation gør.\n\nDe fleste kommer på messe for at “blive set”. Problemet er, at synlighed uden bevis ikke flytter en køber én centimeter.\n\nKøbere af konsulentydelser til SMV’er køber ikke ord. De køber tryghed, afgrænsning og et forløb, der kan forklares videre internt uden dig i rummet.\n\nDerfor falder samtalerne fra hinanden efter messen: Du gav inspiration, men ikke noget, der kan vurderes, prissættes og besluttes.\n\nI uge 22 er vi i Tyskland med vores nye serie af konsulentydelser til SMV’er. Du finder os på stand E33 i Hal 3, og ja, vi har konkrete messetilbud.\n\nKom forbi, hvis du vil se, hvordan vi pakker ydelsen, dokumenterer effekten og gør den købsbar på mødet. Ellers bliver det bare endnu en god snak i en travl hal.\n\nEn messe er ikke din chance for at imponere — det er din chance for at blive valgt.\n\n---\n\nVISUAL BRIEF:\n• Style: Stram, datadrevet minimalisme\n• Colors: Sort, hvid og afdæmpet grå\n• Typography: Moderne sans-serif med hård vægtkontrast\n• Layout: Stor hook øverst, korte tekstblokke med meget luft\n• Visual elements: Enkel halplan-ikonik med “Hall 3 / E33” markeret\n• Mood: Rolig autoritet og kontrol",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-25T19:11:56.306165+00:00",
+      "user_id": 7,
+      "post_type": "Sales",
+      "performance_signal": "overperformer",
+      "role_slug": "recruiter",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 68,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 750 characters]\n\n\njeg har været på messe i tyskalnd og vil gerne have at alle der er intereseret i vores produkter kommer forbi ovres stand E33 i hal 3. og vi har masser af tilbud på vores nye serie af konsulnetydelser til smver.  messen holdes i uge 22 i tyskland",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Behind the scenes]\n• Jeg står i Hal 3 med E33-skiltet og mangler de rigtige mennesker.\n\n[Professional insight]\n• De fleste går på messe for leads; de kloge går for beslutninger.\n\n[Sales]\n• Du bruger tid på salg, men mangler dokumentation, der gør dig købbar.\n\n[Offer / campaign]\n• Til ejerledere i SMV: kom forbi E33 i Hal 3 i uge 22.\n\n---\n\nDe fleste går på messe for leads; de kloge går for beslutninger.\n\nMesser er fulde af snakke. Men det, der flytter noget, er når nogen kan se, forstå og tro på din forretning på fem minutter.\n\nDe fleste SMV’er kan ikke. Ikke fordi de er dårlige. Men fordi data, ansvar og dokumentation ligger spredt, og værdien lever i ejerens hoved.\n\nSå bliver “salg” til forklaring. Og forklaring bliver til rabat.\n\nI uge 22 er vi i Tyskland. Stand E33 i Hal 3. Vi viser vores nye serie af konsulentydelser til SMV’er, og vi kører konkrete messetilbud.\n\nHvis du vil have en virksomhed, der kan sælges uden at du skal overbevise nogen med ord, skal du starte med beviser.\n\n---\n\nVISUAL BRIEF:\n• Style: Minimalistisk, analytisk\n• Colors: Monokrom sort/hvid med én mørk blå accent\n• Typography: Sans-serif, stram og moderne\n• Layout: Høj kontrast, én stærk headline + korte linjer\n• Visual elements: Messekort-ikon, standmarkør “E33”, diskrete data-graf linjer\n• Mood: Rolig autoritet, ingen hype",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-25T19:13:56.691918+00:00",
+      "user_id": 7,
+      "post_type": "Sales",
+      "performance_signal": null,
+      "role_slug": "recruiter",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 100,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 850 characters]\n\nMondays are hard. But the best part of my job is that I actually enjoy what I do. That makes all the difference.",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Personal]\n• Mandag 07:12. Kalenderen var fuld, og jeg håbede næsten på aflysning.\n\n[Professional insight]\n• Mandage er kun hårde, når dit arbejde ikke kan tåle dagslys.\n\n[Sales]\n• Du starter mandagen med mavepine, fordi du mangler overblik og bevis.\n\n[Case]\n• Vi fjernede 17 “mandagsproblemer” ved at dokumentere værdien før exit.\n\n---\n\nMandage er kun hårde, når dit arbejde ikke kan tåle dagslys.\n\nDe fleste kalder det “mandagsmood”. Jeg ser det som et signal fra virksomheden. Når du gruer for at åbne mailen, er det sjældent fordi du er doven. Det er fordi du ved, hvad der ligger der.\n\nUafklarede beslutninger. Halve tal. Kunder, der “nok skal komme tilbage”. Initiativer uden ejer. Det er ikke arbejde. Det er friktion, du har vænnet dig til.\n\nDer er en anden slags mandag. Den hvor du godt ved, hvad der driver værdi, hvad der dræner den, og hvad der sker de næste 30 dage. Ikke fordi du har mere energi. Fordi du har struktur.\n\nJeg kan lide mandage, fordi de afslører sandheden hurtigt. Hvis du kan lide dit arbejde, er det sjældent et personlighedstræk. Det er et resultat af, at virksomheden er styrbar.\n\nHvis din virksomhed kun fungerer tirsdag til torsdag, er det ikke dig, der har et mandagsproblem.\n\n---\n\nVISUAL BRIEF:\n• Style: Stram, analytisk, nordisk\n• Colors: Hvid baggrund med sort og en enkelt mørk accent\n• Typography: Moderne sans-serif, medium vægt, høj læsbarhed\n• Layout: Stor overskrift øverst, korte tekstblokke med meget luft\n• Visual elements: Enkel linjegraf/indikator der signalerer “friktion” vs “struktur”\n• Mood: Rolig autoritet, ingen pynt",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-26T08:27:42.189098+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": "expected",
+      "role_slug": "other",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 102,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 850 characters]\n\nMondays are hard. But the best part of my job is that I actually enjoy what I do. That makes all the difference.",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Personal]\n• Kaffekoppen væltede over regnearket, og mandagen blev pludselig ærlig.\n\n[Professional insight]\n• Mandage er ikke problemet. Manglen på retning er.\n\n[Case]\n• På 10 dage gik “mavefornemmelse” fra styring til dokumenteret beslutningsgrundlag.\n\n[Sales]\n• Du mærker mandagen, fordi din virksomhed kun fungerer, når du trækker.\n\n---\n\nMandage er ikke problemet. Manglen på retning er.\n\nDe fleste virksomheder “kører”. Kalenderen er fuld, kunderne svarer, folk leverer. Men når man kigger under motorhjelmen, er der ikke et styringssystem. Der er en ejer, der husker alting.\n\nMandag afslører det. Ikke fordi det er mandag, men fordi weekenden fjerner støjen, og man kan mærke, hvor meget der stadig bæres i hovedet.\n\nJeg kan godt lide mandage af én grund: de er brutalt informative. De fortæller mig præcis, hvor der mangler data, hvor ansvaret ikke er placeret, og hvor en forretning er sårbar i en due diligence.\n\nDe fleste tror, exit-forberedelse er noget, man tager, når “tiden nærmer sig”. Realiteten er, at du allerede forhandler hver uge—mod kunder, nøglemedarbejdere og din egen tid—uden dokumentation i ryggen.\n\nHvis din virksomhed kun føles stabil, når du er på, er det ikke drift. Det er afhængighed forklædt som ledelse.\n\nMandage er hårde. Det er signalet, ikke fjenden.\n\n---\n\nVISUAL BRIEF:\n• Style: Stramt, analytisk editorial\n• Colors: Sort/hvid med én nedtonet accent\n• Typography: Sans-serif, høj læsbarhed, semibold overskrift\n• Layout: Stor hook-linje øverst, korte tekstblokke med generøs luft\n• Visual elements: Enkelt diagram-ikon eller tynd linje-divider\n• Mood: Rolig autoritet, ingen pynt",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-26T08:31:07.493208+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": "overperformer",
+      "role_slug": "other",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 103,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 850 characters]\n\nMondays are hard. But the best part of my job is that I actually enjoy what I do. That makes all the difference.",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Personal]\n• Kaffekoppen rystede, da bankrådgiveren spurgte: “Hvor er jeres pipeline-dokumentation?”\n\n[Professional insight]\n• Mandage er ikke problemet. Uklare prioriteringer er.\n\n[Opinion]\n• Hvis du hader mandage, har du bygget en virksomhed, der spiser dig.\n\n[Behind the scenes]\n• Kl. 06:47 skrev jeg “hvad måler vi egentlig?” og slettede det igen.\n\n---\n\nMandage er ikke problemet. Uklare prioriteringer er.\n\nDe fleste tror, mandag føles tung, fordi weekenden sluttede. Realiteten er mere banal: du møder ind til en virksomhed, der ikke kan forklare sig selv uden dig.\n\nNår jeg siger, jeg kan lide mit arbejde, er det ikke fordi det er “sjovt”. Det er fordi jeg kan se, hvad der faktisk skaber værdi, og hvad der bare larmer.\n\nOwner-led virksomheder kører ofte fint. Men de er ikke forberedte. Fragmenterede tal, viden i hoveder, aftaler i indbakker, risiko gemt i vaner.\n\nDet koster ikke kun i en exit. Det koster hver mandag, når du igen skal være det menneskelige bindeled mellem strategi, salg, drift og økonomi.\n\nDe bedste virksomheder har ikke færre problemer. De har mere dokumenteret klarhed.\n\nHvis din mandag kun fungerer, når du er på, har du ikke bygget en virksomhed. Du har bygget en afhængighed.\n\n---\n\nVISUAL BRIEF:\n• Style: Stram, analytisk, ingen pynt\n• Colors: Sort/hvid med én afdæmpet blå accent\n• Typography: Sans-serif, medium weight, høj læsbarhed\n• Layout: Venstrestillet tekstblok med meget luft og hårde linjeskift\n• Visual elements: Enkel graf-linje eller checkmark-ikon i hjørnet, ingen fotos\n• Mood: Nøgtern, rolig, kontant",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-26T08:35:31.23436+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": "underperformer",
+      "role_slug": "other",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 104,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 850 characters]\n\nMondays are hard but I enjoy what I do",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Personal]\n• Kaffen var kold, da jeg indså hvor dyrt mandagens “drift” egentlig er.\n\n[Professional insight]\n• De fleste tror mandag handler om motivation. Virkeligheden er ren friktion.\n\n[Sales]\n• Hvis mandag starter med jagt på tal, har du allerede tabt værdi.\n\n[Case]\n• 12 uger senere var mandag rolig: færre brandøvelser, mere dokumenteret fremdrift.\n\n---\n\nDe fleste tror mandag handler om motivation. Virkeligheden er ren friktion.\n\nMandage føles tunge, fordi virksomheden bruger weekenden på at “glemme” beslutningerne fra fredag. Og så starter man forfra. Igen.\n\nDe fleste ledelser kalder det travlhed. I virkeligheden er det mangel på struktur, der gør drift til et dagligt lotteri. Kort sagt: uforudsigelighed koster.\n\nNår jeg siger, jeg kan lide mit arbejde, handler det ikke om at “have energi” om mandagen. Det handler om at fjerne den friktion, der æder værdien i stilhed: uklare ejerskaber, tal der ikke hænger sammen, og initiativer der lever i hoveder i stedet for i en plan.\n\nMange tror en exit bliver afgjort i forhandlingsrummet. Den bliver afgjort mandag kl. 09:12, når nogen spørger “hvor står vi egentlig?” og der bliver stille.\n\nDen stille pause er prisen på at have bygget en virksomhed, der kan drives, men ikke bevises.\n\n---\n\nVISUAL BRIEF:\n• Style: Stramt og analytisk med høj kontrast\n• Colors: Sort/hvid med én afdæmpet accentfarve i mørk blå\n• Typography: Sans-serif med tydelig vægtforskel mellem overskrift og brødtekst\n• Layout: Stor overskrift øverst, kort tekst i smalle linjer med meget luft\n• Visual elements: Enkel linje-grafik eller én tynd dividerlinje, ingen ikoner\n• Mood: Rolig, kontant og professionel uden pynt",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-26T08:45:28.285677+00:00",
+      "user_id": 7,
+      "post_type": "Case",
+      "performance_signal": "expected",
+      "role_slug": "other",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 151,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 950 characters]\n\n\njeg har været på messe i tyskalnd og vil gerne have at alle der er intereseret i vores produkter kommer forbi ovres stand E33 i hal 3. og vi har masser af tilbud på vores nye serie af konsulnetydelser til smver.  messen holdes i uge 22 i tyskland",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Behind the scenes]\n• Jeg står i hal 3 med kolde hænder og for mange visitkort.\n\n[Professional insight]\n• De fleste messestande sælger produkter. De bedste sælger tryghed i beslutningen.\n\n[Sales]\n• Du vil se nye ydelser til SMV’er, men gider ikke blive jagtet bagefter.\n\n[Offer / campaign]\n• SMV-ejere i uge 22: kom forbi E33 og få et konkret tilbud med hjem.\n\n---\n\nSMV-ejere i uge 22: kom forbi E33 og få et konkret tilbud med hjem.\n\nDe fleste går på messe for at “kigge lidt”. Det er en dyr vane. De bedste beslutninger her bliver taget, når du kan se præcis hvad du køber, hvad det kræver, og hvad det flytter.\n\nVi står i hal 3, stand E33, med vores nye serie af konsulentydelser målrettet SMV’er. Ikke som brede “pakker”, men som afgrænsede forløb med klare leverancer og tydelig forventningsafstemning.\n\nMange rådgivningskøb fejler af én grund: det er uklart, hvad der faktisk bliver leveret, og hvem der skal gøre hvad. På messen kan vi skære det helt ned til beslutningsgrundlaget.\n\nDerfor har vi også konkrete messetilbud på den nye serie i uge 22. Ikke for at presse noget igennem, men fordi vi ved, at det er nemmere at handle, når rammerne er skarpe.\n\nKom forbi E33 i hal 3, hvis du vil se, om der er et match, før du investerer tid, energi og interne ressourcer.\n\nDen dyreste rådgivning er den, du køber på fornemmelse.\n\n---\n\nVISUAL BRIEF:\n• Style: Sort-hvid, hård kontrast, minimalistisk\n• Colors: Ren sort og ren hvid\n• Typography: Stram sans-serif, fed overskrift, regular brødtekst\n• Layout: Centeret overskrift, stor standkode “E33”, rolig whitespace\n• Visual elements: Enkel hal-ikon + “Hal 3 / Uge 22” som små labels\n• Mood: Klinisk, kontant, kontrolleret",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-26T13:22:39.59597+00:00",
+      "user_id": 7,
+      "post_type": "Opinion",
+      "performance_signal": null,
+      "role_slug": "recruiter",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 205,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Short — concise and tight, approximately 650 characters]\n\n\njeg har været på messe i tyskalnd og vil gerne have at alle der er intereseret i vores produkter kommer forbi ovres stand E33 i hal 3. og vi har masser af tilbud på vores nye serie af konsulnetydelser til smver.  messen holdes i uge 22 i tyskland",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\nBehind the scenes\n• I’m in Hall 3, and Stand E33 is busier than most boardrooms.\n\nOffer / campaign\n• For SME owners serious about value: meet us at Stand E33, Hall 3.\n\nProfessional insight\n• Most companies bring brochures to a trade fair; buyers look for proof.\n\nCase\n• We turned one messy SME service into a documented value plan in 30 days.\n\n---\n\nMost companies bring brochures to a trade fair; buyers look for proof.\n\nI’m in Germany this week for the fair in Week 22, and the pattern is predictable. Lots of product talk. Very little evidence.\n\nOwner-led companies don’t lose value because the product is weak. They lose it because the business is undocumented, inconsistent, and too dependent on a few people.\n\nBuyers don’t pay for potential. They pay for clarity.\n\nIf you want to see what “proof” looks like, come by Stand E33 in Hall 3. We’re also presenting our new consulting services for SMEs, with fair-only offers.\n\nA good business can still be a bad acquisition if it can’t explain itself under pressure.\n\n---\n\nVISUAL BRIEF:\n• Style: stark black-and-white, high-contrast\n• Colors: pure black and pure white\n• Typography: modern sans-serif, heavy headline weight\n• Layout: one bold headline line, tight left-aligned body\n• Visual elements: minimal grid lines, small “Hall 3 / E33 / Week 22” stamp\n• Mood: controlled, analytical, no-nonsense",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-26T19:46:07.745052+00:00",
+      "user_id": 7,
+      "post_type": "Sales",
+      "performance_signal": null,
+      "role_slug": "recruiter",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 235,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Short — concise and tight, approximately 475 characters]\n\nMake me a post of ESP I'm just been to a conference Whatever We are on stand e33",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Faglig indsigt]\n• De fleste sælger på potentiale. Købere betaler kun for dokumenteret kontrol.\n\n[Bag kulisserne]\n• På stand E33 bad en ejer om én ting: “Vis mig hullerne.”\n\n[Salg]\n• Hvis dine ydelser lyder som alle andres, bliver prisen også derefter.\n\n[Case]\n• Tre måneder senere var risikoen mindre, og historien endelig sammenhængende på papir.\n\n---\n\nDe fleste sælger på potentiale. Købere betaler kun for dokumenteret kontrol.\n\nJeg står på stand E33, og det samme mønster går igen: ejerledere kan forklare deres forretning perfekt i en samtale. Men ikke på papir.\n\nDe fleste tror, at “vi kører fint” er nok. Virkeligheden er, at alt det, der ikke er målt, beskrevet og forankret, bliver prissat som risiko.\n\nESP er ikke en mægler. Vi bygger det, købere faktisk kigger efter: en struktureret baseline, konkrete value gaps og en plan med ejerskab og tracking.\n\nDet lyder banalt. Det er det ikke, når data ligger spredt, ansvaret er uklart, og historien ændrer sig fra møde til møde.\n\nDifferentiering er ikke en pitch. Det er dokumentation, der kan overleve due diligence.\n\n---\n\nVISUEL BRIEF:\n• Stil: Stramt, sort/hvidt og analytisk\n• Farver: Kun sort, hvid og gråtoner med hård kontrast\n• Typografi: Sans-serif, tung overskrift og let brødtekst\n• Layout: Enkel plakat med én stor overskrift og korte linjer under\n• Visuelle elementer: Tynde linjer, simple bokse og ét diskret diagram-ikon\n• Stemning: Kontrolleret, nøgtern og autoritativ",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-03-27T14:52:37.854653+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": null,
+      "role_slug": "other",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 236,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Short — concise and tight, approximately 475 characters]\n\nMake me a post of ESP I'm just been to a conference Whatever We are on stand e33",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Behind the scenes]\n• My badge still on, a buyer asked: “So what do you actually do?”\n\n[Professional insight]\n• Buyers don’t pay for potential; they pay for proof you can repeat.\n\n[Sales]\n• You can’t explain your value in one sentence, and buyers notice.\n\n[Case]\n• One founder cut diligence friction by 60% before even hiring an M&A advisor.\n\n---\n\nMy badge still on, a buyer asked: “So what do you actually do?”\n\nNot “what’s your product.” Not “what’s your market.” Value.\n\nMost owner-led companies can describe their service. They can’t document why they’re worth more tomorrow than today.\n\nESP exists in that gap. We turn scattered insight into a quantified value plan, with ownership, timelines, and evidence.\n\nWe don’t sell companies. We prepare them to be sold without excuses, drama, or surprise discounts.\n\nIf your exit story lives in your head, it isn’t a story. It’s a liability.\n\n---\n\nVISUAL BRIEF:\n• Style: Black-and-white editorial minimalism\n• Colors: Pure black on white, no accents\n• Typography: Helvetica/Arial, bold headers, regular body\n• Layout: Single-column, generous whitespace, hard-left aligned\n• Visual elements: One sharp line divider and a small “E33” corner tag\n• Mood: Calm, forensic, unsentimental",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-27T14:53:20.937325+00:00",
+      "user_id": 7,
+      "post_type": "Case",
+      "performance_signal": "underperformer",
+      "role_slug": "other",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 263,
+      "project_id": 7,
+      "project_name": "ESP",
+      "input_text": "[Preferred length: Standard — balanced, approximately 1000 characters]\n\nMake me a post of ESP I'm just been to a conference Whatever We are on stand e33",
+      "language": "english",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\nPersonal\n• A buyer asked for our “value story” and the founder went silent.\n\nProfessional insight\n• Most exits fail in diligence because owners confuse performance with proof.\n\nSales\n• You can’t explain what you do in 20 seconds, so buyers discount you.\n\nBehind the scenes\n• At stand E33, I watched three founders pitch features while buyers asked for risk.\n\n---\n\nAt stand E33, I watched three founders pitch features while buyers asked for risk.\n\nMost companies show up with a product story. Buyers come looking for a liability story. That mismatch is where valuations quietly die.\n\nOwners believe the business is “obvious” because revenue is real. The reality is buyers pay for what’s documented, repeatable, and transferable.\n\nWhat we do at ESP is not a transaction. It’s the work people avoid until a process forces it: quantify the value drivers, expose the gaps, assign owners, track execution, and build the evidence trail a buyer can diligence without drama.\n\nWhen a company can’t explain its differentiation clearly, it doesn’t look “early.” It looks expensive. Confusion is interpreted as risk, and risk becomes price, terms, or a walk-away.\n\nConferences are full of great businesses. They’re also full of businesses that will be worth less than they should be, purely because they can’t prove what they believe.\n\nYour exit outcome won’t be decided by how well you sell—it’ll be decided by how well you can be audited.\n\n---\n\nVISUAL BRIEF:\n• Style: stark black-and-white editorial\n• Colors: pure black and pure white\n• Typography: bold sans-serif with tight leading\n• Layout: single-column, high-contrast text blocks\n• Visual elements: minimal line divider and “E33” as a large typographic anchor\n• Mood: controlled, forensic, no-nonsense",
+          "language": "english"
+        }
+      ],
+      "created_at": "2026-03-31T09:24:46.971616+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": null,
+      "role_slug": "other",
+      "channel": null,
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 278,
+      "project_id": 7,
+      "project_name": "Exit Strategy Partners",
+      "input_text": "[Preferred length: Standard — balanced, approximately 1725 characters]\n\nJeg vil gerne have skrevet et opslag, hvor hovedoverskriften egentlig går på, at alt for ofte så er folk af gode årsager fokuseret på driften, og lige pludselig så indser de, at de også skal til at tænke på den tid, hvor de skal skille sig af med virksomheden. Og det sker for halvdelen af handlerne ved, at der er nogen, der banker på døren og så spørger, hvad prisen er. Og så bliver det sælger, der ligesom, nej, køber, der har overhånden. Og det er jo ikke særlig smart. Altså man skal jo helst komme ind i den situation, hvor man er forberedt til hvert tænkeligt tidspunkt. Og så når man er oppe i ovnen, jamen så kan man have ligesom planen klar, så hvis der er nogen, der banker på, jamen så har man både et opdateret datarum, man har styr på sin strategi, man har styr på sine tal. Man fremstår professionel, og det er det alt for få, der har fokus på, men de fokuserer på at lave tallene for året eller for kvartalet, og så mister man ligesom overblikket. Og det er simpelthen en dødssynd, og specielt hvis man er oppe i ovnen, og man har en virksomhed, som skal skifte hænder inden for en to til fem år, jamen så er det der, hvor man skal i gang med at forberede sig. Fordi får en køber nogle tal, som er pudset op til lejligheden inden for et par måneder, så kan man lynhurtigt gennemskue det. Man kan også godt se, hvis strategien ikke er implementeret hele vejen i organisationen, og den har lavet nogle altså den har noget traction, at de ændringer, man har sat i spil eller sat i værk, dem skal man have dokumenteret. Og det er dokumentationen, der er afgørende. Ikke nødvendigvis, om man lykkes med det, men man skal også have nogle gode... Det er nødvendigt, at man kommer med gode forklaringer. Man skal helst kunne vise det dokumenteret på en nem og letforståelig måde. Og det er det, som Exit Strategy Partners portal kan gøre. Altså vi kan MIKA1 lave en Exit Readiness rapport, hvor vi ligesom tager et stillbillede og starter en status på virksomheden. Og dernæst, så kan man arbejde med den i Exit Preparation, hvor man får et modul, hvor man kan se over tid, hvad er det for nogle aktiviteter, man igangsætter, og hvad skaber det af værdi. Og hele tiden med udgangspunkt i, hvad en køber har brug for. Og der kan jo være mange forskellige slags købere. Der kan være en strategisk køber, der køber af den årsag, at man har brug for at komme ind på markedet, for eksempel det danske marked. Man har nogle distributionskanaler, som er afgørende. Eller det kan være, fordi at der er nogle produkter i porteføljen, som den strategiske køber gerne vil have. Eller det kan være en kapacitet, at de har underkapacitet, og man har noget moderne udstyr og nogle dygtige medarbejdere, og så er det det, man køber. Men det skal man have dokumenteret, og man skal have forudset den slags ting. Og også hvis det er en konkurrent, der køber, jamen så skal man også have styr på den del. Eller hvis det er en fond, jamen så er der nogle andre forhold, der gør sig gældende. Hvor afhængig er man af nøglemedarbejdere osv.? Hvordan ser ledelsen ud? Hvor god er man til at operere inde i en større organisation? Er man motiveret for at have en stay-on bonus og sådan en earn-out-periode osv. osv. Stil mig spørgsmål i den forbindelse, jeg skal have skrevet et nyhedsbrev omkring det.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "newsletter_post",
+          "index": 1,
+          "content": "EMNELINJER:\n• Når køberen banker på, er det for sent at begynde\n• Driften stjæler dit salg — og det koster på prisen\n• Den dyreste sætning i M&A: “Vi kan lige finde tallene”\n\n---\n\nNår køberen banker på, er det for sent at begynde\n\nJeg ser det igen og igen: Virksomheden kører, kvartalet skal lukkes, og driften vinder hver gang. Indtil den dag nogen ringer og spørger, hvad I skal have for det. Og så er det ikke dig, der sætter tempoet.\n\nDe fleste tror, at et salg starter, når man beslutter sig. Virkeligheden er, at salget starter længe før — fordi køberen allerede har en tese om din virksomhed, før du har dit materiale på plads. Hvis du først bygger historien, når interessen opstår, ender du med at forsvare dig i stedet for at styre processen. Det er dér, overhånden skifter.\n\nDet farligste er “pudset op til lejligheden”. Nye rapporter, flotte slides, et par hurtige justeringer i tallene. Købere gennemskuer det på en time. Ikke fordi de er mistroiske, men fordi mønstre afslører sig: usammenhæng mellem KPI’er og forklaringer, strategi uden spor i organisationen, forbedringer uden dokumentation. Det er ikke perfektion, der mangler. Det er bevis.\n\nNår du er forberedt, ser forhandlingen anderledes ud. Du kan svare hurtigt, konsistent og roligt: opdateret datarum, styr på nøgletal og broen fra drift til strategi. Ikke som en øvelse i compliance, men som en måde at gøre virksomheden let at købe — og svær at prutte ned.\n\nOg ja, købere er forskellige. En strategisk køber leder efter markedsadgang, produkter, kapacitet eller kompetencer. En konkurrent leder efter skala og position. En fond leder efter robusthed: hvor afhængig er du af enkelte personer, kan ledelsen drive en større platform, kan casen bære en earn-out uden at knække organisationen. Fællesnævneren er den samme: Hvis du ikke kan dokumentere det, kan du ikke prissætte det.\n\nDet er præcis her, vi arbejder. Vi tager først et stillbillede af virksomheden — en Exit Readiness, der viser hvor hullerne er, set med købers øjne. Derefter bygger vi forberedelsen som et spor over tid: hvilke initiativer er sat i gang, hvad ændrer de, og hvor kan det ses i tal, processer og ledelse. Ikke for at “se godt ud”. For at stå stærkt, når det gælder.\n\nDu kan godt være en dygtig ejerleder og stadig tabe værdi ved bordet. Ikke fordi du driver dårligt — men fordi du først begynder at gøre virksomheden salgsbar, når den allerede er til salg.\n\n---\n\nVISUEL BRIEF:\n• Stil: Minimalistisk, analytisk advisory-udtryk uden effekter  \n• Farver: Mørkegrå #414042 med highlights i Kobberbrun #B17B6B og serier i Turkis #6A9EA0  \n• Typografi: Overskrifter i Barlow SemiBold, brødtekst i Tinos Regular  \n• Layout: Venstrestillet, store margener og korte afsnit med tydelige pauser  \n• Visuelle elementer: Diskret “fifth element” som vandmærke i Silver Gray #A7A9AC ved 10% opacity  \n• Stemning: Rolig, kontant og professionel med fokus på dokumentation og kontrol",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-04-09T18:17:30.607633+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": null,
+      "role_slug": "other",
+      "channel": "newsletter",
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 279,
+      "project_id": 7,
+      "project_name": "Exit Strategy Partners",
+      "input_text": "[Preferred length: Long — developed and detailed, approximately 1900 characters]\n\nJeg vil gerne have skrevet et opslag, hvor hovedoverskriften egentlig går på, at alt for ofte så er folk af gode årsager fokuseret på driften, og lige pludselig så indser de, at de også skal til at tænke på den tid, hvor de skal skille sig af med virksomheden. Og det sker for halvdelen af handlerne ved, at der er nogen, der banker på døren og så spørger, hvad prisen er. Og så bliver det sælger, der ligesom, nej, køber, der har overhånden. Og det er jo ikke særlig smart. Altså man skal jo helst komme ind i den situation, hvor man er forberedt til hvert tænkeligt tidspunkt. Og så når man er oppe i ovnen, jamen så kan man have ligesom planen klar, så hvis der er nogen, der banker på, jamen så har man både et opdateret datarum, man har styr på sin strategi, man har styr på sine tal. Man fremstår professionel, og det er det alt for få, der har fokus på, men de fokuserer på at lave tallene for året eller for kvartalet, og så mister man ligesom overblikket. Og det er simpelthen en dødssynd, og specielt hvis man er oppe i ovnen, og man har en virksomhed, som skal skifte hænder inden for en to til fem år, jamen så er det der, hvor man skal i gang med at forberede sig. Fordi får en køber nogle tal, som er pudset op til lejligheden inden for et par måneder, så kan man lynhurtigt gennemskue det. Man kan også godt se, hvis strategien ikke er implementeret hele vejen i organisationen, og den har lavet nogle altså den har noget traction, at de ændringer, man har sat i spil eller sat i værk, dem skal man have dokumenteret. Og det er dokumentationen, der er afgørende. Ikke nødvendigvis, om man lykkes med det, men man skal også have nogle gode... Det er nødvendigt, at man kommer med gode forklaringer. Man skal helst kunne vise det dokumenteret på en nem og letforståelig måde. Og det er det, som Exit Strategy Partners portal kan gøre. Altså vi kan MIKA1 lave en Exit Readiness rapport, hvor vi ligesom tager et stillbillede og starter en status på virksomheden. Og dernæst, så kan man arbejde med den i Exit Preparation, hvor man får et modul, hvor man kan se over tid, hvad er det for nogle aktiviteter, man igangsætter, og hvad skaber det af værdi. Og hele tiden med udgangspunkt i, hvad en køber har brug for. Og der kan jo være mange forskellige slags købere. Der kan være en strategisk køber, der køber af den årsag, at man har brug for at komme ind på markedet, for eksempel det danske marked. Man har nogle distributionskanaler, som er afgørende. Eller det kan være, fordi at der er nogle produkter i porteføljen, som den strategiske køber gerne vil have. Eller det kan være en kapacitet, at de har underkapacitet, og man har noget moderne udstyr og nogle dygtige medarbejdere, og så er det det, man køber. Men det skal man have dokumenteret, og man skal have forudset den slags ting. Og også hvis det er en konkurrent, der køber, jamen så skal man også have styr på den del. Eller hvis det er en fond, jamen så er der nogle andre forhold, der gør sig gældende. Hvor afhængig er man af nøglemedarbejdere osv.? Hvordan ser ledelsen ud? Hvor god er man til at operere inde i en større organisation? Er man motiveret for at have en stay-on bonus og sådan en earn-out-periode osv. osv. Stil mig spørgsmål i den forbindelse, jeg skal have skrevet et nyhedsbrev omkring det.Om det må godt komme, at jeg har set igennem mine mange år, at jeg kommer ud i gode danske virksomheder, som har igennem årtier leveret fine og fornuftige resultater, men hvor pusten er simpelthen gået af ledelsen, og den store ivr for at satse er lige så stille forsvundet. Og så har man investeret mindre og mindre i produktionsapparatet eller i udvikling, og over år så har det bare en effekt, at man tit og ofte står med virksomheder, som langt fra er inden for det potentiale, som man kunne forestille sig, og også hvor ejeren har sit selvbillede. Selvbilledet er, at de står med en unik virksomhed, kan måske være rigtig, men også 10 plus år for gammel. Og man lever på et brand, som man har bygget igennem 0'erne og 10'erne, men efter corona har man måske ikke haft lyst til at investere så meget, og man er også på retræten, og man skal også passe på, og det sætter sig lynhurtigt, fordi altså vi ved bare, at udviklingen den er jo på ingen måde gået stille for sig. Altså den er jo kun accelereret, og globaliseringen er også kun accelereret. Så det, som var ens métier, for to, fem, ti år siden. Det er ikke sikkert, at man kan sælge på det. Man har måske heller ikke været, og alt for ofte ser jeg nogen, som de gentager de samme messer, de samme brochurer, de samme kanaler, man kommunikerer med kunderne på. Man glemmer, at hey, der er noget, der hedder AI-markedsføring. Man glemmer, at der er noget, der hedder en foranderlig geopolitisk verden, eller måske ikke glemmer, men man i hvert fald ikke investerer i det og satser på det. Og hvis man ikke gør det, så er man allerede, så har man et produkt, som man skal skærpe for, at køber vil synes, det er attraktivt. Og det er det, man kan gøre i årene op til et optimalt salg. Det er, at man måske ikke satser hele butikken, men man sætter nogle skibe i søen og får nogle testresultater og vælger at synliggøre, hvor man står henne og hvad man kan gøre, og så får man noget empati, der gør, at den nye køber kan tage over i den nye verden med den forandring, der skal til. \n",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "newsletter_post",
+          "index": 1,
+          "content": "EMNELINJER:\n• Når køberen banker på, er det for sent at blive klar\n• Drift betaler løn. Forberedelse betaler prisen.\n• Dit “datarum” er en undskyldning — og køber ved det\n\nNår køberen banker på, er det for sent at blive klar\n\nJeg har set det igen og igen: en ejerleder, der har styr på driften til fingerspidserne, men som bliver taget på sengen, når nogen pludselig spørger: “Hvad skal I koste?” Så starter panikken. Og så har køberen overhånden, længe før prisen står på et papir.\n\nDe fleste tror, at et salg starter, når man beslutter sig. Virkeligheden er, at salget starter den dag, du begynder at dokumentere, hvordan virksomheden fungerer uden dig.\n\nDet er her, de fleste fejler: De pudser tal op i et par måneder, får lavet en præsentation og kalder det “klar”. En erfaren køber gennemskuer det på en time. Ikke fordi tallene er dårlige, men fordi sammenhængen mangler: Hvor kommer indtjeningen fra? Hvad driver den? Hvem kan gentage den? Og hvad er det præcis, køber overtager?\n\nDerfor arbejder vi med forberedelse som drift — ikke som et projekt. Først tager vi et stillbillede: en Exit Readiness, der viser hvor virksomheden reelt er salgsbar, og hvor den er sårbar. Bagefter bygger vi disciplinen i Exit Preparation: aktiviteter, ansvar, fremdrift og dokumentation over tid. Ikke pynt. Sporbarhed. Det er den del, der gør, at du kan stå professionelt, også når timingen ikke er din egen.\n\nOg ja, købere er forskellige. En strategisk køber vil se markedsadgang, produkter, kapacitet og integration. En konkurrent vil lede efter huller og afhængigheder. En fond vil måle ledelse, nøglepersonrisiko, rapportering og din evne til at fungere i en større struktur — og de vil have et datarum, der ikke kollapser, når første runde due diligence starter. Det ændrer ikke kravet: Du skal kunne bevise din historie.\n\nDen hårdeste sandhed: Mange gode danske virksomheder lever i et selvbillede, der er 10 år for gammelt. Man gentager de samme messer, de samme brochurer, de samme kanaler — og investerer lidt mindre hvert år, fordi det føles sikkert. Men “sikkert” er ofte bare langsom afvikling. Køberen betaler ikke for, hvad virksomheden var. Køberen betaler for, hvad den kan blive til — og hvor tydeligt du kan dokumentere vejen derhen.\n\nDu behøver ikke satse hele butikken. Du skal sætte nok i gang tidligt nok til, at der findes beviser, ikke hensigter.\n\n---\n\nVISUEL BRIEF:\n• Stil: Minimal, analytisk og rådgiver-præcis uden pynt\n• Farver: Mørkegrå #414042 med highlights i Turquoise #6A9EA0 og Copper Brown #B17B6B\n• Typografi: Barlow til overskrifter og Tinos til brødtekst med venstrestillet sats\n• Layout: Stor whitespace, klare sektioner og faste marginer (min. 2 cm)\n• Visuelle elementer: Subtilt femte element som watermark i Silver Gray #A7A9AC ved 10% opacity\n• Stemning: Rolig autoritet og operationel realisme, ikke salgsenergi",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-04-09T18:28:26.734352+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": null,
+      "role_slug": "other",
+      "channel": "newsletter",
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 280,
+      "project_id": 7,
+      "project_name": "Exit Strategy Partners",
+      "input_text": "[Preferred length: Long — developed and detailed, approximately 1900 characters]\n\nJeg vil gerne have skrevet et opslag, hvor hovedoverskriften egentlig går på, at alt for ofte så er folk af gode årsager fokuseret på driften, og lige pludselig så indser de, at de også skal til at tænke på den tid, hvor de skal skille sig af med virksomheden. Og det sker for halvdelen af handlerne ved, at der er nogen, der banker på døren og så spørger, hvad prisen er. Og så bliver det sælger, der ligesom, nej, køber, der har overhånden. Og det er jo ikke særlig smart. Altså man skal jo helst komme ind i den situation, hvor man er forberedt til hvert tænkeligt tidspunkt. Og så når man er oppe i ovnen, jamen så kan man have ligesom planen klar, så hvis der er nogen, der banker på, jamen så har man både et opdateret datarum, man har styr på sin strategi, man har styr på sine tal. Man fremstår professionel, og det er det alt for få, der har fokus på, men de fokuserer på at lave tallene for året eller for kvartalet, og så mister man ligesom overblikket. Og det er simpelthen en dødssynd, og specielt hvis man er oppe i ovnen, og man har en virksomhed, som skal skifte hænder inden for en to til fem år, jamen så er det der, hvor man skal i gang med at forberede sig. Fordi får en køber nogle tal, som er pudset op til lejligheden inden for et par måneder, så kan man lynhurtigt gennemskue det. Man kan også godt se, hvis strategien ikke er implementeret hele vejen i organisationen, og den har lavet nogle altså den har noget traction, at de ændringer, man har sat i spil eller sat i værk, dem skal man have dokumenteret. Og det er dokumentationen, der er afgørende. Ikke nødvendigvis, om man lykkes med det, men man skal også have nogle gode... Det er nødvendigt, at man kommer med gode forklaringer. Man skal helst kunne vise det dokumenteret på en nem og letforståelig måde. Og det er det, som Exit Strategy Partners portal kan gøre. Altså vi kan MIKA1 lave en Exit Readiness rapport, hvor vi ligesom tager et stillbillede og starter en status på virksomheden. Og dernæst, så kan man arbejde med den i Exit Preparation, hvor man får et modul, hvor man kan se over tid, hvad er det for nogle aktiviteter, man igangsætter, og hvad skaber det af værdi. Og hele tiden med udgangspunkt i, hvad en køber har brug for. Og der kan jo være mange forskellige slags købere. Der kan være en strategisk køber, der køber af den årsag, at man har brug for at komme ind på markedet, for eksempel det danske marked. Man har nogle distributionskanaler, som er afgørende. Eller det kan være, fordi at der er nogle produkter i porteføljen, som den strategiske køber gerne vil have. Eller det kan være en kapacitet, at de har underkapacitet, og man har noget moderne udstyr og nogle dygtige medarbejdere, og så er det det, man køber. Men det skal man have dokumenteret, og man skal have forudset den slags ting. Og også hvis det er en konkurrent, der køber, jamen så skal man også have styr på den del. Eller hvis det er en fond, jamen så er der nogle andre forhold, der gør sig gældende. Hvor afhængig er man af nøglemedarbejdere osv.? Hvordan ser ledelsen ud? Hvor god er man til at operere inde i en større organisation? Er man motiveret for at have en stay-on bonus og sådan en earn-out-periode osv. osv. Stil mig spørgsmål i den forbindelse, jeg skal have skrevet et nyhedsbrev omkring det.Om det må godt komme, at jeg har set igennem mine mange år, at jeg kommer ud i gode danske virksomheder, som har igennem årtier leveret fine og fornuftige resultater, men hvor pusten er simpelthen gået af ledelsen, og den store ivr for at satse er lige så stille forsvundet. Og så har man investeret mindre og mindre i produktionsapparatet eller i udvikling, og over år så har det bare en effekt, at man tit og ofte står med virksomheder, som langt fra er inden for det potentiale, som man kunne forestille sig, og også hvor ejeren har sit selvbillede. Selvbilledet er, at de står med en unik virksomhed, kan måske være rigtig, men også 10 plus år for gammel. Og man lever på et brand, som man har bygget igennem 0'erne og 10'erne, men efter corona har man måske ikke haft lyst til at investere så meget, og man er også på retræten, og man skal også passe på, og det sætter sig lynhurtigt, fordi altså vi ved bare, at udviklingen den er jo på ingen måde gået stille for sig. Altså den er jo kun accelereret, og globaliseringen er også kun accelereret. Så det, som var ens métier, for to, fem, ti år siden. Det er ikke sikkert, at man kan sælge på det. Man har måske heller ikke været, og alt for ofte ser jeg nogen, som de gentager de samme messer, de samme brochurer, de samme kanaler, man kommunikerer med kunderne på. Man glemmer, at hey, der er noget, der hedder AI-markedsføring. Man glemmer, at der er noget, der hedder en foranderlig geopolitisk verden, eller måske ikke glemmer, men man i hvert fald ikke investerer i det og satser på det. Og hvis man ikke gør det, så er man allerede, så har man et produkt, som man skal skærpe for, at køber vil synes, det er attraktivt. Og det er det, man kan gøre i årene op til et optimalt salg. Det er, at man måske ikke satser hele butikken, men man sætter nogle skibe i søen og får nogle testresultater og vælger at synliggøre, hvor man står henne og hvad man kan gøre, og så får man noget empati, der gør, at den nye køber kan tage over i den nye verden med den forandring, der skal til. \n",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "newsletter_post",
+          "index": 1,
+          "content": "EMNELINJER:\n• Når køberen banker på døren, er du for sent ude\n• Driften betaler – men den gør dig ikke salgsklar\n• Det er ikke din virksomhed, der er dyr. Det er dine beviser\n\nNår køberen banker på døren, er du for sent ude\n\nDet starter altid uskyldigt: En mail. En opringning. “Har I overvejet at sælge – hvad ligger prisen på?” Og pludselig er det ikke dig, der sætter tempoet. Det er den, der spørger.\n\nDe fleste ejerledere er i drift af gode grunde. Der skal leveres, faktureres, løses problemer, holdes på folk. Virkeligheden er bare, at drift ikke gør dig salgsklar. Drift gør dig travl. Og travlhed er præcis det, en køber kan bruge imod dig.\n\nHalvdelen af handlerne i vores ende af markedet starter netop sådan: nogen banker på døren. Når det sker, har køberen allerede overhånden, hvis du ikke kan svare kontant på tre ting: Hvad er historien? Hvad viser tallene? Og hvor er dokumentationen? Ikke forklaringerne. Dokumentationen.\n\nKøbere kan lugte “pudset op til lejligheden” på få minutter. Et par måneder med pæne tal. En strategi, der kun findes i ejerens hoved. Initiativer uden sporbarhed. Det ser professionelt ud på overfladen, men det holder ikke i due diligence. Og så ender du med rabatten, earn-out’en og vilkårene, du ikke selv valgte.\n\nDet, vi gør i Exit Strategy Partners, er ikke at “forberede et salg” i sidste øjeblik. Vi bygger salgbarhed som en tilstand. Først tager vi et stillbillede med en Exit Readiness-rapport: hvor er virksomheden reelt robust, og hvor er den sårbar set med købers øjne. Derefter arbejder vi systematisk i Exit Preparation: aktiviteter, ejerskab, fremdrift – og vigtigst: bevis for at det virker. Over tid. Det er sådan, du flytter magtbalancen.\n\nFor det er ikke ligegyldigt, hvem der køber. En strategisk køber leder efter adgang, kapacitet, produkter og kanaler. En fond leder efter skalerbar drift, ledelse, afhængigheder og disciplin i rapportering. En konkurrent leder efter det, de selv ikke kan bygge hurtigt. Fællesnævneren er den samme: Hvis du ikke kan dokumentere det, er det ikke en styrke. Det er en påstand.\n\nJeg ser alt for mange gode danske virksomheder, hvor pusten stille er gået af. Investeringerne bliver udskudt. De samme messer. De samme brochurer. Den samme salgsmodel fra 10’erne – bare med mindre energi. Ejerens selvbillede kan godt være rigtigt. Det kan også være 10 år for gammelt. Og markedet venter ikke på, at du får lysten tilbage.\n\nSalg handler ikke om timing. Det handler om parathed. Den dag du kan sælge, behøver du ikke sælge. Det er dér, du får en pris, der matcher potentialet.\n\n---\n\nVISUEL BRIEF:\n• Stil: Minimal, analytisk og rådgiver-præcis uden pynt\n• Farver: Mørkegrå #414042 med highlights i kobberbrun #B17B6B og turkis #6A9EA0\n• Typografi: Barlow til overskrifter og Tinos til brødtekst med klar hierarki\n• Layout: Venstrestillet, generøs whitespace og tydelige afsnitsblokke\n• Visuelle elementer: Enkel dividerlinje og diskret “fifth element” watermark i #A7A9AC ved 10% opacity\n• Stemning: Rolig autoritet og operationel seriøsitet",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-04-09T18:29:21.695227+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": null,
+      "role_slug": "other",
+      "channel": "newsletter",
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 281,
+      "project_id": 7,
+      "project_name": "Exit Strategy Partners",
+      "input_text": "[Preferred length: Standard — balanced, approximately 1125 characters]\n\nJeg vil gerne have skrevet et opslag, hvor hovedoverskriften egentlig går på, at alt for ofte så er folk af gode årsager fokuseret på driften, og lige pludselig så indser de, at de også skal til at tænke på den tid, hvor de skal skille sig af med virksomheden. Og det sker for halvdelen af handlerne ved, at der er nogen, der banker på døren og så spørger, hvad prisen er. Og så bliver det sælger, der ligesom, nej, køber, der har overhånden. Og det er jo ikke særlig smart. Altså man skal jo helst komme ind i den situation, hvor man er forberedt til hvert tænkeligt tidspunkt. Og så når man er oppe i ovnen, jamen så kan man have ligesom planen klar, så hvis der er nogen, der banker på, jamen så har man både et opdateret datarum, man har styr på sin strategi, man har styr på sine tal. Man fremstår professionel, og det er det alt for få, der har fokus på, men de fokuserer på at lave tallene for året eller for kvartalet, og så mister man ligesom overblikket. Og det er simpelthen en dødssynd, og specielt hvis man er oppe i ovnen, og man har en virksomhed, som skal skifte hænder inden for en to til fem år, jamen så er det der, hvor man skal i gang med at forberede sig. Fordi får en køber nogle tal, som er pudset op til lejligheden inden for et par måneder, så kan man lynhurtigt gennemskue det. Man kan også godt se, hvis strategien ikke er implementeret hele vejen i organisationen, og den har lavet nogle altså den har noget traction, at de ændringer, man har sat i spil eller sat i værk, dem skal man have dokumenteret. Og det er dokumentationen, der er afgørende. Ikke nødvendigvis, om man lykkes med det, men man skal også have nogle gode... Det er nødvendigt, at man kommer med gode forklaringer. Man skal helst kunne vise det dokumenteret på en nem og letforståelig måde. Og det er det, som Exit Strategy Partners portal kan gøre. Altså vi kan MIKA1 lave en Exit Readiness rapport, hvor vi ligesom tager et stillbillede og starter en status på virksomheden. Og dernæst, så kan man arbejde med den i Exit Preparation, hvor man får et modul, hvor man kan se over tid, hvad er det for nogle aktiviteter, man igangsætter, og hvad skaber det af værdi. Og hele tiden med udgangspunkt i, hvad en køber har brug for. Og der kan jo være mange forskellige slags købere. Der kan være en strategisk køber, der køber af den årsag, at man har brug for at komme ind på markedet, for eksempel det danske marked. Man har nogle distributionskanaler, som er afgørende. Eller det kan være, fordi at der er nogle produkter i porteføljen, som den strategiske køber gerne vil have. Eller det kan være en kapacitet, at de har underkapacitet, og man har noget moderne udstyr og nogle dygtige medarbejdere, og så er det det, man køber. Men det skal man have dokumenteret, og man skal have forudset den slags ting. Og også hvis det er en konkurrent, der køber, jamen så skal man også have styr på den del. Eller hvis det er en fond, jamen så er der nogle andre forhold, der gør sig gældende. Hvor afhængig er man af nøglemedarbejdere osv.? Hvordan ser ledelsen ud? Hvor god er man til at operere inde i en større organisation? Er man motiveret for at have en stay-on bonus og sådan en earn-out-periode osv. osv. Stil mig spørgsmål i den forbindelse, jeg skal have skrevet et nyhedsbrev omkring det.Om det må godt komme, at jeg har set igennem mine mange år, at jeg kommer ud i gode danske virksomheder, som har igennem årtier leveret fine og fornuftige resultater, men hvor pusten er simpelthen gået af ledelsen, og den store ivr for at satse er lige så stille forsvundet. Og så har man investeret mindre og mindre i produktionsapparatet eller i udvikling, og over år så har det bare en effekt, at man tit og ofte står med virksomheder, som langt fra er inden for det potentiale, som man kunne forestille sig, og også hvor ejeren har sit selvbillede. Selvbilledet er, at de står med en unik virksomhed, kan måske være rigtig, men også 10 plus år for gammel. Og man lever på et brand, som man har bygget igennem 0'erne og 10'erne, men efter corona har man måske ikke haft lyst til at investere så meget, og man er også på retræten, og man skal også passe på, og det sætter sig lynhurtigt, fordi altså vi ved bare, at udviklingen den er jo på ingen måde gået stille for sig. Altså den er jo kun accelereret, og globaliseringen er også kun accelereret. Så det, som var ens métier, for to, fem, ti år siden. Det er ikke sikkert, at man kan sælge på det. Man har måske heller ikke været, og alt for ofte ser jeg nogen, som de gentager de samme messer, de samme brochurer, de samme kanaler, man kommunikerer med kunderne på. Man glemmer, at hey, der er noget, der hedder AI-markedsføring. Man glemmer, at der er noget, der hedder en foranderlig geopolitisk verden, eller måske ikke glemmer, men man i hvert fald ikke investerer i det og satser på det. Og hvis man ikke gør det, så er man allerede, så har man et produkt, som man skal skærpe for, at køber vil synes, det er attraktivt. Og det er det, man kan gøre i årene op til et optimalt salg. Det er, at man måske ikke satser hele butikken, men man sætter nogle skibe i søen og får nogle testresultater og vælger at synliggøre, hvor man står henne og hvad man kan gøre, og så får man noget empati, der gør, at den nye køber kan tage over i den nye verden med den forandring, der skal til. \n",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Personlig]\n• Køberen sagde “hvad er prisen?” og direktøren bladrede febrilsk i gamle regneark.\n\n[Faglig indsigt]\n• De fleste sælger på resultater. Virkeligheden: du sælger på dokumentation.\n\n[Salg]\n• Hvis din strategi bor i dit hoved, er du dyr at købe.\n\n[Holdning]\n• At “pudse tallene op” før salg er den dyreste selvbedrag i dansk erhvervsliv.\n\n---\nDe fleste sælger på resultater. Virkeligheden: du sælger på dokumentation.\n\nAlt for mange ejerledere er gode til drift og dårlige til salgsberedskab. Det er menneskeligt. Og det er dyrt.\n\nHalvdelen af handlerne starter ikke med en plan. De starter med, at nogen banker på døren og spørger, hvad prisen er. I det øjeblik har køber overhånden, fordi du leder efter beviser, mens de leder efter huller.\n\nDe fleste tror, man kan forberede et salg på et par måneder. Virkeligheden er, at en køber kan lugte “pudset til lejligheden” på fem minutter. De kan også se, når strategien ikke er sat i drift, når data er spredt, og når forklaringerne først bliver opfundet i due diligence.\n\nDet er derfor pre-exit arbejdet ikke handler om powerpoints. Det handler om at gøre virksomheden let at overtage: opdateret datarum, rene tal, tydelige drivere, og en organisation der kan forklare, hvad der sker, og hvorfor.\n\nVi arbejder med at tage et stillbillede af salgsparatheden og derefter bygge dokumentation over tid, med udgangspunkt i det en køber faktisk vurderer: afhængighed af nøglepersoner, ledelseskapacitet, kommerciel traction, investeringsbehov, og om casen kan bære en ny ejer.\n\nDen bedste forhandling starter længe før nogen ringer. Den starter den dag, du beslutter, at virksomheden skal kunne sælges på en tirsdag.\n\n---\n\nVISUEL BRIEF:\n• Stil: Minimalistisk, analytisk rådgivningslook uden effekter\n• Farver: Turquoise #6A9EA0 som primær, Copper Brown #B17B6B til highlights, tekst i #414042\n• Typografi: Overskrifter i Barlow SemiBold, brødtekst i Tinos Regular\n• Layout: Venstrestillet, store marginer og tydelige afsnit med meget whitespace\n• Visuelle elementer: Diskret “fifth element” watermark i Silver Gray #A7A9AC ved 10% opacity\n• Stemning: Rolig, kontant og executive-orienteret med fokus på dokumentation",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-04-09T18:31:47.127913+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": null,
+      "role_slug": "other",
+      "channel": "linkedin",
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 282,
+      "project_id": 7,
+      "project_name": "Exit Strategy Partners",
+      "input_text": "[Preferred length: Standard — balanced, approximately 1125 characters]\n\nDin pipeline sælger ikke—din proces gør. eller retter hvor godt du kan dokumentere dem, over for en kommende køber. \n\nTag et opgør med den klassiske “vi har en stærk pipeline”-påstand; vinklen er, at købere ser efter replicerbar go-to-market, ikke enkeltstående muligheder.\n\n Argumentet: uden dokumenteret salgsproces, funnel-metrics, leadkilder, win/loss og kapacitetsmatch bliver vækst en troshandling, og multiplen komprimeres. Taler til CEO/CSO i B2B-virksomheder, hvor væksten bor i nøglepersoner og ad hoc-tilbud. Relevant nu, fordi vækst med kontrol (CAC, retention, margin) er blevet en due diligence-disciplin—ikke en powerpoint-disciplin.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Faglig indsigt]\n• De fleste sælger “pipeline”. Købere betaler kun for en salgsproces.\n\n[Personlig]\n• Midt i datarummet manglede én ting: hvordan I faktisk vinder kunder.\n\n[Case]\n• Multiplen faldt, fordi 68% af salget boede i én sælger.\n\n[Salg]\n• Hvis jeres vækst bor i nøglepersoner, bliver salget af virksomheden dyrt.\n\n---\n\nDe fleste sælger “pipeline”. Købere betaler kun for en salgsproces.\n\nPipeline er en liste. En proces er et system.\n\nDe fleste ledelser kan pege på de store muligheder i CRM. Virkeligheden er, at en køber leder efter det, der sker mellem første kontakt og underskrift, når nøglepersonen ikke er i rummet.\n\nUden dokumenteret salgsproces bliver vækst en troshandling. Og tro er ikke et due diligence-fundament.\n\nKøbere spørger ikke “har I en stærk pipeline?”. De spørger, om leadkilderne kan gentages, om funnel-metrics hænger sammen, om win/loss bliver brugt til at skærpe tilbud og kvalificering, og om kapaciteten matcher ambitionen.\n\nI mange B2B-virksomheder bor væksten i ad hoc-tilbud og relationer. Det føles effektivt. Det er også præcis det, der komprimerer multiplen, når vækst skal bevises med kontrol over CAC, retention og margin.\n\nVi arbejder pre-exit med at gøre go-to-market replicerbar: struktur, drift, ledelse og de få målepunkter, der gør salget overdrageligt.\n\nDen dag I kan sælge jeres salgsproces internt, kan I sælge virksomheden eksternt.\n\n---\n\nVISUEL BRIEF:\n• Stil: Minimalistisk, analytisk rådgiver-æstetik uden pynt\n• Farver: Mørk grå #414042 med highlights i Turkis #6A9EA0 og Kobberbrun #B17B6B\n• Typografi: Overskrifter i Barlow SemiBold og brødtekst i Tinos\n• Layout: Venstrestillet med store margener og korte tekstblokke i tydelige sektioner\n• Visuelle elementer: Enkel funnel-diagram eller 2-serie bar-chart i ESP-palet med diskrete horisontale gridlines\n• Stemning: Rolig, kontant og bestyrelsesegnet med fokus på beviser frem for fortælling",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-04-09T19:44:21.382764+00:00",
+      "user_id": 7,
+      "post_type": "Sales",
+      "performance_signal": null,
+      "role_slug": "other",
+      "channel": "linkedin",
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 283,
+      "project_id": 7,
+      "project_name": "Exit Strategy Partners",
+      "input_text": "[Preferred length: Standard — balanced, approximately 1125 characters]\n\nDin pipeline sælger ikke—din proces gør. eller retter hvor godt du kan dokumentere dem, over for en kommende køber. \n\nTag et opgør med den klassiske “vi har en stærk pipeline”-påstand; vinklen er, at købere ser efter replicerbar go-to-market, ikke enkeltstående muligheder.\n\n Argumentet: uden dokumenteret salgsproces, funnel-metrics, leadkilder, win/loss og kapacitetsmatch bliver vækst en troshandling, og multiplen komprimeres. Taler til CEO/CSO i B2B-virksomheder, hvor væksten bor i nøglepersoner og ad hoc-tilbud. Relevant nu, fordi vækst med kontrol (CAC, retention, margin) er blevet en due diligence-disciplin—ikke en powerpoint-disciplin.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Faglig indsigt]\n• Købere betaler ikke for pipeline. De betaler for en salgsproces.\n\n[Personlig]\n• Term sheet på bordet, og ingen kunne forklare, hvorfor vi vinder.\n\n[Case]\n• Vi løftede multiplen ved at dokumentere salgsprocessen—ikke ved at love vækst.\n\n[Salg]\n• Hvis vækst stadig bor i to nøglepersoner, er din virksomhed dyr at købe.\n\n---\nKøbere betaler ikke for pipeline. De betaler for en salgsproces.\n\nDe fleste leder med “vi har en stærk pipeline”. Virkeligheden er, at en pipeline uden metode bare er en liste over håb.\n\nNår salget bor i enkeltpersoner og ad hoc-tilbud, kan ingen udefra regne på det. Ikke fordi tallene er dårlige, men fordi de ikke kan forklares uden dig i rummet. Det er en rabat, forklædt som risiko.\n\nI due diligence bliver vækst i dag behandlet som en disciplin: leadkilder, konverteringer, win/loss, cyklustid, kapacitet og margin pr. kanal. Ikke som en PowerPoint med “momentum”.\n\nHvis du ikke kan dokumentere, hvordan en lead bliver til en ordre, kan en køber heller ikke skalere det. Så komprimeres multiplen, uanset hvor pænt CRM’et ser ud.\n\nDet vi laver i praksis, er at gøre go-to-market reproducerbar: tydelige trin, faste beslutningskriterier, målinger der hænger sammen, og en organisation der kan levere uden at læne sig op ad helte.\n\nPipeline imponerer i salgsafdelingen. Proces betaler sig ved underskrift.\n\n---\n\nVISUEL BRIEF:\n• Stil: Minimalistisk, analytisk rapport-look uden pynt\n• Farver: Mørkegrå #414042 med highlights i Turquoise #6A9EA0 og Copper Brown #B17B6B\n• Typografi: Barlow til overskrift, Tinos til brødtekst, konsekvent venstrestillet\n• Layout: Stor whitespace, én pointe pr. afsnit, klare linjeskift til mobil\n• Visuelle elementer: Enkel funnel-diagram eller bar-chart i ESP-paletten med horisontale gridlines #D9D9D9\n• Stemning: Rolig, kontant og bestyrelsesegnet",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-04-09T19:46:23.358887+00:00",
+      "user_id": 7,
+      "post_type": "Sales",
+      "performance_signal": null,
+      "role_slug": "other",
+      "channel": "linkedin",
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 284,
+      "project_id": 7,
+      "project_name": "Exit Strategy Partners",
+      "input_text": "[Preferred length: Standard — balanced, approximately 1125 characters]\n\nDin pipeline sælger ikke—din proces gør. eller retter hvor godt du kan dokumentere dem, over for en kommende køber. \n\nTag et opgør med den klassiske “vi har en stærk pipeline”-påstand; vinklen er, at købere ser efter replicerbar go-to-market, ikke enkeltstående muligheder.\n\n Argumentet: uden dokumenteret salgsproces, funnel-metrics, leadkilder, win/loss og kapacitetsmatch bliver vækst en troshandling, og multiplen komprimeres. Taler til CEO/CSO i B2B-virksomheder, hvor væksten bor i nøglepersoner og ad hoc-tilbud. Relevant nu, fordi vækst med kontrol (CAC, retention, margin) er blevet en due diligence-disciplin—ikke en powerpoint-disciplin.",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Personlig]\n• Jeg sad i datarummet og opdagede, at “pipeline” var en undskyldning.\n\n[Faglig indsigt]\n• Købere betaler ikke for pipeline. De betaler for en dokumenteret salgsproces.\n\n[Salg]\n• Hvis jeres vækst kun kan forklares af to sælgere, bliver salget dyrt.\n\n[Case]\n• Multiplen faldt, da pipeline manglede win/loss, leadkilder og funnel-metrics.\n\n---\nKøbere betaler ikke for pipeline. De betaler for en dokumenteret salgsproces.\n\nDe fleste ledelser siger “vi har en stærk pipeline”. Virkeligheden er, at en pipeline uden bevis er en samling håb med CRM-stempel.\n\nNår vækst bor i nøglepersoner og ad hoc-tilbud, er den ikke skalerbar. Den er personlig. Og personlige indtægter får ikke premium-pris ved et salg.\n\nI datarummet bliver det banalt: Hvilke leadkilder virker. Hvad koster en kunde. Hvor taber I deals. Hvor lang er cyklussen. Og kan kapaciteten følge med uden at marginen dør.\n\nHvis I ikke kan vise funnel-metrics, win/loss og en gentagelig go-to-market, bliver vækst en troshandling. Så komprimeres multiplen, fordi risikoen flytter ind i prisen.\n\nDet er derfor, vi arbejder pre-exit med salgsprocessen som drift, ikke som PowerPoint. Struktur først. Dokumentation bagefter. Så kan køber regne på det.\n\nPipeline er ikke et aktiv. Replicerbar eksekvering er.\n\n---\n\nVISUEL BRIEF:\n• Stil: Minimal, analytisk rådgivningslook uden effekter\n• Farver: Mørkegrå #414042 med highlights i Turquoise #6A9EA0 og Copper Brown #B17B6B\n• Typografi: Overskrifter i Barlow SemiBold og brødtekst i Tinos Regular\n• Layout: Venstrestillet tekst i smalle blokke med generøs whitespace og 2 cm margin\n• Visuelle elementer: Enkel 1-serie søjle- eller linjegraf i Turquoise med lyse horisontale gridlines #D9D9D9\n• Stemning: Rolig, kontant og bestyrelsesegnet premium-tone",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-04-10T10:21:23.46517+00:00",
+      "user_id": 7,
+      "post_type": "Sales",
+      "performance_signal": "underperformer",
+      "role_slug": "other",
+      "channel": "linkedin",
+      "selected_hook": null,
+      "selected_hook_type": null,
+      "published_at": null
+    },
+    {
+      "id": 285,
+      "project_id": 7,
+      "project_name": "Exit Strategy Partners",
+      "input_text": "[Preferred length: Standard — balanced, approximately 850 characters]\n\nJeg skal lige prøve at høre noget dansk om det virker Kan det forstå det hvad det er du vil skrive om og så",
+      "language": "danish",
+      "outputs": [
+        {
+          "type": "linkedin_post",
+          "index": 1,
+          "content": "HOOKS:\n[Faglig indsigt]\n• De fleste sælger på tal. Købere betaler for kontrol, ikke powerpoint.\n\n[Case]\n• Vi fjernede ejerens flaskehals. Prisen steg. Risikoen faldt. Handlen lukkede hurtigere.\n\n[Holdning]\n• Hvis virksomheden ikke kan køre uden dig, ejer du ikke en forretning.\n\n[Salg]\n• Du har vækst, men intet salgsmateriale kan skjule din driftsrisiko.\n\n---\n\nHvis virksomheden ikke kan køre uden dig, ejer du ikke en forretning.\n\nDe fleste tror, at et salg handler om at vise vækst. Virkeligheden er, at køber betaler for en virksomhed, der kan styres uden ejerens daglige indgriben.\n\nNår alt går gennem dig, ser det ud som handlekraft. I et datarum ligner det en enkelt fejl med to ben.\n\nMan kan altid forklare en lav margin. Man kan ikke forklare, at ledelsen ikke kan beslutte noget uden at spørge ejeren først. Kort sagt: risiko.\n\nDet er derfor “flotte tal” ofte ender med hårde vilkår. Earn-out. Tilbageholdt købesum. Garantier der gør ondt længe efter underskriften.\n\nDen egentlige værdiforøgelse før et salg er kedelig: klare roller, faste beslutningsveje, styring der overlever en uge uden dig. Dokumenteret. Reproducerbart.\n\nDu bliver ikke billigere af at være uundværlig. Du bliver usælgelig.\n\n---\n\nVISUEL BRIEF:\n• Stil: Minimalistisk, analytisk advisory-look\n• Farver: Mørkegrå #414042 med highlights i Kobberbrun #B17B6B og Turkis #6A9EA0\n• Typografi: Overskrifter i Barlow SemiBold og brødtekst i Tinos Regular\n• Layout: Venstrestillet tekst med store margener og tydelige linjeskift\n• Visuelle elementer: Subtilt “fifth element” watermark i Silver Gray #A7A9AC ved 10% opacity\n• Stemning: Rolig, kontant og professionel",
+          "language": "danish"
+        }
+      ],
+      "created_at": "2026-04-27T08:42:41.48805+00:00",
+      "user_id": 7,
+      "post_type": "Professional insight",
+      "performance_signal": "expected",
+      "role_slug": "recruiter",
+      "channel": "linkedin",
+      "selected_hook": "Du har vækst, men intet salgsmateriale kan skjule din driftsrisiko.",
+      "selected_hook_type": "Salg",
+      "published_at": null
+    }
+  ],
+  "projectFiles": [],
+  "featurePriorities": [
+    {
+      "id": 1,
+      "user_id": 7,
+      "rankings": {
+        "icon_image": 2,
+        "multi_channel": 1
+      },
+      "created_at": "2026-03-23T23:58:38.897546",
+      "priority_1_feature": "multi_channel",
+      "priority_2_feature": "icon_image",
+      "priority_3_feature": null,
+      "custom_feature_text": null,
+      "triggered_from": "instagram",
+      "updated_at": "2026-03-27T12:08:20.228",
+      "status": "new"
+    }
+  ]
+}
