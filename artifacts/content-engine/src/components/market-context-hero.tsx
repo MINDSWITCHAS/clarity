@@ -1,5 +1,26 @@
-import { Component, type ReactNode, useMemo, useState } from "react";
-import { useLocalStorage } from "@/hooks/use-local-storage";
+import { Component, type ReactNode, useEffect, useMemo, useState } from "react";
+
+const HERO_COLLAPSE_SESSION_KEY = "ce-market-hero-collapsed";
+
+function useSessionCollapsed(): [boolean, (next: boolean | ((prev: boolean) => boolean)) => void] {
+  const [collapsed, setCollapsed] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.sessionStorage.getItem(HERO_COLLAPSE_SESSION_KEY) === "1";
+    } catch {
+      return false;
+    }
+  });
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      window.sessionStorage.setItem(HERO_COLLAPSE_SESSION_KEY, collapsed ? "1" : "0");
+    } catch {
+      /* noop */
+    }
+  }, [collapsed]);
+  return [collapsed, setCollapsed];
+}
 import {
   getCurrentContext,
   nowInCopenhagen,
@@ -101,7 +122,7 @@ export function MarketContextHero(props: HeroProps) {
 
 function MarketContextHeroInner({ marketsRaw, className }: HeroProps) {
   const { t, locale } = useI18n();
-  const [collapsed, setCollapsed] = useLocalStorage<boolean>("ce-market-hero-collapsed", false);
+  const [collapsed, setCollapsed] = useSessionCollapsed();
   const [tonePanelOpen, setTonePanelOpen] = useState<boolean>(false);
 
   const markets = useMemo(() => parseMarkets(marketsRaw), [marketsRaw]);

@@ -862,7 +862,7 @@ export default function Home() {
                                       showLanguage={false}
                                       onAdjust={(percent) => handleAdjust(item, percent)}
                                       isAdjusting={adjustingKey === `${item.language}-${item.type}-${item.index}`}
-                                      onDanishify={danishMarketActive ? (currentContent) => handleDanishify(item, currentContent) : undefined}
+                                      onDanishify={danishMarketActive && item.language === "danish" ? (currentContent) => handleDanishify(item, currentContent) : undefined}
                                       isDanishifying={danishifyingKey === `${item.language}-${item.type}-${item.index}`}
                                       postTypeScores={postTypeScores}
                                       onUpgrade={() => setSidebarBillingOpen(true)}
