@@ -1,0 +1,77 @@
+216 — Add manual project-level Danish/current context field	Add a manual project-level context field that can be injected into generation prompts.
+
+Context:
+The Danish Market Intelligence MVP currently uses static market/calendar/tone context. The next step is to let the user add their own current project context, for example:
+- “We are launching X on November 15”
+- “The company is hiring”
+- “We want to avoid mentioning Black Friday”
+- “There is a current Danish debate we want to be sensitive to”
+- “This campaign should speak to Danish SMEs”
+
+Goal:
+Add a project-level free-text field for manual context and inject it into generation prompt context.
+
+Suggested UI label:
+Manual context
+
+Suggested helper text:
+Add current context, campaign notes, timing, sensitivities, or Danish market considerations. This will be used in future generations for this project.
+
+Scope:
+1. Add a project-level manualContext field.
+2. Make it editable in project settings.
+3. Save it with the project.
+4. Show clearly that it affects generated content.
+5. Inject it into the generation system prompt/context.
+6. Make sure it works for both Danish and International mode.
+
+Important:
+This field should not replace Danish Market Intelligence.
+It should layer on top of:
+- selected market profile
+- Danish calendar context
+- tone rules
+- posting cadence
+
+Prompt integration:
+When building generation context, include the manual project context as a separate clearly labeled block, for example:
+
+Manual project context:
+[the user-entered text]
+
+Rules:
+- Treat this as user-provided context.
+- Use it when relevant.
+- Do not invent facts beyond it.
+- Respect sensitivities or exclusions stated in it.
+
+Technical requirements:
+1. Inspect where project settings are stored and updated.
+2. Add the field in the simplest maintainable way.
+3. Update validation/schema if needed.
+4. Update API routes if needed.
+5. Update frontend state/types.
+6. Update prompt-building logic, likely buildSystemPrompt or equivalent.
+7. Do not break existing projects without this field.
+
+Validation:
+Prove that:
+- the field renders in project settings
+- text can be saved
+- saved text persists after reload
+- empty field does not break generation
+- non-empty field appears in generation prompt/context
+- generated output can reflect the manual context
+- Danish Market Intelligence still works
+
+Return:
+- summary of implementation
+- files changed
+- data model/schema changes
+- where the manual context is injected into prompts
+- validation evidence
+- any migration/backward-compatibility notes
+
+Do not implement automated news/RSS/live-current-events integration.
+Do not add ContentPack rewrite in this task.
+Do not add undo in this task.

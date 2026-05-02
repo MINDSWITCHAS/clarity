@@ -1417,6 +1417,34 @@ router.post("/content/danishify", requireAuth, async (req: any, res: any) => {
   const phrases = DANISH_TONE_RULES.discoursePhrasesDa.join(" / ");
   const angles = DANISH_TONE_RULES.preferredAnglesDa.join("; ");
 
+  const projectMarkets = parseMarkets(project.markets);
+  const marketIntelligenceBlock = buildMarketIntelligencePromptSection(
+    projectMarkets,
+    "danish",
+    nowInCopenhagen(),
+  );
+
+  // Type-aware structure preservation — keep the heavier outputs structured.
+  let structureRules = "";
+  if (type === "content_pack") {
+    structureRules = `
+STRUKTUR-REGLER (Content Pack):
+- Behold ALLE sektioner og deres nøjagtige overskrifter (fx "POST", "SHORT POST", "SLIDES", "VISUAL BRIEF" eller deres danske ækvivalenter).
+- Behold separatorerne mellem sektioner ("\\n\\n---\\n\\n") nøjagtigt som de står.
+- Omskriv kun selve teksten i hver sektion — rør ikke ved overskrifter, separatorer, listeformat eller slide-nummerering.
+- VISUAL BRIEF-blokken (eller VISUEL BRIEF) skal stå uændret — den er teknisk metadata, ikke prosa.
+- Output skal stadig kunne parses som den oprindelige content-pack.`;
+  } else if (type === "linkedin_angles") {
+    structureRules = `
+STRUKTUR-REGLER (3 LinkedIn-vinkler):
+- Behold de 3 vinkler som 3 separate vinkler — slå dem ALDRIG sammen.
+- Behold overskrifterne "ANGLE 1/2/3" eller "VINKEL 1/2/3" nøjagtigt.
+- Behold den særlige karakter af hver vinkel (fx insight-baseret, kontrær, praktisk) — omskriv kun sproget, ikke vinklen.
+- Behold "SHORT VERSION", "PRESENTATION"/"SLIDES" og "VISUAL BRIEF"/"VISUEL BRIEF" sektionerne med deres overskrifter og separatorer.
+- Slide-numre og listeformat bevares.
+- Output skal stadig kunne parses som det oprindelige 3-vinkel-format.`;
+  }
+
   const systemPrompt = `Du er en dansk redaktør med skarpt øre for hvad der lyder dansk og hvad der lyder som oversat marketing.
 
 Brand-kontekst:
@@ -1425,7 +1453,7 @@ Brand-kontekst:
 - Stemme og tone: ${project.toneOfVoice}
 - Målgruppe: ${project.audience}
 - On/off-brand: ${project.brandGuidelines}
-
+${marketIntelligenceBlock ? `\nDansk markedskontekst (brug for konkrete, aktuelle referencer hvor det passer naturligt):\n${marketIntelligenceBlock}\n` : ""}
 Din opgave: Omskriv teksten nedenfor så den lyder ægte dansk — ikke oversat, ikke marketing-fyldt, ikke LinkedIn-ghostwriter-skabelon.
 
 ${DANISH_TONE_RULES.toneSummaryDa}
@@ -1440,7 +1468,7 @@ Regler:
 2. Skær floskler, anglicismer og hype-ord. Erstat med konkrete formuleringer.
 3. Behold længden cirka — ikke kortere end 80%, ikke længere end 110% af originalen.
 4. Hvis teksten allerede har en VISUEL BRIEF / VISUAL BRIEF blok i bunden, behold den uændret efter "---".
-5. Output kun den færdige tekst. Ingen forklaring, ingen "Her er den omskrevne version", ingen meta.`;
+5. Output kun den færdige tekst. Ingen forklaring, ingen "Her er den omskrevne version", ingen meta.${structureRules}`;
 
   const userPrompt = `Tekst der skal omskrives til ægte dansk:
 

@@ -548,7 +548,7 @@ function PresentationLines({ lines }: { lines: string[] }) {
   );
 }
 
-function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
+function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, onDanishify, isDanishifying }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t, locale } = useI18n();
@@ -680,6 +680,14 @@ function MultiAngleCard({ item, delay = 0, showLanguage = false, onAdjust, isAdj
       {/* Visual brief */}
       {brief && brief.length > 0 && (
         <VisualBriefPanel raw={brief.map((b) => `• ${b.key}: ${b.value}`).join("\n")} />
+      )}
+
+      {onDanishify && (
+        <DanishifyFooter
+          currentContent={item.content}
+          onDanishify={onDanishify}
+          isDanishifying={isDanishifying}
+        />
       )}
 
       {onAdjust && (
@@ -860,7 +868,37 @@ function ShortPostsSection({ raw }: { raw: string }) {
   );
 }
 
-function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting }: ResultCardProps) {
+function DanishifyFooter({ currentContent, onDanishify, isDanishifying }: { currentContent: string; onDanishify: (currentContent: string) => Promise<void>; isDanishifying?: boolean }) {
+  const isRestricted = useRestricted();
+  const { t } = useI18n();
+  if (isRestricted) return null;
+  return (
+    <div className="border-t border-border/40 bg-muted/10 px-4 py-2.5 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2 min-w-0">
+        <Sparkles className="w-3.5 h-3.5 text-[hsl(var(--brand))] shrink-0" />
+        <span className="text-[11px] text-muted-foreground/80 truncate">
+          {t.resultCard.danishifyHint}
+        </span>
+      </div>
+      <button
+        type="button"
+        onClick={() => onDanishify(currentContent)}
+        disabled={isDanishifying}
+        className={cn(
+          "text-xs font-semibold px-3 py-1.5 rounded-lg transition-all duration-150 flex items-center gap-1.5 shrink-0",
+          !isDanishifying
+            ? "bg-[hsl(var(--brand))] text-[hsl(var(--brand-foreground))] hover:opacity-90"
+            : "bg-muted text-muted-foreground/50 cursor-not-allowed"
+        )}
+      >
+        {isDanishifying && <Sparkles className="w-3 h-3 animate-pulse shrink-0" />}
+        {isDanishifying ? t.resultCard.danishifying : t.resultCard.danishify}
+      </button>
+    </div>
+  );
+}
+
+function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAdjusting, onDanishify, isDanishifying }: ResultCardProps) {
   const isRestricted = useRestricted();
   const rc = useRcI18n();
   const { t, locale } = useI18n();
@@ -928,6 +966,14 @@ function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAd
           )
         )}
       </div>
+
+      {onDanishify && (
+        <DanishifyFooter
+          currentContent={item.content}
+          onDanishify={onDanishify}
+          isDanishifying={isDanishifying}
+        />
+      )}
 
       {onAdjust && (
         <LengthAdjuster
@@ -1242,9 +1288,9 @@ export function ResultCard({ item, delay = 0, showLanguage = false, onAdjust, is
   const isRestricted = generationLimitsEnabled && tier === "limited";
 
   const inner = item.type === "content_pack"
-    ? <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />
+    ? <ContentPackCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} onDanishify={onDanishify} isDanishifying={isDanishifying} />
     : item.type === "linkedin_angles"
-    ? <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} />
+    ? <MultiAngleCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} onDanishify={onDanishify} isDanishifying={isDanishifying} />
     : <StandardResultCard item={item} delay={delay} showLanguage={showLanguage} onAdjust={onAdjust} isAdjusting={isAdjusting} onDanishify={onDanishify} isDanishifying={isDanishifying} postTypeScores={postTypeScores} constrainHeight={constrainHeight} persistedHook={persistedHook} onHookSelect={onHookSelect} />;
 
   return (
