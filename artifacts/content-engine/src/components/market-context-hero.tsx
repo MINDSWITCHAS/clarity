@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { Component, type ReactNode, useMemo, useState } from "react";
 import {
   getCurrentContext,
   nowInCopenhagen,
@@ -68,12 +68,37 @@ function timingLabel(e: ResolvedEvent, locale: string): string {
   return locale === "da" ? "For nylig" : "Recently";
 }
 
+class HeroErrorBoundary extends Component<
+  { children: ReactNode },
+  { error: Error | null }
+> {
+  state = { error: null as Error | null };
+  static getDerivedStateFromError(error: Error) {
+    return { error };
+  }
+  componentDidCatch(error: Error, info: unknown) {
+    console.error("[MarketContextHero] render error:", error, info);
+  }
+  render() {
+    if (this.state.error) return null;
+    return this.props.children;
+  }
+}
+
 type HeroProps = {
   marketsRaw: string | null | undefined;
   className?: string;
 };
 
-export function MarketContextHero({ marketsRaw, className }: HeroProps) {
+export function MarketContextHero(props: HeroProps) {
+  return (
+    <HeroErrorBoundary>
+      <MarketContextHeroInner {...props} />
+    </HeroErrorBoundary>
+  );
+}
+
+function MarketContextHeroInner({ marketsRaw, className }: HeroProps) {
   const { t, locale } = useI18n();
   const [collapsed, setCollapsed] = useState<boolean>(false);
   const [tonePanelOpen, setTonePanelOpen] = useState<boolean>(false);
@@ -366,7 +391,15 @@ type CompactProps = {
   market: "dansk" | "international";
 };
 
-export function MarketContextCompact({ market }: CompactProps) {
+export function MarketContextCompact(props: CompactProps) {
+  return (
+    <HeroErrorBoundary>
+      <MarketContextCompactInner {...props} />
+    </HeroErrorBoundary>
+  );
+}
+
+function MarketContextCompactInner({ market }: CompactProps) {
   const { t, locale } = useI18n();
   const today = useMemo(() => nowInCopenhagen(), []);
   const m = (t as any).marketHero;
