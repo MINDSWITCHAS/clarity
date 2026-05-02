@@ -138,7 +138,7 @@ function MarketContextHeroInner({ marketsRaw, className }: HeroProps) {
   return (
     <div
       className={
-        "rounded-2xl border border-brand/20 bg-gradient-to-br from-brand/5 via-background to-background shadow-sm overflow-hidden " +
+        "rounded-xl border border-border/50 bg-card shadow-[0_1px_3px_rgba(0,0,0,0.04)] overflow-hidden " +
         (className ?? "")
       }
       data-testid="market-context-hero"
@@ -147,7 +147,7 @@ function MarketContextHeroInner({ marketsRaw, className }: HeroProps) {
       <button
         type="button"
         onClick={() => setCollapsed((c) => !c)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-brand/5 transition-colors"
+        className="w-full flex items-center justify-between gap-3 px-4 py-3 hover:bg-muted/40 transition-colors"
       >
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-lg bg-brand/15 text-brand flex items-center justify-center shrink-0">

@@ -827,8 +827,8 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
   return (
     <div className="flex flex-col h-full bg-background">
       {/* Project header */}
-      <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-border/40 bg-card/80 shrink-0">
-        <div className="flex items-start justify-between gap-2 sm:gap-3">
+      <div className="px-3 sm:px-5 pt-4 shrink-0">
+        <div className="rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-start justify-between gap-2 sm:gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm truncate">{project.name}</span>
