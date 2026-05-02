@@ -275,7 +275,7 @@ function getRolePlaceholder(rolePlaceholders: Record<string, string>, fallback: 
 }
 
 export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText, onAnyChange, onUpgrade }: GeneratorFormProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const { toast } = useToast();
   const { user, generationLimitsEnabled } = useAuth();
   const rawTier = user?.tier ?? "trial";
@@ -901,12 +901,12 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
           <section className="rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
             <div className="flex items-center gap-1.5 mb-1">
               <span className="text-sm font-semibold text-foreground/90">
-                {language === "danish" ? "KANAL" : "CHANNEL"}
+                {locale === "da" ? "KANAL" : "CHANNEL"}
               </span>
               <InfoModal title={t.infoModals.fields.kanal.title} body={t.infoModals.fields.kanal.body} />
             </div>
             <p className="text-xs text-muted-foreground mb-2.5 leading-relaxed">
-              {language === "danish" ? "Vælg den kanal, dit indhold skal bruges på." : "Choose the channel your content will be published on."}
+              {locale === "da" ? "Vælg den kanal, dit indhold skal bruges på." : "Choose the channel your content will be published on."}
             </p>
             <div className="flex flex-wrap gap-1.5">
               {CHANNELS.map((ch) => {
@@ -929,7 +929,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                     )}
                   >
                     <Icon className="w-3 h-3" />
-                    {language === "danish" ? ch.labelDa : ch.label}
+                    {locale === "da" ? ch.labelDa : ch.label}
                   </button>
                 );
               })}

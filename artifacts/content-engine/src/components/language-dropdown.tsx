@@ -31,7 +31,7 @@ function BritishFlag({ className }: { className?: string }) {
 }
 
 const LANGUAGES: { code: Locale; Flag: typeof DanishFlag; label: string }[] = [
-  { code: "da", Flag: DanishFlag, label: "Danish" },
+  { code: "da", Flag: DanishFlag, label: "Dansk" },
   { code: "en", Flag: BritishFlag, label: "English" },
 ];
 

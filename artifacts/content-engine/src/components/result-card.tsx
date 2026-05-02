@@ -48,7 +48,7 @@ type RcStrings = {
   copyBrief: string; visualBrief: string; hookOptions: string; hookRecommended: string;
   linkedInAngles: string; anglesSubtitle: string; angleDescriptions: string[];
   restrictedMessage: string; upgrade: string; variation: string;
-  shortVersion: string; presentation: string; contentPackSubtitle: string;
+  shortVersion: string; presentation: string; contentPack: string; contentPackSubtitle: string;
   briefLabels: Record<string, string>;
   postTypeLabels: Record<string, string>;
 };
@@ -58,7 +58,7 @@ const RcI18nCtx = createContext<RcStrings>({
   linkedInAngles: "3 LinkedIn Angles", anglesSubtitle: "Post · Short version · Slides · Visual brief",
   angleDescriptions: ["Insight-based", "Contrarian", "Practical"],
   restrictedMessage: "Upgrade to see all content and enable copy", upgrade: "Upgrade", variation: "Variation",
-  shortVersion: "Short version", presentation: "Presentation", contentPackSubtitle: "Carousel · Post text · Short text · Visual look",
+  shortVersion: "Short version", presentation: "Presentation", contentPack: "Content Pack", contentPackSubtitle: "Carousel · Post text · Short text · Visual look",
   briefLabels: { Style: "Style", Colors: "Colors", Typography: "Type", Layout: "Layout", "Visual elements": "Visuals", Mood: "Mood" },
   postTypeLabels: { Personal: "Personal", "Professional insight": "Professional insight", Sales: "Sales", Case: "Case", Opinion: "Opinion", "Behind the scenes": "Behind the scenes", Educational: "Educational", "Offer / campaign": "Offer / campaign", Personlig: "Personal", "Faglig indsigt": "Professional insight", Salg: "Sales", Holdning: "Opinion", "Bag kulisserne": "Behind the scenes", Uddannende: "Educational", "Tilbud / kampagne": "Offer / campaign" },
 });
@@ -882,7 +882,7 @@ function ContentPackCard({ item, delay = 0, showLanguage = false, onAdjust, isAd
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold">Content Pack</span>
+              <span className="text-sm font-semibold">{rc.contentPack}</span>
               {item.index > 1 && (
                 <span className="text-[10px] text-muted-foreground bg-muted rounded px-1.5 py-0.5 font-medium">
                   {rc.variation} {item.index}

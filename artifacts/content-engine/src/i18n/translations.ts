@@ -519,6 +519,7 @@ export const translations = {
       variation: "Variation",
       shortVersion: "Short version",
       presentation: "Presentation",
+      contentPack: "Content Pack",
       contentPackSubtitle: "Carousel · Post text · Short text · Visual look",
       briefLabels: {
         Style: "Style", Colors: "Colors", Typography: "Type",
@@ -1846,6 +1847,7 @@ export const translations = {
       variation: "Variation",
       shortVersion: "Kort version",
       presentation: "Præsentation",
+      contentPack: "Indholdspakke",
       contentPackSubtitle: "Carousel · Posttekst · Kort tekst · Visuelt look",
       briefLabels: {
         Style: "Stil", Colors: "Farver", Typography: "Skrifttype",
