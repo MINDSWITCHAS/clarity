@@ -54,9 +54,10 @@ interface Options {
   onTranscript: (text: string) => void | Promise<void>;
   onError: (err: SpeechError) => void;
   lang?: string;
+  maxDurationSeconds?: number;
 }
 
-export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
+export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationSeconds }: Options) {
   const [isListening, setIsListening] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -68,6 +69,14 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const streamRef = useRef<MediaStream | null>(null);
+  const autoStopTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearAutoStopTimer = useCallback(() => {
+    if (autoStopTimerRef.current) {
+      clearTimeout(autoStopTimerRef.current);
+      autoStopTimerRef.current = null;
+    }
+  }, []);
 
   const hasSpeechAPI =
     typeof window !== "undefined" &&
@@ -106,6 +115,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
     };
 
     recognition.onend = () => {
+      clearAutoStopTimer();
       setIsListening(false);
       setStartedAt(null);
       if (stoppedByUserRef.current) {
@@ -116,6 +126,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
     };
 
     recognition.onerror = (event) => {
+      clearAutoStopTimer();
       setIsListening(false);
       setStartedAt(null);
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
@@ -131,7 +142,14 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
     recognition.start();
     setIsListening(true);
     setStartedAt(Date.now());
-  }, [onTranscript, onError, lang]);
+
+    if (maxDurationSeconds && maxDurationSeconds > 0) {
+      autoStopTimerRef.current = setTimeout(() => {
+        stoppedByUserRef.current = true;
+        try { recognition.stop(); } catch {}
+      }, maxDurationSeconds * 1000);
+    }
+  }, [onTranscript, onError, lang, maxDurationSeconds, clearAutoStopTimer]);
 
   const startMediaRecorder = useCallback(async () => {
     let stream: MediaStream;
@@ -158,6 +176,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
     };
 
     recorder.onstop = async () => {
+      clearAutoStopTimer();
       stopStream();
       setIsListening(false);
       setStartedAt(null);
@@ -195,7 +214,15 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
     recorder.start();
     setIsListening(true);
     setStartedAt(Date.now());
-  }, [onTranscript, onError, stopStream]);
+
+    if (maxDurationSeconds && maxDurationSeconds > 0) {
+      autoStopTimerRef.current = setTimeout(() => {
+        if (recorder.state !== "inactive") {
+          try { recorder.stop(); } catch {}
+        }
+      }, maxDurationSeconds * 1000);
+    }
+  }, [onTranscript, onError, stopStream, maxDurationSeconds, clearAutoStopTimer]);
 
   const start = useCallback(() => {
     if (hasSpeechAPI) startWebSpeech();
@@ -203,6 +230,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
   }, [hasSpeechAPI, startWebSpeech, startMediaRecorder]);
 
   const stop = useCallback(() => {
+    clearAutoStopTimer();
     if (recognitionRef.current) {
       stoppedByUserRef.current = true;
       recognitionRef.current.stop();
@@ -211,7 +239,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang }: Options) {
     if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
       mediaRecorderRef.current.stop();
     }
-  }, []);
+  }, [clearAutoStopTimer]);
 
   const toggle = useCallback(() => {
     if (isListening) stop();

@@ -469,8 +469,27 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     }
   }, []);
 
+  const [maxRecordingSeconds, setMaxRecordingSeconds] = useState<number>(300);
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/settings/recording-duration", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (cancelled || !data) return;
+        const n = Number(data.maxRecordingDurationSeconds);
+        if (Number.isInteger(n) && n > 0) setMaxRecordingSeconds(n);
+      })
+      .catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
   const { isListening, isTranscribing, isSupported: speechSupported, toggle: toggleSpeech, startedAt: recordingStartedAt } =
-    useSpeechRecognition({ onTranscript: replaceTranscript, onError: handleSpeechError, lang: spokenLang });
+    useSpeechRecognition({
+      onTranscript: replaceTranscript,
+      onError: handleSpeechError,
+      lang: spokenLang,
+      maxDurationSeconds: maxRecordingSeconds,
+    });
 
   const [recordingElapsed, setRecordingElapsed] = useState(0);
   useEffect(() => {
@@ -485,6 +504,9 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
     const s = secs % 60;
     return `${m}:${s.toString().padStart(2, "0")}`;
   };
+
+  const recordingRemaining = Math.max(0, maxRecordingSeconds - recordingElapsed);
+  const recordingNearLimit = isListening && recordingRemaining <= 30;
 
   const setInputText = useCallback((text: string) =>
     setState((s) => ({ ...s, inputText: text })), []);
@@ -983,9 +1005,14 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
                 >
                   {isListening ? (
                     <>
-                      <span className="w-4 h-4 rounded-sm bg-white shrink-0" />
+                      <span className={cn("w-4 h-4 rounded-sm bg-white shrink-0", recordingNearLimit && "animate-pulse")} />
                       <span>{t.form.stopRecording}</span>
-                      <span className="text-xs font-normal opacity-90 tabular-nums">{formatTime(recordingElapsed)}</span>
+                      <span className={cn(
+                        "text-xs font-normal tabular-nums",
+                        recordingNearLimit ? "opacity-100 font-semibold" : "opacity-90",
+                      )}>
+                        {formatTime(recordingElapsed)} / {formatTime(maxRecordingSeconds)}
+                      </span>
                     </>
                   ) : (isTranscribing || isTranslating) ? (
                     <>

@@ -43,6 +43,19 @@ export async function seedAdmin() {
       });
       console.log("[Seed] Default setting created: generation_limits_enabled = true");
     }
+
+    const [existingRecordingSetting] = await db
+      .select()
+      .from(appSettingsTable)
+      .where(eq(appSettingsTable.key, "max_recording_duration_seconds"));
+
+    if (!existingRecordingSetting) {
+      await db.insert(appSettingsTable).values({
+        key: "max_recording_duration_seconds",
+        value: "300",
+      });
+      console.log("[Seed] Default setting created: max_recording_duration_seconds = 300");
+    }
   } catch (err) {
     console.error("[Seed] Failed to seed admin user:", err);
   }

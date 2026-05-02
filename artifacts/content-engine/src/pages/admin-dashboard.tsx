@@ -170,6 +170,11 @@ export default function AdminDashboard() {
   const [deleteConfirm, setDeleteConfirm] = useState<AdminUser | null>(null);
   const [limitsEnabled, setLimitsEnabled] = useState(true);
   const [limitsLoading, setLimitsLoading] = useState(false);
+  const [recordingMaxMinutes, setRecordingMaxMinutes] = useState<string>("5");
+  const [recordingSavedSeconds, setRecordingSavedSeconds] = useState<number>(300);
+  const [recordingLoading, setRecordingLoading] = useState(false);
+  const [recordingError, setRecordingError] = useState<string | null>(null);
+  const [recordingSavedFlash, setRecordingSavedFlash] = useState(false);
   const [promoCodes, setPromoCodes] = useState<AdminPromoCode[]>([]);
   const [promoLoading, setPromoLoading] = useState(true);
   const [promoCreateLoading, setPromoCreateLoading] = useState(false);
@@ -218,9 +223,44 @@ export default function AdminDashboard() {
       if (r.ok) {
         const data = await r.json();
         setLimitsEnabled(data.settings?.generation_limits_enabled !== "false");
+        const recRaw = Number(data.settings?.max_recording_duration_seconds);
+        if (Number.isInteger(recRaw) && recRaw > 0) {
+          setRecordingSavedSeconds(recRaw);
+          setRecordingMaxMinutes(String(Math.round(recRaw / 60)));
+        }
       }
     } catch {}
   }, []);
+
+  const handleSaveRecordingDuration = useCallback(async () => {
+    setRecordingError(null);
+    const minutes = Number(recordingMaxMinutes);
+    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 60) {
+      setRecordingError(isDA ? "Skal være mellem 1 og 60 minutter" : "Must be between 1 and 60 minutes");
+      return;
+    }
+    const seconds = Math.round(minutes * 60);
+    setRecordingLoading(true);
+    try {
+      const r = await fetch("/api/admin/settings", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: "max_recording_duration_seconds", value: String(seconds) }),
+        credentials: "include",
+      });
+      if (!r.ok) {
+        const data = await r.json().catch(() => ({}));
+        throw new Error(data.error || "Failed to update setting");
+      }
+      setRecordingSavedSeconds(seconds);
+      setRecordingSavedFlash(true);
+      setTimeout(() => setRecordingSavedFlash(false), 2000);
+    } catch (err: any) {
+      setRecordingError(err.message);
+    } finally {
+      setRecordingLoading(false);
+    }
+  }, [recordingMaxMinutes, isDA]);
 
   const fetchPromoCodes = useCallback(async () => {
     setPromoLoading(true);
@@ -596,6 +636,55 @@ export default function AdminDashboard() {
                 title={isDA ? "Aktiver / Deaktiver genereringsbegrænsninger" : "Enable / Disable generation limits"}
               />
             </div>
+          </div>
+
+          <div className="rounded-2xl border border-purple-200/60 bg-white p-5 shadow-sm mb-5 border-l-4 border-l-purple-400">
+            <div className="flex items-center justify-between gap-4 flex-wrap">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-purple-50 flex items-center justify-center shrink-0">
+                  <Settings className="w-[18px] h-[18px] text-purple-600" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground">
+                    {isDA ? "Maks. optagelses-varighed" : "Max recording duration"}
+                  </p>
+                  <p className="text-xs text-muted-foreground/80 mt-0.5">
+                    {isDA
+                      ? `Aktiv grænse: ${Math.round(recordingSavedSeconds / 60)} min (${recordingSavedSeconds} sek)`
+                      : `Active limit: ${Math.round(recordingSavedSeconds / 60)} min (${recordingSavedSeconds} sec)`}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={1}
+                  max={60}
+                  step={1}
+                  value={recordingMaxMinutes}
+                  onChange={(e) => setRecordingMaxMinutes(e.target.value)}
+                  disabled={recordingLoading}
+                  className="w-20 px-3 py-1.5 text-sm border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-400 focus:border-transparent tabular-nums"
+                />
+                <span className="text-xs text-muted-foreground">{isDA ? "min" : "min"}</span>
+                <button
+                  type="button"
+                  onClick={handleSaveRecordingDuration}
+                  disabled={recordingLoading || Number(recordingMaxMinutes) * 60 === recordingSavedSeconds}
+                  className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  {recordingLoading ? (isDA ? "Gemmer..." : "Saving...") : recordingSavedFlash ? (isDA ? "Gemt ✓" : "Saved ✓") : (isDA ? "Gem" : "Save")}
+                </button>
+              </div>
+            </div>
+            {recordingError && (
+              <p className="text-xs text-red-600 mt-2">{recordingError}</p>
+            )}
+            <p className="text-[11px] text-muted-foreground/70 mt-2 leading-relaxed">
+              {isDA
+                ? "Stemme-optagelser stopper automatisk efter denne tid. 1-60 minutter."
+                : "Voice recordings will auto-stop after this duration. 1-60 minutes."}
+            </p>
           </div>
 
           <div

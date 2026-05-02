@@ -1,7 +1,12 @@
 import { Router, type IRouter } from "express";
 import { eq, count, gte, and, isNotNull, ne, sql, like, desc, inArray } from "drizzle-orm";
 import { db, usersTable, generationsTable, projectsTable, appSettingsTable, featurePrioritiesTable, projectFilesTable, promoRedemptionsTable, promoCodesTable } from "@workspace/db";
-import { requireAdmin } from "../middleware/auth";
+import { requireAdmin, requireAuth } from "../middleware/auth";
+
+const RECORDING_DURATION_KEY = "max_recording_duration_seconds";
+const RECORDING_DURATION_DEFAULT_SECONDS = 300;
+const RECORDING_DURATION_MIN_SECONDS = 30;
+const RECORDING_DURATION_MAX_SECONDS = 3600;
 
 const router: IRouter = Router();
 
@@ -187,7 +192,7 @@ router.get("/admin/settings", requireAdmin, async (_req, res): Promise<void> => 
   res.json({ settings: settingsMap });
 });
 
-const ALLOWED_SETTINGS_KEYS = ["generation_limits_enabled"];
+const ALLOWED_SETTINGS_KEYS = ["generation_limits_enabled", RECORDING_DURATION_KEY];
 
 router.patch("/admin/settings", requireAdmin, async (req, res): Promise<void> => {
   const { key, value } = req.body ?? {};
@@ -200,6 +205,16 @@ router.patch("/admin/settings", requireAdmin, async (req, res): Promise<void> =>
   if (!ALLOWED_SETTINGS_KEYS.includes(key)) {
     res.status(400).json({ error: `Unknown setting key: ${key}` });
     return;
+  }
+
+  if (key === RECORDING_DURATION_KEY) {
+    const n = Number(value);
+    if (!Number.isInteger(n) || n < RECORDING_DURATION_MIN_SECONDS || n > RECORDING_DURATION_MAX_SECONDS) {
+      res.status(400).json({
+        error: `${RECORDING_DURATION_KEY} must be an integer between ${RECORDING_DURATION_MIN_SECONDS} and ${RECORDING_DURATION_MAX_SECONDS} seconds`,
+      });
+      return;
+    }
   }
 
   const [existing] = await db
@@ -453,6 +468,24 @@ router.get("/settings/generation-limits", async (_req, res): Promise<void> => {
     .where(eq(appSettingsTable.key, "generation_limits_enabled"));
 
   res.json({ enabled: setting?.value !== "false" });
+});
+
+router.get("/settings/recording-duration", requireAuth, async (_req, res): Promise<void> => {
+  const [setting] = await db
+    .select()
+    .from(appSettingsTable)
+    .where(eq(appSettingsTable.key, RECORDING_DURATION_KEY));
+
+  const parsed = setting ? Number(setting.value) : NaN;
+  const seconds = Number.isInteger(parsed) && parsed >= RECORDING_DURATION_MIN_SECONDS && parsed <= RECORDING_DURATION_MAX_SECONDS
+    ? parsed
+    : RECORDING_DURATION_DEFAULT_SECONDS;
+
+  res.json({
+    maxRecordingDurationSeconds: seconds,
+    minSeconds: RECORDING_DURATION_MIN_SECONDS,
+    maxSeconds: RECORDING_DURATION_MAX_SECONDS,
+  });
 });
 
 export default router;
