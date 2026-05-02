@@ -10,6 +10,7 @@ import {
 } from "@workspace/api-client-react";
 import { Sidebar } from "@/components/sidebar";
 import { GeneratorForm } from "@/components/generator-form";
+import { MarketContextHero } from "@/components/market-context-hero";
 import { ResultCard } from "@/components/result-card";
 import { HistoryPanel } from "@/components/history-panel";
 import { ExportButton } from "@/components/export-button";
@@ -581,8 +582,11 @@ export default function Home() {
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0, x: -12 }}
                 transition={{ duration: 0.2 }}
-                className="flex-1 overflow-hidden"
+                className="flex-1 overflow-y-auto"
               >
+                <div className="px-4 sm:px-6 pt-4">
+                  <MarketContextHero marketsRaw={activeProject.markets} />
+                </div>
                 <GeneratorForm
                   key={`${activeProjectId}-${formReuseKey}`}
                   project={activeProject}

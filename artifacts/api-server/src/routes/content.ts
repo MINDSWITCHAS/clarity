@@ -3,6 +3,11 @@ import { eq, and, count, desc } from "drizzle-orm";
 import { db, projectsTable, projectFilesTable, generationsTable, usersTable, appSettingsTable } from "@workspace/db";
 import { GenerateContentBody } from "@workspace/api-zod";
 import { openai } from "@workspace/integrations-openai-ai-server";
+import {
+  buildMarketIntelligencePromptSection,
+  buildSuggestTopicSeeds,
+  nowInCopenhagen,
+} from "@workspace/market-intelligence";
 import { requireAuth } from "../middleware/auth";
 
 const router: IRouter = Router();
@@ -485,6 +490,17 @@ function parseMarkets(rawMarkets: string | null | undefined): Array<"danish" | "
 }
 
 function buildMarketContext(markets: Array<"danish" | "international">, lang: "danish" | "english"): string {
+  const base = buildMarketContextBase(markets, lang);
+  const intelligence = buildMarketIntelligencePromptSection(
+    markets,
+    lang,
+    nowInCopenhagen(),
+  );
+  if (!base && !intelligence) return "";
+  return `${base}${intelligence ? `\n${intelligence}` : ""}`;
+}
+
+function buildMarketContextBase(markets: Array<"danish" | "international">, lang: "danish" | "english"): string {
   const hasDanish = markets.includes("danish");
   const hasInternational = markets.includes("international");
   const hasBoth = hasDanish && hasInternational;
@@ -1421,6 +1437,19 @@ router.post("/content/suggest-topics", requireAuth, async (req, res): Promise<vo
     ? (lang === "danish" ? CHANNEL_CONSTRAINTS[channel].da : CHANNEL_CONSTRAINTS[channel].en)
     : "";
 
+  const suggestMarkets = parseMarkets(project.markets);
+  const marketContextBlock = buildMarketIntelligencePromptSection(
+    suggestMarkets,
+    lang,
+    nowInCopenhagen(),
+  );
+  const marketSeedsList = buildSuggestTopicSeeds(suggestMarkets, lang, nowInCopenhagen());
+  const seedsSection = marketSeedsList.length > 0
+    ? (lang === "danish"
+        ? `\n\nAktive markedsvinduer du SKAL overveje (mindst 1-2 emner skal være knyttet hertil hvor det giver mening):\n${marketSeedsList.map((s, i) => `${i + 1}. ${s}`).join("\n")}`
+        : `\n\nActive market windows you MUST consider (at least 1-2 topics should connect where it makes sense):\n${marketSeedsList.map((s, i) => `${i + 1}. ${s}`).join("\n")}`)
+    : "";
+
   const channelName: Record<string, string> = {
     linkedin: "LinkedIn",
     facebook: "Facebook",
@@ -1440,7 +1469,7 @@ Brandets identitet:
 - Hvad der er på- og off-brand: ${project.brandGuidelines}
 ${project.competitor1 ? `- Konkurrent 1: ${project.competitor1}` : ""}
 ${project.competitor2 ? `- Konkurrent 2: ${project.competitor2}` : ""}
-${channelHint ? `\n${channelHint}` : ""}
+${channelHint ? `\n${channelHint}` : ""}${marketContextBlock ? `\n${marketContextBlock}` : ""}${seedsSection}
 
 Din opgave: Foreslå ${n} skarpe, specifikke emner som "${project.name}" bør skrive om${platformLabel ? ` på ${platformLabel}` : ""}. Hvert emne skal være noget, der positionerer brandet, udfordrer normer i branchen, eller deler en holdning der skiller sig ud. Ingen generiske emner. Ingen "5 tips til...". Tænk som en redaktør med meninger.${recentTopics.length > 0 ? `
 
@@ -1455,7 +1484,7 @@ Brand identity:
 - What's on- and off-brand: ${project.brandGuidelines}
 ${project.competitor1 ? `- Competitor 1: ${project.competitor1}` : ""}
 ${project.competitor2 ? `- Competitor 2: ${project.competitor2}` : ""}
-${channelHint ? `\n${channelHint}` : ""}
+${channelHint ? `\n${channelHint}` : ""}${marketContextBlock ? `\n${marketContextBlock}` : ""}${seedsSection}
 
 Your task: Suggest ${n} sharp, specific topics that "${project.name}" should write about${platformLabel ? ` on ${platformLabel}` : ""}. Each topic must position the brand, challenge industry norms, or share a standout opinion. No generic topics. No "5 tips for...". Think like an opinionated editor.${recentTopics.length > 0 ? `
 

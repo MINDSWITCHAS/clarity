@@ -43,6 +43,7 @@ import {
 } from "@/components/ui/popover";
 import { InfoModal } from "./info-modal";
 import { AutosaveBadge } from "./autosave-badge";
+import { MarketContextCompact } from "./market-context-hero";
 
 const MARKET_OPTIONS = ["dansk", "international"] as const;
 type MarketOption = typeof MARKET_OPTIONS[number];
@@ -644,17 +645,8 @@ export function ProjectDialog({
                 })}
               </div>
 
-              {/* Market info box — shows context for the selected market */}
-              <div className="rounded-lg border border-border/60 bg-muted/30 px-3.5 py-3">
-                <ul className="space-y-1">
-                  {(selectedMarket === "dansk" ? pd.marketsInfoDansk : pd.marketsInfoInternational).map((item, i) => (
-                    <li key={i} className="flex items-start gap-2 text-[11px] text-muted-foreground leading-snug">
-                      <span className={`mt-[3px] w-1 h-1 rounded-full shrink-0 ${selectedMarket === "dansk" ? "bg-brand/50" : "bg-muted-foreground/40"}`} />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              {/* Market context preview — live data from the market intelligence library */}
+              <MarketContextCompact market={selectedMarket} />
             </div>
 
             {/* Posting cadence — low / consistent / high */}
