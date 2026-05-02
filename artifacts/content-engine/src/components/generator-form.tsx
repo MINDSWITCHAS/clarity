@@ -64,6 +64,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { BrainpoolingPanel } from "@/components/brainpooling-panel";
 import { InfoModal } from "@/components/info-modal";
 import { useFeaturePriority } from "@/components/feature-priority-modal";
+import { MarketContextActiveBadge } from "@/components/market-context-hero";
 
 function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -1516,12 +1517,17 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             <p className="text-[11px] text-muted-foreground/60 leading-snug">
               {isReady ? t.form.ctaSubtext : t.form.ctaTrustText}
             </p>
-            {isReady && !isGenerating && (
-              <span className="text-[11px] text-muted-foreground/50 shrink-0 flex items-center gap-1">
-                <Zap className="w-3 h-3" />
-                {t.form.ctaSpeedSignal}
-              </span>
-            )}
+            <div className="flex items-center gap-2 shrink-0">
+              {isReady && !isGenerating && (
+                <MarketContextActiveBadge marketsRaw={project?.markets} />
+              )}
+              {isReady && !isGenerating && (
+                <span className="text-[11px] text-muted-foreground/50 flex items-center gap-1">
+                  <Zap className="w-3 h-3" />
+                  {t.form.ctaSpeedSignal}
+                </span>
+              )}
+            </div>
           </div>
           </div>
         </div>
