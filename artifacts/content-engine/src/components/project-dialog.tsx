@@ -36,7 +36,10 @@ import {
   Link2,
   Users,
   ImageIcon,
+  Sparkles,
 } from "lucide-react";
+type ToneOverrideMarket = { summary?: string; avoid?: string[]; prefer?: string[] };
+type ToneOverride = { danish?: ToneOverrideMarket; international?: ToneOverrideMarket };
 import {
   Popover,
   PopoverContent,
@@ -102,6 +105,34 @@ type GenMode = "manual" | "cv" | "linkedin" | "industry";
 type GenStatus = "idle" | "loading" | "success" | "error";
 
 type AiFieldKey = "purpose" | "toneOfVoice" | "audience" | "brandGuidelines" | "ctaStyle" | "postingCadence";
+
+type WizardStep = "describe" | "review" | "form";
+
+type CalendarRelevanceMap = Record<string, "relevant" | "not_relevant" | "neutral">;
+
+interface ProjectSuggestion {
+  inferredIndustry: string;
+  inferredSubIndustry?: string;
+  audience: string[];
+  businessModel: "b2b" | "b2c" | "mixed";
+  geography: "local-da" | "danish" | "international" | "mixed";
+  recommendedMarket: "danish" | "international";
+  recommendedContentLanguage: "danish" | "english";
+  toneSummary: string;
+  preferWords: string[];
+  avoidWords: string[];
+  calendarRelevance: CalendarRelevanceMap;
+  customEventSuggestions: { name: string; note?: string; cadence?: string }[];
+  seasonalNote?: string;
+  postingCadence: "low" | "consistent" | "high";
+  contentAngles: string[];
+  confidence: number;
+  explanation: string;
+  purpose: string;
+  toneOfVoice: string;
+  brandGuidelines: string;
+  ctaStyle: string;
+}
 
 function InfoPopover({ content }: { content: string }) {
   return (
@@ -277,6 +308,21 @@ export function ProjectDialog({
   // Inspiration (UI only)
   const [inspirations, setInspirations] = useState(["", ""]);
 
+  // ── AI-guided wizard state ──
+  const [wizardStep, setWizardStep] = useState<WizardStep>("form");
+  const [wizardDescription, setWizardDescription] = useState("");
+  const [suggestStatus, setSuggestStatus] = useState<GenStatus>("idle");
+  const [suggestError, setSuggestError] = useState<string | null>(null);
+  const [suggestion, setSuggestion] = useState<ProjectSuggestion | null>(null);
+  const [reviewToneSummary, setReviewToneSummary] = useState("");
+  const [reviewPreferWords, setReviewPreferWords] = useState<string[]>([]);
+  const [reviewAvoidWords, setReviewAvoidWords] = useState<string[]>([]);
+  const [preferAddInput, setPreferAddInput] = useState("");
+  const [avoidAddInput, setAvoidAddInput] = useState("");
+  const [reviewIndustry, setReviewIndustry] = useState("");
+  const [reviewSubIndustry, setReviewSubIndustry] = useState("");
+  const aiSetup = (pd as typeof pd & { aiSetup: Record<string, string> }).aiSetup;
+
   const buildAudienceValue = useCallback((selected: string[], custom: string[]) => {
     // Merge selected + custom, de-duplicate, drop any invalid chips
     const combined = [...selected, ...custom].filter((c, i, arr) => arr.indexOf(c) === i);
@@ -396,6 +442,24 @@ export function ProjectDialog({
       // Show "Gemt" immediately when opening an existing role
       if (project) autosave.markSaved();
       else autosave.reset();
+
+      // Wizard: only show for new projects. Editing always uses the existing form.
+      if (project) {
+        setWizardStep("form");
+      } else {
+        setWizardStep("describe");
+      }
+      setWizardDescription("");
+      setSuggestStatus("idle");
+      setSuggestError(null);
+      setSuggestion(null);
+      setReviewToneSummary("");
+      setReviewPreferWords([]);
+      setReviewAvoidWords([]);
+      setPreferAddInput("");
+      setAvoidAddInput("");
+      setReviewIndustry("");
+      setReviewSubIndustry("");
     } else {
       autosave.reset();
     }
@@ -599,6 +663,113 @@ export function ProjectDialog({
       (genMode === "linkedin" && linkedinUrl.trim().length > 5) ||
       (genMode === "industry" && industry.trim().length > 1));
 
+  const applySuggestionToForm = useCallback((s: ProjectSuggestion) => {
+    form.setValue("purpose", s.purpose, { shouldDirty: true });
+    form.setValue("toneOfVoice", s.toneOfVoice, { shouldDirty: true });
+    form.setValue("brandGuidelines", s.brandGuidelines, { shouldDirty: true });
+    form.setValue("ctaStyle", s.ctaStyle, { shouldDirty: true });
+
+    const aiChips = [...new Set(
+      (s.audience ?? []).map((a) => a.trim()).filter(isValidAudienceChip),
+    )];
+    setAudienceSelectedChips([]);
+    setAudienceCustomChips(aiChips);
+    form.setValue("audience", aiChips.join(", "), { shouldDirty: true, shouldValidate: true });
+
+    const market: MarketOption = s.recommendedMarket === "international" ? "international" : "dansk";
+    setSelectedMarket(market);
+    form.setValue("markets", market, { shouldDirty: true });
+
+    const cad: CadenceOption = s.postingCadence === "low" || s.postingCadence === "high" ? s.postingCadence : "consistent";
+    setSelectedCadence(cad);
+    form.setValue("postingCadence", cad, { shouldDirty: true });
+
+    setCalendarRelevance(s.calendarRelevance ?? null);
+    setKeptEventIds(new Set());
+
+    const filled = new Set<AiFieldKey>([
+      "purpose", "toneOfVoice", "audience", "brandGuidelines", "ctaStyle", "postingCadence",
+    ]);
+    setTimeout(() => setAiFilledFields(filled), 0);
+
+    setReviewToneSummary(s.toneSummary ?? "");
+    setReviewPreferWords(s.preferWords ?? []);
+    setReviewAvoidWords(s.avoidWords ?? []);
+    setReviewIndustry(s.inferredIndustry ?? "");
+    setReviewSubIndustry(s.inferredSubIndustry ?? "");
+    setIndustry(s.inferredIndustry ?? "");
+
+    // Seed manualContext with extra suggestion context (explanation + content angles)
+    // so it persists into the project for downstream generation.
+    const ctxParts: string[] = [];
+    if (s.explanation?.trim()) ctxParts.push(s.explanation.trim());
+    if (s.contentAngles && s.contentAngles.length > 0) {
+      ctxParts.push(`Content angles: ${s.contentAngles.join(" · ")}`);
+    }
+    if (s.geography && s.geography !== s.recommendedMarket) {
+      ctxParts.push(`Geography: ${s.geography}`);
+    }
+    const seedCtx = ctxParts.join("\n\n");
+    if (seedCtx) {
+      const current = form.getValues("manualContext") ?? "";
+      if (!current.trim()) {
+        form.setValue("manualContext", seedCtx, { shouldDirty: true });
+      }
+    }
+  }, [form]);
+
+  const handleSuggestProject = useCallback(async () => {
+    const name = form.getValues("name").trim();
+    if (!name) {
+      setSuggestError(aiSetup.nameRequired);
+      setSuggestStatus("error");
+      return;
+    }
+    if (wizardDescription.trim().length < 10) {
+      setSuggestError(aiSetup.descriptionTooShort);
+      setSuggestStatus("error");
+      return;
+    }
+    setSuggestStatus("loading");
+    setSuggestError(null);
+
+    try {
+      const res = await fetch("/api/projects/suggest", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          description: wizardDescription.trim(),
+          name,
+          locale,
+        }),
+      });
+      if (!res.ok) {
+        setSuggestError(aiSetup.errorGeneric);
+        setSuggestStatus("error");
+        return;
+      }
+      const data = (await res.json()) as ProjectSuggestion;
+      setSuggestion(data);
+      applySuggestionToForm(data);
+      setWasGenerated(true);
+      setSuggestStatus("success");
+      setWizardStep("review");
+    } catch {
+      setSuggestError(aiSetup.errorGeneric);
+      setSuggestStatus("error");
+    }
+  }, [form, wizardDescription, locale, aiSetup, applySuggestionToForm]);
+
+  const handleSkipToManual = useCallback(() => {
+    if (wizardDescription.trim()) {
+      const current = form.getValues("manualContext") ?? "";
+      const next = current ? `${current}\n\n${wizardDescription.trim()}` : wizardDescription.trim();
+      form.setValue("manualContext", next, { shouldDirty: true });
+    }
+    setWizardStep("form");
+  }, [form, wizardDescription]);
+
   const onSubmit = async (values: ProjectFormValues) => {
     const nameLower = values.name.trim().toLowerCase();
     if (!isEditing) {
@@ -620,27 +791,76 @@ export function ProjectDialog({
       }
     }
 
-    // Build calendarOverride from AI calendar relevance: events marked "not_relevant"
-    // for the selected market are added to hideEvents. Preserve overrides for the other market.
-    let calendarOverridePayload: Record<string, { hideEvents?: string[] }> | null | undefined;
-    if (calendarRelevance && Object.keys(calendarRelevance).length > 0) {
+    // Build calendarOverride from AI calendar relevance + seasonalNote + customEventSuggestions
+    // for the selected market. Preserve overrides for the other market.
+    type CalMarket = {
+      hideEvents?: string[];
+      seasonLabel?: string;
+      cadenceNote?: string;
+      customEvents?: { name: string; note?: string; cadence?: "normal" | "increase" | "reduce" | "pause" }[];
+    };
+    let calendarOverridePayload: Record<string, CalMarket> | null | undefined;
+    const hasCalRel = calendarRelevance && Object.keys(calendarRelevance).length > 0;
+    const hasSeasonal = !!suggestion?.seasonalNote?.trim();
+    const hasCustomEvents = !!suggestion?.customEventSuggestions?.length;
+    if (hasCalRel || hasSeasonal || hasCustomEvents) {
       const marketKey = selectedMarket === "international" ? "international" : "danish";
       const otherKey = marketKey === "danish" ? "international" : "danish";
-      const hideIds = Object.entries(calendarRelevance)
-        .filter(([k, v]) => v === "not_relevant" && !keptEventIds.has(k))
-        .map(([k]) => k);
-      const existing = (project?.calendarOverride ?? {}) as Record<string, { hideEvents?: string[] }>;
+      const existing = (project?.calendarOverride ?? {}) as Record<string, CalMarket>;
       const existingHide = new Set([...(existing[marketKey]?.hideEvents ?? [])]);
-      hideIds.forEach((id) => existingHide.add(id));
-      const merged: Record<string, { hideEvents?: string[] }> = {};
-      if (existing[otherKey]) merged[otherKey] = existing[otherKey];
-      const marketEntry = { ...(existing[marketKey] ?? {}), hideEvents: Array.from(existingHide) };
-      if (marketEntry.hideEvents && marketEntry.hideEvents.length > 0) {
-        merged[marketKey] = marketEntry;
-      } else if (existing[marketKey]) {
-        merged[marketKey] = existing[marketKey];
+      if (calendarRelevance) {
+        Object.entries(calendarRelevance)
+          .filter(([k, v]) => v === "not_relevant" && !keptEventIds.has(k))
+          .forEach(([k]) => existingHide.add(k));
       }
+      const allowedCadence = new Set(["normal", "increase", "reduce", "pause"]);
+      const customEvents = (suggestion?.customEventSuggestions ?? [])
+        .map((e) => ({
+          name: e.name,
+          ...(e.note ? { note: e.note } : {}),
+          ...(e.cadence && allowedCadence.has(e.cadence)
+            ? { cadence: e.cadence as "normal" | "increase" | "reduce" | "pause" }
+            : {}),
+        }))
+        .filter((e) => e.name);
+      const mergedExistingCustom = existing[marketKey]?.customEvents ?? [];
+      const seenNames = new Set(mergedExistingCustom.map((e) => e.name.toLowerCase()));
+      const combinedCustom = [...mergedExistingCustom];
+      for (const e of customEvents) {
+        if (!seenNames.has(e.name.toLowerCase())) {
+          combinedCustom.push(e);
+          seenNames.add(e.name.toLowerCase());
+        }
+      }
+      const marketEntry: CalMarket = {
+        ...(existing[marketKey] ?? {}),
+        ...(existingHide.size > 0 ? { hideEvents: Array.from(existingHide) } : {}),
+        ...(suggestion?.seasonalNote?.trim()
+          ? { seasonLabel: suggestion.seasonalNote.trim().slice(0, 200) }
+          : {}),
+        ...(combinedCustom.length > 0 ? { customEvents: combinedCustom } : {}),
+      };
+      const merged: Record<string, CalMarket> = {};
+      if (existing[otherKey]) merged[otherKey] = existing[otherKey];
+      if (Object.keys(marketEntry).length > 0) merged[marketKey] = marketEntry;
       calendarOverridePayload = Object.keys(merged).length > 0 ? merged : null;
+    }
+
+    // Build toneOverride from AI suggestion (review step) if present
+    let toneOverridePayload: ToneOverride | null | undefined;
+    if (suggestion) {
+      const marketKey = selectedMarket === "international" ? "international" : "danish";
+      const otherKey = marketKey === "danish" ? "international" : "danish";
+      const existing = (project?.toneOverride ?? {}) as ToneOverride;
+      const entry: NonNullable<ToneOverride["danish"]> = {
+        ...(reviewToneSummary.trim() ? { summary: reviewToneSummary.trim() } : {}),
+        ...(reviewPreferWords.length > 0 ? { prefer: reviewPreferWords.slice(0, 12) } : {}),
+        ...(reviewAvoidWords.length > 0 ? { avoid: reviewAvoidWords.slice(0, 12) } : {}),
+      };
+      const merged: ToneOverride = {};
+      if (existing[otherKey]) merged[otherKey] = existing[otherKey];
+      if (Object.keys(entry).length > 0) merged[marketKey] = entry;
+      toneOverridePayload = Object.keys(merged).length > 0 ? merged : null;
     }
 
     const payload = {
@@ -661,6 +881,8 @@ export function ProjectDialog({
         ? (cvFile ? cvFile.name : (persistedCvFilename || (isEditing ? null : undefined)))
         : (isEditing ? null : undefined),
       ...(calendarOverridePayload !== undefined ? { calendarOverride: calendarOverridePayload } : {}),
+      ...(toneOverridePayload !== undefined ? { toneOverride: toneOverridePayload } : {}),
+      ...(reviewIndustry.trim() ? { industry: reviewIndustry.trim() } : {}),
     };
 
     try {
@@ -706,7 +928,13 @@ export function ProjectDialog({
                 <Brain className="w-3.5 h-3.5 text-brand" />
               </div>
               <DialogTitle className="text-base font-semibold">
-                {isEditing ? pd.editTitle : pd.createTitle}
+                {isEditing
+                  ? pd.editTitle
+                  : wizardStep === "describe"
+                    ? aiSetup.describeTitle
+                    : wizardStep === "review"
+                      ? aiSetup.reviewTitle
+                      : pd.createTitle}
               </DialogTitle>
               {!isEditing && !wasGenerated && initialValues?.purpose && (
                 <InfoPopover content={pd.prefillNote} />
@@ -735,6 +963,348 @@ export function ProjectDialog({
 
           {/* ── ONE unified scroll container for all body content ── */}
           <div className="flex-1 min-h-0 overflow-y-auto">
+
+          {!isEditing && wizardStep === "describe" && (
+            <div className="px-4 sm:px-6 py-5 space-y-5">
+              {/* Brand name (required before AI suggest) */}
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-1.5">
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    {pd.brandNameLabel}
+                  </Label>
+                </div>
+                <Input
+                  placeholder={pd.brandNamePlaceholder}
+                  {...form.register("name")}
+                  className="bg-background font-medium placeholder:text-muted-foreground/40"
+                />
+                {form.formState.errors.name && (
+                  <p className="text-xs text-destructive">
+                    {form.formState.errors.name.message || pd.brandNameDuplicate}
+                  </p>
+                )}
+              </div>
+
+              {/* Description for AI */}
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {aiSetup.descriptionLabel}
+                </Label>
+                <Textarea
+                  value={wizardDescription}
+                  onChange={(e) => {
+                    setWizardDescription(e.target.value);
+                    if (suggestStatus === "error") {
+                      setSuggestStatus("idle");
+                      setSuggestError(null);
+                    }
+                  }}
+                  placeholder={aiSetup.descriptionPlaceholder}
+                  rows={5}
+                  maxLength={2000}
+                  className="bg-background text-sm placeholder:text-muted-foreground/40 resize-none"
+                />
+                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                  {aiSetup.descriptionHelp}
+                </p>
+              </div>
+
+              {suggestStatus === "error" && suggestError && (
+                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-destructive/8 border border-destructive/20 text-xs text-destructive">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <span>{suggestError}</span>
+                </div>
+              )}
+
+              <div className="flex items-center gap-3 pt-1">
+                <Button
+                  type="button"
+                  onClick={handleSuggestProject}
+                  disabled={suggestStatus === "loading"}
+                  className="flex items-center gap-1.5 bg-primary text-primary-foreground shadow-sm"
+                  size="sm"
+                >
+                  {suggestStatus === "loading" ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      {aiSetup.generating}
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-3.5 h-3.5" />
+                      {aiSetup.generateBtn}
+                    </>
+                  )}
+                </Button>
+                <button
+                  type="button"
+                  onClick={handleSkipToManual}
+                  className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 transition-colors"
+                >
+                  {aiSetup.skipManual}
+                </button>
+              </div>
+            </div>
+          )}
+
+          {!isEditing && wizardStep === "review" && suggestion && (() => {
+            const sug = suggestion;
+            const calendar = selectedMarket === "international" ? INTERNATIONAL_CALENDAR : DANISH_CALENDAR;
+            const nameById = new Map(calendar.map((ev) => [ev.id, locale === "da" ? ev.nameDa : ev.nameEn]));
+            const hidden = Object.entries(calendarRelevance ?? {})
+              .filter(([id, v]) => v === "not_relevant" && nameById.has(id) && !keptEventIds.has(id));
+            const relevant = Object.entries(calendarRelevance ?? {})
+              .filter(([id, v]) => (v === "relevant" || keptEventIds.has(id)) && nameById.has(id));
+            const confidenceLabel = sug.confidence < 0.4 ? aiSetup.confidenceLow : sug.confidence < 0.7 ? aiSetup.confidenceMedium : aiSetup.confidenceHigh;
+
+            const removePrefer = (w: string) => setReviewPreferWords((prev) => prev.filter((x) => x !== w));
+            const addPrefer = () => {
+              const v = preferAddInput.trim();
+              if (!v || reviewPreferWords.includes(v)) { setPreferAddInput(""); return; }
+              setReviewPreferWords((prev) => [...prev, v].slice(0, 12));
+              setPreferAddInput("");
+            };
+            const removeAvoid = (w: string) => setReviewAvoidWords((prev) => prev.filter((x) => x !== w));
+            const addAvoid = () => {
+              const v = avoidAddInput.trim();
+              if (!v || reviewAvoidWords.includes(v)) { setAvoidAddInput(""); return; }
+              setReviewAvoidWords((prev) => [...prev, v].slice(0, 12));
+              setAvoidAddInput("");
+            };
+
+            const toggleEventHidden = (id: string) => {
+              setCalendarRelevance((prev) => {
+                const next = { ...(prev ?? {}) };
+                next[id] = next[id] === "not_relevant" ? "relevant" : "not_relevant";
+                return next;
+              });
+              setKeptEventIds((prev) => {
+                const next = new Set(prev);
+                if (next.has(id)) next.delete(id);
+                return next;
+              });
+            };
+
+            return (
+              <div className="px-4 sm:px-6 py-5 space-y-5">
+                <p className="text-xs text-muted-foreground leading-relaxed">{aiSetup.reviewSubtitle}</p>
+
+                {/* Industry */}
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{aiSetup.industryLabel}</Label>
+                    <Input value={reviewIndustry} onChange={(e) => setReviewIndustry(e.target.value)} className="bg-background text-sm" />
+                  </div>
+                  <div className="space-y-1">
+                    <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{aiSetup.subIndustryLabel}</Label>
+                    <Input value={reviewSubIndustry} onChange={(e) => setReviewSubIndustry(e.target.value)} className="bg-background text-sm" />
+                  </div>
+                </div>
+
+                {/* Market */}
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{aiSetup.marketLabel}</Label>
+                  <div className="flex gap-2">
+                    {(["dansk", "international"] as MarketOption[]).map((m) => {
+                      const active = selectedMarket === m;
+                      return (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => selectMarket(m)}
+                          className={`px-4 py-1.5 rounded-full text-xs font-semibold border-2 transition-colors duration-150 ${
+                            active ? "border-brand bg-brand/10 text-brand" : "border-border/50 text-muted-foreground hover:border-border hover:text-foreground"
+                          }`}
+                        >
+                          {m === "dansk" ? pd.marketsDansk : pd.marketsInternational}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Audience */}
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{aiSetup.audienceLabel}</Label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {audienceCustomChips.map((chip) => (
+                      <span key={chip} className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full border-2 border-brand/30 bg-brand/5 text-foreground">
+                        {chip}
+                        <button type="button" onClick={() => removeAudienceCustomChip(chip)} className="text-muted-foreground hover:text-foreground">
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Cadence */}
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{aiSetup.cadenceLabel}</Label>
+                  <div className="flex gap-2 flex-wrap">
+                    {CADENCE_OPTIONS.map((c) => {
+                      const active = selectedCadence === c;
+                      return (
+                        <button
+                          key={c}
+                          type="button"
+                          onClick={() => selectCadence(c)}
+                          className={`px-4 py-1.5 rounded-full text-xs font-semibold border-2 transition-colors duration-150 ${
+                            active ? "border-brand bg-brand/10 text-brand" : "border-border/50 text-muted-foreground hover:border-border hover:text-foreground"
+                          }`}
+                        >
+                          {pd.cadenceOptions[c].label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Tone summary */}
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{aiSetup.toneSummaryLabel}</Label>
+                  <Textarea
+                    value={reviewToneSummary}
+                    onChange={(e) => setReviewToneSummary(e.target.value)}
+                    rows={3}
+                    className="bg-background text-sm resize-none"
+                  />
+                </div>
+
+                {/* Prefer / Avoid words */}
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{aiSetup.preferLabel}</Label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {reviewPreferWords.map((w) => (
+                        <span key={w} className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full border-2 border-emerald-300 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200 dark:border-emerald-900">
+                          {w}
+                          <button type="button" onClick={() => removePrefer(w)} className="hover:text-foreground">
+                            <X className="w-2.5 h-2.5" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                    <div className="flex gap-1.5">
+                      <Input
+                        value={preferAddInput}
+                        onChange={(e) => setPreferAddInput(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addPrefer(); } }}
+                        placeholder={aiSetup.chipPlaceholder}
+                        className="h-8 text-xs bg-background"
+                        maxLength={60}
+                      />
+                      <Button type="button" size="sm" variant="outline" onClick={addPrefer}>
+                        <Plus className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{aiSetup.avoidLabel}</Label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {reviewAvoidWords.map((w) => (
+                        <span key={w} className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full border-2 border-rose-300 bg-rose-50 text-rose-800 dark:bg-rose-950/30 dark:text-rose-200 dark:border-rose-900">
+                          {w}
+                          <button type="button" onClick={() => removeAvoid(w)} className="hover:text-foreground">
+                            <X className="w-2.5 h-2.5" />
+                          </button>
+                        </span>
+                      ))}
+                    </div>
+                    <div className="flex gap-1.5">
+                      <Input
+                        value={avoidAddInput}
+                        onChange={(e) => setAvoidAddInput(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addAvoid(); } }}
+                        placeholder={aiSetup.chipPlaceholder}
+                        className="h-8 text-xs bg-background"
+                        maxLength={60}
+                      />
+                      <Button type="button" size="sm" variant="outline" onClick={addAvoid}>
+                        <Plus className="w-3 h-3" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Calendar relevance */}
+                {(hidden.length > 0 || relevant.length > 0) && (
+                  <div className="space-y-3">
+                    {hidden.length > 0 && (
+                      <div className="space-y-1.5">
+                        <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{aiSetup.calendarHiddenTitle}</Label>
+                        <p className="text-[10px] text-muted-foreground/80">{aiSetup.calendarHiddenHelp}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {hidden.map(([id]) => (
+                            <button
+                              key={id}
+                              type="button"
+                              onClick={() => toggleEventHidden(id)}
+                              className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border border-brand/30 bg-background text-muted-foreground line-through hover:text-foreground hover:border-brand/60"
+                            >
+                              {nameById.get(id)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {relevant.length > 0 && (
+                      <div className="space-y-1.5">
+                        <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{aiSetup.calendarRelevantTitle}</Label>
+                        <p className="text-[10px] text-muted-foreground/80">{aiSetup.calendarRelevantHelp}</p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {relevant.map(([id]) => (
+                            <button
+                              key={id}
+                              type="button"
+                              onClick={() => toggleEventHidden(id)}
+                              className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border border-emerald-300 bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200 dark:border-emerald-900 hover:opacity-80"
+                            >
+                              <Check className="w-2.5 h-2.5" />
+                              {nameById.get(id)}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Seasonal note */}
+                {sug.seasonalNote && (
+                  <div className="space-y-1">
+                    <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{aiSetup.seasonalNoteLabel}</Label>
+                    <p className="text-xs text-foreground bg-muted/40 border border-border/60 rounded-lg px-3 py-2 leading-relaxed">{sug.seasonalNote}</p>
+                  </div>
+                )}
+
+                {/* Content angles */}
+                {sug.contentAngles.length > 0 && (
+                  <div className="space-y-1.5">
+                    <Label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{aiSetup.contentAnglesLabel}</Label>
+                    <ul className="text-xs text-foreground space-y-1 pl-4 list-disc">
+                      {sug.contentAngles.map((a, i) => (<li key={i}>{a}</li>))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Confidence + explanation */}
+                <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-brand/5 border border-brand/20">
+                  <Brain className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="text-[11px] font-semibold text-foreground">
+                      {aiSetup.confidenceLabel}: {confidenceLabel} ({Math.round(sug.confidence * 100)}%)
+                    </p>
+                    {sug.explanation && (
+                      <p className="text-[11px] text-muted-foreground leading-relaxed">{sug.explanation}</p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
+
+          {(isEditing || wizardStep === "form") && (
           <div className="px-4 sm:px-6 py-5 space-y-6">
             {/* Brand name — always first */}
             <div className="space-y-1.5">
@@ -1495,29 +2065,77 @@ export function ProjectDialog({
               </div>
             </div>
 
-          </div>{/* end px-6 py-5 content */}
+          </div>
+          )}{/* end px-6 py-5 content */}
           </div>{/* end unified scroll wrapper */}
 
           <DialogFooter className="px-4 sm:px-6 py-4 border-t bg-muted/30 shrink-0 flex gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              className="bg-card hover:bg-muted"
-            >
-              {pd.cancel}
-            </Button>
-            <Button
-              type="submit"
-              disabled={isPending || isGenerating}
-              className="bg-primary text-primary-foreground shadow-sm"
-            >
-              {isPending
-                ? pd.saving
-                : isEditing
-                  ? pd.save
-                  : pd.create}
-            </Button>
+            {!isEditing && wizardStep === "describe" && (
+              <>
+                <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="bg-card hover:bg-muted">
+                  {pd.cancel}
+                </Button>
+              </>
+            )}
+            {!isEditing && wizardStep === "review" && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => { setWizardStep("describe"); setSuggestStatus("idle"); }}
+                  className="bg-card hover:bg-muted"
+                >
+                  {aiSetup.backBtn}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleSuggestProject}
+                  disabled={suggestStatus === "loading"}
+                  className="bg-card hover:bg-muted"
+                >
+                  {suggestStatus === "loading" ? aiSetup.regenerating : aiSetup.regenerateBtn}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setWizardStep("form")}
+                  className="bg-card hover:bg-muted"
+                >
+                  {aiSetup.customizeBtn}
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isPending}
+                  className="bg-primary text-primary-foreground shadow-sm"
+                >
+                  {isPending ? aiSetup.creating : aiSetup.createBtn}
+                </Button>
+              </>
+            )}
+            {(isEditing || wizardStep === "form") && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onOpenChange(false)}
+                  className="bg-card hover:bg-muted"
+                >
+                  {pd.cancel}
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={isPending || isGenerating}
+                  className="bg-primary text-primary-foreground shadow-sm"
+                >
+                  {isPending
+                    ? pd.saving
+                    : isEditing
+                      ? pd.save
+                      : pd.create}
+                </Button>
+              </>
+            )}
           </DialogFooter>
         </form>
       </DialogContent>

@@ -1,0 +1,290 @@
+219B — Implement AI-guided New Project Setup with source material and voice input	Implement the AI-guided New Project Setup MVP based on the completed discovery plan saved at .local/plans/ai-guided-project-setup.md.
+
+Important:
+This replaces the previous 219 prompt.
+Use this 219B prompt as the implementation source of truth.
+
+This is now an implementation task.
+Do not just plan.
+Do not redesign the architecture unless the discovery plan is clearly wrong.
+
+Context:
+The discovery confirmed:
+- No DB migration is needed.
+- AI suggestions map into existing project columns:
+  - industry
+  - audience
+  - markets
+  - postingCadence
+  - manualContext
+  - toneOverride
+  - calendarOverride
+  - purpose
+  - toneOfVoice
+  - brandGuidelines
+  - ctaStyle
+- The existing prompt builder already reads toneOverride/calendarOverride/manualContext, so generation integration should be zero-touch or minimal.
+- The existing /api/brand-identity/industry-prefill endpoint already does part of this, but should not be changed for this MVP.
+- Add a new sibling endpoint: POST /api/projects/suggest.
+- UI locale, content language, and market must remain separate.
+- The project market column currently supports a single dominant value only: "dansk" or "international".
+- Multi-market/mixed setup is out of scope for this MVP.
+
+Goal:
+Make new project creation much easier.
+
+The user should not start by filling out many separate settings sections.
+The new flow should feel like:
+“Write or say what your business is. Add optional source material if you have it. We suggest the rest.”
+
+Desired UX:
+Step 1 should be simple and focused.
+
+Show:
+1. Project name
+2. Business/brand description
+3. Optional source material, collapsed or visually secondary
+4. Generate suggestions button
+
+Primary Danish UI copy:
+
+Label:
+Beskriv din forretning eller dit brand
+
+Helper text:
+Skriv kort, hvad du laver, hvem du hjælper, og hvor du arbejder. Vi bruger det til at foreslå tone, marked, kalender og indholdsvinkler.
+
+Placeholder:
+Fx “Blomsterhandler i Gentofte”, “M&A-advokat med internationale klienter inden for techindustrien” eller “HR-specialist med fokus på interim-opgaver”
+
+Button:
+Generér forslag
+
+English UI copy should also be added through the existing i18n system.
+
+Voice input:
+The app already has a working recording/transcription feature in the content idea flow.
+
+Reuse the existing recording/transcription functionality for the new business/brand description field.
+
+Requirements:
+- Add a microphone/record action near the business/brand description field.
+- User can speak the business/brand description instead of typing.
+- Transcription should be inserted into the same editable textarea.
+- User must be able to edit the transcription before generating suggestions.
+- Do not automatically create the project after transcription.
+- Do not build a new voice architecture.
+- Reuse existing transcription code/components/hooks/endpoints where possible.
+- If the current recording feature is too tightly coupled to the content idea flow, extract the smallest reusable component/helper needed.
+- Keep loading, recording, stop, error, and permission states clear.
+- Support the existing Danish/English transcription behavior if already available.
+
+Optional source material:
+Do not keep the new project flow as many large separate sections from the start.
+
+Consolidate the existing source inputs into one optional source material area.
+
+Use a section like:
+Kildemateriale
+Optional / Valgfri
+
+Helper text:
+Valgfrit. Tilføj links, tekst eller eksempler, hvis du vil give appen mere at arbejde ud fra.
+
+This area can include existing inputs such as:
+- website/homepage URL
+- other relevant URL
+- LinkedIn or other profile URL
+- competitors
+- inspiration links
+- design manual / brand text
+- previous content examples
+- manual/current context
+
+Important:
+Do not create duplicate competing fields.
+
+Separate stable brand description from temporary context:
+- Business/brand description = stable description of what the business/brand/project is.
+- Manual context = current or temporary notes, campaign timing, sensitivities, exclusions, or special instructions.
+
+During new project creation:
+- The business/brand description should be the main required context input.
+- Manual context/source material should be optional and secondary.
+- Existing source fields can still exist, but should not overwhelm the first screen.
+
+Step 2:
+After clicking Generate suggestions, call POST /api/projects/suggest and show an editable review screen before creating the project.
+
+The review screen should show:
+- recommended market
+- suggested content language if relevant
+- inferred industry/sub-industry
+- audience
+- business model
+- geography/locality
+- tone summary
+- words/phrases to prefer
+- words/phrases to avoid
+- included calendar moments
+- excluded/hidden calendar moments
+- seasonal/context notes
+- posting cadence recommendation
+- content angles
+- confidence score
+- short explanation
+
+The user should be able to:
+- accept suggestions
+- edit the suggestions where practical
+- regenerate suggestions
+- create project
+- fall back to manual/default project creation if suggestion generation fails
+
+Backend requirements:
+1. Add POST /api/projects/suggest.
+2. Use a structured ProjectSuggestion schema.
+3. Validate the response.
+4. Return data that maps cleanly to the existing create-project payload.
+5. Include required NOT NULL project fields:
+   - purpose
+   - toneOfVoice
+   - brandGuidelines
+   - ctaStyle
+6. Infer a single dominant market only:
+   - "dansk"
+   - "international"
+7. If the input implies mixed market relevance, choose the dominant market and include the secondary relevance in explanation/manualContext/content angles, not as a second stored market.
+8. Include business/brand description and optional source material in the suggestion prompt.
+9. Do not add live web search.
+10. Do not add local event scraping.
+11. Do not scrape LinkedIn URLs.
+12. Do not modify /api/brand-identity/industry-prefill unless absolutely necessary.
+
+Frontend requirements:
+1. Update the New Project modal/component according to this prompt and the discovery plan.
+2. Keep UI locale separate from content language and market.
+3. Add new translation keys in both Danish and English.
+4. Keep Danish as the default UI experience.
+5. Do not show all advanced project settings before suggestions are generated.
+6. Make optional source material available, but not dominant.
+7. After suggestions are generated, show a compact review/edit interface.
+8. Preserve the existing ability to create a project without AI suggestions if the endpoint fails.
+9. Ensure the final create call uses existing project fields and override shapes.
+10. Reuse existing source material fields where possible rather than creating parallel duplicate data structures.
+11. Reuse existing voice/transcription functionality for the description field.
+
+Data mapping:
+Map the AI suggestion into:
+- project.name from user input
+- project.industry
+- project.audience
+- project.markets
+- project.postingCadence
+- project.manualContext
+- project.purpose
+- project.toneOfVoice
+- project.brandGuidelines
+- project.ctaStyle
+- toneOverride
+- calendarOverride
+
+Tone override should include:
+- prefer terms/phrases
+- avoid terms/phrases
+- toneSummary
+
+Calendar override should include:
+- hideEvents for irrelevant events
+- customEvents only if needed and safe
+- seasonLabel if useful
+- cadenceNote if useful
+
+Source material handling:
+Use optional source material to improve suggestions.
+
+Examples:
+- Website URL can help infer positioning and audience.
+- Competitor links can help understand market context.
+- Inspiration links can help understand desired style.
+- Design manual text can help infer brand constraints.
+- Previous content examples can help infer existing tone.
+- Manual context can add current campaign/timing/sensitivities.
+
+For this MVP:
+- It is acceptable to pass source material as URLs/text into the AI suggestion prompt.
+- Do not implement live scraping of LinkedIn posts.
+- Do not implement local event scraping.
+- Do not build a full document-ingestion pipeline unless one already exists and is reusable with low risk.
+
+Example behavior:
+Input:
+“Blomsterhandler i Gentofte”
+
+Should suggest:
+- Danish/local market
+- warm, local, visual, friendly tone
+- high relevance for Mother’s Day, Valentine’s Day, confirmations, weddings, student season, Christmas, hostess gifts
+- low relevance for financial reporting seasons and international bank holidays
+- local context matters
+- content angles around gifting, seasonal flowers, local delivery, weddings, events
+
+Input:
+“M&A-advokat med internationale klienter inden for techindustrien”
+
+Should suggest:
+- dominant market chosen according to the plan/current data constraints
+- professional, precise, discreet, trust-based tone
+- low hype
+- legal/financial/transaction vocabulary
+- relevance for quarter ends, reporting seasons, UK/US/international bank holidays, transaction cycles, tech industry context
+- low relevance for Mother’s Day, Fastelavn, consumer gifting holidays, Black Friday-style sales language
+- content angles around market insight, transactions, governance, due diligence, risk, capital, tech M&A trends
+
+Input:
+“HR-specialist med fokus på interim-opgaver”
+
+Should suggest:
+- B2B Danish market unless wording indicates otherwise
+- practical, trustworthy, experienced, people-focused tone
+- relevance for year planning, budget cycles, hiring cycles, Q1/Q3 planning, holiday coverage, organizational change
+- content angles around leadership gaps, interim support, onboarding, transformation periods, capacity planning
+
+Validation:
+Provide evidence that:
+- the New Project flow starts with project name + business/brand description as the primary fields
+- optional source material is available but does not dominate the first screen
+- the business/brand description field supports typing
+- the business/brand description field supports voice transcription using the existing recording/transcription flow
+- transcription lands in the editable textarea
+- the Generate suggestions button calls POST /api/projects/suggest
+- suggestions render in a review UI
+- the three example inputs return meaningfully different suggestions
+- optional source material can influence the generated suggestions
+- suggested settings can be used to create a project
+- created projects persist the inferred settings correctly
+- existing manual/default project creation still works if AI fails
+- Danish and English UI locale labels both work
+- no DB migration was needed
+- existing brand-identity prefill flow is not broken
+- existing generation still uses market/tone/calendar/manualContext through the existing prompt builder
+
+Return:
+- concise summary of implementation
+- files changed
+- endpoint schema
+- mapping from ProjectSuggestion to project fields
+- how optional source material is handled
+- how existing voice/transcription functionality was reused
+- screenshots or UI descriptions if screenshots are unavailable
+- validation commands/results
+- known limitations
+- follow-up tasks
+
+Do not add live web search.
+Do not add local event scraping.
+Do not scrape LinkedIn URLs.
+Do not implement multi-market storage.
+Do not build a separate mobile/native flow.
+Do not create a parallel market intelligence system.
+Do not make project creation more complex than before.

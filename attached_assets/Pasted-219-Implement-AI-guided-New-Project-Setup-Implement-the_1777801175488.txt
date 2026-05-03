@@ -1,0 +1,195 @@
+219 — Implement AI-guided New Project Setup	Implement the AI-guided New Project Setup MVP based on the completed discovery plan saved at .local/plans/ai-guided-project-setup.md.
+
+Important:
+This is now an implementation task.
+Use the plan as the source of truth.
+Do not redesign the architecture unless the plan is clearly wrong.
+
+Context:
+The discovery confirmed:
+- No DB migration is needed.
+- AI suggestions map into existing project columns:
+  - industry
+  - audience
+  - markets
+  - postingCadence
+  - manualContext
+  - toneOverride
+  - calendarOverride
+  - purpose
+  - toneOfVoice
+  - brandGuidelines
+  - ctaStyle
+- The existing prompt builder already reads toneOverride/calendarOverride/manualContext, so generation integration should be zero-touch or minimal.
+- The existing /api/brand-identity/industry-prefill endpoint already does part of this, but should not be changed for this MVP.
+- Add a new sibling endpoint: POST /api/projects/suggest.
+- UI locale, content language, and market must remain separate.
+- The project market column currently supports a single dominant value only: "dansk" or "international".
+- Multi-market/mixed setup is out of scope for this MVP.
+
+Goal:
+Replace the current overwhelming New Project start with a simple AI-guided setup flow.
+
+Desired UX:
+Step 1:
+Show only the simple initial fields:
+- Project name
+- Business/brand description
+- Button: Generate suggestions
+
+Danish UI copy:
+Label:
+Beskriv din forretning eller dit brand
+
+Helper text:
+Skriv kort, hvad du laver, hvem du hjælper, og hvor du arbejder. Vi bruger det til at foreslå tone, marked, kalender og indholdsvinkler.
+
+Placeholder:
+Fx “Blomsterhandler i Gentofte”, “M&A-advokat med internationale klienter inden for techindustrien” eller “HR-specialist med fokus på interim-opgaver”
+
+English UI copy should also be added through the existing i18n system.
+
+Step 2:
+After clicking Generate suggestions, call POST /api/projects/suggest and show an editable review screen before creating the project.
+
+The review screen should show:
+- recommended market
+- suggested content language if relevant
+- inferred industry/sub-industry
+- audience
+- business model
+- geography/locality
+- tone summary
+- words/phrases to prefer
+- words/phrases to avoid
+- included calendar moments
+- excluded/hidden calendar moments
+- seasonal/context notes
+- posting cadence recommendation
+- content angles
+- confidence score
+- short explanation
+
+The user should be able to:
+- accept suggestions
+- edit the suggestions where practical
+- regenerate suggestions
+- create project
+- fall back to manual/default project creation if suggestion generation fails
+
+Backend requirements:
+1. Add POST /api/projects/suggest.
+2. Use a structured ProjectSuggestion schema.
+3. Validate the response.
+4. Return data that maps cleanly to the existing create-project payload.
+5. Include required NOT NULL project fields:
+   - purpose
+   - toneOfVoice
+   - brandGuidelines
+   - ctaStyle
+6. Infer a single dominant market only:
+   - "dansk"
+   - "international"
+7. If the input implies mixed market relevance, choose the dominant market and include the secondary relevance in explanation/manualContext/content angles, not as a second stored market.
+8. Do not add live web search.
+9. Do not add local event scraping.
+10. Do not modify /api/brand-identity/industry-prefill unless absolutely necessary.
+
+Frontend requirements:
+1. Update the New Project modal/component according to the plan.
+2. Keep UI locale separate from content language and market.
+3. Add new translation keys in both Danish and English.
+4. Keep Danish as the default UI experience.
+5. Do not show all advanced project settings before suggestions are generated.
+6. After suggestions are generated, show a compact review/edit interface.
+7. Preserve the existing ability to create a project without AI suggestions if the endpoint fails.
+8. Ensure the final create call uses existing project fields and override shapes.
+
+Data mapping:
+Map the AI suggestion into:
+- project.name from user input
+- project.industry
+- project.audience
+- project.markets
+- project.postingCadence
+- project.manualContext
+- project.purpose
+- project.toneOfVoice
+- project.brandGuidelines
+- project.ctaStyle
+- toneOverride
+- calendarOverride
+
+Tone override should include:
+- prefer terms/phrases
+- avoid terms/phrases
+- toneSummary
+
+Calendar override should include:
+- hideEvents for irrelevant events
+- customEvents only if needed and safe
+- seasonLabel if useful
+- cadenceNote if useful
+
+Example behavior:
+Input:
+“Blomsterhandler i Gentofte”
+
+Should suggest:
+- Danish/local market
+- warm, local, visual, friendly tone
+- high relevance for Mother’s Day, Valentine’s Day, confirmations, weddings, student season, Christmas, hostess gifts
+- low relevance for financial reporting seasons and international bank holidays
+- local context matters
+- content angles around gifting, seasonal flowers, local delivery, weddings, events
+
+Input:
+“M&A-advokat med internationale klienter inden for techindustrien”
+
+Should suggest:
+- dominant market chosen according to the plan/current data constraints
+- professional, precise, discreet, trust-based tone
+- low hype
+- legal/financial/transaction vocabulary
+- relevance for quarter ends, reporting seasons, UK/US/international bank holidays, transaction cycles, tech industry context
+- low relevance for Mother’s Day, Fastelavn, consumer gifting holidays, Black Friday-style sales language
+- content angles around market insight, transactions, governance, due diligence, risk, capital, tech M&A trends
+
+Input:
+“HR-specialist med fokus på interim-opgaver”
+
+Should suggest:
+- B2B Danish market unless wording indicates otherwise
+- practical, trustworthy, experienced, people-focused tone
+- relevance for year planning, budget cycles, hiring cycles, Q1/Q3 planning, holiday coverage, organizational change
+- content angles around leadership gaps, interim support, onboarding, transformation periods, capacity planning
+
+Validation:
+Provide evidence that:
+- the New Project flow starts with project name + business/brand description only
+- the Generate suggestions button calls POST /api/projects/suggest
+- suggestions render in a review UI
+- the three example inputs return meaningfully different suggestions
+- suggested settings can be used to create a project
+- created projects persist the inferred settings correctly
+- existing manual/default project creation still works if AI fails
+- Danish and English UI locale labels both work
+- no DB migration was needed
+- existing brand-identity prefill flow is not broken
+- existing generation still uses market/tone/calendar/manualContext through the existing prompt builder
+
+Return:
+- concise summary of implementation
+- files changed
+- endpoint schema
+- mapping from ProjectSuggestion to project fields
+- screenshots or UI descriptions if screenshots are unavailable
+- validation commands/results
+- known limitations
+- follow-up tasks
+
+Do not add live web search.
+Do not add local event scraping.
+Do not implement multi-market storage.
+Do not build a separate mobile/native flow.
+Do not create a parallel market intelligence system.
