@@ -103,6 +103,18 @@ export function MobileInstallCard({ compact = false }: MobileInstallCardProps = 
     desktop: copy.stepsDesktop,
   };
 
+  const titleByDevice: Record<DeviceKind, string> = {
+    ios: copy.titleIphone,
+    android: copy.titleAndroid,
+    desktop: copy.titleDesktop,
+  };
+
+  const introByDevice: Record<DeviceKind, string> = {
+    ios: copy.introIphone,
+    android: copy.introAndroid,
+    desktop: copy.introDesktop,
+  };
+
   if (compact) {
     return (
       <>
@@ -145,14 +157,9 @@ export function MobileInstallCard({ compact = false }: MobileInstallCardProps = 
                 {stepsDevice === "ios" && <Apple className="w-4 h-4" />}
                 {stepsDevice === "android" && <Download className="w-4 h-4" />}
                 {stepsDevice === "desktop" && <Smartphone className="w-4 h-4" />}
-                {copy.stepsTitle} —{" "}
-                {stepsDevice === "ios"
-                  ? copy.tabIphone
-                  : stepsDevice === "android"
-                  ? copy.tabAndroid
-                  : copy.tabDesktop}
+                {titleByDevice[stepsDevice]}
               </DialogTitle>
-              <DialogDescription>{copy.body}</DialogDescription>
+              <DialogDescription>{introByDevice[stepsDevice]}</DialogDescription>
             </DialogHeader>
             <ol className="space-y-3 mt-2">
               {stepsByDevice[stepsDevice].map((step, i) => (
@@ -326,10 +333,9 @@ export function MobileInstallCard({ compact = false }: MobileInstallCardProps = 
               {stepsDevice === "ios" && <Apple className="w-4 h-4" />}
               {stepsDevice === "android" && <Download className="w-4 h-4" />}
               {stepsDevice === "desktop" && <Smartphone className="w-4 h-4" />}
-              {copy.stepsTitle} —{" "}
-              {stepsDevice === "ios" ? copy.tabIphone : stepsDevice === "android" ? copy.tabAndroid : copy.tabDesktop}
+              {titleByDevice[stepsDevice]}
             </DialogTitle>
-            <DialogDescription>{copy.body}</DialogDescription>
+            <DialogDescription>{introByDevice[stepsDevice]}</DialogDescription>
           </DialogHeader>
           <ol className="space-y-3 mt-2">
             {stepsByDevice[stepsDevice].map((step, i) => (

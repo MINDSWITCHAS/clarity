@@ -1,0 +1,87 @@
+226 — Rewrite mobile install copy in plain user language	Improve the Mobile Install modal copy so normal users understand what to do.
+
+Context:
+The current mobile install copy is too technical and too product-internal. It uses unclear wording such as “hjemmeskærm” without enough explanation, says things like “som en almindelig app”, and mentions internal concepts like “projekter” that users may not understand.
+
+Goal:
+Rewrite the mobile install copy to be clear, concrete, and dummy-proof.
+
+Important:
+This is copy/translation only.
+Do not change PWA functionality.
+Do not change device detection.
+Do not change install prompt behavior.
+Do not redesign the modal.
+
+Core wording principle:
+Use “Clarity-appen” instead of just “Clarity” where helpful.
+Do not say “som en almindelig app”.
+Avoid internal wording like “projekter” in the install instructions.
+Explain the actual phone menu labels in both Danish and English where relevant, because Danish users may have an English phone interface.
+
+Update Danish copy as follows.
+
+Desktop title:
+Få Clarity-appen på din telefon
+
+Desktop intro:
+Åbn Clarity på din telefon, og gem den som et ikon, så du hurtigt kan skrive, indtale og gennemgå indhold.
+
+Desktop steps:
+1. Åbn linket på din telefon
+2. Log ind med samme konto
+3. På iPhone: tryk Del og vælg “Føj til hjemmeskærm” / “Add to Home Screen”
+4. På Android: tryk “Installer app” / “Install app” eller “Føj til startskærm” / “Add to Home screen”
+5. Åbn Clarity fra ikonet på telefonen
+
+Desktop link label:
+Åbn dette link på din telefon:
+
+Copy button:
+Kopiér link
+
+iPhone title:
+Få Clarity-appen på iPhone
+
+iPhone intro:
+Åbn Clarity i Safari, og gem den som et ikon på din iPhone.
+
+iPhone steps:
+1. Åbn Clarity i Safari på din iPhone
+2. Tryk på Del-ikonet — firkanten med pil op
+3. Vælg “Føj til hjemmeskærm” / “Add to Home Screen”
+4. Tryk “Tilføj” / “Add”
+5. Åbn Clarity fra ikonet på din iPhone
+
+Android title:
+Installer Clarity-appen på Android
+
+Android intro:
+Åbn Clarity i Chrome, og installer den på din telefon.
+
+Android steps:
+1. Åbn Clarity i Chrome på din Android-telefon
+2. Tryk på “Installer app” / “Install app”, hvis knappen vises
+3. Ellers tryk på menuen med de tre prikker
+4. Vælg “Føj til startskærm” / “Add to Home screen”
+5. Åbn Clarity fra ikonet på din telefon
+
+Also update English copy in the same plain style.
+
+English copy should not include Danish labels except where useful for bilingual phone UI guidance. For English users, use:
+- “Add to Home Screen”
+- “Install app”
+- “Add to Home screen”
+- “Add”
+
+Validation:
+- Danish desktop/iPhone/Android modal copy renders correctly
+- English desktop/iPhone/Android modal copy renders correctly
+- Copy no longer says “som en almindelig app”
+- Copy no longer uses “projekter” in the install guidance
+- Danish instructions include both Danish and English phone menu labels
+- Typecheck passes
+
+Do not change functionality.
+Do not add new PWA behavior.
+Do not redesign the modal.
