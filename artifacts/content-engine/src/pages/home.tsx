@@ -681,7 +681,6 @@ export default function Home() {
                 <div className="px-3 sm:px-5 pt-4">
                   <MarketContextHero
                     marketsRaw={activeProject.markets}
-                    projectId={activeProject.id}
                     toneOverride={(activeProject as any).toneOverride ?? null}
                     calendarOverride={(activeProject as any).calendarOverride ?? null}
                   />
