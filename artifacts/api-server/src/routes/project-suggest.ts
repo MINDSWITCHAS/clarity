@@ -81,6 +81,18 @@ router.post(
     const name = typeof body.name === "string" ? body.name.trim().slice(0, 120) : "";
     const lang: "da" | "en" = body.locale === "en" ? "en" : "da";
 
+    const sourceRaw = isObj(body.sourceMaterial) ? body.sourceMaterial : {};
+    const sourceWebsite = typeof sourceRaw.website === "string" ? sourceRaw.website.trim().slice(0, 300) : "";
+    const sourceLinkedin = typeof sourceRaw.linkedin === "string" ? sourceRaw.linkedin.trim().slice(0, 300) : "";
+    const sourceExtra = typeof sourceRaw.extra === "string" ? sourceRaw.extra.trim().slice(0, 300) : "";
+    const sourceLines: string[] = [];
+    if (sourceWebsite) sourceLines.push(`- Website: ${sourceWebsite}`);
+    if (sourceLinkedin) sourceLines.push(`- LinkedIn / profile: ${sourceLinkedin}`);
+    if (sourceExtra) sourceLines.push(`- Other relevant link: ${sourceExtra}`);
+    const sourceBlock = sourceLines.length > 0
+      ? `\n\nOptional source material the user provided (treat as soft signals — do NOT invent facts beyond the URLs/labels themselves; do not fetch them):\n${sourceLines.join("\n")}`
+      : "";
+
     const daList = DANISH_CALENDAR
       .map((e) => `- ${e.id}: ${lang === "da" ? e.nameDa : e.nameEn}`)
       .join("\n");
@@ -115,7 +127,7 @@ router.post(
 ${langInstruction}
 
 The user wrote this short description${name ? ` (project name: "${name}")` : ""}:
-"""${description}"""
+"""${description}"""${sourceBlock}
 
 Your job is to infer a complete project setup. Pick exactly ONE dominant market — "danish" or "international". A Danish business serving local Danish customers is "danish". A Danish business with strong international/foreign-client focus where the audience is mostly outside Denmark is "international". For mixed cases, pick the dominant one and mention the secondary in "explanation".
 

@@ -37,7 +37,11 @@ import {
   Users,
   ImageIcon,
   Sparkles,
+  Mic,
+  ChevronDown,
+  ChevronRight,
 } from "lucide-react";
+import { useSpeechRecognition } from "@/hooks/use-speech-recognition";
 type ToneOverrideMarket = { summary?: string; avoid?: string[]; prefer?: string[] };
 type ToneOverride = { danish?: ToneOverrideMarket; international?: ToneOverrideMarket };
 import {
@@ -321,7 +325,40 @@ export function ProjectDialog({
   const [avoidAddInput, setAvoidAddInput] = useState("");
   const [reviewIndustry, setReviewIndustry] = useState("");
   const [reviewSubIndustry, setReviewSubIndustry] = useState("");
+  const [sourceExpanded, setSourceExpanded] = useState(false);
   const aiSetup = (pd as typeof pd & { aiSetup: Record<string, string> }).aiSetup;
+
+  // Voice input for the wizard description (reuses existing transcribe pipeline)
+  const wizardSpokenLang = locale === "da" ? "da-DK" : "en-US";
+  const handleVoiceTranscript = useCallback((text: string) => {
+    setWizardDescription((prev) => {
+      const t = text.trim();
+      if (!t) return prev;
+      return prev.trim() ? `${prev.trim()} ${t}` : t;
+    });
+    if (suggestStatus === "error") {
+      setSuggestStatus("idle");
+      setSuggestError(null);
+    }
+  }, [suggestStatus]);
+  const handleVoiceError = useCallback((err: "permission-denied" | "not-supported" | "empty-recording" | "transcription-failed" | null) => {
+    if (!err) return;
+    if (err === "permission-denied") setSuggestError(aiSetup.voiceErrorPermission);
+    else if (err === "empty-recording") setSuggestError(aiSetup.voiceErrorEmpty);
+    else setSuggestError(aiSetup.voiceErrorGeneric);
+    setSuggestStatus("error");
+  }, [aiSetup]);
+  const {
+    isListening: voiceListening,
+    isTranscribing: voiceTranscribing,
+    isSupported: voiceSupported,
+    toggle: toggleVoice,
+  } = useSpeechRecognition({
+    onTranscript: handleVoiceTranscript,
+    onError: handleVoiceError,
+    lang: wizardSpokenLang,
+    maxDurationSeconds: 120,
+  });
 
   const buildAudienceValue = useCallback((selected: string[], custom: string[]) => {
     // Merge selected + custom, de-duplicate, drop any invalid chips
@@ -460,6 +497,7 @@ export function ProjectDialog({
       setAvoidAddInput("");
       setReviewIndustry("");
       setReviewSubIndustry("");
+      setSourceExpanded(false);
     } else {
       autosave.reset();
     }
@@ -742,6 +780,11 @@ export function ProjectDialog({
           description: wizardDescription.trim(),
           name,
           locale,
+          sourceMaterial: {
+            ...(sourceWebsite.trim() ? { website: sourceWebsite.trim() } : {}),
+            ...(sourceLinkedin.trim() ? { linkedin: sourceLinkedin.trim() } : {}),
+            ...(sourceExtra.trim() ? { extra: sourceExtra.trim() } : {}),
+          },
         }),
       });
       if (!res.ok) {
@@ -759,7 +802,7 @@ export function ProjectDialog({
       setSuggestError(aiSetup.errorGeneric);
       setSuggestStatus("error");
     }
-  }, [form, wizardDescription, locale, aiSetup, applySuggestionToForm]);
+  }, [form, wizardDescription, locale, aiSetup, applySuggestionToForm, sourceWebsite, sourceLinkedin, sourceExtra]);
 
   const handleSkipToManual = useCallback(() => {
     if (wizardDescription.trim()) {
@@ -1004,9 +1047,107 @@ export function ProjectDialog({
                   maxLength={2000}
                   className="bg-background text-sm placeholder:text-muted-foreground/40 resize-none"
                 />
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
-                  {aiSetup.descriptionHelp}
-                </p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    {aiSetup.descriptionHelp}
+                  </p>
+                  {voiceSupported && (
+                    <button
+                      type="button"
+                      onClick={() => { if (suggestStatus === "error") { setSuggestStatus("idle"); setSuggestError(null); } toggleVoice(); }}
+                      disabled={voiceTranscribing}
+                      className={
+                        "shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-all " +
+                        (voiceListening
+                          ? "bg-red-600 text-white border-red-600"
+                          : voiceTranscribing
+                            ? "bg-brand/10 text-brand border-brand/40"
+                            : "bg-background text-foreground/70 border-border hover:border-brand hover:text-brand")
+                      }
+                      aria-label={voiceListening ? aiSetup.stopRecording : aiSetup.recordVoice}
+                    >
+                      {voiceListening ? (
+                        <>
+                          <span className="w-2.5 h-2.5 rounded-sm bg-white animate-pulse" />
+                          {aiSetup.stopRecording}
+                        </>
+                      ) : voiceTranscribing ? (
+                        <>
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                          {aiSetup.transcribing}
+                        </>
+                      ) : (
+                        <>
+                          <Mic className="w-3 h-3" />
+                          {aiSetup.recordVoice}
+                        </>
+                      )}
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Optional source material — collapsed by default */}
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setSourceExpanded((v) => !v)}
+                  className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-dashed border-border/60 bg-muted/20 text-xs text-muted-foreground hover:border-brand/40 hover:text-foreground transition-colors"
+                >
+                  <span className="flex items-center gap-2">
+                    {sourceExpanded ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+                    <span className="font-semibold">{aiSetup.sourceTitle}</span>
+                    <span className="text-[10px] uppercase tracking-wider opacity-60">{aiSetup.sourceOptional}</span>
+                  </span>
+                  <span className="text-[11px]">
+                    {sourceExpanded ? aiSetup.sourceHide : aiSetup.sourceShow}
+                  </span>
+                </button>
+                {sourceExpanded && (
+                  <div className="bg-muted/30 border border-border/60 rounded-xl p-3 space-y-2.5">
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      {aiSetup.sourceHelp}
+                    </p>
+                    <div className="grid sm:grid-cols-2 gap-2">
+                      <div className="space-y-1">
+                        <Label className="text-[11px] font-semibold text-muted-foreground">
+                          {aiSetup.sourceWebsiteLabel}
+                        </Label>
+                        <Input
+                          type="url"
+                          placeholder="https://..."
+                          value={sourceWebsite}
+                          onChange={(e) => setSourceWebsite(e.target.value)}
+                          className="bg-background text-xs placeholder:text-muted-foreground/40"
+                        />
+                      </div>
+                      <div className="space-y-1">
+                        <Label className="text-[11px] font-semibold text-muted-foreground">
+                          {aiSetup.sourceLinkedinLabel}
+                        </Label>
+                        <Input
+                          type="url"
+                          placeholder="https://..."
+                          value={sourceLinkedin}
+                          onChange={(e) => setSourceLinkedin(e.target.value)}
+                          className="bg-background text-xs placeholder:text-muted-foreground/40"
+                        />
+                      </div>
+                      <div className="space-y-1 sm:col-span-2">
+                        <Label className="text-[11px] font-semibold text-muted-foreground">
+                          {aiSetup.sourceExtraLabel}
+                        </Label>
+                        <Input
+                          type="url"
+                          placeholder="https://..."
+                          value={sourceExtra}
+                          onChange={(e) => setSourceExtra(e.target.value)}
+                          className="bg-background text-xs placeholder:text-muted-foreground/40"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               {suggestStatus === "error" && suggestError && (
