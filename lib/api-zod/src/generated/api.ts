@@ -38,6 +38,7 @@ export const ListProjectsResponseItem = zod.object({
   brandSourceMode: zod.string().nullish(),
   brandSourceLinkedinUrl: zod.string().nullish(),
   brandSourceCvFilename: zod.string().nullish(),
+  industry: zod.string().nullish(),
   manualContext: zod.string().nullish(),
   toneOverride: zod
     .object({
@@ -128,6 +129,7 @@ export const CreateProjectBody = zod.object({
   brandSourceMode: zod.string().optional(),
   brandSourceLinkedinUrl: zod.string().optional(),
   brandSourceCvFilename: zod.string().optional(),
+  industry: zod.string().optional(),
   manualContext: zod.string().optional(),
   toneOverride: zod
     .object({
@@ -220,6 +222,7 @@ export const GetProjectResponse = zod.object({
   brandSourceMode: zod.string().nullish(),
   brandSourceLinkedinUrl: zod.string().nullish(),
   brandSourceCvFilename: zod.string().nullish(),
+  industry: zod.string().nullish(),
   manualContext: zod.string().nullish(),
   toneOverride: zod
     .object({
@@ -313,6 +316,7 @@ export const UpdateProjectBody = zod.object({
   brandSourceMode: zod.string().nullish(),
   brandSourceLinkedinUrl: zod.string().nullish(),
   brandSourceCvFilename: zod.string().nullish(),
+  industry: zod.string().nullish(),
   manualContext: zod.string().nullish(),
   toneOverride: zod
     .object({
@@ -398,6 +402,7 @@ export const UpdateProjectResponse = zod.object({
   brandSourceMode: zod.string().nullish(),
   brandSourceLinkedinUrl: zod.string().nullish(),
   brandSourceCvFilename: zod.string().nullish(),
+  industry: zod.string().nullish(),
   manualContext: zod.string().nullish(),
   toneOverride: zod
     .object({

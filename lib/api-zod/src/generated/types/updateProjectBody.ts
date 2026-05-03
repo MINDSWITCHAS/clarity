@@ -27,6 +27,7 @@ export interface UpdateProjectBody {
   brandSourceMode?: string | null;
   brandSourceLinkedinUrl?: string | null;
   brandSourceCvFilename?: string | null;
+  industry?: string | null;
   manualContext?: string | null;
   toneOverride?: ToneOverride | null;
   calendarOverride?: CalendarOverride | null;

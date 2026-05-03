@@ -396,6 +396,9 @@ components:
         brandSourceCvFilename:
           type: string
           nullable: true
+        industry:
+          type: string
+          nullable: true
         manualContext:
           type: string
           nullable: true
@@ -463,6 +466,8 @@ components:
           type: string
         brandSourceCvFilename:
           type: string
+        industry:
+          type: string
         manualContext:
           type: string
         toneOverride:
@@ -528,6 +533,9 @@ components:
           type: string
           nullable: true
         brandSourceCvFilename:
+          type: string
+          nullable: true
+        industry:
           type: string
           nullable: true
         manualContext:

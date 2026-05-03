@@ -2,6 +2,12 @@ import { Router, type IRouter } from "express";
 import { createRequire } from "node:module";
 import { requireAuth } from "../middleware/auth";
 import { openai } from "@workspace/integrations-openai-ai-server";
+import {
+  DANISH_CALENDAR,
+  INTERNATIONAL_CALENDAR,
+  DANISH_TONE_RULES,
+  INTERNATIONAL_TONE_RULES,
+} from "@workspace/market-intelligence";
 
 const require = createRequire(import.meta.url);
 // pdf-parse v2 exports a class, not a function — must use { PDFParse }
@@ -151,6 +157,150 @@ Return format (no other text):
       res.status(500).json({ error: "Generation failed. Please try again." });
     }
   }
+);
+
+router.post(
+  "/brand-identity/industry-prefill",
+  requireAuth,
+  async (req, res): Promise<void> => {
+    const startedAt = Date.now();
+    const { industry, extraContext, market, locale } = req.body as {
+      industry?: string;
+      extraContext?: string;
+      market?: string;
+      locale?: string;
+    };
+
+    const industryTrim = (industry ?? "").trim();
+    if (!industryTrim || industryTrim.length < 2) {
+      res.status(400).json({ error: "Industry is required" });
+      return;
+    }
+    if (industryTrim.length > 200) {
+      res.status(400).json({ error: "Industry is too long" });
+      return;
+    }
+    const extraTrim = (extraContext ?? "").trim().slice(0, 1000);
+    const lang = locale === "en" ? "en" : "da";
+    const marketKey = market === "international" ? "international" : "danish";
+    const calendar = marketKey === "danish" ? DANISH_CALENDAR : INTERNATIONAL_CALENDAR;
+    const toneRules = marketKey === "danish" ? DANISH_TONE_RULES : INTERNATIONAL_TONE_RULES;
+
+    const calendarList = calendar
+      .map((e) => `- ${e.id}: ${lang === "da" ? e.nameDa : e.nameEn}`)
+      .join("\n");
+    const avoidList = [
+      ...toneRules.discourageWords,
+      ...(lang === "da" ? toneRules.discoursePhrasesDa : toneRules.discoursePhrasesEn),
+    ]
+      .slice(0, 30)
+      .join(", ");
+
+    const langInstruction =
+      lang === "da"
+        ? "Write ALL output text fields in natural, professional Danish."
+        : "Write ALL output text fields in natural, professional English.";
+
+    const prompt = `You are a senior brand strategist preparing a content-project draft for a small business.
+
+${langInstruction}
+
+The user describes their business as:
+"""${industryTrim}"""
+${extraTrim ? `Extra context from the user:\n"""${extraTrim}"""\n` : ""}
+Primary market: ${marketKey === "danish" ? "Denmark (Danish audience)" : "International (broad English audience)"}.
+
+Avoid the following over-used words and clichéd phrases (do not use them in any output field): ${avoidList}.
+
+Calendar events available for this market (id: name):
+${calendarList}
+
+Generate a JSON object with EXACTLY these fields:
+
+1. "purpose" — 2–4 lines describing what this business does, who they help, and the value they create. Concrete, not generic.
+2. "toneOfVoice" — 3–6 short lines describing how this brand should sound on social: voice, style, energy. Match the kind of business (e.g. a flower shop is warm and family-friendly; an HR consultant is measured and B2B).
+3. "audience" — STRICTLY a short label list. MAXIMUM 3 segments, each MAX 3 words. Comma-separated only. NO sentences. NO descriptions.
+4. "ctaStyle" — 1–2 short lines: a default closing style for posts (specific invitation, reflection, or next step) that fits this business.
+5. "brandGuidelines" — 4–8 short bullet-style lines: what problems this brand solves, what to always do, what to avoid, what is off-brand. Plain text with line breaks; no markdown.
+6. "postingCadence" — one of "low", "consistent", "high". Pick the cadence that realistically fits a business of this kind.
+7. "calendarRelevance" — an object keyed by the calendar event ids above, with values "relevant", "not_relevant", or "neutral". Mark events the business would naturally activate around as "relevant" (e.g. flower shop → mors-dag relevant; HR consultant → mors-dag not_relevant). Cover EVERY id in the list. Default to "neutral" when unsure.
+
+Strict rules:
+- Do NOT invent specific facts about the business beyond what the user wrote.
+- Do NOT use the avoid words/phrases above.
+- Output ONLY valid JSON. No markdown. No commentary.
+
+Return shape (no other text):
+{"purpose":"...","toneOfVoice":"...","audience":"...","ctaStyle":"...","brandGuidelines":"...","postingCadence":"consistent","calendarRelevance":{"<id>":"relevant"}}`;
+
+    const model = "gpt-4o";
+    try {
+      const completion = await openai.chat.completions.create({
+        model,
+        messages: [{ role: "user", content: prompt }],
+        temperature: 0.5,
+        response_format: { type: "json_object" },
+      });
+
+      const raw = completion.choices[0]?.message?.content ?? "{}";
+      let parsed: Record<string, unknown>;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        console.error(
+          `[industry-prefill] parse failed industry="${industryTrim}" market=${marketKey} model=${model} latencyMs=${Date.now() - startedAt}`,
+        );
+        res.status(500).json({ error: "Failed to parse AI response" });
+        return;
+      }
+
+      const str = (k: string) => (typeof parsed[k] === "string" ? (parsed[k] as string).trim() : "");
+      const cadenceRaw = str("postingCadence").toLowerCase();
+      const cadence: "low" | "consistent" | "high" =
+        cadenceRaw === "low" || cadenceRaw === "high" ? (cadenceRaw as "low" | "high") : "consistent";
+
+      const validIds = new Set(calendar.map((e) => e.id));
+      const relevanceIn =
+        parsed.calendarRelevance && typeof parsed.calendarRelevance === "object"
+          ? (parsed.calendarRelevance as Record<string, unknown>)
+          : {};
+      const calendarRelevance: Record<string, "relevant" | "not_relevant" | "neutral"> = {};
+      for (const id of validIds) {
+        const v = String(relevanceIn[id] ?? "neutral").toLowerCase();
+        calendarRelevance[id] =
+          v === "relevant" || v === "not_relevant" ? (v as "relevant" | "not_relevant") : "neutral";
+      }
+
+      const result = {
+        purpose: str("purpose"),
+        toneOfVoice: str("toneOfVoice"),
+        audience: str("audience"),
+        ctaStyle: str("ctaStyle"),
+        brandGuidelines: str("brandGuidelines"),
+        postingCadence: cadence,
+        calendarRelevance,
+      };
+
+      if (!result.purpose || !result.toneOfVoice) {
+        console.error(
+          `[industry-prefill] empty result industry="${industryTrim}" market=${marketKey} model=${model} latencyMs=${Date.now() - startedAt}`,
+        );
+        res.status(422).json({ error: "Could not generate a draft for this industry. Try rephrasing." });
+        return;
+      }
+
+      console.log(
+        `[industry-prefill] success industry="${industryTrim}" market=${marketKey} model=${model} latencyMs=${Date.now() - startedAt}`,
+      );
+      res.json(result);
+    } catch (err) {
+      console.error(
+        `[industry-prefill] error industry="${industryTrim}" market=${marketKey} model=${model} latencyMs=${Date.now() - startedAt}:`,
+        err,
+      );
+      res.status(500).json({ error: "Generation failed. Please try again." });
+    }
+  },
 );
 
 export default router;

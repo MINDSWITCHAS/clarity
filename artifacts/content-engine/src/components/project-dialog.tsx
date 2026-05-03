@@ -96,8 +96,10 @@ interface ProjectDialogProps {
   initialValues?: ProjectInitialValues | null;
 }
 
-type GenMode = "manual" | "cv" | "linkedin";
+type GenMode = "manual" | "cv" | "linkedin" | "industry";
 type GenStatus = "idle" | "loading" | "success" | "error";
+
+type AiFieldKey = "purpose" | "toneOfVoice" | "audience" | "brandGuidelines" | "ctaStyle" | "postingCadence";
 
 function InfoPopover({ content }: { content: string }) {
   return (
@@ -176,6 +178,9 @@ export function ProjectDialog({
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [persistedCvFilename, setPersistedCvFilename] = useState<string | null>(null);
   const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [industry, setIndustry] = useState("");
+  const [aiFilledFields, setAiFilledFields] = useState<Set<AiFieldKey>>(new Set());
+  const [calendarRelevance, setCalendarRelevance] = useState<Record<string, "relevant" | "not_relevant" | "neutral"> | null>(null);
   const [genStatus, setGenStatus] = useState<GenStatus>("idle");
   const [genError, setGenError] = useState<string | null>(null);
   const [wasGenerated, setWasGenerated] = useState(false);
@@ -370,6 +375,9 @@ export function ProjectDialog({
       setCvFile(null);
       setPersistedCvFilename(project?.brandSourceCvFilename ?? null);
       setLinkedinUrl(project?.brandSourceLinkedinUrl ?? "");
+      setIndustry(project?.industry ?? "");
+      setAiFilledFields(new Set());
+      setCalendarRelevance(null);
       setGenStatus("idle");
       setGenError(null);
       setWasGenerated(false);
@@ -388,9 +396,19 @@ export function ProjectDialog({
   }, [open, project, form]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (!isEditing) return;
     const { unsubscribe } = form.watch((values, { name: fieldName }) => {
       if (!fieldName) return;
+      // Clear AI-suggested badge for this field once the user edits it
+      const aiKeys: AiFieldKey[] = ["purpose", "toneOfVoice", "audience", "brandGuidelines", "ctaStyle", "postingCadence"];
+      if ((aiKeys as string[]).includes(fieldName)) {
+        setAiFilledFields((prev) => {
+          if (!prev.has(fieldName as AiFieldKey)) return prev;
+          const next = new Set(prev);
+          next.delete(fieldName as AiFieldKey);
+          return next;
+        });
+      }
+      if (!isEditing) return;
       const parsed = autosaveSchema.safeParse(values);
       if (!parsed.success) return;
       autosave.trigger(parsed.data as ProjectFormValues);
@@ -488,10 +506,91 @@ export function ProjectDialog({
     }
   };
 
+  const handleIndustryPrefill = async () => {
+    const industryTrim = industry.trim();
+    if (!industryTrim) {
+      setGenError(big.industryEmpty);
+      setGenStatus("error");
+      return;
+    }
+    setGenStatus("loading");
+    setGenError(null);
+
+    try {
+      const res = await fetch("/api/brand-identity/industry-prefill", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          industry: industryTrim,
+          extraContext: form.getValues("manualContext") || undefined,
+          market: selectedMarket === "international" ? "international" : "danish",
+          locale,
+        }),
+      });
+
+      if (!res.ok) {
+        setGenError(big.industryErrorGeneral);
+        setGenStatus("error");
+        return;
+      }
+
+      const data = await res.json() as {
+        purpose: string;
+        toneOfVoice: string;
+        audience: string;
+        brandGuidelines: string;
+        ctaStyle: string;
+        postingCadence: "low" | "consistent" | "high";
+        calendarRelevance: Record<string, "relevant" | "not_relevant" | "neutral">;
+      };
+
+      const filled = new Set<AiFieldKey>();
+      form.setValue("purpose", data.purpose, { shouldDirty: true });
+      filled.add("purpose");
+      form.setValue("toneOfVoice", data.toneOfVoice, { shouldDirty: true });
+      filled.add("toneOfVoice");
+      form.setValue("brandGuidelines", data.brandGuidelines, { shouldDirty: true });
+      filled.add("brandGuidelines");
+      form.setValue("ctaStyle", data.ctaStyle, { shouldDirty: true });
+      filled.add("ctaStyle");
+
+      // Audience → custom chips
+      const aiChipsRaw = data.audience
+        ? data.audience.split(",").map((s) => s.trim()).filter(isValidAudienceChip)
+        : [];
+      const aiChips = [...new Set(aiChipsRaw)];
+      setAudienceSelectedChips([]);
+      setAudienceCustomChips(aiChips);
+      form.setValue("audience", aiChips.join(", "), { shouldDirty: true, shouldValidate: true });
+      filled.add("audience");
+
+      // Cadence
+      if (data.postingCadence === "low" || data.postingCadence === "consistent" || data.postingCadence === "high") {
+        setSelectedCadence(data.postingCadence);
+        form.setValue("postingCadence", data.postingCadence, { shouldDirty: true });
+        filled.add("postingCadence");
+      }
+
+      setCalendarRelevance(data.calendarRelevance ?? null);
+
+      // Defer setting AI-filled flags until after form watchers process the writes,
+      // so the watcher's "clear-on-edit" logic doesn't immediately drop them.
+      setTimeout(() => setAiFilledFields(filled), 0);
+
+      setGenStatus("success");
+      setWasGenerated(true);
+    } catch {
+      setGenError(big.industryErrorGeneral);
+      setGenStatus("error");
+    }
+  };
+
   const canGenerate =
     genStatus !== "loading" &&
     ((genMode === "cv" && cvFile !== null) ||
-      (genMode === "linkedin" && linkedinUrl.trim().length > 5));
+      (genMode === "linkedin" && linkedinUrl.trim().length > 5) ||
+      (genMode === "industry" && industry.trim().length > 1));
 
   const onSubmit = async (values: ProjectFormValues) => {
     const nameLower = values.name.trim().toLowerCase();
@@ -514,6 +613,29 @@ export function ProjectDialog({
       }
     }
 
+    // Build calendarOverride from AI calendar relevance: events marked "not_relevant"
+    // for the selected market are added to hideEvents. Preserve overrides for the other market.
+    let calendarOverridePayload: Record<string, { hideEvents?: string[] }> | null | undefined;
+    if (calendarRelevance && Object.keys(calendarRelevance).length > 0) {
+      const marketKey = selectedMarket === "international" ? "international" : "danish";
+      const otherKey = marketKey === "danish" ? "international" : "danish";
+      const hideIds = Object.entries(calendarRelevance)
+        .filter(([, v]) => v === "not_relevant")
+        .map(([k]) => k);
+      const existing = (project?.calendarOverride ?? {}) as Record<string, { hideEvents?: string[] }>;
+      const existingHide = new Set([...(existing[marketKey]?.hideEvents ?? [])]);
+      hideIds.forEach((id) => existingHide.add(id));
+      const merged: Record<string, { hideEvents?: string[] }> = {};
+      if (existing[otherKey]) merged[otherKey] = existing[otherKey];
+      const marketEntry = { ...(existing[marketKey] ?? {}), hideEvents: Array.from(existingHide) };
+      if (marketEntry.hideEvents && marketEntry.hideEvents.length > 0) {
+        merged[marketKey] = marketEntry;
+      } else if (existing[marketKey]) {
+        merged[marketKey] = existing[marketKey];
+      }
+      calendarOverridePayload = Object.keys(merged).length > 0 ? merged : null;
+    }
+
     const payload = {
       ...values,
       sourceWebsite: sourceWebsite || undefined,
@@ -523,11 +645,15 @@ export function ProjectDialog({
       competitor2: competitors[1] || undefined,
       inspiration1: inspirations[0] || undefined,
       inspiration2: inspirations[1] || undefined,
+      industry: genMode === "industry"
+        ? (industry.trim() || (isEditing ? null : undefined))
+        : (industry.trim() || (isEditing ? null : undefined)),
       brandSourceMode: genMode !== "manual" ? genMode : (isEditing ? null : undefined),
       brandSourceLinkedinUrl: genMode === "linkedin" ? (linkedinUrl.trim() || (isEditing ? null : undefined)) : (isEditing ? null : undefined),
       brandSourceCvFilename: genMode === "cv"
         ? (cvFile ? cvFile.name : (persistedCvFilename || (isEditing ? null : undefined)))
         : (isEditing ? null : undefined),
+      ...(calendarOverridePayload !== undefined ? { calendarOverride: calendarOverridePayload } : {}),
     };
 
     try {
@@ -552,6 +678,7 @@ export function ProjectDialog({
   ] as const;
 
   const modeButtons = [
+    { id: "industry" as GenMode, label: big.modeIndustry, icon: Brain },
     { id: "cv" as GenMode, label: big.modeCV, icon: Upload },
     { id: "linkedin" as GenMode, label: big.modeLinkedIn, icon: Linkedin },
   ];
@@ -664,6 +791,12 @@ export function ProjectDialog({
                 <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {pd.cadenceLabel}
                 </Label>
+                {aiFilledFields.has("postingCadence") && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-brand/10 text-brand border border-brand/30">
+                    <Brain className="w-2.5 h-2.5" />
+                    {big.aiSuggestedBadge}
+                  </span>
+                )}
               </div>
               <div className="flex gap-2 flex-wrap">
                 {(CADENCE_OPTIONS).map((cadence) => {
@@ -769,6 +902,31 @@ export function ProjectDialog({
                   </div>
                 )}
 
+                {/* Industry input */}
+                {genMode === "industry" && (
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {big.industryLabel}
+                      </span>
+                      <InfoPopover content={big.industryInfoText} />
+                    </div>
+                    <Input
+                      type="text"
+                      placeholder={big.industryPlaceholder}
+                      value={industry}
+                      onChange={(e) => {
+                        setIndustry(e.target.value);
+                        setGenStatus("idle");
+                        setGenError(null);
+                      }}
+                      maxLength={200}
+                      className="bg-background font-medium placeholder:text-muted-foreground/40"
+                    />
+                    <p className="text-[10px] text-muted-foreground/70 leading-relaxed">{big.industryHelp}</p>
+                  </div>
+                )}
+
                 {/* LinkedIn URL input */}
                 {genMode === "linkedin" && (
                   <div className="space-y-2">
@@ -804,7 +962,7 @@ export function ProjectDialog({
                     <div className="flex items-center gap-2">
                       <Button
                         type="button"
-                        onClick={handleGenerate}
+                        onClick={genMode === "industry" ? handleIndustryPrefill : handleGenerate}
                         disabled={!canGenerate || isGenerating}
                         className="flex items-center gap-1.5 bg-primary text-primary-foreground shadow-sm"
                         size="sm"
@@ -812,7 +970,7 @@ export function ProjectDialog({
                         {isGenerating ? (
                           <>
                             <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                            {big.generating}
+                            {genMode === "industry" ? big.industrySuggesting : big.generating}
                           </>
                         ) : genStatus === "success" ? (
                           <>
@@ -820,7 +978,7 @@ export function ProjectDialog({
                             {big.retryBtn}
                           </>
                         ) : (
-                          big.generateBtn
+                          genMode === "industry" ? big.industrySuggestBtn : big.generateBtn
                         )}
                       </Button>
                       {(genStatus === "error" || genStatus === "success") && (
@@ -867,6 +1025,12 @@ export function ProjectDialog({
                           {fieldT.label}
                         </Label>
                         <InfoModal title={t.infoModals.fields[f.infoKey].title} body={t.infoModals.fields[f.infoKey].body} />
+                        {aiFilledFields.has("audience") && (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-brand/10 text-brand border border-brand/30">
+                            <Brain className="w-2.5 h-2.5" />
+                            {big.aiSuggestedBadge}
+                          </span>
+                        )}
                       </div>
                       {/* Chips row: predefined toggles + custom chips + plus button */}
                       <div className="flex flex-wrap gap-1.5 items-center">
@@ -957,6 +1121,12 @@ export function ProjectDialog({
                         {fieldT.label}
                       </Label>
                       <InfoModal title={t.infoModals.fields[f.infoKey].title} body={t.infoModals.fields[f.infoKey].body} />
+                      {(aiFilledFields.has(f.key as AiFieldKey)) && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full bg-brand/10 text-brand border border-brand/30">
+                          <Brain className="w-2.5 h-2.5" />
+                          {big.aiSuggestedBadge}
+                        </span>
+                      )}
                     </div>
                     <Textarea
                       placeholder={fieldT.placeholder}

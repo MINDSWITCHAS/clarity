@@ -54,6 +54,7 @@ export const projectsTable = pgTable("projects", {
   brandSourceMode: text("brand_source_mode"),
   brandSourceLinkedinUrl: text("brand_source_linkedin_url"),
   brandSourceCvFilename: text("brand_source_cv_filename"),
+  industry: text("industry"),
   manualContext: text("manual_context"),
   toneOverride: jsonb("tone_override").$type<ToneOverride | null>(),
   calendarOverride: jsonb("calendar_override").$type<CalendarOverride | null>(),

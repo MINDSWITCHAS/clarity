@@ -74,6 +74,7 @@ export interface Project {
   brandSourceMode?: string | null;
   brandSourceLinkedinUrl?: string | null;
   brandSourceCvFilename?: string | null;
+  industry?: string | null;
   manualContext?: string | null;
   toneOverride?: ToneOverride | null;
   calendarOverride?: CalendarOverride | null;
@@ -100,6 +101,7 @@ export interface CreateProjectBody {
   brandSourceMode?: string;
   brandSourceLinkedinUrl?: string;
   brandSourceCvFilename?: string;
+  industry?: string;
   manualContext?: string;
   toneOverride?: ToneOverride | null;
   calendarOverride?: CalendarOverride | null;
@@ -124,6 +126,7 @@ export interface UpdateProjectBody {
   brandSourceMode?: string | null;
   brandSourceLinkedinUrl?: string | null;
   brandSourceCvFilename?: string | null;
+  industry?: string | null;
   manualContext?: string | null;
   toneOverride?: ToneOverride | null;
   calendarOverride?: CalendarOverride | null;
