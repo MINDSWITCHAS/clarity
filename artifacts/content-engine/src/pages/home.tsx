@@ -724,6 +724,9 @@ export default function Home() {
                   onAnyChange={handleFormAnyChange}
                   onUpgrade={() => setSidebarBillingOpen(true)}
                 />
+                <div className="px-3 sm:px-5 pb-5">
+                  <MobileInstallCard compact />
+                </div>
                 </div>
               </motion.div>
             ) : (

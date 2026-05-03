@@ -14,7 +14,11 @@ function getAppUrl(): string {
   }
 }
 
-export function MobileInstallCard() {
+export interface MobileInstallCardProps {
+  compact?: boolean;
+}
+
+export function MobileInstallCard({ compact = false }: MobileInstallCardProps = {}) {
   const { t } = useI18n();
   const { device, isStandalone, canPromptInstall, installing, promptInstall } = usePwaInstall();
   const [activeTab, setActiveTab] = useState<DeviceKind>(device);
@@ -71,6 +75,7 @@ export function MobileInstallCard() {
   }, [appUrl]);
 
   if (isStandalone) {
+    if (compact) return null;
     return (
       <div className="rounded-xl border border-brand/20 bg-brand/[0.04] p-4 flex items-center gap-3">
         <CheckCircle2 className="w-5 h-5 text-brand shrink-0" />
@@ -97,6 +102,105 @@ export function MobileInstallCard() {
     android: copy.stepsAndroid,
     desktop: copy.stepsDesktop,
   };
+
+  if (compact) {
+    return (
+      <>
+        <section
+          aria-labelledby="mobile-install-title-compact"
+          className="rounded-xl border border-border/60 bg-card p-3 sm:p-4 flex items-center gap-3"
+        >
+          <div className="w-9 h-9 rounded-lg bg-brand-muted flex items-center justify-center shrink-0">
+            <Smartphone className="w-4 h-4 text-brand" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <h3
+              id="mobile-install-title-compact"
+              className="text-sm font-semibold text-foreground leading-tight"
+            >
+              {copy.title}
+            </h3>
+            <p className="text-xs text-muted-foreground leading-snug mt-0.5 line-clamp-2">
+              {copy.body}
+            </p>
+          </div>
+          <Button
+            type="button"
+            onClick={handlePrimary}
+            disabled={installing}
+            size="sm"
+            className="min-h-[36px] gap-1.5 shrink-0"
+          >
+            <PrimaryIcon className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline truncate">
+              {installing ? copy.installing : primaryLabel}
+            </span>
+            <span className="sm:hidden">{copy.tabIphone === "iPhone" ? "Install" : "Install"}</span>
+          </Button>
+        </section>
+        <Dialog open={stepsOpen} onOpenChange={setStepsOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                {stepsDevice === "ios" && <Apple className="w-4 h-4" />}
+                {stepsDevice === "android" && <Download className="w-4 h-4" />}
+                {stepsDevice === "desktop" && <Smartphone className="w-4 h-4" />}
+                {copy.stepsTitle} —{" "}
+                {stepsDevice === "ios"
+                  ? copy.tabIphone
+                  : stepsDevice === "android"
+                  ? copy.tabAndroid
+                  : copy.tabDesktop}
+              </DialogTitle>
+              <DialogDescription>{copy.body}</DialogDescription>
+            </DialogHeader>
+            <ol className="space-y-3 mt-2">
+              {stepsByDevice[stepsDevice].map((step, i) => (
+                <li key={i} className="flex items-start gap-3">
+                  <span className="w-6 h-6 rounded-full bg-brand/10 text-brand text-xs font-bold flex items-center justify-center shrink-0 mt-px">
+                    {i + 1}
+                  </span>
+                  <span className="text-sm text-foreground/85 leading-relaxed">{step}</span>
+                </li>
+              ))}
+            </ol>
+            {stepsDevice === "desktop" && appUrl && (
+              <div className="space-y-2 mt-2">
+                <p className="text-xs text-muted-foreground">{copy.desktopHandoff}</p>
+                <div className="flex items-center gap-2">
+                  <code className="flex-1 min-w-0 text-xs px-2 py-1.5 rounded bg-muted text-foreground/80 truncate">
+                    {appUrl}
+                  </code>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={handleCopyLink}
+                    className="min-h-[36px] gap-1.5 shrink-0"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span className="text-xs">{copied ? copy.copied : copy.copyLink}</span>
+                  </Button>
+                </div>
+              </div>
+            )}
+            <div className="flex justify-end mt-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setStepsOpen(false)}
+                className="gap-1.5"
+              >
+                <X className="w-3.5 h-3.5" />
+                {copy.close}
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </>
+    );
+  }
 
   return (
     <>
