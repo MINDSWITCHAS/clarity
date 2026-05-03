@@ -22,3 +22,7 @@ export {
   buildMarketIntelligencePromptSection,
   buildSuggestTopicSeeds,
 } from "./build-prompt-section";
+export type {
+  ToneOverrideMap,
+  ToneOverrideMarket,
+} from "./build-prompt-section";

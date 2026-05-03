@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -24,9 +24,21 @@ export const projectsTable = pgTable("projects", {
   brandSourceLinkedinUrl: text("brand_source_linkedin_url"),
   brandSourceCvFilename: text("brand_source_cv_filename"),
   manualContext: text("manual_context"),
+  toneOverride: jsonb("tone_override").$type<ToneOverride | null>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
+
+export type ToneOverrideMarket = {
+  summary?: string;
+  avoid?: string[];
+  prefer?: string[];
+};
+
+export type ToneOverride = {
+  danish?: ToneOverrideMarket;
+  international?: ToneOverrideMarket;
+};
 
 export const insertProjectSchema = createInsertSchema(projectsTable).omit({
   id: true,

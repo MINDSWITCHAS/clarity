@@ -278,6 +278,30 @@ components:
       required:
         - error
 
+    ToneOverrideMarket:
+      type: object
+      properties:
+        summary:
+          type: string
+        avoid:
+          type: array
+          items:
+            type: string
+        prefer:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+
+    ToneOverride:
+      type: object
+      properties:
+        danish:
+          $ref: "#/components/schemas/ToneOverrideMarket"
+        international:
+          $ref: "#/components/schemas/ToneOverrideMarket"
+      additionalProperties: false
+
     Project:
       type: object
       properties:
@@ -331,6 +355,10 @@ components:
           nullable: true
         manualContext:
           type: string
+          nullable: true
+        toneOverride:
+          allOf:
+            - $ref: "#/components/schemas/ToneOverride"
           nullable: true
         createdAt:
           type: string
@@ -390,6 +418,10 @@ components:
           type: string
         manualContext:
           type: string
+        toneOverride:
+          allOf:
+            - $ref: "#/components/schemas/ToneOverride"
+          nullable: true
       required:
         - name
         - purpose
@@ -449,6 +481,10 @@ components:
           nullable: true
         manualContext:
           type: string
+          nullable: true
+        toneOverride:
+          allOf:
+            - $ref: "#/components/schemas/ToneOverride"
           nullable: true
 
     ContentOutputType:

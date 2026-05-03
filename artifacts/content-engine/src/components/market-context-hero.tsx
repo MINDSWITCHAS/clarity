@@ -30,6 +30,8 @@ import {
   type MarketCurrentContext,
   type ResolvedEvent,
   type CadenceAdvice,
+  type ToneOverrideMap,
+  type ToneOverrideMarket,
 } from "@workspace/market-intelligence";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -45,8 +47,17 @@ import {
   Activity,
   ShieldAlert,
   ShieldCheck,
+  Pencil,
+  X,
+  Plus,
+  RotateCcw,
+  Check,
+  Loader2,
 } from "lucide-react";
 import { useI18n } from "@/i18n/use-i18n";
+import { useUpdateProject, getListProjectsQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useToast } from "@/hooks/use-toast";
 
 function parseMarkets(raw: string | null | undefined): Market[] {
   if (!raw) return ["danish"];
@@ -110,6 +121,8 @@ class HeroErrorBoundary extends Component<
 type HeroProps = {
   marketsRaw: string | null | undefined;
   className?: string;
+  projectId?: number;
+  toneOverride?: ToneOverrideMap | null;
 };
 
 export function MarketContextHero(props: HeroProps) {
@@ -120,10 +133,60 @@ export function MarketContextHero(props: HeroProps) {
   );
 }
 
-function MarketContextHeroInner({ marketsRaw, className }: HeroProps) {
+function resolveToneForDisplay(
+  market: Market,
+  locale: string,
+  override?: ToneOverrideMap | null,
+) {
+  const base =
+    market === "danish" ? DANISH_TONE_RULES : INTERNATIONAL_TONE_RULES;
+  const ov = override?.[market];
+  const baseSummary = locale === "da" ? base.toneSummaryDa : base.toneSummaryEn;
+  const baseAvoid = [
+    ...base.discourageWords.slice(0, 12),
+    ...(locale === "da"
+      ? base.discoursePhrasesDa.slice(0, 6)
+      : base.discoursePhrasesEn.slice(0, 6)),
+  ];
+  const basePrefer =
+    locale === "da" ? base.preferredAnglesDa : base.preferredAnglesEn;
+  return {
+    summary:
+      ov?.summary && ov.summary.trim().length > 0 ? ov.summary : baseSummary,
+    avoid: ov?.avoid && ov.avoid.length > 0 ? ov.avoid : baseAvoid,
+    prefer: ov?.prefer && ov.prefer.length > 0 ? ov.prefer : basePrefer,
+    isCustomSummary: !!(ov?.summary && ov.summary.trim().length > 0),
+    isCustomAvoid: !!(ov?.avoid && ov.avoid.length > 0),
+    isCustomPrefer: !!(ov?.prefer && ov.prefer.length > 0),
+    hasAnyCustom: !!(
+      (ov?.summary && ov.summary.trim().length > 0) ||
+      (ov?.avoid && ov.avoid.length > 0) ||
+      (ov?.prefer && ov.prefer.length > 0)
+    ),
+  };
+}
+
+function MarketContextHeroInner({
+  marketsRaw,
+  className,
+  projectId,
+  toneOverride,
+}: HeroProps) {
   const { t, locale } = useI18n();
   const [collapsed, setCollapsed] = useSessionCollapsed();
   const [tonePanelOpen, setTonePanelOpen] = useState<boolean>(false);
+  const [editingMarket, setEditingMarket] = useState<Market | null>(null);
+  const [draft, setDraft] = useState<{
+    summary: string;
+    avoid: string[];
+    prefer: string[];
+  }>({ summary: "", avoid: [], prefer: [] });
+  const [newAvoid, setNewAvoid] = useState("");
+  const [newPrefer, setNewPrefer] = useState("");
+
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const updateMutation = useUpdateProject();
 
   const markets = useMemo(() => parseMarkets(marketsRaw), [marketsRaw]);
   const today = useMemo(() => nowInCopenhagen(), []);
@@ -134,6 +197,83 @@ function MarketContextHeroInner({ marketsRaw, className }: HeroProps) {
   );
 
   const m = (t as any).marketHero;
+
+  function startEdit(market: Market) {
+    const resolved = resolveToneForDisplay(market, locale, toneOverride);
+    setDraft({
+      summary: resolved.summary,
+      avoid: [...resolved.avoid],
+      prefer: [...resolved.prefer],
+    });
+    setNewAvoid("");
+    setNewPrefer("");
+    setEditingMarket(market);
+  }
+
+  function cancelEdit() {
+    setEditingMarket(null);
+    setNewAvoid("");
+    setNewPrefer("");
+  }
+
+  async function persistOverride(
+    market: Market,
+    nextMarketOverride: ToneOverrideMarket | null,
+  ) {
+    if (!projectId) return;
+    // Read latest project from cache to avoid lost-update races between markets.
+    const cachedProjects = queryClient.getQueryData<any[]>(
+      getListProjectsQueryKey(),
+    );
+    const fresh = cachedProjects?.find((p) => p.id === projectId);
+    const current =
+      (fresh?.toneOverride ?? toneOverride ?? {}) as ToneOverrideMap;
+    const next: ToneOverrideMap = { ...current };
+    if (nextMarketOverride === null) {
+      delete next[market];
+    } else {
+      next[market] = nextMarketOverride;
+    }
+    const cleaned = Object.keys(next).length === 0 ? null : next;
+    try {
+      await updateMutation.mutateAsync({
+        id: projectId,
+        data: { toneOverride: cleaned } as any,
+      });
+      await queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
+      setEditingMarket(null);
+    } catch (err) {
+      console.error("[MarketContextHero] save tone failed:", err);
+      toast({ title: m.toneSaveError, variant: "destructive" });
+    }
+  }
+
+  async function saveEdit(market: Market) {
+    const resolvedDefault = resolveToneForDisplay(market, locale, null);
+    const summary = draft.summary.trim();
+    const avoid = draft.avoid.map((s) => s.trim()).filter(Boolean);
+    const prefer = draft.prefer.map((s) => s.trim()).filter(Boolean);
+    const next: ToneOverrideMarket = {};
+    if (summary.length > 0 && summary !== resolvedDefault.summary) {
+      next.summary = summary;
+    }
+    const sameAvoid =
+      avoid.length === resolvedDefault.avoid.length &&
+      avoid.every((v, i) => v === resolvedDefault.avoid[i]);
+    if (avoid.length > 0 && !sameAvoid) next.avoid = avoid;
+    const samePrefer =
+      prefer.length === resolvedDefault.prefer.length &&
+      prefer.every((v, i) => v === resolvedDefault.prefer[i]);
+    if (prefer.length > 0 && !samePrefer) next.prefer = prefer;
+    await persistOverride(
+      market,
+      Object.keys(next).length === 0 ? null : next,
+    );
+  }
+
+  async function resetMarket(market: Market) {
+    await persistOverride(market, null);
+  }
 
   return (
     <div
@@ -196,10 +336,10 @@ function MarketContextHeroInner({ marketsRaw, className }: HeroProps) {
             <div className="px-4 pb-4 space-y-4">
               {contexts.map(({ market, ctx }) => {
                 const { Icon, color } = cadenceTone(ctx.cadenceAdvice);
-                const tone =
-                  market === "danish"
-                    ? DANISH_TONE_RULES
-                    : INTERNATIONAL_TONE_RULES;
+                const resolved = resolveToneForDisplay(market, locale, toneOverride);
+                const isEditing = editingMarket === market;
+                const isSaving =
+                  updateMutation.isPending && editingMarket === market;
                 const cadenceText =
                   locale === "da" ? ctx.cadenceReasonDa : ctx.cadenceReasonEn;
                 const cadenceWord = (m.cadenceWords as Record<string, string>)[
@@ -316,22 +456,50 @@ function MarketContextHeroInner({ marketsRaw, className }: HeroProps) {
                     )}
 
                     {/* Tone panel */}
-                    <div className="rounded-lg border border-border/60 bg-muted/30">
-                      <button
-                        type="button"
-                        onClick={() => setTonePanelOpen((o) => !o)}
-                        className="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted/40 rounded-lg"
-                      >
-                        <span className="flex items-center gap-1.5">
+                    <div
+                      className="rounded-lg border border-border/60 bg-muted/30"
+                      data-testid={`tone-panel-${market}`}
+                    >
+                      <div className="w-full flex items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-foreground">
+                        <button
+                          type="button"
+                          onClick={() => setTonePanelOpen((o) => !o)}
+                          className="flex-1 flex items-center gap-1.5 text-left hover:opacity-80"
+                        >
                           <Sparkles className="w-3.5 h-3.5 text-brand" />
-                          {m.tonePanelTitle}
-                        </span>
-                        {tonePanelOpen ? (
-                          <ChevronUp className="w-3.5 h-3.5" />
-                        ) : (
-                          <ChevronDown className="w-3.5 h-3.5" />
-                        )}
-                      </button>
+                          <span>{m.tonePanelTitle}</span>
+                          {resolved.hasAnyCustom && (
+                            <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand/15 text-brand ml-1">
+                              {m.toneCustomized}
+                            </span>
+                          )}
+                        </button>
+                        <div className="flex items-center gap-1">
+                          {tonePanelOpen && projectId && !isEditing && (
+                            <button
+                              type="button"
+                              onClick={() => startEdit(market)}
+                              className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
+                              aria-label={m.toneEdit}
+                              data-testid={`tone-edit-${market}`}
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setTonePanelOpen((o) => !o)}
+                            className="p-1 rounded hover:bg-muted text-muted-foreground"
+                            aria-label="toggle"
+                          >
+                            {tonePanelOpen ? (
+                              <ChevronUp className="w-3.5 h-3.5" />
+                            ) : (
+                              <ChevronDown className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </div>
                       <AnimatePresence initial={false}>
                         {tonePanelOpen && (
                           <motion.div
@@ -342,52 +510,216 @@ function MarketContextHeroInner({ marketsRaw, className }: HeroProps) {
                             className="overflow-hidden"
                           >
                             <div className="px-3 pb-3 pt-1 space-y-3">
-                              <div className="text-[11px] text-muted-foreground italic">
-                                {locale === "da"
-                                  ? tone.toneSummaryDa
-                                  : tone.toneSummaryEn}
-                              </div>
+                              {/* Summary */}
+                              {isEditing ? (
+                                <div>
+                                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                                    {m.toneSummaryLabel}
+                                  </div>
+                                  <textarea
+                                    value={draft.summary}
+                                    onChange={(e) =>
+                                      setDraft((d) => ({
+                                        ...d,
+                                        summary: e.target.value,
+                                      }))
+                                    }
+                                    rows={3}
+                                    className="w-full text-[11px] px-2 py-1.5 rounded border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-brand"
+                                    data-testid={`tone-summary-input-${market}`}
+                                  />
+                                </div>
+                              ) : (
+                                <div className="text-[11px] text-muted-foreground italic">
+                                  {resolved.summary}
+                                </div>
+                              )}
+
+                              {/* Avoid pills */}
                               <div>
                                 <div className="text-[10px] font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-400 flex items-center gap-1 mb-1.5">
                                   <ShieldAlert className="w-3 h-3" />
                                   {m.toneAvoid}
                                 </div>
                                 <div className="flex flex-wrap gap-1">
-                                  {[
-                                    ...tone.discourageWords.slice(0, 12),
-                                    ...(locale === "da"
-                                      ? tone.discoursePhrasesDa.slice(0, 6)
-                                      : tone.discoursePhrasesEn.slice(0, 6)),
-                                  ].map((w) => (
-                                    <span
-                                      key={w}
-                                      className="text-[10px] px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-300"
-                                    >
-                                      {w}
-                                    </span>
-                                  ))}
+                                  {(isEditing ? draft.avoid : resolved.avoid).map(
+                                    (w, idx) => (
+                                      <span
+                                        key={`${w}-${idx}`}
+                                        className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded bg-rose-50 border border-rose-200 text-rose-700 dark:bg-rose-950/30 dark:border-rose-900 dark:text-rose-300"
+                                      >
+                                        <span>{w}</span>
+                                        {isEditing && (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              setDraft((d) => ({
+                                                ...d,
+                                                avoid: d.avoid.filter(
+                                                  (_, i) => i !== idx,
+                                                ),
+                                              }))
+                                            }
+                                            aria-label={m.toneRemove}
+                                            className="hover:text-rose-900 dark:hover:text-rose-100"
+                                          >
+                                            <X className="w-2.5 h-2.5" />
+                                          </button>
+                                        )}
+                                      </span>
+                                    ),
+                                  )}
                                 </div>
+                                {isEditing && (
+                                  <form
+                                    onSubmit={(e) => {
+                                      e.preventDefault();
+                                      const v = newAvoid.trim();
+                                      if (!v) return;
+                                      setDraft((d) => ({
+                                        ...d,
+                                        avoid: [...d.avoid, v],
+                                      }));
+                                      setNewAvoid("");
+                                    }}
+                                    className="mt-1.5 flex gap-1"
+                                  >
+                                    <input
+                                      value={newAvoid}
+                                      onChange={(e) => setNewAvoid(e.target.value)}
+                                      placeholder={m.toneAddPhrase}
+                                      className="flex-1 text-[11px] px-2 py-1 rounded border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-brand"
+                                      data-testid={`tone-avoid-input-${market}`}
+                                    />
+                                    <button
+                                      type="submit"
+                                      className="px-2 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted"
+                                      aria-label={m.toneAddPhrase}
+                                    >
+                                      <Plus className="w-3 h-3" />
+                                    </button>
+                                  </form>
+                                )}
                               </div>
+
+                              {/* Prefer */}
                               <div>
                                 <div className="text-[10px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1 mb-1.5">
                                   <ShieldCheck className="w-3 h-3" />
                                   {m.tonePrefer}
                                 </div>
                                 <ul className="space-y-1">
-                                  {(locale === "da"
-                                    ? tone.preferredAnglesDa
-                                    : tone.preferredAnglesEn
-                                  ).map((a) => (
-                                    <li
-                                      key={a}
-                                      className="text-[11px] text-muted-foreground flex items-start gap-1.5"
-                                    >
-                                      <span className="mt-1 w-1 h-1 rounded-full bg-emerald-500 shrink-0" />
-                                      <span>{a}</span>
-                                    </li>
-                                  ))}
+                                  {(isEditing ? draft.prefer : resolved.prefer).map(
+                                    (a, idx) => (
+                                      <li
+                                        key={`${a}-${idx}`}
+                                        className="text-[11px] text-muted-foreground flex items-start gap-1.5"
+                                      >
+                                        <span className="mt-1 w-1 h-1 rounded-full bg-emerald-500 shrink-0" />
+                                        <span className="flex-1">{a}</span>
+                                        {isEditing && (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              setDraft((d) => ({
+                                                ...d,
+                                                prefer: d.prefer.filter(
+                                                  (_, i) => i !== idx,
+                                                ),
+                                              }))
+                                            }
+                                            aria-label={m.toneRemove}
+                                            className="text-muted-foreground hover:text-foreground"
+                                          >
+                                            <X className="w-2.5 h-2.5" />
+                                          </button>
+                                        )}
+                                      </li>
+                                    ),
+                                  )}
                                 </ul>
+                                {isEditing && (
+                                  <form
+                                    onSubmit={(e) => {
+                                      e.preventDefault();
+                                      const v = newPrefer.trim();
+                                      if (!v) return;
+                                      setDraft((d) => ({
+                                        ...d,
+                                        prefer: [...d.prefer, v],
+                                      }));
+                                      setNewPrefer("");
+                                    }}
+                                    className="mt-1.5 flex gap-1"
+                                  >
+                                    <input
+                                      value={newPrefer}
+                                      onChange={(e) =>
+                                        setNewPrefer(e.target.value)
+                                      }
+                                      placeholder={m.toneAddAngle}
+                                      className="flex-1 text-[11px] px-2 py-1 rounded border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-brand"
+                                      data-testid={`tone-prefer-input-${market}`}
+                                    />
+                                    <button
+                                      type="submit"
+                                      className="px-2 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted"
+                                      aria-label={m.toneAddAngle}
+                                    >
+                                      <Plus className="w-3 h-3" />
+                                    </button>
+                                  </form>
+                                )}
                               </div>
+
+                              {/* Edit mode action bar */}
+                              {isEditing && (
+                                <div className="flex items-center justify-between pt-1 gap-2 flex-wrap">
+                                  {resolved.hasAnyCustom ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => resetMarket(market)}
+                                      disabled={isSaving}
+                                      className="text-[11px] inline-flex items-center gap-1 text-muted-foreground hover:text-foreground disabled:opacity-50"
+                                      data-testid={`tone-reset-${market}`}
+                                    >
+                                      <RotateCcw className="w-3 h-3" />
+                                      {m.toneReset}
+                                    </button>
+                                  ) : (
+                                    <span />
+                                  )}
+                                  <div className="flex items-center gap-1.5">
+                                    <button
+                                      type="button"
+                                      onClick={cancelEdit}
+                                      disabled={isSaving}
+                                      className="text-[11px] px-2 py-1 rounded border border-border text-muted-foreground hover:bg-muted disabled:opacity-50"
+                                    >
+                                      {m.toneCancel}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => saveEdit(market)}
+                                      disabled={isSaving}
+                                      className="text-[11px] px-2 py-1 rounded bg-brand text-brand-foreground inline-flex items-center gap-1 hover:opacity-90 disabled:opacity-50"
+                                      data-testid={`tone-save-${market}`}
+                                    >
+                                      {isSaving ? (
+                                        <>
+                                          <Loader2 className="w-3 h-3 animate-spin" />
+                                          {m.toneSaving}
+                                        </>
+                                      ) : (
+                                        <>
+                                          <Check className="w-3 h-3" />
+                                          {m.toneSave}
+                                        </>
+                                      )}
+                                    </button>
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           </motion.div>
                         )}

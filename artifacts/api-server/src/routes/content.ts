@@ -490,12 +490,17 @@ function parseMarkets(rawMarkets: string | null | undefined): Array<"danish" | "
   return result.length > 0 ? result : ["danish"];
 }
 
-function buildMarketContext(markets: Array<"danish" | "international">, lang: "danish" | "english"): string {
+function buildMarketContext(
+  markets: Array<"danish" | "international">,
+  lang: "danish" | "english",
+  toneOverride?: unknown,
+): string {
   const base = buildMarketContextBase(markets, lang);
   const intelligence = buildMarketIntelligencePromptSection(
     markets,
     lang,
     nowInCopenhagen(),
+    (toneOverride ?? null) as Parameters<typeof buildMarketIntelligencePromptSection>[3],
   );
   if (!base && !intelligence) return "";
   return `${base}${intelligence ? `\n${intelligence}` : ""}`;
@@ -1053,6 +1058,7 @@ async function buildSystemPrompt(
   projectLinks?: ProjectLinks,
   channel?: string,
   manualContext?: string | null,
+  toneOverride?: unknown,
 ): Promise<string> {
   const channelSection = buildChannelSection(channel, lang);
   const manualContextSection = buildManualContextSection(manualContext, lang);
@@ -1074,7 +1080,7 @@ CRITICAL — how to use source material:
     : "";
 
   const linksSection = await buildProjectLinksSection(projectLinks, lang);
-  const marketSection = buildMarketContext(markets, lang);
+  const marketSection = buildMarketContext(markets, lang, toneOverride);
   const postTypeSection = buildPostTypeSection(preferredPostType, lang);
 
   if (lang === "danish") {
@@ -1329,6 +1335,7 @@ router.post("/content/generate", requireAuth, async (req, res): Promise<void> =>
       },
       channel,
       project.manualContext,
+      project.toneOverride,
     );
 
     for (const output of outputs) {
@@ -1414,6 +1421,7 @@ router.post("/content/adjust", requireAuth, async (req: any, res: any) => {
     },
     undefined,
     project.manualContext,
+    project.toneOverride,
   );
 
   const content = await generateItem(
@@ -1456,6 +1464,7 @@ router.post("/content/danishify", requireAuth, async (req: any, res: any) => {
     projectMarkets,
     "danish",
     nowInCopenhagen(),
+    (project.toneOverride ?? null) as Parameters<typeof buildMarketIntelligencePromptSection>[3],
   );
   const manualContextBlock = buildManualContextSection(project.manualContext, "danish");
 
@@ -1576,6 +1585,7 @@ router.post("/content/suggest-topics", requireAuth, async (req, res): Promise<vo
     suggestMarkets,
     lang,
     nowInCopenhagen(),
+    (project.toneOverride ?? null) as Parameters<typeof buildMarketIntelligencePromptSection>[3],
   );
   const marketSeedsList = buildSuggestTopicSeeds(suggestMarkets, lang, nowInCopenhagen());
   const seedsSection = marketSeedsList.length > 0

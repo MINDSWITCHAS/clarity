@@ -22,5 +22,7 @@ export * from "./healthStatus";
 export * from "./listGenerationsParams";
 export * from "./okResponse";
 export * from "./project";
+export * from "./toneOverride";
+export * from "./toneOverrideMarket";
 export * from "./updateGenerationBody";
 export * from "./updateProjectBody";

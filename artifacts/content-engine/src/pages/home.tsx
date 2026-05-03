@@ -679,7 +679,11 @@ export default function Home() {
               >
                 <div className="flex-1 min-h-0 overflow-y-auto">
                 <div className="px-3 sm:px-5 pt-4">
-                  <MarketContextHero marketsRaw={activeProject.markets} />
+                  <MarketContextHero
+                    marketsRaw={activeProject.markets}
+                    projectId={activeProject.id}
+                    toneOverride={(activeProject as any).toneOverride ?? null}
+                  />
                 </div>
                 <GeneratorForm
                   key={`${activeProjectId}-${formReuseKey}`}

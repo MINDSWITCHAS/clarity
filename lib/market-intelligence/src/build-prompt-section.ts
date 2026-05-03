@@ -3,7 +3,59 @@ import {
   DANISH_TONE_RULES,
   INTERNATIONAL_TONE_RULES,
 } from "./tone-rules";
-import type { Market, MarketCurrentContext } from "./types";
+import type { Market, MarketCurrentContext, ToneRules } from "./types";
+
+export type ToneOverrideMarket = {
+  summary?: string;
+  avoid?: string[];
+  prefer?: string[];
+};
+
+export type ToneOverrideMap = {
+  danish?: ToneOverrideMarket;
+  international?: ToneOverrideMarket;
+};
+
+function isNonEmptyString(v: unknown): v is string {
+  return typeof v === "string" && v.trim().length > 0;
+}
+
+function safeStringArray(v: unknown): string[] | null {
+  if (!Array.isArray(v)) return null;
+  const cleaned = v
+    .filter((x): x is string => typeof x === "string" && x.trim().length > 0)
+    .map((x) => x.trim());
+  return cleaned.length > 0 ? cleaned : null;
+}
+
+function resolveTone(
+  market: Market,
+  lang: "danish" | "english",
+  override?: ToneOverrideMap | null,
+): { summary: string; discouraged: string[]; preferred: string[] } {
+  const base: ToneRules =
+    market === "danish" ? DANISH_TONE_RULES : INTERNATIONAL_TONE_RULES;
+  const ovRaw =
+    override && typeof override === "object" ? (override as any)[market] : null;
+  const ov = ovRaw && typeof ovRaw === "object" ? ovRaw : null;
+
+  const baseSummary = lang === "danish" ? base.toneSummaryDa : base.toneSummaryEn;
+  const baseDiscouraged = [
+    ...base.discourageWords,
+    ...(lang === "danish" ? base.discoursePhrasesDa : base.discoursePhrasesEn),
+  ].slice(0, 14);
+  const basePreferred =
+    lang === "danish" ? base.preferredAnglesDa : base.preferredAnglesEn;
+
+  const ovAvoid = safeStringArray(ov?.avoid);
+  const ovPrefer = safeStringArray(ov?.prefer);
+
+  return {
+    summary: isNonEmptyString(ov?.summary) ? (ov.summary as string).trim() : baseSummary,
+    discouraged: ovAvoid ? ovAvoid.slice(0, 30) : baseDiscouraged,
+    preferred: ovPrefer ? ovPrefer.slice(0, 12) : basePreferred,
+  };
+}
 
 function formatEventLine(
   e: { event: { nameDa: string; nameEn: string; relevance: { noteDa: string; noteEn: string } }; daysUntilStart: number; isActive: boolean },
@@ -33,6 +85,7 @@ export function buildMarketIntelligencePromptSection(
   markets: Array<"danish" | "international">,
   lang: "danish" | "english",
   today: Date,
+  toneOverride?: ToneOverrideMap | null,
 ): string {
   if (markets.length === 0) return "";
 
@@ -40,8 +93,7 @@ export function buildMarketIntelligencePromptSection(
 
   for (const market of markets) {
     const ctx = getCurrentContext(market as Market, today);
-    const tone =
-      market === "danish" ? DANISH_TONE_RULES : INTERNATIONAL_TONE_RULES;
+    const resolved = resolveTone(market as Market, lang, toneOverride);
 
     const labelDa = market === "danish" ? "Dansk" : "International";
     const labelEn = market === "danish" ? "Danish" : "International";
@@ -74,26 +126,20 @@ export function buildMarketIntelligencePromptSection(
 
     sections.push(
       lang === "danish"
-        ? `Tone-rammer (${labelDa}): ${tone.toneSummaryDa}`
-        : `Tone guardrails (${labelEn}): ${tone.toneSummaryEn}`,
+        ? `Tone-rammer (${labelDa}): ${resolved.summary}`
+        : `Tone guardrails (${labelEn}): ${resolved.summary}`,
     );
 
-    const discouraged = [
-      ...tone.discourageWords,
-      ...(lang === "danish" ? tone.discoursePhrasesDa : tone.discoursePhrasesEn),
-    ].slice(0, 14);
     sections.push(
       lang === "danish"
-        ? `Undgå særligt: ${discouraged.join(", ")}.`
-        : `Avoid in particular: ${discouraged.join(", ")}.`,
+        ? `Undgå særligt: ${resolved.discouraged.join(", ")}.`
+        : `Avoid in particular: ${resolved.discouraged.join(", ")}.`,
     );
 
-    const preferredAngles =
-      lang === "danish" ? tone.preferredAnglesDa : tone.preferredAnglesEn;
     sections.push(
       lang === "danish"
-        ? `Foretræk: ${preferredAngles.slice(0, 5).join("; ")}.`
-        : `Prefer: ${preferredAngles.slice(0, 5).join("; ")}.`,
+        ? `Foretræk: ${resolved.preferred.slice(0, 8).join("; ")}.`
+        : `Prefer: ${resolved.preferred.slice(0, 8).join("; ")}.`,
     );
 
     const activeAngles = ctx.activeEvents

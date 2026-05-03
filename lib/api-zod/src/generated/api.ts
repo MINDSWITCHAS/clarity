@@ -39,6 +39,24 @@ export const ListProjectsResponseItem = zod.object({
   brandSourceLinkedinUrl: zod.string().nullish(),
   brandSourceCvFilename: zod.string().nullish(),
   manualContext: zod.string().nullish(),
+  toneOverride: zod
+    .object({
+      danish: zod
+        .object({
+          summary: zod.string().optional(),
+          avoid: zod.array(zod.string()).optional(),
+          prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+      international: zod
+        .object({
+          summary: zod.string().optional(),
+          avoid: zod.array(zod.string()).optional(),
+          prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+    })
+    .nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -67,6 +85,24 @@ export const CreateProjectBody = zod.object({
   brandSourceLinkedinUrl: zod.string().optional(),
   brandSourceCvFilename: zod.string().optional(),
   manualContext: zod.string().optional(),
+  toneOverride: zod
+    .object({
+      danish: zod
+        .object({
+          summary: zod.string().optional(),
+          avoid: zod.array(zod.string()).optional(),
+          prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+      international: zod
+        .object({
+          summary: zod.string().optional(),
+          avoid: zod.array(zod.string()).optional(),
+          prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+    })
+    .nullish(),
 });
 
 /**
@@ -97,6 +133,24 @@ export const GetProjectResponse = zod.object({
   brandSourceLinkedinUrl: zod.string().nullish(),
   brandSourceCvFilename: zod.string().nullish(),
   manualContext: zod.string().nullish(),
+  toneOverride: zod
+    .object({
+      danish: zod
+        .object({
+          summary: zod.string().optional(),
+          avoid: zod.array(zod.string()).optional(),
+          prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+      international: zod
+        .object({
+          summary: zod.string().optional(),
+          avoid: zod.array(zod.string()).optional(),
+          prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+    })
+    .nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -128,6 +182,24 @@ export const UpdateProjectBody = zod.object({
   brandSourceLinkedinUrl: zod.string().nullish(),
   brandSourceCvFilename: zod.string().nullish(),
   manualContext: zod.string().nullish(),
+  toneOverride: zod
+    .object({
+      danish: zod
+        .object({
+          summary: zod.string().optional(),
+          avoid: zod.array(zod.string()).optional(),
+          prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+      international: zod
+        .object({
+          summary: zod.string().optional(),
+          avoid: zod.array(zod.string()).optional(),
+          prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+    })
+    .nullish(),
 });
 
 export const UpdateProjectResponse = zod.object({
@@ -151,6 +223,24 @@ export const UpdateProjectResponse = zod.object({
   brandSourceLinkedinUrl: zod.string().nullish(),
   brandSourceCvFilename: zod.string().nullish(),
   manualContext: zod.string().nullish(),
+  toneOverride: zod
+    .object({
+      danish: zod
+        .object({
+          summary: zod.string().optional(),
+          avoid: zod.array(zod.string()).optional(),
+          prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+      international: zod
+        .object({
+          summary: zod.string().optional(),
+          avoid: zod.array(zod.string()).optional(),
+          prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+    })
+    .nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });

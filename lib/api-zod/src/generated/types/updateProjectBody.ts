@@ -5,6 +5,7 @@
  * CLARITY API
  * OpenAPI spec version: 0.1.0
  */
+import type { ToneOverride } from "./toneOverride";
 
 export interface UpdateProjectBody {
   name?: string;
@@ -26,4 +27,5 @@ export interface UpdateProjectBody {
   brandSourceLinkedinUrl?: string | null;
   brandSourceCvFilename?: string | null;
   manualContext?: string | null;
+  toneOverride?: ToneOverride | null;
 }

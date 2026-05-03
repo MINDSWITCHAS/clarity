@@ -13,6 +13,17 @@ export interface ErrorResponse {
   error: string;
 }
 
+export interface ToneOverrideMarket {
+  summary?: string;
+  avoid?: string[];
+  prefer?: string[];
+}
+
+export interface ToneOverride {
+  danish?: ToneOverrideMarket;
+  international?: ToneOverrideMarket;
+}
+
 export interface Project {
   id: number;
   name: string;
@@ -34,6 +45,7 @@ export interface Project {
   brandSourceLinkedinUrl?: string | null;
   brandSourceCvFilename?: string | null;
   manualContext?: string | null;
+  toneOverride?: ToneOverride | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -58,6 +70,7 @@ export interface CreateProjectBody {
   brandSourceLinkedinUrl?: string;
   brandSourceCvFilename?: string;
   manualContext?: string;
+  toneOverride?: ToneOverride | null;
 }
 
 export interface UpdateProjectBody {
@@ -80,6 +93,7 @@ export interface UpdateProjectBody {
   brandSourceLinkedinUrl?: string | null;
   brandSourceCvFilename?: string | null;
   manualContext?: string | null;
+  toneOverride?: ToneOverride | null;
 }
 
 export type ContentOutputType =
