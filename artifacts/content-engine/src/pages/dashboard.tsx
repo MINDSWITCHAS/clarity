@@ -3,6 +3,7 @@ import { useI18n } from "@/i18n/use-i18n";
 import { useLocation } from "wouter";
 import { Sparkles, BarChart2, Globe } from "lucide-react";
 import { AppHeader } from "@/components/app-header";
+import { MobileInstallCard } from "@/components/mobile-install-card";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -54,6 +55,11 @@ export default function Dashboard() {
             </div>
           ))}
         </div>
+      </section>
+
+      {/* ── Mobile install ── */}
+      <section className="mx-auto w-full max-w-[640px] px-6 pb-16">
+        <MobileInstallCard />
       </section>
 
       {/* ── How it works ── */}
