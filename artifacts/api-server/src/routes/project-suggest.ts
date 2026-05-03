@@ -189,7 +189,7 @@ Strict rules:
         parsed = JSON.parse(raw);
       } catch {
         console.error(
-          `[project-suggest] parse failed desc="${description.slice(0, 80)}" model=${model} latencyMs=${Date.now() - startedAt}`,
+          `[project-suggest] parse failed descLen=${description.length} model=${model} latencyMs=${Date.now() - startedAt}`,
         );
         res.status(502).json({ error: "AI_PARSE_FAILED" });
         return;
@@ -285,12 +285,12 @@ Strict rules:
       const result = data;
 
       console.log(
-        `[project-suggest] success desc="${description.slice(0, 80)}" market=${result.recommendedMarket} cadence=${result.postingCadence} confidence=${result.confidence} model=${model} latencyMs=${Date.now() - startedAt}`,
+        `[project-suggest] success descLen=${description.length} market=${result.recommendedMarket} cadence=${result.postingCadence} confidence=${result.confidence} model=${model} latencyMs=${Date.now() - startedAt}`,
       );
       res.json(result);
     } catch (err) {
       console.error(
-        `[project-suggest] error desc="${description.slice(0, 80)}" model=${model} latencyMs=${Date.now() - startedAt}:`,
+        `[project-suggest] error descLen=${description.length} model=${model} latencyMs=${Date.now() - startedAt}:`,
         err,
       );
       res.status(500).json({ error: "AI_GENERATION_FAILED" });
