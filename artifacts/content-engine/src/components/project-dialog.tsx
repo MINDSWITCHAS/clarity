@@ -179,6 +179,8 @@ export function ProjectDialog({
   const [persistedCvFilename, setPersistedCvFilename] = useState<string | null>(null);
   const [linkedinUrl, setLinkedinUrl] = useState("");
   const [industry, setIndustry] = useState("");
+  const [industrySuggestionsOpen, setIndustrySuggestionsOpen] = useState(false);
+  const [industryActiveIndex, setIndustryActiveIndex] = useState(-1);
   const [aiFilledFields, setAiFilledFields] = useState<Set<AiFieldKey>>(new Set());
   const [calendarRelevance, setCalendarRelevance] = useState<Record<string, "relevant" | "not_relevant" | "neutral"> | null>(null);
   const [genStatus, setGenStatus] = useState<GenStatus>("idle");
@@ -903,7 +905,23 @@ export function ProjectDialog({
                 )}
 
                 {/* Industry input */}
-                {genMode === "industry" && (
+                {genMode === "industry" && (() => {
+                  const allSuggestions = (big as typeof big & { industrySuggestions: readonly string[] }).industrySuggestions;
+                  const query = industry.trim().toLowerCase();
+                  const exactMatch = allSuggestions.some((s) => s.toLowerCase() === query);
+                  const filtered = (query.length === 0
+                    ? allSuggestions
+                    : allSuggestions.filter((s) => s.toLowerCase().includes(query))
+                  ).slice(0, 8);
+                  const showDropdown = industrySuggestionsOpen && filtered.length > 0 && !(exactMatch && filtered.length === 1);
+                  const pickSuggestion = (s: string) => {
+                    setIndustry(s);
+                    setIndustrySuggestionsOpen(false);
+                    setIndustryActiveIndex(-1);
+                    setGenStatus("idle");
+                    setGenError(null);
+                  };
+                  return (
                   <div className="space-y-2">
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -911,21 +929,70 @@ export function ProjectDialog({
                       </span>
                       <InfoPopover content={big.industryInfoText} />
                     </div>
-                    <Input
-                      type="text"
-                      placeholder={big.industryPlaceholder}
-                      value={industry}
-                      onChange={(e) => {
-                        setIndustry(e.target.value);
-                        setGenStatus("idle");
-                        setGenError(null);
-                      }}
-                      maxLength={200}
-                      className="bg-background font-medium placeholder:text-muted-foreground/40"
-                    />
+                    <div className="relative">
+                      <Input
+                        type="text"
+                        placeholder={big.industryPlaceholder}
+                        value={industry}
+                        onChange={(e) => {
+                          setIndustry(e.target.value);
+                          setIndustrySuggestionsOpen(true);
+                          setIndustryActiveIndex(-1);
+                          setGenStatus("idle");
+                          setGenError(null);
+                        }}
+                        onFocus={() => setIndustrySuggestionsOpen(true)}
+                        onBlur={() => setTimeout(() => setIndustrySuggestionsOpen(false), 150)}
+                        onKeyDown={(e) => {
+                          if (!showDropdown) return;
+                          if (e.key === "ArrowDown") {
+                            e.preventDefault();
+                            setIndustryActiveIndex((i) => (i + 1) % filtered.length);
+                          } else if (e.key === "ArrowUp") {
+                            e.preventDefault();
+                            setIndustryActiveIndex((i) => (i <= 0 ? filtered.length - 1 : i - 1));
+                          } else if (e.key === "Enter" && industryActiveIndex >= 0) {
+                            e.preventDefault();
+                            pickSuggestion(filtered[industryActiveIndex]);
+                          } else if (e.key === "Escape") {
+                            setIndustrySuggestionsOpen(false);
+                          }
+                        }}
+                        role="combobox"
+                        aria-expanded={showDropdown}
+                        aria-autocomplete="list"
+                        autoComplete="off"
+                        maxLength={200}
+                        className="bg-background font-medium placeholder:text-muted-foreground/40"
+                      />
+                      {showDropdown && (
+                        <ul
+                          role="listbox"
+                          aria-label={(big as typeof big & { industrySuggestionsLabel: string }).industrySuggestionsLabel}
+                          className="absolute z-50 mt-1 w-full max-h-60 overflow-auto rounded-md border border-border bg-popover py-1 shadow-md"
+                        >
+                          {filtered.map((s, i) => (
+                            <li
+                              key={s}
+                              role="option"
+                              aria-selected={i === industryActiveIndex}
+                              onMouseDown={(e) => {
+                                e.preventDefault();
+                                pickSuggestion(s);
+                              }}
+                              onMouseEnter={() => setIndustryActiveIndex(i)}
+                              className={`px-3 py-1.5 text-xs cursor-pointer ${i === industryActiveIndex ? "bg-accent text-accent-foreground" : "text-foreground"}`}
+                            >
+                              {s}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
                     <p className="text-[10px] text-muted-foreground/70 leading-relaxed">{big.industryHelp}</p>
                   </div>
-                )}
+                  );
+                })()}
 
                 {/* LinkedIn URL input */}
                 {genMode === "linkedin" && (
