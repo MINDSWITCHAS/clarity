@@ -15,9 +15,7 @@ import { Sidebar } from "@/components/sidebar";
 import { GeneratorForm } from "@/components/generator-form";
 import { MarketContextHero } from "@/components/market-context-hero";
 import { ResultCard } from "@/components/result-card";
-import { HistoryPanel } from "@/components/history-panel";
 import { ExportButton } from "@/components/export-button";
-import { UpgradeDialog } from "@/components/upgrade-dialog";
 import { OnboardingModal, useOnboarding } from "@/components/onboarding-modal";
 import { ProjectChooser, useProjectSetup, PROJECT_PREFILLS, type ProjectPrefills } from "@/components/project-chooser";
 import { useListProjects } from "@workspace/api-client-react";
@@ -28,12 +26,21 @@ import { useToast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { useLocalStorage } from "@/hooks/use-local-storage";
 import { useI18n } from "@/i18n/use-i18n";
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
+import { useState, useRef, useEffect, useMemo, useCallback, lazy, Suspense } from "react";
+
+const HistoryPanel = lazy(() =>
+  import("@/components/history-panel").then((m) => ({ default: m.HistoryPanel })),
+);
+const HistoryBottomPanels = lazy(() =>
+  import("@/components/history-bottom-panels").then((m) => ({ default: m.HistoryBottomPanels })),
+);
+const UpgradeDialog = lazy(() =>
+  import("@/components/upgrade-dialog").then((m) => ({ default: m.UpgradeDialog })),
+);
 import { useQueryClient } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
 import { AutosaveBadge } from "@/components/autosave-badge";
 import { useQuickStart, isQuickStartDone, isHintDismissed, dismissHint } from "@/hooks/use-quick-start";
-import { HistoryBottomPanels } from "@/components/history-bottom-panels";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 
@@ -592,24 +599,26 @@ export default function Home() {
         <main className="flex-1 min-w-0 overflow-hidden flex flex-col relative">
         {showHistory ? (
           <div className="absolute inset-0 overflow-y-auto">
-            {!historyDetailOpen && (
+            <Suspense fallback={null}>
+              {!historyDetailOpen && (
+                <div>
+                  <HistoryBottomPanels
+                    postTypeScores={postTypeScores}
+                    generationsHistory={generationsHistory}
+                    activeProject={activeProject}
+                  />
+                </div>
+              )}
               <div>
-                <HistoryBottomPanels
-                  postTypeScores={postTypeScores}
-                  generationsHistory={generationsHistory}
-                  activeProject={activeProject}
+                <HistoryPanel
+                  onClose={() => { setShowHistory(false); setHistoryDetailOpen(false); }}
+                  onReuseInput={handleReuseInput}
+                  hideAnalysisSections
+                  onDetailViewChange={setHistoryDetailOpen}
+                  onUpgrade={() => setSidebarBillingOpen(true)}
                 />
               </div>
-            )}
-            <div>
-              <HistoryPanel
-                onClose={() => { setShowHistory(false); setHistoryDetailOpen(false); }}
-                onReuseInput={handleReuseInput}
-                hideAnalysisSections
-                onDetailViewChange={setHistoryDetailOpen}
-                onUpgrade={() => setSidebarBillingOpen(true)}
-              />
-            </div>
+            </Suspense>
           </div>
         ) : isInitializing ? (
           <div className="flex-1 flex items-center justify-center p-12">
@@ -1051,19 +1060,21 @@ export default function Home() {
 
       {/* Upgrade dialog */}
       {upgradeOpen && (
-        <UpgradeDialog
-          mode={upgradeMode}
-          generationsUsed={user?.generationsUsed ?? 0}
-          promoCode={user?.promoCode}
-          promoDiscount={user?.promoDiscount ?? 0}
-          promoUnlocked={user?.promoUnlocked ?? false}
-          bonusGenerations={user?.bonusGenerations ?? 0}
-          onClose={() => setUpgradeOpen(false)}
-          onPromoSuccess={async (_discount, unlocked) => {
-            await refreshUsage();
-            if (unlocked) setUpgradeOpen(false);
-          }}
-        />
+        <Suspense fallback={null}>
+          <UpgradeDialog
+            mode={upgradeMode}
+            generationsUsed={user?.generationsUsed ?? 0}
+            promoCode={user?.promoCode}
+            promoDiscount={user?.promoDiscount ?? 0}
+            promoUnlocked={user?.promoUnlocked ?? false}
+            bonusGenerations={user?.bonusGenerations ?? 0}
+            onClose={() => setUpgradeOpen(false)}
+            onPromoSuccess={async (_discount, unlocked) => {
+              await refreshUsage();
+              if (unlocked) setUpgradeOpen(false);
+            }}
+          />
+        </Suspense>
       )}
 
       {/* Onboarding */}

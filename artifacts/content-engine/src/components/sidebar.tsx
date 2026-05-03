@@ -1,8 +1,10 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, lazy, Suspense } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useListProjects, Project, getListProjectsQueryKey } from "@workspace/api-client-react";
 import { useProjectMutations } from "@/hooks/use-project-mutations";
-import { ProjectDialog } from "./project-dialog";
+const ProjectDialog = lazy(() =>
+  import("./project-dialog").then((m) => ({ default: m.ProjectDialog })),
+);
 
 import { InfoModal } from "./info-modal";
 import { TEMPLATE_KEYS } from "./project-chooser";
@@ -308,19 +310,23 @@ export function Sidebar({ activeProjectId, onSelectProject, onShowHistory, histo
         )}
       </div>
 
-      <ProjectDialog
-        open={isProjectDialogOpen}
-        onOpenChange={(open) => {
-          setIsProjectDialogOpen(open);
-          if (!open) {
-            setEditingProject(null);
-            setDuplicateSource(null);
-            setPendingPrefills(null);
-          }
-        }}
-        project={editingProject}
-        initialValues={!editingProject ? (pendingPrefills ?? rolePrefills) : undefined}
-      />
+      {isProjectDialogOpen && (
+        <Suspense fallback={null}>
+          <ProjectDialog
+            open={isProjectDialogOpen}
+            onOpenChange={(open) => {
+              setIsProjectDialogOpen(open);
+              if (!open) {
+                setEditingProject(null);
+                setDuplicateSource(null);
+                setPendingPrefills(null);
+              }
+            }}
+            project={editingProject}
+            initialValues={!editingProject ? (pendingPrefills ?? rolePrefills) : undefined}
+          />
+        </Suspense>
+      )}
 
       <AlertDialog
         open={!!projectToDelete}
