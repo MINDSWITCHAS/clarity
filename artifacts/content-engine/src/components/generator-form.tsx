@@ -826,43 +826,43 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
 
   return (
     <div className="flex flex-col h-full bg-background">
-      {/* Project header */}
-      <div className="px-3 sm:px-5 pt-4 shrink-0">
-        <div className="rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-start justify-between gap-2 sm:gap-3">
-          <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="font-bold text-sm truncate">{project.name}</span>
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/10 text-brand font-semibold uppercase tracking-wide border border-brand/20 shrink-0">
-                {t.form.activeBadge}
-              </span>
+      <div className="flex-1 overflow-y-auto">
+        {/* Project header — scrolls with content so the editor gets full vertical space */}
+        <div className="px-3 sm:px-5 pt-4">
+          <div className="rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)] flex items-start justify-between gap-2 sm:gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-sm truncate">{project.name}</span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-brand/10 text-brand font-semibold uppercase tracking-wide border border-brand/20 shrink-0">
+                  {t.form.activeBadge}
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground mt-0.5 font-medium">{t.form.viewTitle}</p>
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5 font-medium">{t.form.viewTitle}</p>
-          </div>
-          <div className="flex items-center gap-1.5 shrink-0 px-2 sm:px-2.5 py-1 rounded-full border border-border/60 bg-muted/40">
-            {activityGauge.status !== "noData" && (
-              <span
-                className={cn(
-                  "w-2 h-2 rounded-full shrink-0",
-                  activityGauge.status === "onTrack" && "bg-green-500",
-                  activityGauge.status === "slipping" && "bg-amber-400",
-                  activityGauge.status === "offRhythm" && "bg-red-500",
-                )}
+            <div className="flex items-center gap-1.5 shrink-0 px-2 sm:px-2.5 py-1 rounded-full border border-border/60 bg-muted/40">
+              {activityGauge.status !== "noData" && (
+                <span
+                  className={cn(
+                    "w-2 h-2 rounded-full shrink-0",
+                    activityGauge.status === "onTrack" && "bg-green-500",
+                    activityGauge.status === "slipping" && "bg-amber-400",
+                    activityGauge.status === "offRhythm" && "bg-red-500",
+                  )}
+                />
+              )}
+              <span className="text-[11px] text-foreground/55 font-medium leading-none">
+                {activityGauge.status === "noData"
+                  ? t.infoModals.activityLevel.gauge.noData
+                  : `${t.infoModals.activityLevel.gauge[activityGauge.status]} · ${activityGauge.recent}/${activityGauge.sixWeekTarget} ${t.infoModals.activityLevel.gauge.suffix}`}
+              </span>
+              <InfoModal
+                title={t.infoModals.activityLevel.title}
+                body={t.infoModals.activityLevel.body}
               />
-            )}
-            <span className="text-[11px] text-foreground/55 font-medium leading-none">
-              {activityGauge.status === "noData"
-                ? t.infoModals.activityLevel.gauge.noData
-                : `${t.infoModals.activityLevel.gauge[activityGauge.status]} · ${activityGauge.recent}/${activityGauge.sixWeekTarget} ${t.infoModals.activityLevel.gauge.suffix}`}
-            </span>
-            <InfoModal
-              title={t.infoModals.activityLevel.title}
-              body={t.infoModals.activityLevel.body}
-            />
+            </div>
           </div>
         </div>
-      </div>
 
-      <div className="flex-1 overflow-y-auto">
         <div className="px-3 sm:px-5 py-4 space-y-4">
 
           {/* ── Content language selector ── */}
