@@ -2,6 +2,37 @@ import { pgTable, text, serial, integer, timestamp, jsonb } from "drizzle-orm/pg
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
+export type ToneOverrideMarket = {
+  summary?: string;
+  avoid?: string[];
+  prefer?: string[];
+};
+
+export type ToneOverride = {
+  danish?: ToneOverrideMarket;
+  international?: ToneOverrideMarket;
+};
+
+export type CustomCalendarEvent = {
+  name: string;
+  date?: string;
+  daysUntil?: number;
+  note?: string;
+  cadence?: "normal" | "increase" | "reduce" | "pause";
+};
+
+export type CalendarOverrideMarket = {
+  seasonLabel?: string;
+  cadenceNote?: string;
+  hideEvents?: string[];
+  customEvents?: CustomCalendarEvent[];
+};
+
+export type CalendarOverride = {
+  danish?: CalendarOverrideMarket;
+  international?: CalendarOverrideMarket;
+};
+
 export const projectsTable = pgTable("projects", {
   id: serial("id").primaryKey(),
   userId: integer("user_id"),
@@ -25,20 +56,10 @@ export const projectsTable = pgTable("projects", {
   brandSourceCvFilename: text("brand_source_cv_filename"),
   manualContext: text("manual_context"),
   toneOverride: jsonb("tone_override").$type<ToneOverride | null>(),
+  calendarOverride: jsonb("calendar_override").$type<CalendarOverride | null>(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
-
-export type ToneOverrideMarket = {
-  summary?: string;
-  avoid?: string[];
-  prefer?: string[];
-};
-
-export type ToneOverride = {
-  danish?: ToneOverrideMarket;
-  international?: ToneOverrideMarket;
-};
 
 export const insertProjectSchema = createInsertSchema(projectsTable).omit({
   id: true,

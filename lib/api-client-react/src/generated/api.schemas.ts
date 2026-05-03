@@ -24,6 +24,36 @@ export interface ToneOverride {
   international?: ToneOverrideMarket;
 }
 
+export type CustomCalendarEventCadence =
+  (typeof CustomCalendarEventCadence)[keyof typeof CustomCalendarEventCadence];
+
+export const CustomCalendarEventCadence = {
+  normal: "normal",
+  increase: "increase",
+  reduce: "reduce",
+  pause: "pause",
+} as const;
+
+export interface CustomCalendarEvent {
+  name: string;
+  date?: string;
+  daysUntil?: number;
+  note?: string;
+  cadence?: CustomCalendarEventCadence;
+}
+
+export interface CalendarOverrideMarket {
+  seasonLabel?: string;
+  cadenceNote?: string;
+  hideEvents?: string[];
+  customEvents?: CustomCalendarEvent[];
+}
+
+export interface CalendarOverride {
+  danish?: CalendarOverrideMarket;
+  international?: CalendarOverrideMarket;
+}
+
 export interface Project {
   id: number;
   name: string;
@@ -46,6 +76,7 @@ export interface Project {
   brandSourceCvFilename?: string | null;
   manualContext?: string | null;
   toneOverride?: ToneOverride | null;
+  calendarOverride?: CalendarOverride | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -71,6 +102,7 @@ export interface CreateProjectBody {
   brandSourceCvFilename?: string;
   manualContext?: string;
   toneOverride?: ToneOverride | null;
+  calendarOverride?: CalendarOverride | null;
 }
 
 export interface UpdateProjectBody {
@@ -94,6 +126,7 @@ export interface UpdateProjectBody {
   brandSourceCvFilename?: string | null;
   manualContext?: string | null;
   toneOverride?: ToneOverride | null;
+  calendarOverride?: CalendarOverride | null;
 }
 
 export type ContentOutputType =

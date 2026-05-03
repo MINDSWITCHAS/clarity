@@ -683,6 +683,7 @@ export default function Home() {
                     marketsRaw={activeProject.markets}
                     projectId={activeProject.id}
                     toneOverride={(activeProject as any).toneOverride ?? null}
+                    calendarOverride={(activeProject as any).calendarOverride ?? null}
                   />
                 </div>
                 <GeneratorForm

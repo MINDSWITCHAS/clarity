@@ -6,10 +6,14 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./calendarOverride";
+export * from "./calendarOverrideMarket";
 export * from "./contentOutputRequest";
 export * from "./contentOutputType";
 export * from "./createGenerationBody";
 export * from "./createProjectBody";
+export * from "./customCalendarEvent";
+export * from "./customCalendarEventCadence";
 export * from "./errorResponse";
 export * from "./generateContentBody";
 export * from "./generateContentBodyCtaPreset";

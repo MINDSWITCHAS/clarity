@@ -57,6 +57,50 @@ export const ListProjectsResponseItem = zod.object({
         .optional(),
     })
     .nullish(),
+  calendarOverride: zod
+    .object({
+      danish: zod
+        .object({
+          seasonLabel: zod.string().optional(),
+          cadenceNote: zod.string().optional(),
+          hideEvents: zod.array(zod.string()).optional(),
+          customEvents: zod
+            .array(
+              zod.object({
+                name: zod.string(),
+                date: zod.string().optional(),
+                daysUntil: zod.number().optional(),
+                note: zod.string().optional(),
+                cadence: zod
+                  .enum(["normal", "increase", "reduce", "pause"])
+                  .optional(),
+              }),
+            )
+            .optional(),
+        })
+        .optional(),
+      international: zod
+        .object({
+          seasonLabel: zod.string().optional(),
+          cadenceNote: zod.string().optional(),
+          hideEvents: zod.array(zod.string()).optional(),
+          customEvents: zod
+            .array(
+              zod.object({
+                name: zod.string(),
+                date: zod.string().optional(),
+                daysUntil: zod.number().optional(),
+                note: zod.string().optional(),
+                cadence: zod
+                  .enum(["normal", "increase", "reduce", "pause"])
+                  .optional(),
+              }),
+            )
+            .optional(),
+        })
+        .optional(),
+    })
+    .nullish(),
   createdAt: zod.string(),
   updatedAt: zod.string(),
 });
@@ -99,6 +143,50 @@ export const CreateProjectBody = zod.object({
           summary: zod.string().optional(),
           avoid: zod.array(zod.string()).optional(),
           prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+    })
+    .nullish(),
+  calendarOverride: zod
+    .object({
+      danish: zod
+        .object({
+          seasonLabel: zod.string().optional(),
+          cadenceNote: zod.string().optional(),
+          hideEvents: zod.array(zod.string()).optional(),
+          customEvents: zod
+            .array(
+              zod.object({
+                name: zod.string(),
+                date: zod.string().optional(),
+                daysUntil: zod.number().optional(),
+                note: zod.string().optional(),
+                cadence: zod
+                  .enum(["normal", "increase", "reduce", "pause"])
+                  .optional(),
+              }),
+            )
+            .optional(),
+        })
+        .optional(),
+      international: zod
+        .object({
+          seasonLabel: zod.string().optional(),
+          cadenceNote: zod.string().optional(),
+          hideEvents: zod.array(zod.string()).optional(),
+          customEvents: zod
+            .array(
+              zod.object({
+                name: zod.string(),
+                date: zod.string().optional(),
+                daysUntil: zod.number().optional(),
+                note: zod.string().optional(),
+                cadence: zod
+                  .enum(["normal", "increase", "reduce", "pause"])
+                  .optional(),
+              }),
+            )
+            .optional(),
         })
         .optional(),
     })
@@ -147,6 +235,50 @@ export const GetProjectResponse = zod.object({
           summary: zod.string().optional(),
           avoid: zod.array(zod.string()).optional(),
           prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+    })
+    .nullish(),
+  calendarOverride: zod
+    .object({
+      danish: zod
+        .object({
+          seasonLabel: zod.string().optional(),
+          cadenceNote: zod.string().optional(),
+          hideEvents: zod.array(zod.string()).optional(),
+          customEvents: zod
+            .array(
+              zod.object({
+                name: zod.string(),
+                date: zod.string().optional(),
+                daysUntil: zod.number().optional(),
+                note: zod.string().optional(),
+                cadence: zod
+                  .enum(["normal", "increase", "reduce", "pause"])
+                  .optional(),
+              }),
+            )
+            .optional(),
+        })
+        .optional(),
+      international: zod
+        .object({
+          seasonLabel: zod.string().optional(),
+          cadenceNote: zod.string().optional(),
+          hideEvents: zod.array(zod.string()).optional(),
+          customEvents: zod
+            .array(
+              zod.object({
+                name: zod.string(),
+                date: zod.string().optional(),
+                daysUntil: zod.number().optional(),
+                note: zod.string().optional(),
+                cadence: zod
+                  .enum(["normal", "increase", "reduce", "pause"])
+                  .optional(),
+              }),
+            )
+            .optional(),
         })
         .optional(),
     })
@@ -200,6 +332,50 @@ export const UpdateProjectBody = zod.object({
         .optional(),
     })
     .nullish(),
+  calendarOverride: zod
+    .object({
+      danish: zod
+        .object({
+          seasonLabel: zod.string().optional(),
+          cadenceNote: zod.string().optional(),
+          hideEvents: zod.array(zod.string()).optional(),
+          customEvents: zod
+            .array(
+              zod.object({
+                name: zod.string(),
+                date: zod.string().optional(),
+                daysUntil: zod.number().optional(),
+                note: zod.string().optional(),
+                cadence: zod
+                  .enum(["normal", "increase", "reduce", "pause"])
+                  .optional(),
+              }),
+            )
+            .optional(),
+        })
+        .optional(),
+      international: zod
+        .object({
+          seasonLabel: zod.string().optional(),
+          cadenceNote: zod.string().optional(),
+          hideEvents: zod.array(zod.string()).optional(),
+          customEvents: zod
+            .array(
+              zod.object({
+                name: zod.string(),
+                date: zod.string().optional(),
+                daysUntil: zod.number().optional(),
+                note: zod.string().optional(),
+                cadence: zod
+                  .enum(["normal", "increase", "reduce", "pause"])
+                  .optional(),
+              }),
+            )
+            .optional(),
+        })
+        .optional(),
+    })
+    .nullish(),
 });
 
 export const UpdateProjectResponse = zod.object({
@@ -237,6 +413,50 @@ export const UpdateProjectResponse = zod.object({
           summary: zod.string().optional(),
           avoid: zod.array(zod.string()).optional(),
           prefer: zod.array(zod.string()).optional(),
+        })
+        .optional(),
+    })
+    .nullish(),
+  calendarOverride: zod
+    .object({
+      danish: zod
+        .object({
+          seasonLabel: zod.string().optional(),
+          cadenceNote: zod.string().optional(),
+          hideEvents: zod.array(zod.string()).optional(),
+          customEvents: zod
+            .array(
+              zod.object({
+                name: zod.string(),
+                date: zod.string().optional(),
+                daysUntil: zod.number().optional(),
+                note: zod.string().optional(),
+                cadence: zod
+                  .enum(["normal", "increase", "reduce", "pause"])
+                  .optional(),
+              }),
+            )
+            .optional(),
+        })
+        .optional(),
+      international: zod
+        .object({
+          seasonLabel: zod.string().optional(),
+          cadenceNote: zod.string().optional(),
+          hideEvents: zod.array(zod.string()).optional(),
+          customEvents: zod
+            .array(
+              zod.object({
+                name: zod.string(),
+                date: zod.string().optional(),
+                daysUntil: zod.number().optional(),
+                note: zod.string().optional(),
+                cadence: zod
+                  .enum(["normal", "increase", "reduce", "pause"])
+                  .optional(),
+              }),
+            )
+            .optional(),
         })
         .optional(),
     })

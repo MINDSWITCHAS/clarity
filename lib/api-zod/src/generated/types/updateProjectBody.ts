@@ -5,6 +5,7 @@
  * CLARITY API
  * OpenAPI spec version: 0.1.0
  */
+import type { CalendarOverride } from "./calendarOverride";
 import type { ToneOverride } from "./toneOverride";
 
 export interface UpdateProjectBody {
@@ -28,4 +29,5 @@ export interface UpdateProjectBody {
   brandSourceCvFilename?: string | null;
   manualContext?: string | null;
   toneOverride?: ToneOverride | null;
+  calendarOverride?: CalendarOverride | null;
 }

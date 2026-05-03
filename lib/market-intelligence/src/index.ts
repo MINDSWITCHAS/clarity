@@ -18,6 +18,12 @@ export {
   daysBetween,
 } from "./date-rules";
 export { getCurrentContext } from "./get-current-context";
+export { applyCalendarOverride } from "./apply-calendar-override";
+export type {
+  CalendarOverrideMap,
+  CalendarOverrideMarket,
+  CustomCalendarEvent,
+} from "./apply-calendar-override";
 export {
   buildMarketIntelligencePromptSection,
   buildSuggestTopicSeeds,

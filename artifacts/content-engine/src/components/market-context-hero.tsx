@@ -24,6 +24,7 @@ function useSessionCollapsed(): [boolean, (next: boolean | ((prev: boolean) => b
 import {
   getCurrentContext,
   nowInCopenhagen,
+  applyCalendarOverride,
   DANISH_TONE_RULES,
   INTERNATIONAL_TONE_RULES,
   type Market,
@@ -32,6 +33,9 @@ import {
   type CadenceAdvice,
   type ToneOverrideMap,
   type ToneOverrideMarket,
+  type CalendarOverrideMap,
+  type CalendarOverrideMarket,
+  type CustomCalendarEvent,
 } from "@workspace/market-intelligence";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -123,6 +127,7 @@ type HeroProps = {
   className?: string;
   projectId?: number;
   toneOverride?: ToneOverrideMap | null;
+  calendarOverride?: CalendarOverrideMap | null;
 };
 
 export function MarketContextHero(props: HeroProps) {
@@ -171,6 +176,7 @@ function MarketContextHeroInner({
   className,
   projectId,
   toneOverride,
+  calendarOverride,
 }: HeroProps) {
   const { t, locale } = useI18n();
   const [collapsed, setCollapsed] = useSessionCollapsed();
@@ -184,6 +190,18 @@ function MarketContextHeroInner({
   const [newAvoid, setNewAvoid] = useState("");
   const [newPrefer, setNewPrefer] = useState("");
 
+  const [calendarEditingMarket, setCalendarEditingMarket] =
+    useState<Market | null>(null);
+  const [calendarDraft, setCalendarDraft] = useState<{
+    seasonLabel: string;
+    cadenceNote: string;
+    hideEvents: string[];
+    customEvents: CustomCalendarEvent[];
+  }>({ seasonLabel: "", cadenceNote: "", hideEvents: [], customEvents: [] });
+  const [newCustomName, setNewCustomName] = useState("");
+  const [newCustomDate, setNewCustomDate] = useState("");
+  const [newCustomNote, setNewCustomNote] = useState("");
+
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const updateMutation = useUpdateProject();
@@ -192,8 +210,16 @@ function MarketContextHeroInner({
   const today = useMemo(() => nowInCopenhagen(), []);
 
   const contexts: { market: Market; ctx: MarketCurrentContext }[] = useMemo(
-    () => markets.map((m) => ({ market: m, ctx: getCurrentContext(m, today) })),
-    [markets, today],
+    () =>
+      markets.map((m) => ({
+        market: m,
+        ctx: applyCalendarOverride(
+          getCurrentContext(m, today),
+          calendarOverride ?? null,
+          m,
+        ),
+      })),
+    [markets, today, calendarOverride],
   );
 
   const m = (t as any).marketHero;
@@ -273,6 +299,107 @@ function MarketContextHeroInner({
 
   async function resetMarket(market: Market) {
     await persistOverride(market, null);
+  }
+
+  function startCalendarEdit(market: Market) {
+    const ov = calendarOverride?.[market];
+    setCalendarDraft({
+      seasonLabel: ov?.seasonLabel ?? "",
+      cadenceNote: ov?.cadenceNote ?? "",
+      hideEvents: Array.isArray(ov?.hideEvents) ? [...ov!.hideEvents!] : [],
+      customEvents: Array.isArray(ov?.customEvents)
+        ? ov!.customEvents!.map((e) => ({ ...e }))
+        : [],
+    });
+    setNewCustomName("");
+    setNewCustomDate("");
+    setNewCustomNote("");
+    setCalendarEditingMarket(market);
+  }
+
+  function cancelCalendarEdit() {
+    setCalendarEditingMarket(null);
+    setNewCustomName("");
+    setNewCustomDate("");
+    setNewCustomNote("");
+  }
+
+  async function persistCalendarOverride(
+    market: Market,
+    nextMarketOverride: CalendarOverrideMarket | null,
+  ) {
+    if (!projectId) return;
+    const cachedProjects = queryClient.getQueryData<any[]>(
+      getListProjectsQueryKey(),
+    );
+    const fresh = cachedProjects?.find((p) => p.id === projectId);
+    const current =
+      (fresh?.calendarOverride ?? calendarOverride ?? {}) as CalendarOverrideMap;
+    const next: CalendarOverrideMap = { ...current };
+    if (nextMarketOverride === null) {
+      delete next[market];
+    } else {
+      next[market] = nextMarketOverride;
+    }
+    const cleaned = Object.keys(next).length === 0 ? null : next;
+    try {
+      await updateMutation.mutateAsync({
+        id: projectId,
+        data: { calendarOverride: cleaned } as any,
+      });
+      await queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
+      setCalendarEditingMarket(null);
+    } catch (err) {
+      console.error("[MarketContextHero] save calendar failed:", err);
+      toast({ title: m.calendarSaveError, variant: "destructive" });
+    }
+  }
+
+  async function saveCalendarEdit(market: Market) {
+    const next: CalendarOverrideMarket = {};
+    const seasonLabel = calendarDraft.seasonLabel.trim();
+    const cadenceNote = calendarDraft.cadenceNote.trim();
+    if (seasonLabel.length > 0) next.seasonLabel = seasonLabel;
+    if (cadenceNote.length > 0) next.cadenceNote = cadenceNote;
+    const hide = calendarDraft.hideEvents
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (hide.length > 0) next.hideEvents = hide;
+    const customEvents = calendarDraft.customEvents
+      .map((e) => ({
+        name: (e.name ?? "").trim(),
+        date: e.date && e.date.trim().length > 0 ? e.date.trim() : undefined,
+        note: e.note && e.note.trim().length > 0 ? e.note.trim() : undefined,
+        cadence: e.cadence,
+      }))
+      .filter((e) => e.name.length > 0 && !!e.date);
+    if (customEvents.length > 0) next.customEvents = customEvents;
+    await persistCalendarOverride(
+      market,
+      Object.keys(next).length === 0 ? null : next,
+    );
+  }
+
+  async function resetCalendarMarket(market: Market) {
+    await persistCalendarOverride(market, null);
+  }
+
+  function toggleHideEvent(name: string) {
+    setCalendarDraft((d) => {
+      const lower = name.toLowerCase();
+      const exists = d.hideEvents.some((h) => h.toLowerCase() === lower);
+      return {
+        ...d,
+        hideEvents: exists
+          ? d.hideEvents.filter((h) => h.toLowerCase() !== lower)
+          : [...d.hideEvents, name],
+      };
+    });
+  }
+
+  function isHidden(name: string): boolean {
+    const lower = name.toLowerCase();
+    return calendarDraft.hideEvents.some((h) => h.toLowerCase() === lower);
   }
 
   return (
@@ -416,44 +543,288 @@ function MarketContextHeroInner({
                     </div>
 
                     {/* Calendar strip */}
-                    {ctx.upcomingStrip.length > 0 && (
-                      <div className="space-y-1.5">
-                        <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                          <Calendar className="w-3 h-3" />
-                          {m.next6Weeks}
-                        </div>
-                        <div className="flex gap-1.5 flex-wrap">
-                          {ctx.upcomingStrip.slice(0, 8).map((e) => (
-                            <div
-                              key={e.event.id + e.startDate.toISOString()}
-                              className={`text-[10px] px-2 py-1 rounded border ${
-                                e.isActive
-                                  ? "bg-brand/10 border-brand/30 text-brand"
-                                  : e.event.relevance.cadenceAdvice === "increase"
-                                  ? "bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/30 dark:border-emerald-900 dark:text-emerald-300"
-                                  : e.event.relevance.cadenceAdvice === "reduce" || e.event.relevance.cadenceAdvice === "pause"
-                                  ? "bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-950/30 dark:border-amber-900 dark:text-amber-300"
-                                  : "bg-muted border-border text-muted-foreground"
-                              }`}
-                              title={
-                                locale === "da"
-                                  ? e.event.relevance.noteDa
-                                  : e.event.relevance.noteEn
-                              }
-                            >
-                              <span className="font-semibold">
-                                {fmtDateShort(e.startDate, locale)}
-                              </span>
-                              <span className="ml-1">
-                                {locale === "da"
-                                  ? e.event.nameDa
-                                  : e.event.nameEn}
-                              </span>
+                    {(() => {
+                      const isCalEditing = calendarEditingMarket === market;
+                      const isCalSaving =
+                        updateMutation.isPending &&
+                        calendarEditingMarket === market;
+                      const hasCalCustom = !!calendarOverride?.[market];
+                      return (
+                        <div
+                          className="space-y-1.5"
+                          data-testid={`calendar-panel-${market}`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                              <Calendar className="w-3 h-3" />
+                              {m.next6Weeks}
+                              {hasCalCustom && (
+                                <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand/15 text-brand">
+                                  {m.calendarCustomized}
+                                </span>
+                              )}
                             </div>
-                          ))}
+                            {projectId && !isCalEditing && (
+                              <button
+                                type="button"
+                                onClick={() => startCalendarEdit(market)}
+                                className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
+                                aria-label={m.calendarEdit}
+                                data-testid={`calendar-edit-${market}`}
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+
+                          {isCalEditing && (
+                            <div className="space-y-2.5 rounded-lg border border-border/60 bg-muted/30 p-2.5">
+                              <div>
+                                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                                  {m.calendarSeasonLabel}
+                                </div>
+                                <input
+                                  value={calendarDraft.seasonLabel}
+                                  onChange={(e) =>
+                                    setCalendarDraft((d) => ({
+                                      ...d,
+                                      seasonLabel: e.target.value,
+                                    }))
+                                  }
+                                  placeholder={
+                                    locale === "da"
+                                      ? ctx.seasonLabelDa
+                                      : ctx.seasonLabelEn
+                                  }
+                                  className="w-full text-[11px] px-2 py-1.5 rounded border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-brand"
+                                  data-testid="calendar-season-input"
+                                />
+                              </div>
+                              <div>
+                                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                                  {m.calendarCadenceLabel}
+                                </div>
+                                <textarea
+                                  value={calendarDraft.cadenceNote}
+                                  onChange={(e) =>
+                                    setCalendarDraft((d) => ({
+                                      ...d,
+                                      cadenceNote: e.target.value,
+                                    }))
+                                  }
+                                  rows={2}
+                                  placeholder={
+                                    locale === "da"
+                                      ? ctx.cadenceReasonDa
+                                      : ctx.cadenceReasonEn
+                                  }
+                                  className="w-full text-[11px] px-2 py-1.5 rounded border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-brand"
+                                  data-testid="calendar-cadence-input"
+                                />
+                              </div>
+                              <div>
+                                <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+                                  {m.calendarCustomEvents}
+                                </div>
+                                {calendarDraft.customEvents.length > 0 && (
+                                  <ul className="space-y-1 mb-1.5">
+                                    {calendarDraft.customEvents.map((ev, idx) => (
+                                      <li
+                                        key={`${ev.name}-${idx}`}
+                                        className="flex items-start gap-1.5 text-[11px] bg-background border border-border rounded px-2 py-1"
+                                        data-testid={`calendar-custom-row-${idx}`}
+                                      >
+                                        <span className="font-semibold text-foreground">
+                                          {ev.date ?? ""}
+                                        </span>
+                                        <span className="text-foreground">
+                                          {ev.name}
+                                        </span>
+                                        {ev.note && (
+                                          <span className="text-muted-foreground">
+                                            — {ev.note}
+                                          </span>
+                                        )}
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setCalendarDraft((d) => ({
+                                              ...d,
+                                              customEvents: d.customEvents.filter(
+                                                (_, i) => i !== idx,
+                                              ),
+                                            }))
+                                          }
+                                          aria-label={m.toneRemove}
+                                          className="ml-auto text-muted-foreground hover:text-foreground"
+                                        >
+                                          <X className="w-2.5 h-2.5" />
+                                        </button>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                )}
+                                <form
+                                  onSubmit={(e) => {
+                                    e.preventDefault();
+                                    const name = newCustomName.trim();
+                                    const date = newCustomDate.trim();
+                                    if (!name || !date) return;
+                                    setCalendarDraft((d) => ({
+                                      ...d,
+                                      customEvents: [
+                                        ...d.customEvents,
+                                        {
+                                          name,
+                                          date,
+                                          note: newCustomNote.trim() || undefined,
+                                          cadence: "normal",
+                                        },
+                                      ],
+                                    }));
+                                    setNewCustomName("");
+                                    setNewCustomDate("");
+                                    setNewCustomNote("");
+                                  }}
+                                  className="grid grid-cols-[1fr_auto] gap-1"
+                                >
+                                  <input
+                                    value={newCustomName}
+                                    onChange={(e) => setNewCustomName(e.target.value)}
+                                    placeholder={m.calendarCustomNamePh}
+                                    className="text-[11px] px-2 py-1 rounded border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-brand"
+                                    data-testid="calendar-custom-name"
+                                  />
+                                  <button
+                                    type="submit"
+                                    className="row-span-3 px-2 rounded border border-border text-muted-foreground hover:text-foreground hover:bg-muted"
+                                    aria-label={m.calendarAddCustom}
+                                    data-testid="calendar-add-custom"
+                                  >
+                                    <Plus className="w-3 h-3" />
+                                  </button>
+                                  <input
+                                    type="date"
+                                    value={newCustomDate}
+                                    onChange={(e) => setNewCustomDate(e.target.value)}
+                                    className="text-[11px] px-2 py-1 rounded border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-brand"
+                                    data-testid="calendar-custom-date"
+                                  />
+                                  <input
+                                    value={newCustomNote}
+                                    onChange={(e) => setNewCustomNote(e.target.value)}
+                                    placeholder={m.calendarCustomNotePh}
+                                    className="text-[11px] px-2 py-1 rounded border border-border bg-background text-foreground focus:outline-none focus:ring-1 focus:ring-brand"
+                                    data-testid="calendar-custom-note"
+                                  />
+                                </form>
+                              </div>
+                            </div>
+                          )}
+
+                          {ctx.upcomingStrip.length > 0 && (
+                            <div className="flex gap-1.5 flex-wrap">
+                              {ctx.upcomingStrip.slice(0, 8).map((e) => {
+                                const name =
+                                  locale === "da"
+                                    ? e.event.nameDa
+                                    : e.event.nameEn;
+                                const hidden = isCalEditing && isHidden(name);
+                                return (
+                                  <div
+                                    key={e.event.id + e.startDate.toISOString()}
+                                    className={`text-[10px] px-2 py-1 rounded border inline-flex items-center gap-1 ${
+                                      hidden
+                                        ? "bg-muted/40 border-dashed border-border text-muted-foreground line-through opacity-60"
+                                        : e.isActive
+                                        ? "bg-brand/10 border-brand/30 text-brand"
+                                        : e.event.relevance.cadenceAdvice === "increase"
+                                        ? "bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/30 dark:border-emerald-900 dark:text-emerald-300"
+                                        : e.event.relevance.cadenceAdvice === "reduce" || e.event.relevance.cadenceAdvice === "pause"
+                                        ? "bg-amber-50 border-amber-200 text-amber-700 dark:bg-amber-950/30 dark:border-amber-900 dark:text-amber-300"
+                                        : "bg-muted border-border text-muted-foreground"
+                                    }`}
+                                    title={
+                                      locale === "da"
+                                        ? e.event.relevance.noteDa
+                                        : e.event.relevance.noteEn
+                                    }
+                                  >
+                                    <span className="font-semibold">
+                                      {fmtDateShort(e.startDate, locale)}
+                                    </span>
+                                    <span className="ml-1">{name}</span>
+                                    {isCalEditing && !e.event.id.startsWith("custom:") && (
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleHideEvent(name)}
+                                        className="ml-1 hover:text-foreground"
+                                        aria-label={hidden ? m.calendarShow : m.calendarHide}
+                                        data-testid={`calendar-hide-toggle-${name}`}
+                                      >
+                                        {hidden ? (
+                                          <Plus className="w-2.5 h-2.5" />
+                                        ) : (
+                                          <X className="w-2.5 h-2.5" />
+                                        )}
+                                      </button>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+
+                          {isCalEditing && (
+                            <div className="flex items-center justify-between pt-1 gap-2 flex-wrap">
+                              {hasCalCustom ? (
+                                <button
+                                  type="button"
+                                  onClick={() => resetCalendarMarket(market)}
+                                  disabled={isCalSaving}
+                                  className="text-[11px] inline-flex items-center gap-1 text-muted-foreground hover:text-foreground disabled:opacity-50"
+                                  data-testid={`calendar-reset-${market}`}
+                                >
+                                  <RotateCcw className="w-3 h-3" />
+                                  {m.toneReset}
+                                </button>
+                              ) : (
+                                <span />
+                              )}
+                              <div className="flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={cancelCalendarEdit}
+                                  disabled={isCalSaving}
+                                  className="text-[11px] px-2 py-1 rounded border border-border text-muted-foreground hover:bg-muted disabled:opacity-50"
+                                >
+                                  {m.toneCancel}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => saveCalendarEdit(market)}
+                                  disabled={isCalSaving}
+                                  className="text-[11px] px-2 py-1 rounded bg-brand text-brand-foreground inline-flex items-center gap-1 hover:opacity-90 disabled:opacity-50"
+                                  data-testid={`calendar-save-${market}`}
+                                >
+                                  {isCalSaving ? (
+                                    <>
+                                      <Loader2 className="w-3 h-3 animate-spin" />
+                                      {m.toneSaving}
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Check className="w-3 h-3" />
+                                      {m.toneSave}
+                                    </>
+                                  )}
+                                </button>
+                              </div>
+                            </div>
+                          )}
                         </div>
-                      </div>
-                    )}
+                      );
+                    })()}
 
                     {/* Tone panel */}
                     <div

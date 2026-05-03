@@ -1,5 +1,9 @@
 import { getCurrentContext } from "./get-current-context";
 import {
+  applyCalendarOverride,
+  type CalendarOverrideMap,
+} from "./apply-calendar-override";
+import {
   DANISH_TONE_RULES,
   INTERNATIONAL_TONE_RULES,
 } from "./tone-rules";
@@ -86,13 +90,18 @@ export function buildMarketIntelligencePromptSection(
   lang: "danish" | "english",
   today: Date,
   toneOverride?: ToneOverrideMap | null,
+  calendarOverride?: CalendarOverrideMap | null,
 ): string {
   if (markets.length === 0) return "";
 
   const sections: string[] = [];
 
   for (const market of markets) {
-    const ctx = getCurrentContext(market as Market, today);
+    const ctx = applyCalendarOverride(
+      getCurrentContext(market as Market, today),
+      calendarOverride,
+      market as Market,
+    );
     const resolved = resolveTone(market as Market, lang, toneOverride);
 
     const labelDa = market === "danish" ? "Dansk" : "International";
@@ -172,10 +181,15 @@ export function buildSuggestTopicSeeds(
   markets: Array<"danish" | "international">,
   lang: "danish" | "english",
   today: Date,
+  calendarOverride?: CalendarOverrideMap | null,
 ): string[] {
   const seeds: string[] = [];
   for (const market of markets) {
-    const ctx = getCurrentContext(market as Market, today);
+    const ctx = applyCalendarOverride(
+      getCurrentContext(market as Market, today),
+      calendarOverride,
+      market as Market,
+    );
     for (const e of [...ctx.activeEvents, ...ctx.upcomingEvents.slice(0, 2)]) {
       const name = lang === "danish" ? e.event.nameDa : e.event.nameEn;
       const angles = e.event.relevance.angleHints.slice(0, 2).join(" / ");

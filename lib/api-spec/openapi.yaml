@@ -302,6 +302,49 @@ components:
           $ref: "#/components/schemas/ToneOverrideMarket"
       additionalProperties: false
 
+    CustomCalendarEvent:
+      type: object
+      properties:
+        name:
+          type: string
+        date:
+          type: string
+        daysUntil:
+          type: number
+        note:
+          type: string
+        cadence:
+          type: string
+          enum: [normal, increase, reduce, pause]
+      required: [name]
+      additionalProperties: false
+
+    CalendarOverrideMarket:
+      type: object
+      properties:
+        seasonLabel:
+          type: string
+        cadenceNote:
+          type: string
+        hideEvents:
+          type: array
+          items:
+            type: string
+        customEvents:
+          type: array
+          items:
+            $ref: "#/components/schemas/CustomCalendarEvent"
+      additionalProperties: false
+
+    CalendarOverride:
+      type: object
+      properties:
+        danish:
+          $ref: "#/components/schemas/CalendarOverrideMarket"
+        international:
+          $ref: "#/components/schemas/CalendarOverrideMarket"
+      additionalProperties: false
+
     Project:
       type: object
       properties:
@@ -359,6 +402,10 @@ components:
         toneOverride:
           allOf:
             - $ref: "#/components/schemas/ToneOverride"
+          nullable: true
+        calendarOverride:
+          allOf:
+            - $ref: "#/components/schemas/CalendarOverride"
           nullable: true
         createdAt:
           type: string
@@ -421,6 +468,10 @@ components:
         toneOverride:
           allOf:
             - $ref: "#/components/schemas/ToneOverride"
+          nullable: true
+        calendarOverride:
+          allOf:
+            - $ref: "#/components/schemas/CalendarOverride"
           nullable: true
       required:
         - name
@@ -485,6 +536,10 @@ components:
         toneOverride:
           allOf:
             - $ref: "#/components/schemas/ToneOverride"
+          nullable: true
+        calendarOverride:
+          allOf:
+            - $ref: "#/components/schemas/CalendarOverride"
           nullable: true
 
     ContentOutputType:
