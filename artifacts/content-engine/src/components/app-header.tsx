@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { User, CreditCard, Shield, LogOut, ChevronDown, Menu, LayoutDashboard, Clock, HelpCircle } from "lucide-react";
+import { User, CreditCard, Shield, LogOut, ChevronDown, Menu, LayoutDashboard, Clock, HelpCircle, ArrowLeft } from "lucide-react";
 import { ClarityLogo } from "./clarity-logo";
 import { useAuth } from "@/hooks/use-auth";
 import { useI18n } from "@/i18n/use-i18n";
@@ -34,6 +34,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
   const [location, navigate] = useLocation();
   const d = t.dashboard;
   const s = t.sidebar;
+  const backToEditorLabel = (t.history as Record<string, string>).backToEditor;
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [billingOpenInternal, setBillingOpenInternal] = useState(false);
@@ -80,6 +81,18 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
             )}
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
+            {!minimal && onShowHistory && historyActive && (
+              <button
+                type="button"
+                onClick={onShowHistory}
+                data-testid="header-back-to-editor"
+                className="flex items-center gap-1.5 rounded-lg border border-brand/50 bg-brand text-white px-2.5 sm:px-3 py-1.5 min-h-[44px] sm:min-h-0 text-xs font-semibold transition-colors hover:opacity-90"
+                title={backToEditorLabel}
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{backToEditorLabel}</span>
+              </button>
+            )}
             {!minimal && onShowHistory && (
               <button
                 type="button"
