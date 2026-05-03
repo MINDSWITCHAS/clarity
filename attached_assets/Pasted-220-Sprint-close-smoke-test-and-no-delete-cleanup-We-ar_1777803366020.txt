@@ -1,0 +1,164 @@
+220 — Sprint close smoke test and no-delete cleanup	We are closing the current sprint and need a careful validation pass.
+
+Important:
+Do not perform a global cleanup.
+Do not delete files.
+Do not remove components.
+Do not remove endpoints.
+Do not remove routes.
+Do not remove “unused” code unless it was created in this sprint and is proven to be temporary/debug-only.
+
+This task is about validation, regression safety, and minimal cleanup only.
+
+Goal:
+Confirm that the current sprint is stable and ready for deployment/preview without accidentally deleting functionality we still need.
+
+Scope:
+1. Run targeted smoke tests for the new work.
+2. Run regression checks for critical existing flows.
+3. Run typecheck/lint/build checks as appropriate.
+4. Clean up only obvious temporary/debug artifacts introduced in this sprint.
+5. Produce an evidence-based readiness report.
+
+Do not do broad refactors.
+Do not simplify architecture.
+Do not reorganize files.
+Do not rewrite prompt builders.
+Do not change database schema.
+Do not change market-intelligence architecture.
+Do not make product improvements during this task.
+
+Sprint-specific validation:
+Test the AI-guided New Project Setup flow, especially:
+- New Project starts with project name + business/brand description as the primary fields
+- optional source material is available but not overwhelming
+- business/brand description can be typed
+- voice transcription works for the business/brand description field
+- transcription lands in the editable textarea
+- Generate suggestions calls POST /api/projects/suggest
+- suggestions render in the review UI
+- user can create a project from suggestions
+- created project persists inferred settings correctly
+- fallback/manual project creation still works if AI suggestion fails
+- Danish UI labels work
+- English UI labels work
+- no DB migration was required
+- existing brand-identity prefill flow still works
+
+Test these example inputs:
+1. “Blomsterhandler i Gentofte”
+Expected:
+- Danish/local market
+- warm, local, visual, friendly tone
+- relevant consumer/calendar moments
+- local content angles
+
+2. “M&A-advokat med internationale klienter inden for techindustrien”
+Expected:
+- professional, precise, discreet tone
+- low hype
+- legal/financial/transaction vocabulary
+- irrelevant consumer holidays hidden or downplayed
+- relevant financial/international context surfaced
+
+3. “HR-specialist med fokus på interim-opgaver”
+Expected:
+- B2B Danish market unless wording indicates otherwise
+- practical, trustworthy, experienced tone
+- hiring/planning/interim-related content angles
+
+Regression checks:
+Confirm that these existing flows still work:
+- existing projects can be opened
+- existing projects can be edited and saved
+- Danish Market Intelligence still renders
+- International market mode still renders
+- manual project context still persists and is used in generation context
+- content generation still works
+- “Make it more Danish” still works where implemented
+- ContentPack / LinkedIn angle behavior is not broken
+- Public Handoff still loads if applicable
+- existing auth/session behavior is not broken
+- no unexpected 4xx/5xx responses in tested UI flows
+- no uncaught browser exceptions
+
+API checks:
+Run targeted API checks for:
+- GET /api/healthz
+- POST /api/projects/suggest
+- project create endpoint
+- project update/save endpoint
+- at least one content generation endpoint
+- any endpoint touched by voice transcription if reused
+
+For each API check, provide:
+- command or test used
+- HTTP status
+- short response excerpt or assertion
+- whether it passed
+
+UI evidence:
+Use Playwright or the existing testing agent if available.
+
+For each tested UI area, provide:
+- page/flow
+- assertion or selector used
+- pass/fail
+- screenshots if available
+
+Network/browser evidence:
+Check logs for:
+- 4xx/5xx responses
+- uncaught browser exceptions
+- relevant API errors
+- transcription errors
+- suggestion endpoint errors
+
+If only standard Vite/HMR/devtool logs appear, mark them as non-blocking.
+
+Allowed cleanup:
+Only do cleanup that is clearly safe, such as:
+- removing temporary console logs added during this sprint
+- removing temporary test text or local debug comments added during this sprint
+- fixing small type/lint issues directly caused by this sprint
+
+Not allowed:
+- deleting files
+- deleting components
+- deleting routes/endpoints
+- removing “unused” exports
+- broad formatting-only commits
+- large refactors
+- renaming architecture
+- changing existing data structures
+- removing old flows because the new flow exists
+
+If you find something that looks unused:
+Do not delete it.
+List it under “Potential cleanup candidates for later human review.”
+
+Final report:
+Return:
+1. Readiness status:
+- Ready for preview/deploy
+- Ready with caveats
+- Not ready
+
+2. Evidence summary:
+- API checks
+- UI checks
+- regression checks
+- network/browser log checks
+
+3. Files changed during this sprint-close task, if any
+
+4. Any cleanup performed
+
+5. Potential cleanup candidates deferred for human review
+
+6. Known issues
+
+7. Recommended next action
+
+Do not produce a narrative-only “all green” answer.
+Every green claim must be backed by a command, assertion, screenshot, or log check.

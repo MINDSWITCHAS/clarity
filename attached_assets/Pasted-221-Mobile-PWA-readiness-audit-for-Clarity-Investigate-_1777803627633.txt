@@ -1,0 +1,127 @@
+221 — Mobile/PWA readiness audit for Clarity	Investigate whether Clarity can be used as a mobile-friendly installable web app/PWA.
+
+Important:
+Do not implement changes yet.
+This is an audit and recommendation task only.
+
+Goal:
+Determine the smartest path for making Clarity usable on phones.
+
+We are not asking for a native mobile app yet.
+We want to know whether the existing web app can work well as:
+1. a mobile-friendly responsive web app
+2. an installable PWA / “Add to Home Screen” app
+3. later, possibly a wrapped app using Capacitor/WebView
+
+Please inspect the current app and answer:
+
+1. Current mobile usability
+Check the main flows on a phone-sized viewport:
+- login/auth/session
+- home/project list
+- new project modal
+- AI-guided project setup if present
+- project edit modal
+- Danish Market Intelligence section
+- manual context/source material sections
+- voice recording/transcription
+- content generation
+- “Make it more Danish”
+- ContentPack/LinkedIn angle cards
+- public handoff page
+
+For each flow, report:
+- works well
+- usable but needs improvements
+- broken/not mobile-friendly
+- blocker or non-blocker
+
+2. PWA readiness
+Inspect whether the app currently has:
+- web app manifest
+- app name/short name
+- icons in correct sizes
+- theme color/background color
+- display mode suitable for standalone app
+- service worker if relevant
+- HTTPS requirement awareness
+- installability on Chrome/Android
+- Add to Home Screen behavior on Safari/iOS
+
+Report what exists and what is missing.
+
+3. Voice recording on mobile
+Specifically test/inspect:
+- microphone permission flow
+- recording start/stop
+- transcription upload
+- behavior on iOS Safari if knowable
+- behavior on Android Chrome if knowable
+- any browser API limitations
+
+Voice input is important because we want users to be able to speak their business/brand description during new project setup.
+
+4. Responsive UI risks
+Identify components likely to break on mobile:
+- large modals
+- wide cards
+- tables/grids
+- sticky footer buttons
+- scroll containers inside modals
+- textareas
+- source material sections
+- review screens
+- generated content cards
+
+5. Smart mobile strategy
+Compare three options:
+
+Option A — responsive web app + PWA
+Option B — wrapped app using Capacitor/WebView
+Option C — native mobile app
+
+For each option, explain:
+- complexity
+- maintenance
+- user experience
+- App Store/Play Store implications
+- risk
+- whether it makes sense now
+
+Recommended default:
+Start with responsive web app + PWA unless there is a strong reason not to.
+
+6. Implementation plan if PWA is feasible
+If PWA is feasible, propose a minimal implementation plan:
+- mobile layout fixes
+- manifest
+- icons
+- install behavior
+- viewport/touch improvements
+- mobile modal improvements
+- voice recording validation
+- smoke test plan
+
+7. What not to build yet
+Be explicit about what should not be built now:
+- no native app
+- no App Store flow
+- no full offline mode unless already trivial
+- no push notifications
+- no separate mobile codebase
+- no large redesign
+
+Return:
+- mobile readiness assessment
+- PWA readiness assessment
+- missing pieces
+- recommended path
+- implementation phases
+- risks/blockers
+- exact files likely involved
+- final recommendation
+
+Do not implement yet.
+Do not create a native wrapper yet.
+Do not add Capacitor yet.
+Do not redesign the full app.
