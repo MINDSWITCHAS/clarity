@@ -564,17 +564,6 @@ function MarketContextHeroInner({
                                 </span>
                               )}
                             </div>
-                            {projectId && !isCalEditing && (
-                              <button
-                                type="button"
-                                onClick={() => startCalendarEdit(market)}
-                                className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-                                aria-label={m.calendarEdit}
-                                data-testid={`calendar-edit-${market}`}
-                              >
-                                <Pencil className="w-3.5 h-3.5" />
-                              </button>
-                            )}
                           </div>
 
                           {isCalEditing && (
@@ -846,17 +835,6 @@ function MarketContextHeroInner({
                           )}
                         </button>
                         <div className="flex items-center gap-1">
-                          {tonePanelOpen && projectId && !isEditing && (
-                            <button
-                              type="button"
-                              onClick={() => startEdit(market)}
-                              className="p-1 rounded hover:bg-muted text-muted-foreground hover:text-foreground"
-                              aria-label={m.toneEdit}
-                              data-testid={`tone-edit-${market}`}
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </button>
-                          )}
                           <button
                             type="button"
                             onClick={() => setTonePanelOpen((o) => !o)}
