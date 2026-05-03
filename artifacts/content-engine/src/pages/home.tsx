@@ -14,6 +14,7 @@ import { buildMigrationPatch, markMigrated } from "@/lib/migrate-brainpooling";
 import { Sidebar } from "@/components/sidebar";
 import { GeneratorForm } from "@/components/generator-form";
 import { MarketContextHero } from "@/components/market-context-hero";
+import { MobileInstallCard } from "@/components/mobile-install-card";
 import { ResultCard } from "@/components/result-card";
 import { ExportButton } from "@/components/export-button";
 import { OnboardingModal, useOnboarding } from "@/components/onboarding-modal";
@@ -628,8 +629,8 @@ export default function Home() {
             </div>
           </div>
         ) : !activeProject ? (
-          <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
-            <div className="max-w-sm text-center space-y-5">
+          <div className="flex-1 overflow-y-auto p-6 sm:p-12">
+            <div className="max-w-sm mx-auto text-center space-y-5">
               <div className="w-14 h-14 rounded-2xl bg-brand-muted flex items-center justify-center mx-auto">
                 <Sparkles className="w-6 h-6 text-brand" />
               </div>
@@ -651,6 +652,9 @@ export default function Home() {
                     <span className="text-sm text-foreground/70">{step}</span>
                   </div>
                 ))}
+              </div>
+              <div className="text-left">
+                <MobileInstallCard />
               </div>
             </div>
           </div>

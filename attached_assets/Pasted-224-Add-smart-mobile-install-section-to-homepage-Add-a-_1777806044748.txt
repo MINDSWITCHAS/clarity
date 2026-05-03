@@ -1,0 +1,145 @@
+224 — Add smart mobile install section to homepage	Add a smart mobile install section to the authenticated homepage/dashboard.
+
+Context:
+Clarity now has basic PWA install assets and mobile UX polish. We want users to clearly understand that they can use Clarity on their phone like an app.
+
+The current homepage has a large hero area and feature cards. Add a visible, polished mobile install section/card there.
+
+Important:
+Do not build a native app.
+Do not add Capacitor.
+Do not add App Store or Play Store flows.
+Do not redesign the full homepage.
+Do not add a service worker in this task.
+Do not change backend routes, schemas, AI prompts, or project creation logic.
+
+Goal:
+Add a smart CTA that helps users install/use Clarity on mobile.
+
+The section should feel like:
+“Use Clarity on your phone — install it on your home screen and use it like an app.”
+
+Recommended Danish copy:
+Title:
+Brug Clarity på mobilen
+
+Body:
+Installer Clarity på din hjemmeskærm, så du kan åbne den som en app, indtale idéer, oprette projekter og gennemgå indhold på farten.
+
+Primary button should be device-aware:
+- iPhone/iOS: “Føj til iPhone”
+- Android: “Installér på Android”
+- Desktop/unknown: “Få Clarity på mobilen”
+
+Secondary actions:
+- iPhone
+- Android
+- Desktop
+
+English copy should also be added through the existing i18n system.
+
+Device-aware behavior:
+1. Detect if the user is on iPhone/iOS Safari.
+   - Show iPhone-focused instructions.
+   - Do not try to programmatically trigger Add to Home Screen, because iOS does not allow that.
+   - Explain: Share icon → Add to Home Screen.
+
+2. Detect if the user is on Android/Chrome.
+   - If beforeinstallprompt is available, store the deferred prompt and allow the primary button to trigger it.
+   - If beforeinstallprompt is not available, show manual Android instructions.
+
+3. Detect desktop/unknown.
+   - Show a desktop-friendly explanation.
+   - Provide a QR code or simple mobile link handoff if feasible.
+   - If QR generation is too much, provide a copy-link action as MVP.
+   - Do not present “desktop download” as if it were a native app.
+
+4. Detect standalone/PWA mode if safe.
+   - If the app is already running in standalone/display-mode: standalone, hide or soften the install CTA.
+   - Do not show an unnecessary install prompt to users who already installed it.
+
+Suggested UI:
+Add one polished card/section on the homepage/dashboard, preferably under the hero or near the feature cards.
+
+The card should include:
+- title
+- short benefit-oriented text
+- one large primary CTA based on detected device
+- smaller device selector/tabs for iPhone / Android / Desktop
+- short instruction steps in a modal/drawer when clicked
+- optional “what you can do on mobile” list:
+  - create projects
+  - dictate brand descriptions
+  - generate suggestions
+  - review content
+  - make text more Danish
+  - copy content
+
+Instruction modal/drawer:
+
+iPhone:
+1. Åbn Clarity i Safari.
+2. Tryk på Del-ikonet.
+3. Vælg “Føj til hjemmeskærm”.
+4. Åbn Clarity fra det nye app-ikon.
+
+Android:
+1. Åbn Clarity i Chrome.
+2. Tryk “Installér app” eller “Føj til hjemmeskærm”.
+3. Åbn Clarity fra det nye app-ikon.
+
+Desktop:
+1. Åbn Clarity på din telefon.
+2. Log ind med samme konto.
+3. Føj Clarity til hjemmeskærmen.
+4. Brug den til at indtale idéer, oprette projekter og gennemgå indhold.
+
+If QR code is implemented:
+- QR should point to the current app URL.
+- Keep it client-side and simple.
+- Do not add a heavy dependency unless necessary.
+
+Technical requirements:
+1. Add a small reusable PWA install helper/hook if needed.
+2. Listen for beforeinstallprompt where supported.
+3. Store the deferred install prompt in state.
+4. Trigger the Android install prompt only after a user click.
+5. Handle unsupported browsers gracefully.
+6. Do not crash if window, navigator, or matchMedia is unavailable.
+7. Use existing UI components/styles.
+8. Add DA and EN translation keys.
+9. Keep the card responsive and usable at 360px.
+10. Do not add service worker or API caching.
+
+Validation:
+Provide evidence that:
+- the mobile install section appears on the homepage/dashboard
+- Danish copy renders
+- English copy renders
+- iPhone instructions render
+- Android instructions render
+- Desktop instructions render
+- Android beforeinstallprompt handling is implemented safely
+- no crash occurs when beforeinstallprompt is unavailable
+- CTA/card works at 360px viewport
+- the CTA is hidden or softened in standalone mode if implemented
+- existing homepage/dashboard still works
+- typecheck passes
+
+Return:
+- summary of implementation
+- files changed
+- copy added
+- install prompt behavior
+- device detection behavior
+- mobile viewport validation
+- typecheck/build results
+- known limitations
+- recommended next step
+
+Do not build a native app.
+Do not add Capacitor.
+Do not add App Store / Play Store flow.
+Do not add service worker.
+Do not cache API responses.
+Do not redesign the full dashboard.
