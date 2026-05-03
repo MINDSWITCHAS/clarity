@@ -86,9 +86,23 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
     typeof window !== "undefined" &&
     !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 
-  const isSupported =
+  const hasMediaRecorder =
     typeof window !== "undefined" &&
-    (hasSpeechAPI || !!navigator.mediaDevices?.getUserMedia);
+    typeof MediaRecorder !== "undefined" &&
+    !!navigator.mediaDevices?.getUserMedia;
+
+  // Android Chrome exposes webkitSpeechRecognition but its implementation is
+  // unreliable: with `continuous = true` it frequently fires `onend` without
+  // ever emitting `onresult`, producing an empty transcript that gets surfaced
+  // to the user as "no audio detected". Prefer MediaRecorder + /api/transcribe
+  // (Whisper) on Android instead. Desktop and iOS Safari keep the Web Speech
+  // path because it works well there and avoids the network round-trip.
+  const isAndroid =
+    typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
+  const preferWebSpeech = hasSpeechAPI && !(isAndroid && hasMediaRecorder);
+
+  const isSupported =
+    typeof window !== "undefined" && (hasSpeechAPI || hasMediaRecorder);
 
   const stopStream = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -265,12 +279,12 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
     if (startingRef.current || isListening) return;
     startingRef.current = true;
     try {
-      if (hasSpeechAPI) await startWebSpeech();
+      if (preferWebSpeech) await startWebSpeech();
       else await startMediaRecorder();
     } finally {
       startingRef.current = false;
     }
-  }, [hasSpeechAPI, startWebSpeech, startMediaRecorder, isListening]);
+  }, [preferWebSpeech, startWebSpeech, startMediaRecorder, isListening]);
 
   const stop = useCallback(() => {
     sessionIdRef.current++;

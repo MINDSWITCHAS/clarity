@@ -1,0 +1,116 @@
+227B — Diagnose Android Chrome “no audio detected” voice transcription failure	Diagnose why voice transcription fails on Android Chrome with the user-facing message “ingen lyd registreret, prøv igen”.
+
+Context:
+The issue has been reproduced on Android Chrome, not only in installed PWA/standalone mode.
+
+Observed behavior:
+- User opens Clarity in Android Chrome
+- User allows microphone access
+- Recording appears to start
+- After speaking, no transcript is inserted
+- User sees the message: “ingen lyd registreret, prøv igen”
+
+This suggests the issue is not limited to PWA standalone mode. It may be:
+- selected recording strategy
+- Web Speech API path emitting no final transcript
+- MediaRecorder blob being empty or too small
+- Android Chrome audio MIME/container issue
+- audio upload/transcribe failure being mapped to “no audio detected”
+- returned transcript not being inserted into the textarea
+
+Important:
+Diagnosis first.
+Do not rewrite the voice architecture.
+Do not change unrelated UI.
+Do not change project setup logic.
+Do not change backend behavior unless the root cause is proven and the fix is small.
+
+Goal:
+Find the exact failing step for Android Chrome voice input.
+
+Investigate:
+1. Which strategy is selected on Android Chrome:
+   - Web Speech API
+   - MediaRecorder + /api/transcribe
+   - fallback path
+
+2. If Web Speech API is selected:
+   - Does recognition.start() succeed?
+   - Are onresult events fired?
+   - Are interim results fired?
+   - Is a final transcript emitted?
+   - Are onend/onerror handlers firing?
+   - What exact error/no-speech event maps to “ingen lyd registreret”?
+
+3. If MediaRecorder is selected:
+   - Does recording start?
+   - What MIME type is selected?
+   - What blob type is produced?
+   - What blob size is produced?
+   - What duration is recorded?
+   - Is /api/transcribe called?
+   - What HTTP status is returned?
+   - What response body is returned?
+   - Is transcript empty or missing?
+
+4. UI insertion:
+   - If transcript exists, is it inserted into the business/brand description textarea?
+   - If transcript is empty, where is the empty/no-audio message produced?
+   - Are errors swallowed or collapsed into the same generic message?
+
+Specific thing to check:
+Android Chrome may support Web Speech API but still fail or emit no final transcript in this context. If so, consider whether the project setup description field should force the MediaRecorder + backend transcription path on Android/mobile, or when Web Speech returns no final transcript.
+
+Add temporary diagnostic logging if needed, clearly marked, for:
+- user agent/platform
+- selected strategy
+- selected MIME type
+- blob size/type
+- transcript length
+- transcribe endpoint status
+- speech recognition error codes
+
+Before finalizing:
+- Remove temporary logs or gate them behind an explicit development/debug flag.
+- Do not leave raw spoken transcript text in logs.
+- Do not log user audio or raw sensitive content.
+
+Validation:
+Provide evidence for Android Chrome:
+- selected strategy
+- MIME type or Web Speech event path
+- blob size/type if applicable
+- /api/transcribe status if applicable
+- exact source of “ingen lyd registreret”
+- root cause
+- recommended fix
+
+If root cause is clear and the fix is isolated, implement the smallest safe fix.
+
+Likely acceptable fixes:
+- force MediaRecorder/backend transcription on Android Chrome for this field
+- add audio/webm/audio/mp4 fallback handling if MIME negotiation is wrong
+- improve handling when Web Speech returns no final transcript
+- surface the real transcribe error instead of generic no-audio
+- ensure transcript insertion callback is wired correctly
+
+After any fix:
+Validate:
+- Android Chrome voice input produces transcript in the brand description field
+- desktop voice input still works
+- existing generator-form voice input still works
+- permission-denied still shows a helpful error
+- empty/no-speech still shows a helpful error
+- typecheck passes
+
+Return:
+- root cause
+- evidence
+- fix implemented if any
+- files changed
+- validation results
+- remaining limitations
+
+Do not perform broad refactors.
+Do not change unrelated transcription flows.
+Do not log raw transcripts or audio.
