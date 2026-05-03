@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "Mk7TS_5c-MBw6EsAyaz_s"
+uri = "file://.local/MOBILE_AUDIT.md"
+type = "text"
+title = "Clarity — Mobile UX Audit (Task #218)"
