@@ -101,6 +101,11 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
     typeof navigator !== "undefined" && /Android/i.test(navigator.userAgent);
   const preferWebSpeech = hasSpeechAPI && !(isAndroid && hasMediaRecorder);
 
+  // DEV-only diagnostics. No transcript text or audio bytes are ever logged.
+  const debug = (...args: unknown[]) => {
+    if (import.meta.env.DEV) console.log("[voice]", ...args);
+  };
+
   const isSupported =
     typeof window !== "undefined" && (hasSpeechAPI || hasMediaRecorder);
 
@@ -178,6 +183,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
 
     recognitionRef.current = recognition;
     recognition.start();
+    debug("strategy=webSpeech", { android: isAndroid, lang });
     setIsListening(true);
     setStartedAt(Date.now());
 
@@ -220,6 +226,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
       : "audio/ogg";
 
     const recorder = new MediaRecorder(stream, { mimeType });
+    debug("strategy=mediaRecorder", { android: isAndroid, mimeType });
 
     recorder.ondataavailable = (e) => {
       if (e.data.size > 0) chunksRef.current.push(e.data);
@@ -232,6 +239,7 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
       setStartedAt(null);
 
       const blob = new Blob(chunksRef.current, { type: mimeType });
+      debug("blob", { size: blob.size, type: blob.type });
       if (blob.size < 1000) {
         onError("empty-recording");
         return;
@@ -247,13 +255,17 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
           credentials: "include",
           body: formData,
         });
+        debug("transcribe response", { status: res.status, ok: res.ok });
 
         if (!res.ok) throw new Error("Server error");
 
         const { text } = (await res.json()) as { text: string };
-        if (text?.trim()) onTranscript(text.trim());
+        const trimmed = text?.trim() ?? "";
+        debug("transcript", { length: trimmed.length });
+        if (trimmed) onTranscript(trimmed);
         else onError("empty-recording");
-      } catch {
+      } catch (err) {
+        debug("transcribe failed", { name: (err as Error)?.name });
         onError("transcription-failed");
       } finally {
         setIsTranscribing(false);
