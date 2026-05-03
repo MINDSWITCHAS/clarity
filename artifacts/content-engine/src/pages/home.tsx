@@ -3,11 +3,14 @@ import {
   useCreateGeneration,
   useListGenerations,
   getListGenerationsQueryKey,
+  useUpdateProject,
+  getListProjectsQueryKey,
   GenerateContentBodyCtaPreset,
   GeneratedContentItem,
   ContentOutputRequest,
   GenerateContentBodyLanguage,
 } from "@workspace/api-client-react";
+import { buildMigrationPatch, markMigrated } from "@/lib/migrate-brainpooling";
 import { Sidebar } from "@/components/sidebar";
 import { GeneratorForm } from "@/components/generator-form";
 import { MarketContextHero } from "@/components/market-context-hero";
@@ -29,7 +32,6 @@ import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AppHeader } from "@/components/app-header";
 import { AutosaveBadge } from "@/components/autosave-badge";
-import { readBrainpooling, brainpoolingAsContext } from "@/components/brainpooling-panel";
 import { useQuickStart, isQuickStartDone, isHintDismissed, dismissHint } from "@/hooks/use-quick-start";
 import { HistoryBottomPanels } from "@/components/history-bottom-panels";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -163,6 +165,28 @@ export default function Home() {
   const queryClient = useQueryClient();
   const generateMutation = useGenerateContent();
   const createGenerationMutation = useCreateGeneration();
+  const updateProjectMutation = useUpdateProject();
+  const migrationAttemptedRef = useRef<Set<number>>(new Set());
+
+  useEffect(() => {
+    if (!activeProject) return;
+    if (migrationAttemptedRef.current.has(activeProject.id)) return;
+    migrationAttemptedRef.current.add(activeProject.id);
+    const patch = buildMigrationPatch({
+      id: activeProject.id,
+      toneOverride: activeProject.toneOverride ?? null,
+    });
+    if (!patch) return;
+    updateProjectMutation
+      .mutateAsync({ id: activeProject.id, data: patch })
+      .then(() => {
+        markMigrated(activeProject.id);
+        void queryClient.invalidateQueries({ queryKey: getListProjectsQueryKey() });
+      })
+      .catch(() => {
+        migrationAttemptedRef.current.delete(activeProject.id);
+      });
+  }, [activeProject, updateProjectMutation, queryClient]);
 
   const { isChosen, getStoredProject } = useProjectSetup();
   const [showProjectChooser, setShowProjectChooser] = useState(false);
@@ -341,18 +365,11 @@ export default function Home() {
     setLastChannel(data.channel);
     setLastGenerationId(null);
 
-    // Prepend any filled Brainpooling context to the input text
-    const bpData = readBrainpooling(activeProjectId);
-    const bpContext = brainpoolingAsContext(bpData);
-    const enrichedInputText = bpContext
-      ? `${bpContext}\n\n${data.inputText}`
-      : data.inputText;
-
     try {
       const response = await generateMutation.mutateAsync({
         data: {
           projectId: activeProjectId,
-          inputText: enrichedInputText,
+          inputText: data.inputText,
           language: data.language,
           ...(data.ctaPreset ? { ctaPreset: data.ctaPreset } : {}),
           ...(data.preferredPostType ? { preferredPostType: data.preferredPostType } : {}),

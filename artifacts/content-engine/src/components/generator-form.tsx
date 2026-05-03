@@ -61,7 +61,6 @@ import { useI18n } from "@/i18n/use-i18n";
 import { translations } from "@/i18n/translations";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
-import { BrainpoolingPanel } from "@/components/brainpooling-panel";
 import { InfoModal } from "@/components/info-modal";
 import { useFeaturePriority } from "@/components/feature-priority-modal";
 import { MarketContextActiveBadge } from "@/components/market-context-hero";
@@ -1327,18 +1326,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
               {t.form.systemHint}
             </p>
           </section>
-
-          {/* ── Hvad er dit mål / Stil / Undgå ── */}
-          <section className={cn("rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]", sectionFadeClass())}>
-            <BrainpoolingPanel
-              projectId={project.id}
-              hideTemplates
-            />
-            <p className="text-[11px] text-muted-foreground/60 mt-4 italic">
-              {t.form.brandProfileHint}
-            </p>
-          </section>
-
 
           {/* ── Længde ── */}
           <section className={cn("rounded-xl border border-border/50 bg-card p-4 shadow-[0_1px_3px_rgba(0,0,0,0.04)]", sectionFadeClass())}>

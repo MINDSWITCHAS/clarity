@@ -46,6 +46,8 @@ function dedupeStrings(arr: string[]): string[] {
 export function MarketContextEditor({ project, market }: Props) {
   const { t, locale } = useI18n();
   const e = t.marketHero.editor;
+  const stilPresets = t.brainpooling.stilChips;
+  const undgaaPresets = t.brainpooling.undgaaChips;
 
   const internalMarket: Market = market === "dansk" ? "danish" : "international";
   const [editing, setEditing] = useState(false);
@@ -96,8 +98,16 @@ export function MarketContextEditor({ project, market }: Props) {
       lastProjectIdRef.current = project.id;
       setPersistedTone((project.toneOverride ?? null) as ToneOverrideMap | null);
       setPersistedCal((project.calendarOverride ?? null) as CalendarOverrideMap | null);
+      return;
     }
-  }, [project.id, project.toneOverride, project.calendarOverride]);
+    // Same project id: rehydrate from props only when the user is not actively
+    // editing, so background updates (e.g. one-time brainpooling migration that
+    // PATCHes the project after mount) don't get clobbered on next save.
+    if (!editing) {
+      setPersistedTone((project.toneOverride ?? null) as ToneOverrideMap | null);
+      setPersistedCal((project.calendarOverride ?? null) as CalendarOverrideMap | null);
+    }
+  }, [project.id, project.toneOverride, project.calendarOverride, editing]);
 
   const initialTone: ToneOverrideMarket = useMemo(
     () => (persistedTone?.[internalMarket] ?? {}) as ToneOverrideMarket,
@@ -367,6 +377,23 @@ export function MarketContextEditor({ project, market }: Props) {
               </span>
             ))}
           </div>
+          {undgaaPresets.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-1">
+              {undgaaPresets
+                .filter((p) => !toneAvoid.some((w) => w.toLowerCase() === p.toLowerCase()))
+                .map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setToneAvoid((prev) => dedupeStrings([...prev, p]))}
+                    className="text-[10px] px-1.5 py-0.5 rounded border border-dashed border-rose-300/70 text-rose-700/80 hover:bg-rose-50 dark:text-rose-300/80 dark:border-rose-900/60 dark:hover:bg-rose-950/30 inline-flex items-center gap-0.5"
+                  >
+                    <Plus className="w-2.5 h-2.5" />
+                    {p}
+                  </button>
+                ))}
+            </div>
+          )}
           <div className="flex gap-1.5">
             <input
               type="text"
@@ -403,6 +430,23 @@ export function MarketContextEditor({ project, market }: Props) {
               </span>
             ))}
           </div>
+          {stilPresets.length > 0 && (
+            <div className="flex flex-wrap gap-1 pt-1">
+              {stilPresets
+                .filter((p) => !tonePrefer.some((w) => w.toLowerCase() === p.toLowerCase()))
+                .map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => setTonePrefer((prev) => dedupeStrings([...prev, p]))}
+                    className="text-[10px] px-1.5 py-0.5 rounded border border-dashed border-emerald-300/70 text-emerald-700/80 hover:bg-emerald-50 dark:text-emerald-300/80 dark:border-emerald-900/60 dark:hover:bg-emerald-950/30 inline-flex items-center gap-0.5"
+                  >
+                    <Plus className="w-2.5 h-2.5" />
+                    {p}
+                  </button>
+                ))}
+            </div>
+          )}
           <div className="flex gap-1.5">
             <input
               type="text"
