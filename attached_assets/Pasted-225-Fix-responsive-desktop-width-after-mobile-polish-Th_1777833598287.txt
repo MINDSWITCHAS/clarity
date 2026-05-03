@@ -1,0 +1,59 @@
+225 — Fix responsive desktop width after mobile polish	The app currently appears too narrow on desktop after the mobile/PWA polish.
+
+Important:
+This is a layout breakpoint fix only.
+Do not add JavaScript device detection.
+Do not redesign the app.
+Do not change mobile behavior except where necessary.
+
+Problem:
+Some central content containers appear to have fixed narrow max-width values such as max-w-[640px] or max-w-sm that apply on desktop too. This makes the desktop app look like a mobile column floating in a wide page.
+
+Goal:
+Keep the narrow/mobile-friendly layout on small screens, but allow the main content areas to expand on tablet and desktop.
+
+Use responsive Tailwind breakpoints instead of device detection.
+
+Inspect and fix likely locations:
+- pages/dashboard.tsx
+- pages/home.tsx empty-state container
+- pages/home.tsx form-view / GeneratorForm container
+- any shared wrapper that hard-limits the main content to ~640px on all screen sizes
+
+Preferred pattern:
+- mobile: max-w-[640px] or equivalent
+- md: max-w-[840px]
+- lg: max-w-[1100px]
+- keep sensible horizontal padding
+
+Example:
+max-w-[640px] md:max-w-[840px] lg:max-w-[1100px]
+
+Requirements:
+1. Desktop should look wide and intentional.
+2. Mobile should remain narrow and usable.
+3. Do not use user-agent/device detection.
+4. Do not change sidebar behavior.
+5. Do not change PWA install behavior.
+6. Do not change backend/API/prompt logic.
+7. Do not redesign cards or generator components beyond width wrappers.
+
+Validation:
+Provide evidence that:
+- desktop viewport no longer looks constrained to a mobile column
+- 1440px viewport uses a wider content area
+- 360px viewport still has no horizontal overflow
+- dashboard/home still renders correctly
+- existing project/form view still renders correctly
+- typecheck passes
+
+Return:
+- files changed
+- exact width/container changes
+- screenshots or viewport evidence if available
+- typecheck result
+- known limitations
+
+Do not add device detection.
+Do not build separate mobile/desktop components.
+Do not redesign the full dashboard.

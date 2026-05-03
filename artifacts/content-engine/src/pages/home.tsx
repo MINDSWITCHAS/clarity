@@ -630,7 +630,7 @@ export default function Home() {
           </div>
         ) : !activeProject ? (
           <div className="flex-1 overflow-y-auto p-6 sm:p-12">
-            <div className="max-w-sm mx-auto text-center space-y-5">
+            <div className="max-w-sm md:max-w-2xl lg:max-w-3xl mx-auto text-center space-y-5">
               <div className="w-14 h-14 rounded-2xl bg-brand-muted flex items-center justify-center mx-auto">
                 <Sparkles className="w-6 h-6 text-brand" />
               </div>
@@ -708,6 +708,7 @@ export default function Home() {
                 className="flex-1 min-h-0 flex flex-col overflow-hidden"
               >
                 <div className="flex-1 min-h-0 overflow-y-auto">
+                <div className="mx-auto w-full max-w-[640px] md:max-w-[840px] lg:max-w-[1100px]">
                 <div className="px-3 sm:px-5 pt-4">
                   <MarketContextHero
                     marketsRaw={activeProject.markets}
@@ -726,6 +727,7 @@ export default function Home() {
                 />
                 <div className="px-3 sm:px-5 pb-5">
                   <MobileInstallCard compact />
+                </div>
                 </div>
                 </div>
               </motion.div>

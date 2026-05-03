@@ -58,7 +58,7 @@ export default function Dashboard() {
       </section>
 
       {/* ── Mobile install ── */}
-      <section className="mx-auto w-full max-w-[640px] px-6 pb-16">
+      <section className="mx-auto w-full max-w-[640px] md:max-w-[840px] lg:max-w-[1100px] px-6 pb-16">
         <MobileInstallCard />
       </section>
 
