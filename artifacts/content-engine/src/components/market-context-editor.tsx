@@ -1,6 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pencil, X, Plus, Loader2, RotateCcw, Check } from "lucide-react";
-import { useUpdateProject, getListProjectsQueryKey, type Project } from "@workspace/api-client-react";
+import {
+  useUpdateProject,
+  getListProjectsQueryKey,
+  type Project,
+  type UpdateProjectBody,
+} from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   getCurrentContext,
@@ -40,40 +45,7 @@ function dedupeStrings(arr: string[]): string[] {
 
 export function MarketContextEditor({ project, market }: Props) {
   const { t, locale } = useI18n();
-  const m = (t as any).marketHero;
-  const e = m.editor as {
-    edit: string;
-    save: string;
-    cancel: string;
-    saving: string;
-    reset: string;
-    saveError: string;
-    saved: string;
-    toneSection: string;
-    toneSummary: string;
-    toneSummaryPh: string;
-    toneAvoid: string;
-    toneAvoidPh: string;
-    tonePrefer: string;
-    tonePreferPh: string;
-    addPhrase: string;
-    addAngle: string;
-    calendarSection: string;
-    seasonLabel: string;
-    seasonLabelPh: string;
-    cadenceNote: string;
-    cadenceNotePh: string;
-    upcomingEvents: string;
-    hide: string;
-    show: string;
-    customEvents: string;
-    customNamePh: string;
-    customDatePh: string;
-    customNotePh: string;
-    addCustom: string;
-    cadenceKinds: Record<CadenceKind, string>;
-    noUpcoming: string;
-  };
+  const e = t.marketHero.editor;
 
   const internalMarket: Market = market === "dansk" ? "danish" : "international";
   const [editing, setEditing] = useState(false);
@@ -275,7 +247,7 @@ export function MarketContextEditor({ project, market }: Props) {
       const payload = buildPayload();
       await updateMutation.mutateAsync({
         id: project.id,
-        data: payload as any,
+        data: payload satisfies Pick<UpdateProjectBody, "toneOverride" | "calendarOverride">,
       });
       // Reconcile local source-of-truth so the next edit (e.g. switching markets)
       // merges against the freshest overrides instead of the stale project prop.
