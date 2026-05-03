@@ -709,17 +709,22 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="border border-[#e5e7eb] bg-white mb-8 overflow-hidden">
+          <div className="rounded-2xl border border-emerald-200/60 bg-white shadow-sm mb-5 border-l-4 border-l-emerald-400 overflow-hidden">
             <button
               type="button"
               onClick={() => setPromoOpen((v) => !v)}
-              className="w-full px-5 py-4 border-b border-[#e5e7eb] flex items-center justify-between cursor-pointer"
+              className="w-full p-5 flex items-center justify-between gap-4 hover:bg-emerald-50/30 transition-colors cursor-pointer"
             >
-              <h2 className="text-xs font-light tracking-[0.15em] uppercase text-[#0f0f0f]">
-                {isDA ? "PROMO-KODER" : "PROMO CODES"}
-                <span className="text-[#6b7280] ml-2">({promoCodes.length})</span>
-              </h2>
-              <ChevronDown className={`w-4 h-4 text-[#6b7280] transition-transform duration-200 ${promoOpen ? "rotate-180" : ""}`} />
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center shrink-0">
+                  <Tag className="w-[18px] h-[18px] text-emerald-600" />
+                </div>
+                <h2 className="text-sm font-semibold text-foreground">
+                  {isDA ? "Promo-koder" : "Promo codes"}
+                  <span className="text-muted-foreground/60 font-medium ml-2">({promoCodes.length})</span>
+                </h2>
+              </div>
+              <ChevronDown className={`w-5 h-5 text-muted-foreground/50 transition-transform duration-200 shrink-0 ${promoOpen ? "rotate-180" : ""}`} />
             </button>
 
             {promoOpen && <><div className="px-5 py-4 border-b border-[#e5e7eb]">
@@ -850,19 +855,19 @@ export default function AdminDashboard() {
             </div>
           )}
 
-          <div className="rounded-2xl border border-gray-200/60 bg-white shadow-sm overflow-hidden">
+          <div className="rounded-2xl border border-indigo-200/60 bg-white shadow-sm border-l-4 border-l-indigo-400 overflow-hidden">
             <button
               type="button"
               onClick={() => setUsersOpen((v) => !v)}
-              className="w-full p-5 border-b border-gray-100 flex items-center justify-between gap-4 hover:bg-gray-50/60 transition-colors cursor-pointer"
+              className="w-full p-5 flex items-center justify-between gap-4 hover:bg-indigo-50/30 transition-colors cursor-pointer"
             >
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-gray-100 flex items-center justify-center shrink-0">
-                  <Users className="w-[18px] h-[18px] text-gray-600" />
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-indigo-50 flex items-center justify-center shrink-0">
+                  <Users className="w-[18px] h-[18px] text-indigo-600" />
                 </div>
-                <h2 className="text-base font-bold text-foreground tracking-tight">
-                  {isDA ? "Alle brugere" : "All Users"}{" "}
-                  <span className="text-muted-foreground/60 font-medium text-sm">({filtered.length})</span>
+                <h2 className="text-sm font-semibold text-foreground">
+                  {isDA ? "Alle brugere" : "All Users"}
+                  <span className="text-muted-foreground/60 font-medium ml-2">({filtered.length})</span>
                 </h2>
               </div>
               <ChevronDown className={`w-5 h-5 text-muted-foreground/50 transition-transform duration-200 shrink-0 ${usersOpen ? "rotate-180" : ""}`} />
