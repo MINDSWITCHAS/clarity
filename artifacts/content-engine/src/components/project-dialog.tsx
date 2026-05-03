@@ -27,6 +27,7 @@ import {
   Info,
   Loader2,
   CheckCircle2,
+  Check,
   AlertCircle,
   X,
   Plus,
@@ -45,6 +46,7 @@ import { InfoModal } from "./info-modal";
 import { AutosaveBadge } from "./autosave-badge";
 import { MarketContextCompact } from "./market-context-hero";
 import { MarketContextEditor } from "./market-context-editor";
+import { DANISH_CALENDAR, INTERNATIONAL_CALENDAR } from "@workspace/market-intelligence";
 
 const MARKET_OPTIONS = ["dansk", "international"] as const;
 type MarketOption = typeof MARKET_OPTIONS[number];
@@ -183,6 +185,7 @@ export function ProjectDialog({
   const [industryActiveIndex, setIndustryActiveIndex] = useState(-1);
   const [aiFilledFields, setAiFilledFields] = useState<Set<AiFieldKey>>(new Set());
   const [calendarRelevance, setCalendarRelevance] = useState<Record<string, "relevant" | "not_relevant" | "neutral"> | null>(null);
+  const [keptEventIds, setKeptEventIds] = useState<Set<string>>(new Set());
   const [genStatus, setGenStatus] = useState<GenStatus>("idle");
   const [genError, setGenError] = useState<string | null>(null);
   const [wasGenerated, setWasGenerated] = useState(false);
@@ -380,6 +383,7 @@ export function ProjectDialog({
       setIndustry(project?.industry ?? "");
       setAiFilledFields(new Set());
       setCalendarRelevance(null);
+      setKeptEventIds(new Set());
       setGenStatus("idle");
       setGenError(null);
       setWasGenerated(false);
@@ -575,6 +579,7 @@ export function ProjectDialog({
       }
 
       setCalendarRelevance(data.calendarRelevance ?? null);
+      setKeptEventIds(new Set());
 
       // Defer setting AI-filled flags until after form watchers process the writes,
       // so the watcher's "clear-on-edit" logic doesn't immediately drop them.
@@ -622,7 +627,7 @@ export function ProjectDialog({
       const marketKey = selectedMarket === "international" ? "international" : "danish";
       const otherKey = marketKey === "danish" ? "international" : "danish";
       const hideIds = Object.entries(calendarRelevance)
-        .filter(([, v]) => v === "not_relevant")
+        .filter(([k, v]) => v === "not_relevant" && !keptEventIds.has(k))
         .map(([k]) => k);
       const existing = (project?.calendarOverride ?? {}) as Record<string, { hideEvents?: string[] }>;
       const existingHide = new Set([...(existing[marketKey]?.hideEvents ?? [])]);
@@ -1063,6 +1068,60 @@ export function ProjectDialog({
                     </p>
                   </div>
                 )}
+
+                {/* AI-suggested calendar hides — preview chips, click to keep */}
+                {genMode === "industry" && calendarRelevance && (() => {
+                  const calendar = selectedMarket === "international" ? INTERNATIONAL_CALENDAR : DANISH_CALENDAR;
+                  const nameById = new Map(calendar.map((ev) => [ev.id, locale === "da" ? ev.nameDa : ev.nameEn]));
+                  const proposed = Object.entries(calendarRelevance)
+                    .filter(([, v]) => v === "not_relevant")
+                    .map(([id]) => ({ id, name: nameById.get(id) ?? id }));
+                  if (proposed.length === 0) return null;
+                  const remaining = proposed.filter((p) => !keptEventIds.has(p.id)).length;
+                  return (
+                    <div className="space-y-2 px-3 py-2.5 rounded-lg bg-brand/5 border border-brand/20">
+                      <div className="flex items-start gap-2">
+                        <Brain className="w-3.5 h-3.5 text-brand shrink-0 mt-0.5" />
+                        <div className="space-y-0.5">
+                          <p className="text-[11px] font-semibold text-foreground leading-snug">
+                            {(big as typeof big & { aiHidEventsTitle: string }).aiHidEventsTitle.replace("{count}", String(remaining))}
+                          </p>
+                          <p className="text-[10px] text-muted-foreground leading-relaxed">
+                            {(big as typeof big & { aiHidEventsHelp: string }).aiHidEventsHelp}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {proposed.map((p) => {
+                          const kept = keptEventIds.has(p.id);
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() =>
+                                setKeptEventIds((prev) => {
+                                  const next = new Set(prev);
+                                  if (next.has(p.id)) next.delete(p.id);
+                                  else next.add(p.id);
+                                  return next;
+                                })
+                              }
+                              title={kept ? undefined : (big as typeof big & { aiHidEventsKeep: string }).aiHidEventsKeep}
+                              className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border transition-colors ${
+                                kept
+                                  ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/30 dark:border-emerald-900 dark:text-emerald-300"
+                                  : "border-brand/30 bg-background text-muted-foreground line-through hover:text-foreground hover:border-brand/60"
+                              }`}
+                            >
+                              {kept && <Check className="w-2.5 h-2.5" />}
+                              {p.name}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
             {/* Divider — shown once name is set, or after AI generation */}
