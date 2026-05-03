@@ -44,6 +44,7 @@ import {
 import { InfoModal } from "./info-modal";
 import { AutosaveBadge } from "./autosave-badge";
 import { MarketContextCompact } from "./market-context-hero";
+import { MarketContextEditor } from "./market-context-editor";
 
 const MARKET_OPTIONS = ["dansk", "international"] as const;
 type MarketOption = typeof MARKET_OPTIONS[number];
@@ -652,6 +653,9 @@ export function ProjectDialog({
 
               {/* Market context preview — live data from the market intelligence library */}
               <MarketContextCompact market={selectedMarket} />
+              {project && (
+                <MarketContextEditor project={project} market={selectedMarket} />
+              )}
             </div>
 
             {/* Posting cadence — low / consistent / high */}
