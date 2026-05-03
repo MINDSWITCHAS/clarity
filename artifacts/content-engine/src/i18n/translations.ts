@@ -578,6 +578,7 @@ export const translations = {
       deleteConfirm: "Delete this generation?",
       update: "Refresh",
       close: "Close",
+      backToEditor: "Back to editor",
       deleteLabel: "Delete",
       relativeTime: {
         justNow: "Just now",
@@ -1928,6 +1929,7 @@ export const translations = {
       progressionLabel: "Dit indholdsbibliotek vokser",
       update: "Opdater",
       close: "Luk",
+      backToEditor: "Tilbage til editor",
       deleteLabel: "Slet",
       relativeTime: {
         justNow: "Lige nu",
