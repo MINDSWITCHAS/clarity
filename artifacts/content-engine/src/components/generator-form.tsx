@@ -1458,16 +1458,6 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
       ) : (
         <div className="border-t border-border/40 bg-card/98 backdrop-blur-md shrink-0 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
           <div className="px-4 pt-4 pb-4 space-y-3">
-          {/* Ghost preview — shown when form not ready yet */}
-          {!isReady && !isGenerating && (
-            <div className="flex items-start gap-2.5 px-3.5 py-2.5 rounded-xl bg-muted/60 border border-border/30">
-              <Sparkles className="w-3.5 h-3.5 text-muted-foreground/40 shrink-0 mt-0.5" />
-              <p className="text-xs text-muted-foreground/50 italic leading-relaxed">
-                {t.form.ctaGhostPreview}
-              </p>
-            </div>
-          )}
-
           {/* Trial usage indicator */}
           {isReady && tier === "trial" && (
             <p className="text-[11px] text-muted-foreground/60 text-center">
@@ -1485,7 +1475,7 @@ export function GeneratorForm({ project, onGenerate, isGenerating, demoInputText
             disabled={!isReady || isGenerating}
             onClick={handleSubmit}
             className={cn(
-              "w-full rounded-2xl h-14 font-bold text-base transition-all duration-200 flex items-center justify-center gap-2.5",
+              "w-full rounded-xl h-14 font-bold text-base transition-all duration-200 flex items-center justify-center gap-2.5",
               isReady && !isGenerating
                 ? "bg-brand text-brand-foreground shadow-[0_4px_18px_rgba(37,99,235,0.38)] hover:shadow-[0_6px_24px_rgba(37,99,235,0.45)] hover:-translate-y-0.5 cursor-pointer"
                 : isGenerating
