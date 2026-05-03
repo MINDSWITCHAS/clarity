@@ -199,6 +199,10 @@ export function useSpeechRecognition({ onTranscript, onError, lang, maxDurationS
       ? "audio/webm;codecs=opus"
       : MediaRecorder.isTypeSupported("audio/webm")
       ? "audio/webm"
+      : MediaRecorder.isTypeSupported("audio/mp4")
+      ? "audio/mp4"
+      : MediaRecorder.isTypeSupported("audio/mp4;codecs=mp4a.40.2")
+      ? "audio/mp4;codecs=mp4a.40.2"
       : "audio/ogg";
 
     const recorder = new MediaRecorder(stream, { mimeType });

@@ -1,0 +1,150 @@
+222A — Implement mobile UX polish and PWA install basics	Implement the recommended mobile/PWA improvements from the completed 221 Mobile/PWA Readiness Audit.
+
+Important:
+This is an implementation task, but keep it narrow.
+Do not build a native app.
+Do not add Capacitor.
+Do not create a separate mobile codebase.
+Do not redesign the whole product.
+
+Goal:
+Make Clarity more usable on mobile and make it installable as a basic PWA / Add to Home Screen web app.
+
+Use the 221 audit as the source of truth.
+
+Scope:
+
+1. Mobile UX polish
+
+Implement the low-risk mobile fixes identified in the audit:
+
+- Remove maximum-scale=1 from the viewport meta tag in index.html.
+  Keep width=device-width and initial-scale=1.
+  This is an accessibility fix so users can zoom.
+
+- Ensure inputs and textareas have at least 16px font size on mobile to prevent iOS auto-zoom.
+
+- Add mobile-friendly attributes to URL/source-material inputs where relevant:
+  - inputmode="url"
+  - autocapitalize="off"
+  - autocomplete where appropriate
+
+- Increase the microphone/record button hit area near the business/brand description field to at least 44×44px.
+
+- Review the New Project / AI-guided setup modal at a 360px viewport.
+  Ensure:
+  - project name is usable
+  - business/brand description textarea is usable
+  - optional source material does not dominate the screen
+  - Generate suggestions button remains reachable
+  - keyboard/scroll behavior is acceptable
+
+- Review result-card action rows on narrow viewports.
+  If Copy / Adjust / Make it more Danish / Undo actions get cramped, implement the smallest safe improvement:
+  - wrapping action row, or
+  - compact layout on mobile, or
+  - overflow/more menu only if already easy within existing UI patterns
+
+Do not redesign result cards broadly.
+
+2. PWA install basics
+
+Add basic PWA install support.
+
+Create:
+- artifacts/content-engine/public/manifest.webmanifest
+
+Manifest should include:
+- name: "Clarity"
+- short_name: "Clarity"
+- start_url: "/"
+- scope: "/"
+- display: "standalone"
+- theme_color using the current app theme
+- background_color using the current app background
+- icons:
+  - icon-192.png
+  - icon-512.png
+  - icon-512-maskable.png
+
+Add or generate the required PNG icons in public/.
+
+Also add:
+- apple-touch-icon-180.png
+
+Update index.html to reference:
+- manifest.webmanifest
+- apple-touch-icon
+- apple-mobile-web-app-capable
+- apple-mobile-web-app-status-bar-style
+- theme-color if needed
+
+Important:
+If there is already a suitable logo/svg asset, use it to generate PNG icons.
+Do not include external brand assets.
+Do not overdesign the icon system.
+
+3. Service worker / Vite PWA
+
+Add the simplest safe PWA service worker support if appropriate.
+
+Preferred:
+- Use vite-plugin-pwa only if it can be added cleanly and without disrupting the existing Vite setup.
+- Cache static app shell assets only.
+- Do not cache API responses.
+- Do not implement full offline mode.
+- Do not add push notifications.
+
+If adding vite-plugin-pwa creates dependency or build risk, skip service worker and clearly report that manifest/icons were added but Chrome installability may still be limited.
+
+4. Voice recording mobile compatibility
+
+Make the small voice compatibility improvement from the audit:
+
+- Add audio/mp4 to the MediaRecorder MIME negotiation list if safe.
+- Keep existing audio/webm and other supported formats.
+- Do not change the transcription endpoint behavior.
+- Do not rebuild the recording architecture.
+
+This is to improve iOS Safari compatibility.
+
+5. Validation
+
+Run:
+- content-engine TypeScript check
+- API TypeScript check if any shared files changed
+- build check if available
+- targeted mobile viewport UI test at 360px
+
+Validate:
+- app still loads
+- login/dashboard still render
+- New Project dialog is usable at 360px
+- business/brand description field is usable
+- microphone button is visible and has mobile-friendly hit area
+- optional source material remains available but secondary
+- result cards remain readable at 360px
+- no horizontal overflow in the main tested flows
+- manifest.webmanifest is served
+- icons are present in public/
+- index.html references manifest and Apple touch icon
+- PWA setup does not cache API responses
+- existing desktop layout is not broken
+
+Return:
+- summary of changes
+- files changed
+- whether service worker was added or intentionally skipped
+- PWA install readiness status
+- mobile viewport validation evidence
+- typecheck/build results
+- known limitations
+- recommended next step
+
+Do not build native app.
+Do not add Capacitor.
+Do not add App Store / Play Store work.
+Do not add push notifications.
+Do not implement full offline mode.
+Do not redesign the whole app.
+Do not change backend routes, schemas, or AI prompts.

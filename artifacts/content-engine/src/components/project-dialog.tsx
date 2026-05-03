@@ -1057,7 +1057,7 @@ export function ProjectDialog({
                       onClick={() => { if (suggestStatus === "error") { setSuggestStatus("idle"); setSuggestError(null); } toggleVoice(); }}
                       disabled={voiceTranscribing}
                       className={
-                        "shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-[11px] font-medium transition-all " +
+                        "shrink-0 inline-flex items-center justify-center gap-1.5 px-3 rounded-lg border text-[11px] font-medium transition-all min-h-[44px] min-w-[44px] " +
                         (voiceListening
                           ? "bg-red-600 text-white border-red-600"
                           : voiceTranscribing
@@ -1115,6 +1115,11 @@ export function ProjectDialog({
                         </Label>
                         <Input
                           type="url"
+                          inputMode="url"
+                          autoCapitalize="off"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          autoComplete="url"
                           placeholder="https://..."
                           value={sourceWebsite}
                           onChange={(e) => setSourceWebsite(e.target.value)}
@@ -1127,6 +1132,11 @@ export function ProjectDialog({
                         </Label>
                         <Input
                           type="url"
+                          inputMode="url"
+                          autoCapitalize="off"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          autoComplete="url"
                           placeholder="https://..."
                           value={sourceLinkedin}
                           onChange={(e) => setSourceLinkedin(e.target.value)}
@@ -1139,6 +1149,11 @@ export function ProjectDialog({
                         </Label>
                         <Input
                           type="url"
+                          inputMode="url"
+                          autoCapitalize="off"
+                          autoCorrect="off"
+                          spellCheck={false}
+                          autoComplete="url"
                           placeholder="https://..."
                           value={sourceExtra}
                           onChange={(e) => setSourceExtra(e.target.value)}
