@@ -924,7 +924,7 @@ export function HistoryPanel({
               className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-brand text-white text-xs font-medium hover:bg-brand/90 transition-colors"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              {(t.history as Record<string, string>).backToEditor}
+              {(t.history as unknown as Record<string, string>).backToEditor}
             </button>
           )}
           <button

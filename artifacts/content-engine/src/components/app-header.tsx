@@ -34,7 +34,7 @@ export function AppHeader({ billingOpenExternal, onBillingOpenExternalChange, on
   const [location, navigate] = useLocation();
   const d = t.dashboard;
   const s = t.sidebar;
-  const backToEditorLabel = (t.history as Record<string, string>).backToEditor;
+  const backToEditorLabel = (t.history as unknown as Record<string, string>).backToEditor;
 
   const [profileOpen, setProfileOpen] = useState(false);
   const [billingOpenInternal, setBillingOpenInternal] = useState(false);

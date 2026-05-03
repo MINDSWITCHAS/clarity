@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, lazy, Suspense } from "react";
 import { Switch, Route, Router as WouterRouter, useLocation, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -9,13 +9,22 @@ import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { FeaturePriorityProvider } from "@/components/feature-priority-modal";
 import { EnvironmentBanner } from "@/components/environment-banner";
-import Home from "@/pages/home";
-import AuthPage from "@/pages/auth-page";
-import Dashboard from "@/pages/dashboard";
-import AdminDashboard from "@/pages/admin-dashboard";
-import AdminFeedback from "@/pages/admin-feedback";
-import AdminFeedbackAnalytics from "@/pages/admin-feedback-analytics";
 import NotFound from "@/pages/not-found";
+
+const Home = lazy(() => import("@/pages/home"));
+const AuthPage = lazy(() => import("@/pages/auth-page"));
+const Dashboard = lazy(() => import("@/pages/dashboard"));
+const AdminDashboard = lazy(() => import("@/pages/admin-dashboard"));
+const AdminFeedback = lazy(() => import("@/pages/admin-feedback"));
+const AdminFeedbackAnalytics = lazy(() => import("@/pages/admin-feedback-analytics"));
+
+function PageFallback() {
+  return (
+    <div className="flex h-screen items-center justify-center bg-background">
+      <div className="w-6 h-6 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+    </div>
+  );
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -186,7 +195,9 @@ function App() {
             <AuthProvider>
               <BillingReturnHandler />
               <FeaturePriorityProvider>
-                <AppRoutes />
+                <Suspense fallback={<PageFallback />}>
+                  <AppRoutes />
+                </Suspense>
               </FeaturePriorityProvider>
             </AuthProvider>
           </WouterRouter>

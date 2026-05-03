@@ -73,12 +73,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    Promise.all([fetchMe(), fetchGenerationLimits()])
-      .then(([u, limitsEnabled]) => {
-        if (u) setUser(u);
-        setGenerationLimitsEnabled(limitsEnabled);
+    let cancelled = false;
+    fetchMe()
+      .then((u) => {
+        if (!cancelled && u) setUser(u);
       })
-      .finally(() => setIsLoading(false));
+      .finally(() => {
+        if (!cancelled) setIsLoading(false);
+      });
+    fetchGenerationLimits().then((limitsEnabled) => {
+      if (!cancelled) setGenerationLimitsEnabled(limitsEnabled);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const refreshUsage = async () => {
