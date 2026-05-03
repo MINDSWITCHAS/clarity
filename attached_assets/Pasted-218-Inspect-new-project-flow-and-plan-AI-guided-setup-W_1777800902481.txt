@@ -1,0 +1,194 @@
+218 — Inspect new project flow and plan AI-guided setup	We want to redesign the “New project” flow into an AI-guided setup flow, but do not implement changes yet.
+
+Important:
+This task is discovery and planning only.
+Do not change code yet.
+
+Goal:
+Inspect the current new-project flow and existing localization/market-intelligence architecture, then propose a concrete implementation plan for an AI-guided project setup.
+
+Current product context:
+CLARITY already has:
+- UI locale: "da" / "en"
+- content language: "danish" / "english"
+- market: "danish" / "international"
+- @workspace/market-intelligence with Danish/international calendars, tone rules and prompt sections
+- project-level overrides such as toneOverride and calendarOverride
+- Danish Market Intelligence context in the project settings UI
+- generation prompts that already receive market/language/context in some places
+
+Desired new project flow:
+When creating a new project, the user should not start by editing many settings.
+
+Instead, step 1 should be very simple:
+- Project name
+- A free-text business/brand description field
+- A button: “Generate suggestions”
+
+Suggested Danish UI copy:
+Label:
+Beskriv din forretning eller dit brand
+
+Helper text:
+Skriv kort, hvad du laver, hvem du hjælper, og hvor du arbejder. Vi bruger det til at foreslå tone, marked, kalender og indholdsvinkler.
+
+Placeholder:
+Fx “Blomsterhandler i Gentofte”, “M&A-advokat med internationale klienter inden for techindustrien” eller “HR-specialist med fokus på interim-opgaver”
+
+After the user clicks “Generate suggestions”, AI should infer recommended project settings and show them for review before the project is created.
+
+Examples:
+1. “Blomsterhandler i Gentofte”
+Should likely infer:
+- Danish/local market
+- warm, local, visual, friendly tone
+- high relevance for Mother’s Day, Valentine’s Day, confirmations, weddings, student season, Christmas, hostess gifts
+- low relevance for financial reporting seasons and international bank holidays
+- local context matters
+- content angles around gifting, seasonal flowers, local delivery, weddings, events
+
+2. “M&A-advokat med internationale klienter inden for techindustrien”
+Should likely infer:
+- Danish + international market relevance
+- professional, precise, discreet, trust-based tone
+- low hype
+- legal/financial/transaction vocabulary
+- high relevance for quarter ends, reporting seasons, UK/US/international bank holidays, transaction cycles, tech industry context
+- low relevance for Mother’s Day, Fastelavn, consumer gifting holidays, Black Friday-style sales language
+- content angles around market insight, transactions, governance, due diligence, risk, capital, tech M&A trends
+
+3. “HR-specialist med fokus på interim-opgaver”
+Should likely infer:
+- B2B Danish market, potentially international depending on wording
+- practical, trustworthy, experienced, people-focused tone
+- relevance for year planning, budget cycles, hiring cycles, Q1/Q3 planning, holiday coverage, organizational change
+- content angles around leadership gaps, interim support, onboarding, transformation periods, capacity planning
+
+Discovery requirements:
+Inspect the current implementation and answer:
+
+1. Current new-project flow
+- Where is the new-project modal/component implemented?
+- Where is project creation submitted?
+- What fields are currently required?
+- Which defaults are currently applied?
+- Where are project settings saved?
+
+2. Current market/localization structure
+- Where is UI locale handled?
+- Where is content language handled?
+- Where is market selection handled?
+- Where are Danish/international calendar and tone rules defined?
+- Where are project-level overrides stored?
+- How are toneOverride and calendarOverride currently used?
+
+3. Current generation/prompt integration
+- Which prompt builders use market context today?
+- Where is buildSystemPrompt or equivalent assembled?
+- Where should inferred setup data be injected so it affects future generations?
+- Which generation flows would benefit from AI-guided setup?
+
+4. Existing AI endpoints
+- Are there already endpoints for project/brand prefill?
+- Are there existing brand-identity, industry-prefill, linkedin-prefill or similar endpoints that can be reused?
+- Should this be a new endpoint or should an existing endpoint be extended?
+
+5. Proposed AI inference output
+Design a structured response format for the AI suggestion step.
+
+It should include, where relevant:
+- inferred industry
+- sub-industry
+- audience
+- business model: B2B / B2C / mixed
+- geography: local / Danish / international
+- recommended markets
+- recommended content language
+- recommended tone summary
+- preferred words/phrases
+- words/phrases to avoid
+- calendar events to include
+- calendar events to hide/exclude
+- seasonal/context notes
+- posting cadence recommendation
+- content angles
+- confidence score
+- explanation for the suggestions
+
+6. Review UI proposal
+Propose how the generated suggestions should be shown before project creation.
+
+The review screen should be simple and editable, not overwhelming.
+
+It should likely show:
+- Recommended market
+- Recommended language
+- Tone profile
+- Calendar relevance
+- Included moments
+- Excluded moments
+- Words to use
+- Words to avoid
+- Content angles
+- Posting cadence
+
+The user should be able to:
+- accept suggestions
+- edit suggestions
+- regenerate suggestions
+- create project
+
+7. Data mapping
+Explain how AI suggestions should map to existing project data.
+
+Specifically consider:
+- project.markets
+- toneOverride
+- calendarOverride
+- posting cadence
+- manual project context if available
+- any existing project identity fields
+- whether new fields are needed or existing fields are enough
+
+Prefer using existing structures if possible.
+Do not create a parallel settings system unless necessary.
+
+8. Fallback behavior
+Define what happens if AI suggestion generation fails.
+
+The user should still be able to create a project manually with sensible defaults.
+
+9. Localization requirements
+The UI should respect the existing UI locale system.
+If UI locale is Danish, all new UI labels should be Danish.
+If UI locale is English, labels should be English.
+
+Important:
+Do not confuse UI locale with content language or market.
+
+10. Implementation plan
+Return a phased plan:
+Phase 1 — backend AI suggestion endpoint or reuse existing endpoint
+Phase 2 — structured inference schema and validation
+Phase 3 — new-project modal UI changes
+Phase 4 — review/edit suggestions UI
+Phase 5 — project creation mapping
+Phase 6 — prompt/generation integration verification
+Phase 7 — tests/smoke validation
+
+Return format:
+- current implementation map
+- recommended architecture
+- proposed AI response schema
+- proposed UI flow
+- data mapping plan
+- risks/tradeoffs
+- exact files likely to change
+- what should not be built yet
+- final MVP recommendation
+
+Do not implement yet.
+Do not add live web search.
+Do not add local event scraping.
+Do not build a separate native/mobile flow.
+Do not break the existing Danish/International market intelligence system.
