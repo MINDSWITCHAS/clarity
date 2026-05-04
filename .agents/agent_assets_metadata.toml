@@ -12,3 +12,9 @@ id = "B9jEj0jDO5PgaYOvJC6ew"
 uri = "file://RAILWAY-MIGRATION-AUDIT.md"
 type = "text"
 title = "Clarity — Railway Migration Audit"
+
+[[outputs]]
+id = "_vULAWLv10LCPwZ-0AfKV"
+uri = "file://RAILWAY-MIGRATION-AUDIT.txt"
+type = "text"
+title = "Clarity — Railway Migration Audit (.txt)"
