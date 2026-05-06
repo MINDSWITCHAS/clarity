@@ -2,6 +2,9 @@ import { useEffect } from "react";
 
 const PROD_HOSTNAMES = new Set([
   "content-clarity.replit.app",
+  "clarity.mindswitch.dk",
+  "localhost",
+  "127.0.0.1",
 ]);
 
 type Env = "production" | "development" | "local";
@@ -18,7 +21,7 @@ function detectEnv(): { env: Env; hostname: string } {
   return { env: "development", hostname };
 }
 
-const PROD_URL = "https://content-clarity.replit.app/app";
+const PROD_URL = "https://clarity.mindswitch.dk/app";
 
 export function EnvironmentBanner() {
   const { env, hostname } = detectEnv();
