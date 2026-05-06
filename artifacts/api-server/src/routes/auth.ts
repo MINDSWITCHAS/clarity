@@ -11,6 +11,7 @@ const router: IRouter = Router();
 const COOKIE_OPTS = {
   httpOnly: true,
   sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
   maxAge: 30 * 24 * 60 * 60 * 1000,
 };
 

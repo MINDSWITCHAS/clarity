@@ -1,0 +1,19 @@
+[phases.setup]
+nixPkgs = ["nodejs_22", "pnpm"]
+
+[phases.install]
+cmds = ["corepack enable && pnpm install --frozen-lockfile --ignore-scripts"]
+
+[phases.build]
+cmds = [
+  "PORT=3000 BASE_PATH=/ pnpm --filter @workspace/content-engine run build",
+  "pnpm --filter @workspace/api-server run build",
+  "mkdir -p artifacts/api-server/dist/public",
+  "cp -r artifacts/content-engine/dist/public/. artifacts/api-server/dist/public/"
+]
+
+[start]
+cmd = "node artifacts/api-server/dist/index.cjs"
+
+[variables]
+NODE_ENV = "production"
